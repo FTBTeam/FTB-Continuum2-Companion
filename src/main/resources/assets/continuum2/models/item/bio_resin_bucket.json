@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "xycraft_machines:item/bucket_resin"
+  }
+}

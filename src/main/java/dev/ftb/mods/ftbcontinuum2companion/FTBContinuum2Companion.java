@@ -19,6 +19,8 @@ public class FTBContinuum2Companion {
     private static final Logger LOGGER = LoggerFactory.getLogger(FTBContinuum2Companion.class);
 
     public FTBContinuum2Companion(IEventBus eventBus, ModContainer container) {
+        XycraftBioResin.init(eventBus);
+
         if (FMLEnvironment.dist == Dist.CLIENT) {
             eventBus.<FMLClientSetupEvent>addListener(event -> clientSetup(event, eventBus));
         }
