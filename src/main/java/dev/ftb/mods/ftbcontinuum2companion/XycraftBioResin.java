@@ -79,8 +79,6 @@ public final class XycraftBioResin {
     private static void buildCreativeTabs(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             event.accept(BIO_RESIN_BUCKET.get());
-        } else if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
-            event.accept(BIO_RESIN_BLOCK.get());
         }
     }
 }
