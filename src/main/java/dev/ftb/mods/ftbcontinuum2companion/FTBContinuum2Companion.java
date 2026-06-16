@@ -20,6 +20,7 @@ public class FTBContinuum2Companion {
 
     public FTBContinuum2Companion(IEventBus eventBus, ModContainer container) {
         XycraftBioResin.init(eventBus);
+        GregTechDimensionMarkers.register();
 
         if (FMLEnvironment.dist == Dist.CLIENT) {
             eventBus.<FMLClientSetupEvent>addListener(event -> clientSetup(event, eventBus));
