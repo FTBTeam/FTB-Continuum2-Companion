@@ -1,5 +1,6 @@
 package dev.ftb.mods.ftbcontinuum2companion;
 
+import dev.ftb.mods.ftbcontinuum2companion.worldgen.BiolithDimensions;
 import dev.ftb.mods.ftbcontinuum2companion.worldgen.CompanionWorldgen;
 
 import net.minecraft.resources.ResourceLocation;
@@ -25,6 +26,7 @@ public class FTBContinuum2Companion {
         GregTechDimensionMarkers.register(eventBus);
         GregTechOreVeinLayers.register();
         CompanionWorldgen.init(eventBus);
+        BiolithDimensions.init();
 
         if (FMLEnvironment.dist == Dist.CLIENT) {
             eventBus.<FMLClientSetupEvent>addListener(event -> clientSetup(event, eventBus));
