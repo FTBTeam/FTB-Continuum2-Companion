@@ -33,6 +33,7 @@ public class FTBContinuum2Companion {
 
     private void clientSetup(FMLClientSetupEvent event, IEventBus eventBus) {
         // Client init
+        ResearchdJoinMessage.disable();
     }
 
     public static ResourceLocation id(String path) {

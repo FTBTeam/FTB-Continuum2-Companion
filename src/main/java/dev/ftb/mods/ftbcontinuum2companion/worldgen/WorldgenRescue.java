@@ -17,7 +17,16 @@ import org.slf4j.LoggerFactory;
 public final class WorldgenRescue {
     public static final Logger LOGGER = LoggerFactory.getLogger(WorldgenRescue.class);
 
+    private static final java.util.concurrent.atomic.AtomicLong LIGHT_ISSUES = new java.util.concurrent.atomic.AtomicLong();
+
     private WorldgenRescue() {
+    }
+
+    public static void logLightDataIssue(String kind) {
+        long n = LIGHT_ISSUES.incrementAndGet();
+        if (n <= 5 || n % 10000 == 0) {
+            LOGGER.warn("Tolerated {} on missing light data section (occurrence #{})", kind, n);
+        }
     }
 
     public static Object stubFor(ResourceKey<? extends Registry<?>> registryKey) {

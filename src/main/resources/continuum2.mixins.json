@@ -5,10 +5,15 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "BaseFlowingFluidAccessor",
-    "GlobalTodoMixin",
+    "ChunkDriverMixin",
+    "ChunkFixerMixin",
+    "LayerLightSectionStorageMixin",
+    "LostCityEventHandlersMixin",
     "LostCityFeatureMixin",
     "LostCitySphereFeatureMixin",
-    "RegistryDataLoaderMixin"
+    "OrePlacerMixin",
+    "RegistryDataLoaderMixin",
+    "ThreadedLevelLightEngineMixin"
   ],
   "injectors": {
     "defaultRequire": 1
