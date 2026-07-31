@@ -1,5 +1,7 @@
 package dev.ftb.mods.ftbcontinuum2companion;
 
+import dev.ftb.mods.ftbcontinuum2companion.worldgen.CompanionWorldgen;
+
 import net.minecraft.resources.ResourceLocation;
 
 import net.neoforged.api.distmarker.Dist;
@@ -20,7 +22,9 @@ public class FTBContinuum2Companion {
 
     public FTBContinuum2Companion(IEventBus eventBus, ModContainer container) {
         XycraftBioResin.init(eventBus);
-        GregTechDimensionMarkers.register();
+        GregTechDimensionMarkers.register(eventBus);
+        GregTechOreVeinLayers.register();
+        CompanionWorldgen.init(eventBus);
 
         if (FMLEnvironment.dist == Dist.CLIENT) {
             eventBus.<FMLClientSetupEvent>addListener(event -> clientSetup(event, eventBus));

@@ -28,3 +28,11 @@ eclipse
 run
 .vscode
 runs
+
+# markdown
+*.md
+!README.md
+!CHANGELOG.md
+!LICENSE.md
+!src/main/resources/assets/**/*.md
+!src/main/resources/data/**/*.md
