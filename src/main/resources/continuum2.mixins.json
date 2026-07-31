@@ -4,7 +4,8 @@
   "package": "dev.ftb.mods.ftbcontinuum2companion.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "BaseFlowingFluidAccessor"
+    "BaseFlowingFluidAccessor",
+    "RegistryDataLoaderMixin"
   ],
   "injectors": {
     "defaultRequire": 1
