@@ -14,7 +14,8 @@ import org.spongepowered.asm.mixin.Mixin;
 public abstract class ChunkFixerMixin {
     @WrapMethod(method = "createVineStrip", remap = false)
     private static void continuum2$skipVinesIntoLitChunk(LevelAccessor world, int bottom, BlockState state, BlockPos pos, BlockPos vineHolderPos, Operation<Void> original) {
-        if (world.getChunk(pos).getPersistedStatus().isOrAfter(ChunkStatus.INITIALIZE_LIGHT)) {
+        if (dev.ftb.mods.ftbcontinuum2companion.CompanionConfig.preventLostCitiesLitChunkWrites()
+            && world.getChunk(pos).getPersistedStatus().isOrAfter(ChunkStatus.INITIALIZE_LIGHT)) {
             return;
         }
         original.call(world, bottom, state, pos, vineHolderPos);

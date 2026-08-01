@@ -1,0 +1,105 @@
+package dev.ftb.mods.ftbcontinuum2companion;
+
+import java.util.List;
+
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.neoforge.common.ModConfigSpec;
+
+public final class CompanionConfig {
+    public static final ModConfigSpec COMMON_SPEC;
+    public static final ModConfigSpec CLIENT_SPEC;
+
+    private static final ModConfigSpec.BooleanValue STUB_CONDITION_DISABLED_FEATURES;
+    private static final ModConfigSpec.BooleanValue TOLERATE_CORRUPT_LIGHT_DATA;
+    private static final ModConfigSpec.BooleanValue SERIALIZE_LOSTCITIES_GENERATION;
+    private static final ModConfigSpec.BooleanValue PREVENT_LOSTCITIES_LIT_CHUNK_WRITES;
+    private static final ModConfigSpec.BooleanValue TOLERATE_GTCEU_INDICATOR_ERRORS;
+    private static final ModConfigSpec.ConfigValue<List<? extends String>> BIOLITH_OVERWORLD_DIMENSIONS;
+    private static final ModConfigSpec.BooleanValue DISABLE_RESEARCHD_JOIN_MESSAGE;
+
+    static {
+        ModConfigSpec.Builder common = new ModConfigSpec.Builder();
+
+        common.push("worldgen");
+        STUB_CONDITION_DISABLED_FEATURES = common
+            .comment("Register no-op stubs for configured/placed features that were disabled via neoforge:false conditions, so mod code hard-referencing them cannot crash")
+            .define("stub_condition_disabled_features", true);
+        TOLERATE_CORRUPT_LIGHT_DATA = common
+            .comment("Tolerate missing light data sections instead of letting the light engine die and permanently stall chunk generation")
+            .define("tolerate_corrupt_light_data", true);
+        common.pop();
+
+        common.push("lostcities");
+        SERIALIZE_LOSTCITIES_GENERATION = common
+            .comment("Serialize Lost Cities generation behind a lock; its generator is not thread-safe and corrupts under parallel worldgen (sliced buildings, dead light engine)")
+            .define("serialize_generation", true);
+        PREVENT_LOSTCITIES_LIT_CHUNK_WRITES = common
+            .comment("Prevent Lost Cities from writing blocks into already-lit neighbor chunks (border vines and cross-chunk shape updates), the root cause of its light corruption")
+            .define("prevent_lit_chunk_writes", true);
+        common.pop();
+
+        common.push("gtceu");
+        TOLERATE_GTCEU_INDICATOR_ERRORS = common
+            .comment("Skip GTCEU ore surface indicators for a chunk instead of crashing when they probe outside the worldgen region")
+            .define("tolerate_ore_indicator_errors", true);
+        common.pop();
+
+        common.push("biolith");
+        BIOLITH_OVERWORLD_DIMENSIONS = common
+            .comment("Dimensions whose biome sources are registered with Biolith as overworld-type so its biome injections (e.g. Quark cave biomes) apply there")
+            .defineListAllowEmpty("overworld_type_dimensions", List.of("ftb:prehistoric"),
+                o -> o instanceof String s && s.contains(":"));
+        common.pop();
+
+        COMMON_SPEC = common.build();
+
+        ModConfigSpec.Builder client = new ModConfigSpec.Builder();
+        client.push("messages");
+        DISABLE_RESEARCHD_JOIN_MESSAGE = client
+            .comment("Force-disable the Researchd alpha welcome broadcast (its own config toggle is non-functional due to a PortingDeadLibs bug)")
+            .define("disable_researchd_join_message", true);
+        client.pop();
+        CLIENT_SPEC = client.build();
+    }
+
+    private CompanionConfig() {
+    }
+
+    public static void register(ModContainer container) {
+        container.registerConfig(ModConfig.Type.COMMON, COMMON_SPEC);
+        if (FMLEnvironment.dist == Dist.CLIENT) {
+            container.registerConfig(ModConfig.Type.CLIENT, CLIENT_SPEC);
+        }
+    }
+
+    public static boolean stubConditionDisabledFeatures() {
+        return !COMMON_SPEC.isLoaded() || STUB_CONDITION_DISABLED_FEATURES.get();
+    }
+
+    public static boolean tolerateCorruptLightData() {
+        return !COMMON_SPEC.isLoaded() || TOLERATE_CORRUPT_LIGHT_DATA.get();
+    }
+
+    public static boolean serializeLostCitiesGeneration() {
+        return !COMMON_SPEC.isLoaded() || SERIALIZE_LOSTCITIES_GENERATION.get();
+    }
+
+    public static boolean preventLostCitiesLitChunkWrites() {
+        return !COMMON_SPEC.isLoaded() || PREVENT_LOSTCITIES_LIT_CHUNK_WRITES.get();
+    }
+
+    public static boolean tolerateGtceuIndicatorErrors() {
+        return !COMMON_SPEC.isLoaded() || TOLERATE_GTCEU_INDICATOR_ERRORS.get();
+    }
+
+    public static List<? extends String> biolithOverworldDimensions() {
+        return COMMON_SPEC.isLoaded() ? BIOLITH_OVERWORLD_DIMENSIONS.get() : List.of();
+    }
+
+    public static boolean disableResearchdJoinMessage() {
+        return !CLIENT_SPEC.isLoaded() || DISABLE_RESEARCHD_JOIN_MESSAGE.get();
+    }
+}

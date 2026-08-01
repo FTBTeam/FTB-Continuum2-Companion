@@ -16,6 +16,9 @@ public abstract class ThreadedLevelLightEngineMixin {
         try {
             original.call();
         } catch (NullPointerException e) {
+            if (!dev.ftb.mods.ftbcontinuum2companion.CompanionConfig.tolerateCorruptLightData()) {
+                throw e;
+            }
             WorldgenRescue.logLightDataIssue("batch failure");
         }
     }

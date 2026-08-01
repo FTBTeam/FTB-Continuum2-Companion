@@ -12,7 +12,7 @@ public final class ResearchdJoinMessage {
     }
 
     public static void disable() {
-        if (!ModList.get().isLoaded("researchd")) {
+        if (!ModList.get().isLoaded("researchd") || !CompanionConfig.disableResearchdJoinMessage()) {
             return;
         }
         try {

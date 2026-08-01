@@ -1,5 +1,7 @@
 package dev.ftb.mods.ftbcontinuum2companion.worldgen;
 
+import dev.ftb.mods.ftbcontinuum2companion.CompanionConfig;
+
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -18,9 +20,6 @@ import org.slf4j.LoggerFactory;
 public final class BiolithDimensions {
     private static final Logger LOGGER = LoggerFactory.getLogger(BiolithDimensions.class);
 
-    private static final ResourceKey<LevelStem> PREHISTORIC =
-        ResourceKey.create(Registries.LEVEL_STEM, ResourceLocation.fromNamespaceAndPath("ftb", "prehistoric"));
-
     private BiolithDimensions() {
     }
 
@@ -32,19 +31,27 @@ public final class BiolithDimensions {
         if (!ModList.get().isLoaded("biolith")) {
             return;
         }
-        LevelStem stem = event.getServer().registryAccess().registryOrThrow(Registries.LEVEL_STEM).get(PREHISTORIC);
-        if (stem == null) {
-            return;
-        }
         Holder<?> overworldType = event.getServer().registryAccess()
             .registryOrThrow(Registries.DIMENSION_TYPE)
             .getHolderOrThrow(BuiltinDimensionTypes.OVERWORLD);
-        BiomeSource source = stem.generator().getBiomeSource();
-        try {
-            source.getClass().getMethod("biolith$setDimensionType", Holder.class).invoke(source, overworldType);
-            LOGGER.info("Registered {} biome source with Biolith as overworld-type", PREHISTORIC.location());
-        } catch (ReflectiveOperationException e) {
-            LOGGER.warn("Could not register {} with Biolith: {}", PREHISTORIC.location(), e.toString());
+        for (String id : CompanionConfig.biolithOverworldDimensions()) {
+            ResourceLocation location = ResourceLocation.tryParse(id);
+            if (location == null) {
+                LOGGER.warn("Invalid dimension id in biolith.overworld_type_dimensions: {}", id);
+                continue;
+            }
+            ResourceKey<LevelStem> key = ResourceKey.create(Registries.LEVEL_STEM, location);
+            LevelStem stem = event.getServer().registryAccess().registryOrThrow(Registries.LEVEL_STEM).get(key);
+            if (stem == null) {
+                continue;
+            }
+            BiomeSource source = stem.generator().getBiomeSource();
+            try {
+                source.getClass().getMethod("biolith$setDimensionType", Holder.class).invoke(source, overworldType);
+                LOGGER.info("Registered {} biome source with Biolith as overworld-type", location);
+            } catch (ReflectiveOperationException e) {
+                LOGGER.warn("Could not register {} with Biolith: {}", location, e.toString());
+            }
         }
     }
 }

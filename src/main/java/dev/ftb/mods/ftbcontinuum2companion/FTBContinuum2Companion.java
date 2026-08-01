@@ -22,6 +22,7 @@ public class FTBContinuum2Companion {
     private static final Logger LOGGER = LoggerFactory.getLogger(FTBContinuum2Companion.class);
 
     public FTBContinuum2Companion(IEventBus eventBus, ModContainer container) {
+        CompanionConfig.register(container);
         XycraftBioResin.init(eventBus);
         GregTechDimensionMarkers.register(eventBus);
         GregTechOreVeinLayers.register();

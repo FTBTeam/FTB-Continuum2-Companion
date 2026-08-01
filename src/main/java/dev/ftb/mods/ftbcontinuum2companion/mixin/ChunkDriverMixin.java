@@ -18,6 +18,9 @@ public abstract class ChunkDriverMixin {
         remap = false
     )
     private boolean continuum2$skipShapeUpdateIntoLitChunk(LevelAccessor region, BlockPos pos, BlockState state, int flags, Operation<Boolean> original) {
+        if (!dev.ftb.mods.ftbcontinuum2companion.CompanionConfig.preventLostCitiesLitChunkWrites()) {
+            return original.call(region, pos, state, flags);
+        }
         return true;
     }
 }

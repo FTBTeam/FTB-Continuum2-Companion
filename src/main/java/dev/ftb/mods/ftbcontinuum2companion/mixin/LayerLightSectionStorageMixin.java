@@ -16,6 +16,9 @@ public abstract class LayerLightSectionStorageMixin {
         try {
             return original.call(levelPos);
         } catch (NullPointerException e) {
+            if (!dev.ftb.mods.ftbcontinuum2companion.CompanionConfig.tolerateCorruptLightData()) {
+                throw e;
+            }
             WorldgenRescue.logLightDataIssue("read");
             return 0;
         }
@@ -26,6 +29,9 @@ public abstract class LayerLightSectionStorageMixin {
         try {
             original.call(levelPos, lightLevel);
         } catch (NullPointerException e) {
+            if (!dev.ftb.mods.ftbcontinuum2companion.CompanionConfig.tolerateCorruptLightData()) {
+                throw e;
+            }
             WorldgenRescue.logLightDataIssue("write");
         }
     }

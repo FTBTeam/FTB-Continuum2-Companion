@@ -18,7 +18,8 @@ public abstract class OrePlacerMixin {
         try {
             original.call(level, generator, chunk);
         } catch (IllegalStateException e) {
-            if (e.getMessage() == null || !e.getMessage().contains("Requested chunk unavailable")) {
+            if (!dev.ftb.mods.ftbcontinuum2companion.CompanionConfig.tolerateGtceuIndicatorErrors()
+                || e.getMessage() == null || !e.getMessage().contains("Requested chunk unavailable")) {
                 throw e;
             }
             WorldgenRescue.LOGGER.debug("Skipped GTCEU ore indicators for chunk {}: {}", chunk.getPos(), e.getMessage());

@@ -24,7 +24,7 @@ public abstract class RegistryDataLoaderMixin {
     private static <E> void continuum2$stubConditionSkippedFeatures(WritableRegistry<E> registry, Decoder<E> codec, RegistryOps<JsonElement> ops,
                                                                     ResourceKey<E> resourceKey, Resource resource, RegistrationInfo registrationInfo,
                                                                     CallbackInfo ci) {
-        if (registry.containsKey(resourceKey)) {
+        if (registry.containsKey(resourceKey) || !dev.ftb.mods.ftbcontinuum2companion.CompanionConfig.stubConditionDisabledFeatures()) {
             return;
         }
         Object stub = WorldgenRescue.stubFor(registry.key());
