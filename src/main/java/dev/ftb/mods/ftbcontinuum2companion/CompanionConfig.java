@@ -34,8 +34,8 @@ public final class CompanionConfig {
 
         common.push("lostcities");
         SERIALIZE_LOSTCITIES_GENERATION = common
-            .comment("Serialize Lost Cities generation behind a lock; its generator is not thread-safe and corrupts under parallel worldgen (sliced buildings, dead light engine)")
-            .define("serialize_generation", true);
+            .comment("Serialize Lost Cities generation behind a global lock. Only needed on Lost Cities below 8.4.0, which shared mutable Random and scratch buffers across worldgen threads. 8.4.0 moved that state into a per-thread GenerationContext and added its own striped chunk-neighborhood locks, so this now only costs throughput")
+            .define("serialize_generation", false);
         PREVENT_LOSTCITIES_LIT_CHUNK_WRITES = common
             .comment("Prevent Lost Cities from writing blocks into already-lit neighbor chunks (border vines and cross-chunk shape updates), the root cause of its light corruption")
             .define("prevent_lit_chunk_writes", true);
