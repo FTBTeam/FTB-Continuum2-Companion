@@ -1,4 +1,16 @@
 {
   "block.continuum2.bio_resin": "Bio Resin",
-  "item.continuum2.bio_resin_bucket": "Bio Resin Bucket"
+  "item.continuum2.bio_resin_bucket": "Bio Resin Bucket",
+
+  "block.continuum2.time_vault_1": "Time Vault Mk I",
+  "block.continuum2.time_vault_2": "Time Vault Mk II",
+  "block.continuum2.time_vault_3": "Time Vault Mk III",
+  "block.continuum2.time_vault_4": "Time Vault Mk IV",
+  "block.continuum2.time_vault_5": "Time Vault Mk V",
+  "block.continuum2.time_vault_6": "Time Vault Mk VI",
+  "block.continuum2.time_vault_7": "Time Vault Mk VII",
+
+  "continuum2.era.unknown": "Unanchored",
+  "continuum2.time_vault.no_team": "The vault does not recognise you. Join or form a team first.",
+  "continuum2.time_vault.sealed": "The vault is sealed. Its records are damaged; an operator must restore them."
 }

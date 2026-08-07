@@ -1,0 +1,124 @@
+package dev.ftb.mods.ftbcontinuum2companion.timevault;
+
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+
+import dev.ftb.mods.ftbcontinuum2companion.timevault.data.TeamLookup;
+import dev.ftb.mods.ftbcontinuum2companion.timevault.data.TimeVaultStorage;
+import dev.ftb.mods.ftbcontinuum2companion.timevault.menu.TimeVaultMenu;
+import dev.ftb.mods.ftbteams.api.Team;
+
+import java.util.Optional;
+
+import javax.annotation.Nullable;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.ExtraCodecs;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.phys.BlockHitResult;
+
+public class TimeVaultBlock extends BaseEntityBlock {
+    public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
+
+    public static final MapCodec<TimeVaultBlock> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+        ExtraCodecs.intRange(1, 7).fieldOf("tier").forGetter(block -> block.tier.number()),
+        propertiesCodec()
+    ).apply(instance, (tierNumber, properties) -> new TimeVaultBlock(TimeVaultTier.values()[tierNumber - 1], properties)));
+
+    private final TimeVaultTier tier;
+
+    public TimeVaultBlock(TimeVaultTier tier, Properties properties) {
+        super(properties);
+        this.tier = tier;
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
+    }
+
+    public TimeVaultTier tier() {
+        return tier;
+    }
+
+    @Override
+    protected MapCodec<TimeVaultBlock> codec() {
+        return CODEC;
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(FACING);
+    }
+
+    @Override
+    @Nullable
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+    }
+
+    @Override
+    protected RenderShape getRenderShape(BlockState state) {
+        return RenderShape.MODEL;
+    }
+
+    @Override
+    @Nullable
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new TimeVaultBlockEntity(pos, state);
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (level.isClientSide) {
+            return InteractionResult.SUCCESS;
+        }
+        if (!(player instanceof ServerPlayer serverPlayer)) {
+            return InteractionResult.CONSUME;
+        }
+        Optional<Team> team = TeamLookup.teamFor(serverPlayer);
+        if (team.isEmpty()) {
+            serverPlayer.displayClientMessage(Component.translatable("continuum2.time_vault.no_team"), true);
+            return InteractionResult.CONSUME;
+        }
+        TimeVaultStorage storage = TimeVaultStorage.get(serverPlayer.server);
+        if (storage.isSealed()) {
+            serverPlayer.displayClientMessage(Component.translatable("continuum2.time_vault.sealed"), true);
+            return InteractionResult.CONSUME;
+        }
+        Component teamName = team.get().getName();
+        String eraKey = "continuum2.era.unknown";
+        serverPlayer.openMenu(new MenuProvider() {
+            @Override
+            public Component getDisplayName() {
+                return Component.translatable(getDescriptionId());
+            }
+
+            @Override
+            public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player p) {
+                return TimeVaultMenu.server(containerId, inventory, serverPlayer.server, team.get().getId(),
+                    tier, teamName, eraKey, ContainerLevelAccess.create(level, pos));
+            }
+        }, buf -> {
+            buf.writeVarInt(tier.number());
+            ComponentSerialization.TRUSTED_STREAM_CODEC.encode(buf, teamName);
+            buf.writeUtf(eraKey);
+        });
+        return InteractionResult.CONSUME;
+    }
+}

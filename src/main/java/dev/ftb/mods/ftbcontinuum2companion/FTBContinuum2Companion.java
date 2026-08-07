@@ -1,5 +1,7 @@
 package dev.ftb.mods.ftbcontinuum2companion;
 
+import dev.ftb.mods.ftbcontinuum2companion.client.TimeVaultClient;
+import dev.ftb.mods.ftbcontinuum2companion.timevault.TimeVault;
 import dev.ftb.mods.ftbcontinuum2companion.worldgen.BiolithDimensions;
 import dev.ftb.mods.ftbcontinuum2companion.worldgen.CompanionWorldgen;
 
@@ -28,8 +30,10 @@ public class FTBContinuum2Companion {
         GregTechOreVeinLayers.register();
         CompanionWorldgen.init(eventBus);
         BiolithDimensions.init();
+        TimeVault.init(eventBus);
 
         if (FMLEnvironment.dist == Dist.CLIENT) {
+            TimeVaultClient.init(eventBus);
             eventBus.<FMLClientSetupEvent>addListener(event -> clientSetup(event, eventBus));
         }
     }
