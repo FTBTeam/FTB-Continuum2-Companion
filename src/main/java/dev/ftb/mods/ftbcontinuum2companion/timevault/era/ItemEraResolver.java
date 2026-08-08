@@ -29,10 +29,6 @@ public final class ItemEraResolver {
             ResourceLocation.fromNamespaceAndPath(TAG_NAMESPACE, TAG_PREFIX + era.id()));
     }
 
-    /**
-     * The era a stack originates from. When several era tags match, the earliest wins so that
-     * a mis-tagged item errs toward being more visible rather than less.
-     */
     public static Optional<Era> resolve(ItemStack stack) {
         if (stack.isEmpty()) {
             return Optional.empty();
@@ -54,11 +50,6 @@ public final class ItemEraResolver {
         return resolve(stack).map(Era::id).orElse(null);
     }
 
-    /**
-     * Origin era for an untagged item. If the configured era id does not resolve, fall back to the
-     * latest era rather than the earliest: an unrecognised config value should leave items locked to
-     * the far future, never leak them backwards into eras that must not have them.
-     */
     public static Optional<Era> fallbackEra() {
         Optional<Era> configured = TimeVaultEras.byId(CompanionConfig.untaggedItemEra());
         if (configured.isPresent()) {

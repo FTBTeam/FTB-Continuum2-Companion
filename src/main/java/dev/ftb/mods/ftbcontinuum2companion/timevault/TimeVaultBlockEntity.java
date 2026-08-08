@@ -28,11 +28,6 @@ public class TimeVaultBlockEntity extends BlockEntity {
         return getBlockState().getBlock() instanceof TimeVaultBlock vault ? vault.tier() : TimeVaultTier.MK1;
     }
 
-    /**
-     * The team whose pool automation reads and writes. The menu resolves the team from the
-     * interacting player instead, so this is only consulted by the item handler capability,
-     * which has no player to ask.
-     */
     @Nullable
     public UUID ownerTeam() {
         return ownerTeam;
@@ -43,10 +38,6 @@ public class TimeVaultBlockEntity extends BlockEntity {
         setChanged();
     }
 
-    /**
-     * One stable handler instance per block entity so capability identity never changes;
-     * the handler itself caches nothing and resolves the pool and era on every call.
-     */
     @Nullable
     public TimeVaultItemHandler itemHandler() {
         if (!tier().allowsAutomation() || ownerTeam == null || level == null || level.isClientSide) {

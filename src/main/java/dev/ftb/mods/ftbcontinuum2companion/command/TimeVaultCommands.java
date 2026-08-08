@@ -148,10 +148,6 @@ final class TimeVaultCommands {
         return orphaned.size();
     }
 
-    /**
-     * Hands an orphaned pool's contents to a player and clears it. Deliberately manual and
-     * operator-driven: automatic redistribution on disband would run twice and duplicate.
-     */
     private static int dump(CommandSourceStack source, String rawTeam, ServerPlayer target) {
         Optional<UUID> parsed = parseUuid(source, rawTeam);
         if (parsed.isEmpty()) {
@@ -196,11 +192,6 @@ final class TimeVaultCommands {
         return moved;
     }
 
-    /**
-     * Re-derives recorded eras from current tags in the direction the normal reconcile refuses:
-     * this may move an era later and therefore reduce where a stack is visible, which is why it
-     * is admin-only and explicitly opt-in.
-     */
     private static int rebase(CommandSourceStack source, String rawTeam) {
         Optional<UUID> parsed = parseUuid(source, rawTeam);
         if (parsed.isEmpty()) {

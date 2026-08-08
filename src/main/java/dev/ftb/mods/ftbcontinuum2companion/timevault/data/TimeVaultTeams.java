@@ -14,19 +14,6 @@ import net.minecraft.server.MinecraftServer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/**
- * Team lifecycle policy: pools are never copied, merged or migrated.
- *
- * Because a pool is keyed purely by team UUID, every churn case already behaves correctly with
- * no work at all — forming a party gives that party a fresh empty pool and leaves the personal
- * pool dormant, leaving the party makes the personal pool live again untouched, and disbanding
- * simply leaves the party's pool with no live team pointing at it.
- *
- * Deliberately there is no "distribute contents on disband" handler. Both PLAYER_LEFT_PARTY
- * (with getTeamDeleted() set) and DELETED fire for a disband, so any redistribution would run
- * twice and duplicate the pool. Orphaned pools are kept intact and recovered by an operator
- * through /continuum2 timevault orphans and /continuum2 timevault dump.
- */
 public final class TimeVaultTeams {
     private static final Logger LOGGER = LoggerFactory.getLogger(TimeVaultTeams.class);
 
@@ -54,7 +41,6 @@ public final class TimeVaultTeams {
         storage.markChangedAndFlush(server);
     }
 
-    /** Pool keys with no live team behind them. */
     public static List<UUID> orphanedPools(MinecraftServer server) {
         if (!FTBTeamsAPI.api().isManagerLoaded()) {
             return List.of();

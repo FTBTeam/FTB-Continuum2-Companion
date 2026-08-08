@@ -94,10 +94,6 @@ public class TimeVaultViewContainer implements Container {
         return vaultEra().isEmpty();
     }
 
-    /**
-     * A slot is hidden when the vault has no era to view from, or when the stored stack
-     * originates later than the era being viewed from.
-     */
     protected boolean isHidden(TimeVaultPool pool, int slot) {
         Optional<Era> vault = vaultEra();
         if (vault.isEmpty()) {

@@ -147,10 +147,6 @@ public class TimeVaultMenu extends AbstractContainerMenu {
         return vaultEra().map(Era::color).orElse(0x9AA0A6);
     }
 
-    /**
-     * Resolves an item's origin era from the era table sent with the menu, so the client
-     * predicts placement exactly as the server decides it.
-     */
     private Optional<Era> eraOf(ItemStack stack) {
         Era best = null;
         for (Era era : eraTable) {
@@ -176,12 +172,10 @@ public class TimeVaultMenu extends AbstractContainerMenu {
         return TimeVaultEras.visibleIn(eraOf(stack).orElse(null), vaultEra().orElse(null));
     }
 
-    /** Total rows the pool window occupies, which may exceed what is on screen. */
     public int totalRows() {
         return (tier.capacity() + 8) / 9;
     }
 
-    /** Rows actually drawn; drives the GUI height and the player inventory offset. */
     public int vaultRows() {
         return Math.min(MAX_VISIBLE_ROWS, totalRows());
     }
@@ -198,10 +192,6 @@ public class TimeVaultMenu extends AbstractContainerMenu {
         return scrollRow;
     }
 
-    /**
-     * Scrolling is purely visual, so it stays client-side: clicks travel by slot index, never
-     * by position, and the server menu keeps its own untouched layout.
-     */
     public void setScrollRow(int row) {
         int clamped = Math.max(0, Math.min(maxScrollRow(), row));
         if (clamped != scrollRow) {
@@ -210,11 +200,6 @@ public class TimeVaultMenu extends AbstractContainerMenu {
         }
     }
 
-    /**
-     * Slot.x/y are final in 1.21.1, so repositioning means replacing the Slot objects.
-     * Each replacement keeps the same container and container-slot index, so the parallel
-     * lastSlots/remoteSlots stay valid and no resync is triggered.
-     */
     private void applyScroll() {
         int capacity = tier.capacity();
         for (int i = 0; i < capacity; i++) {
@@ -334,10 +319,6 @@ public class TimeVaultMenu extends AbstractContainerMenu {
             return !isVaultSlotLocked(getContainerSlot()) && canAccept(stack);
         }
 
-        /**
-         * Only affects rendering and hover lookup. Scrolled-away slots stay clickable by index,
-         * which is correct — they are this vault's own slots, not out-of-window ones.
-         */
         @Override
         public boolean isActive() {
             return isRowVisible(getContainerSlot() / 9);

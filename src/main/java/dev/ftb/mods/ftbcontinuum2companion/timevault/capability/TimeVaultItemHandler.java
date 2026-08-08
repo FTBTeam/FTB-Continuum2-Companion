@@ -19,14 +19,6 @@ import net.minecraft.world.item.ItemStack;
 
 import net.neoforged.neoforge.items.IItemHandler;
 
-/**
- * Automation view of a team's pool, exposed on T3+ vaults only.
- *
- * Mirrors the menu's rules exactly: hidden slots report the inert placeholder rather than the
- * real stack (otherwise a comparator or storage bus standing in an earlier era could enumerate
- * the team's later-era items), extraction refuses hidden slots, and insertion applies the same
- * era check as {@code mayPlace}. Nothing is cached between calls.
- */
 public class TimeVaultItemHandler implements IItemHandler {
     private final TimeVaultBlockEntity blockEntity;
 
@@ -76,10 +68,6 @@ public class TimeVaultItemHandler implements IItemHandler {
             && TimeVaultEras.visibleIn(ItemEraResolver.resolve(stack).orElse(null), vault.get());
     }
 
-    /**
-     * Zero while unanchored, so automation in a dimension no era claims sees no inventory at all
-     * rather than a wall of locked slots.
-     */
     @Override
     public int getSlots() {
         if (vaultEra().isEmpty() || pool() == null) {

@@ -63,12 +63,6 @@ public final class TimeVaultPool {
         return true;
     }
 
-    /**
-     * Re-derives recorded origin eras against the currently loaded tags under the
-     * "never reduce visibility" rule: a recorded era may only ever move earlier.
-     * Entries with no recorded era predate the era system, so they take the earliest
-     * era rather than the current tag, which could otherwise hide them retroactively.
-     */
     public boolean reconcileEras(BiFunction<String, ItemStack, String> reconciler, @Nullable String earliest) {
         boolean changed = false;
         for (int slot = 0; slot < SIZE; slot++) {

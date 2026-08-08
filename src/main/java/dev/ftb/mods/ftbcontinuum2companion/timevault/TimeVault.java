@@ -101,20 +101,12 @@ public final class TimeVault {
         event.addListener(new TimeVaultEras());
     }
 
-    /**
-     * A Temporal Anomaly is a display placeholder and must never exist as a world item.
-     * Anything that manages to drop one is removed on the spot.
-     */
     private static void onEntityJoinLevel(EntityJoinLevelEvent event) {
         if (event.getEntity() instanceof ItemEntity item && item.getItem().is(TEMPORAL_ANOMALY.get())) {
             event.setCanceled(true);
         }
     }
 
-    /**
-     * Fires before any mayPickup/mayPlace check, so backpacks and bags could otherwise
-     * drain a locked vault slot directly.
-     */
     private static void onItemStackedOnOther(ItemStackedOnOtherEvent event) {
         if (event.getPlayer().containerMenu instanceof TimeVaultMenu menu
             && event.getSlot().container instanceof TimeVaultViewContainer) {

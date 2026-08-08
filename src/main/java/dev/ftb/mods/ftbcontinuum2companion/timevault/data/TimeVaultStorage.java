@@ -70,11 +70,6 @@ public final class TimeVaultStorage extends SavedData {
         return created;
     }
 
-    /**
-     * Re-derives recorded origin eras whenever the era definitions or item tags have been
-     * reloaded. Driven off the era generation counter so a plain {@code /reload} is covered
-     * without hooking reload completion.
-     */
     private void reconcileIfStale(MinecraftServer server) {
         if (sealed) {
             return;
@@ -113,7 +108,6 @@ public final class TimeVaultStorage extends SavedData {
         return Map.copyOf(pools);
     }
 
-    /** Like {@link #pool} but never creates an entry, for inspection and orphan recovery. */
     @Nullable
     public TimeVaultPool peekPool(UUID teamId) {
         return sealed ? null : pools.get(teamId);

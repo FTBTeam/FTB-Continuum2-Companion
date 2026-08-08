@@ -31,6 +31,9 @@ public class TimeVaultScreen extends AbstractContainerScreen<TimeVaultMenu> {
     private static final int THUMB_COLOR = 0xFF3EE6DC;
     private static final int THUMB_EDGE_COLOR = 0xFF0F4F4C;
 
+    private static final String ELLIPSIS = "...";
+    private static final int GUTTER = 6;
+
     private static final int SCROLL_X = 169;
     private static final int SCROLL_W = 6;
     private static final int SCROLL_Y = 17;
@@ -41,7 +44,8 @@ public class TimeVaultScreen extends AbstractContainerScreen<TimeVaultMenu> {
     public TimeVaultScreen(TimeVaultMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
         this.imageHeight = 114 + menu.vaultRows() * 18;
-        this.inventoryLabelY = this.imageHeight - 94;
+        this.inventoryLabelY = this.imageHeight - 92;
+        this.titleLabelY = 4;
     }
 
     private int trackHeight() {
@@ -144,11 +148,25 @@ public class TimeVaultScreen extends AbstractContainerScreen<TimeVaultMenu> {
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         graphics.drawString(font, title, titleLabelX, titleLabelY, TITLE_COLOR, false);
-        Component team = menu.teamName();
+        String team = fitRight(menu.teamName().getString(), titleLabelX + font.width(title));
         graphics.drawString(font, team, imageWidth - 8 - font.width(team), titleLabelY, ACCENT_COLOR, false);
+
         graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, LABEL_COLOR, false);
-        Component era = Component.translatable(menu.eraDisplayKey());
+        String era = fitRight(Component.translatable(menu.eraDisplayKey()).getString(),
+            inventoryLabelX + font.width(playerInventoryTitle));
         int eraColor = menu.isUnanchored() ? LABEL_COLOR : menu.eraColor();
         graphics.drawString(font, era, imageWidth - 8 - font.width(era), inventoryLabelY, eraColor, false);
+    }
+
+    private String fitRight(String text, int leftLabelEnd) {
+        int available = imageWidth - 8 - leftLabelEnd - GUTTER;
+        if (available <= 0) {
+            return "";
+        }
+        if (font.width(text) <= available) {
+            return text;
+        }
+        int ellipsis = font.width(ELLIPSIS);
+        return font.plainSubstrByWidth(text, Math.max(0, available - ellipsis)) + ELLIPSIS;
     }
 }

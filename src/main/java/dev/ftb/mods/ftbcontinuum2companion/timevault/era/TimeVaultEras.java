@@ -70,10 +70,6 @@ public final class TimeVaultEras extends SimpleJsonResourceReloadListener {
         return eras.stream().filter(era -> era.id().equals(id)).findFirst();
     }
 
-    /**
-     * Resolution order per the design plan: excluded_dimensions, exact dimensions,
-     * dimension_patterns, then dimension_types. Anything unmatched is unanchored.
-     */
     public static Optional<Era> eraFor(Level level) {
         ResourceLocation dimension = level.dimension().location();
         ResourceLocation dimensionType = level.dimensionTypeRegistration().unwrapKey()
@@ -110,10 +106,6 @@ public final class TimeVaultEras extends SimpleJsonResourceReloadListener {
             .orElse(ResourceKey.create(Registries.DIMENSION_TYPE, ResourceLocation.withDefaultNamespace("overworld")));
     }
 
-    /**
-     * An item recorded as {@code itemEra} is visible in {@code vaultEra} when the item
-     * originates no later than the era being viewed from.
-     */
     public static boolean visibleIn(@Nullable Era itemEra, @Nullable Era vaultEra) {
         if (vaultEra == null) {
             return false;
@@ -124,9 +116,6 @@ public final class TimeVaultEras extends SimpleJsonResourceReloadListener {
         return itemEra.order() <= vaultEra.order();
     }
 
-    /**
-     * The "never reduce visibility" invariant: a recorded era may only ever move earlier.
-     */
     public static String minEra(@Nullable String recorded, @Nullable String current) {
         if (recorded == null) {
             return current;

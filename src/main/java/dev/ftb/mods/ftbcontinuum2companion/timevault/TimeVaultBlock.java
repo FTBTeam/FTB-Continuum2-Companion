@@ -87,11 +87,6 @@ public class TimeVaultBlock extends BaseEntityBlock {
         return RenderShape.MODEL;
     }
 
-    /**
-     * Records the placer's team so the T3+ item handler has an owner to resolve a pool from.
-     * The menu deliberately does not use this — it keys off whoever opens the vault, so a
-     * teammate always sees their own team's pool.
-     */
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
         super.setPlacedBy(level, pos, state, placer, stack);

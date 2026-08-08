@@ -9,10 +9,6 @@ import net.minecraft.sounds.SoundEvent;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/**
- * Sound events are registered under continuum2 so a resource pack can replace them, but the
- * definitions in sounds.json point at existing vanilla sound files rather than shipping audio.
- */
 public final class TimeVaultSounds {
     public static final DeferredRegister<SoundEvent> SOUNDS =
         DeferredRegister.create(Registries.SOUND_EVENT, TimeVault.NAMESPACE);
