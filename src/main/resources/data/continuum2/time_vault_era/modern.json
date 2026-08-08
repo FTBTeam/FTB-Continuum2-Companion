@@ -6,7 +6,11 @@
   "dimensions": [
     "ftb:modern",
     "minecraft:the_nether",
-    "minecraft:the_end"
+    "minecraft:the_end",
+    "ftb:black_hole",
+    "lostcities:lostcity",
+    "excessive_utilities:the_depths",
+    "excessive_utilities:the_last_millennium"
   ],
   "dimension_patterns": [
     { "namespace": "adv_rocketry" }

@@ -6,7 +6,10 @@
   "dimensions": [
     "ftb:future_hub",
     "cyberspace:cyberspace_dimension",
-    "cyberspace:darknet_dimension"
+    "cyberspace:darknet_dimension",
+    "ftbteambases:lobby",
+    "ftbteambases:bases",
+    "ae2:spatial_storage"
   ],
   "dimension_types": [
     "ftb:future_hub"

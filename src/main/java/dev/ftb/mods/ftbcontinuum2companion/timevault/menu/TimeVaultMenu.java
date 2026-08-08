@@ -9,6 +9,7 @@ import dev.ftb.mods.ftbcontinuum2companion.timevault.era.ItemEraResolver;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.TimeVaultEras;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -161,7 +162,7 @@ public class TimeVaultMenu extends AbstractContainerMenu {
         }
         String fallback = CompanionConfig.untaggedItemEra();
         return eraTable.stream().filter(era -> era.id().equals(fallback)).findFirst()
-            .or(() -> eraTable.stream().findFirst());
+            .or(() -> eraTable.stream().max(Comparator.comparingInt(Era::order)));
     }
 
     public boolean canAccept(ItemStack stack) {

@@ -4,6 +4,11 @@
   "name": "continuum2.era.prehistoric",
   "color": "#8FBF6A",
   "dimensions": [
-    "ftb:prehistoric"
+    "ftb:prehistoric",
+    "minecraft:overworld",
+    "fossilslegacy:prehistory"
+  ],
+  "excluded_dimensions": [
+    "excessive_utilities:quantum_quarry"
   ]
 }

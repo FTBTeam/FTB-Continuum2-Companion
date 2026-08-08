@@ -13,7 +13,7 @@ public final class CompanionConfig {
     public static final ModConfigSpec CLIENT_SPEC;
     public static final ModConfigSpec SERVER_SPEC;
 
-    private static final String DEFAULT_UNTAGGED_ITEM_ERA = "prehistoric";
+    private static final String DEFAULT_UNTAGGED_ITEM_ERA = "future";
     private static final ModConfigSpec.ConfigValue<String> UNTAGGED_ITEM_ERA;
 
     private static final ModConfigSpec.BooleanValue STUB_CONDITION_DISABLED_FEATURES;
@@ -71,7 +71,9 @@ public final class CompanionConfig {
         ModConfigSpec.Builder server = new ModConfigSpec.Builder();
         server.push("time_vault");
         UNTAGGED_ITEM_ERA = server
-            .comment("Origin era recorded for items carrying no #ftb:era/* tag. prehistoric is the most permissive: untagged items are visible in every era and the vault never refuses an insert, at the cost of any tech item you forget to tag being usable in Prehistoric. Set to modern to tighten that, which leaves only the prehistoric and future allowlists to author",
+            .comment("Origin era recorded for items carrying no #ftb:era/* tag. An item is reachable from its origin era and every era after it, so future means an untagged item is reachable from the Future era only",
+                "future is the correct default because it is safe and cheap to author: the tagging job becomes the small prehistoric and modern allowlists, and anything you forget to tag stays locked to the Future rather than leaking backwards and breaking progression",
+                "Setting this to prehistoric inverts that - every untagged item becomes reachable from every era, which effectively disables gating until the whole registry is tagged",
                 "This is a SERVER config so it syncs to clients; the client resolves eras locally to predict slot placement and a per-side difference would show as flicker")
             .define("untagged_item_era", DEFAULT_UNTAGGED_ITEM_ERA);
         server.pop();

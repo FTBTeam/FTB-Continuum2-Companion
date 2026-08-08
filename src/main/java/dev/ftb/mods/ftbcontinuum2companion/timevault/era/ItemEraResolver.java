@@ -2,6 +2,7 @@ package dev.ftb.mods.ftbcontinuum2companion.timevault.era;
 
 import dev.ftb.mods.ftbcontinuum2companion.CompanionConfig;
 
+import java.util.Comparator;
 import java.util.Optional;
 
 import javax.annotation.Nullable;
@@ -53,12 +54,17 @@ public final class ItemEraResolver {
         return resolve(stack).map(Era::id).orElse(null);
     }
 
+    /**
+     * Origin era for an untagged item. If the configured era id does not resolve, fall back to the
+     * latest era rather than the earliest: an unrecognised config value should leave items locked to
+     * the far future, never leak them backwards into eras that must not have them.
+     */
     public static Optional<Era> fallbackEra() {
         Optional<Era> configured = TimeVaultEras.byId(CompanionConfig.untaggedItemEra());
         if (configured.isPresent()) {
             return configured;
         }
-        return TimeVaultEras.all().stream().findFirst();
+        return TimeVaultEras.all().stream().max(Comparator.comparingInt(Era::order));
     }
 
     public static boolean isForbidden(ItemStack stack) {
