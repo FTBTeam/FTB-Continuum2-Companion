@@ -1,0 +1,25 @@
+package dev.ftb.mods.ftbcontinuum2companion.command;
+
+import com.mojang.brigadier.CommandDispatcher;
+
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+
+public final class CompanionCommands {
+    private CompanionCommands() {
+    }
+
+    public static void init() {
+        NeoForge.EVENT_BUS.addListener(CompanionCommands::register);
+    }
+
+    private static void register(RegisterCommandsEvent event) {
+        CommandDispatcher<CommandSourceStack> dispatcher = event.getDispatcher();
+        dispatcher.register(Commands.literal("continuum2")
+            .requires(source -> source.hasPermission(2))
+            .then(EraCommands.build()));
+    }
+}

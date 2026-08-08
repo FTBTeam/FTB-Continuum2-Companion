@@ -1,0 +1,9 @@
+{
+  "id": "prehistoric",
+  "order": 0,
+  "name": "continuum2.era.prehistoric",
+  "color": "#8FBF6A",
+  "dimensions": [
+    "ftb:prehistoric"
+  ]
+}

@@ -1,16 +1,20 @@
 package dev.ftb.mods.ftbcontinuum2companion.timevault;
 
 import dev.ftb.mods.ftbcontinuum2companion.timevault.data.TimeVaultStorage;
+import dev.ftb.mods.ftbcontinuum2companion.timevault.era.TimeVaultEras;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.menu.TimeVaultMenu;
+import dev.ftb.mods.ftbcontinuum2companion.timevault.menu.TimeVaultViewContainer;
 
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.function.Supplier;
 
 import net.minecraft.core.registries.Registries;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -20,7 +24,10 @@ import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
+import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.event.ItemStackedOnOtherEvent;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -50,6 +57,9 @@ public final class TimeVault {
         }
     }
 
+    public static final DeferredItem<TemporalAnomalyItem> TEMPORAL_ANOMALY =
+        ITEMS.register("temporal_anomaly", () -> new TemporalAnomalyItem(new Item.Properties().stacksTo(1)));
+
     public static final Supplier<BlockEntityType<TimeVaultBlockEntity>> TIME_VAULT_BLOCK_ENTITY =
         BLOCK_ENTITY_TYPES.register("time_vault", () ->
             BlockEntityType.Builder.of(TimeVaultBlockEntity::new,
@@ -71,6 +81,38 @@ public final class TimeVault {
         modBus.addListener(TimeVault::buildCreativeTabs);
         NeoForge.EVENT_BUS.addListener(TimeVaultStorage::onPlayerLoggedOut);
         NeoForge.EVENT_BUS.addListener(TimeVaultStorage::onServerStopping);
+        NeoForge.EVENT_BUS.addListener(TimeVault::onAddReloadListeners);
+        NeoForge.EVENT_BUS.addListener(TimeVault::onEntityJoinLevel);
+        NeoForge.EVENT_BUS.addListener(TimeVault::onItemStackedOnOther);
+    }
+
+    private static void onAddReloadListeners(AddReloadListenerEvent event) {
+        event.addListener(new TimeVaultEras());
+    }
+
+    /**
+     * A Temporal Anomaly is a display placeholder and must never exist as a world item.
+     * Anything that manages to drop one is removed on the spot.
+     */
+    private static void onEntityJoinLevel(EntityJoinLevelEvent event) {
+        if (event.getEntity() instanceof ItemEntity item && item.getItem().is(TEMPORAL_ANOMALY.get())) {
+            event.setCanceled(true);
+        }
+    }
+
+    /**
+     * Fires before any mayPickup/mayPlace check, so backpacks and bags could otherwise
+     * drain a locked vault slot directly.
+     */
+    private static void onItemStackedOnOther(ItemStackedOnOtherEvent event) {
+        if (event.getPlayer().containerMenu instanceof TimeVaultMenu menu
+            && event.getSlot().container instanceof TimeVaultViewContainer) {
+            if (menu.isVaultSlotLocked(event.getSlot().getContainerSlot())
+                || event.getCarriedItem().is(TEMPORAL_ANOMALY.get())
+                || event.getStackedOnItem().is(TEMPORAL_ANOMALY.get())) {
+                event.setCanceled(true);
+            }
+        }
     }
 
     private static void buildCreativeTabs(BuildCreativeModeTabContentsEvent event) {

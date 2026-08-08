@@ -1,8 +1,13 @@
 package dev.ftb.mods.ftbcontinuum2companion.timevault.menu;
 
+import dev.ftb.mods.ftbcontinuum2companion.timevault.TemporalAnomalyItem;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.data.TimeVaultPool;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.data.TimeVaultStorage;
+import dev.ftb.mods.ftbcontinuum2companion.timevault.era.Era;
+import dev.ftb.mods.ftbcontinuum2companion.timevault.era.ItemEraResolver;
+import dev.ftb.mods.ftbcontinuum2companion.timevault.era.TimeVaultEras;
 
+import java.util.Optional;
 import java.util.UUID;
 
 import javax.annotation.Nullable;
@@ -18,14 +23,17 @@ public class TimeVaultViewContainer implements Container {
     private final MinecraftServer server;
     private final UUID teamId;
     private final int capacity;
+    @Nullable
+    private final String vaultEraId;
     private final NonNullList<ItemStack> view;
     private final NonNullList<ItemStack> snapshot;
     private final boolean[] lockedAtPull;
 
-    public TimeVaultViewContainer(MinecraftServer server, UUID teamId, int capacity) {
+    public TimeVaultViewContainer(MinecraftServer server, UUID teamId, int capacity, @Nullable String vaultEraId) {
         this.server = server;
         this.teamId = teamId;
         this.capacity = capacity;
+        this.vaultEraId = vaultEraId;
         this.view = NonNullList.withSize(capacity, ItemStack.EMPTY);
         this.snapshot = NonNullList.withSize(capacity, ItemStack.EMPTY);
         this.lockedAtPull = new boolean[capacity];
@@ -78,17 +86,40 @@ public class TimeVaultViewContainer implements Container {
         }
     }
 
+    public Optional<Era> vaultEra() {
+        return TimeVaultEras.byId(vaultEraId);
+    }
+
+    public boolean isUnanchored() {
+        return vaultEra().isEmpty();
+    }
+
+    /**
+     * A slot is hidden when the vault has no era to view from, or when the stored stack
+     * originates later than the era being viewed from.
+     */
     protected boolean isHidden(TimeVaultPool pool, int slot) {
-        return false;
+        Optional<Era> vault = vaultEra();
+        if (vault.isEmpty()) {
+            return true;
+        }
+        if (pool.getStack(slot).isEmpty()) {
+            return false;
+        }
+        Optional<Era> stored = TimeVaultEras.byId(pool.originEra(slot));
+        return !TimeVaultEras.visibleIn(stored.orElse(null), vault.get());
     }
 
     protected ItemStack lockedDisplay(TimeVaultPool pool, int slot) {
-        return ItemStack.EMPTY;
+        if (pool.getStack(slot).isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+        return TemporalAnomalyItem.forEra(TimeVaultEras.byId(pool.originEra(slot)));
     }
 
     @Nullable
     protected String eraFor(ItemStack stack) {
-        return null;
+        return ItemEraResolver.resolveId(stack);
     }
 
     public boolean isLocked(int slot) {

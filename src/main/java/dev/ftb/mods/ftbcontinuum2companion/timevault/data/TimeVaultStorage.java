@@ -1,5 +1,9 @@
 package dev.ftb.mods.ftbcontinuum2companion.timevault.data;
 
+import dev.ftb.mods.ftbcontinuum2companion.timevault.era.Era;
+import dev.ftb.mods.ftbcontinuum2companion.timevault.era.ItemEraResolver;
+import dev.ftb.mods.ftbcontinuum2companion.timevault.era.TimeVaultEras;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -41,6 +45,7 @@ public final class TimeVaultStorage extends SavedData {
     private final Map<UUID, TimeVaultPool> pools = new HashMap<>();
     private long lastFlushMs;
     private boolean backedUp;
+    private int reconciledGeneration;
 
     private TimeVaultStorage(boolean sealed) {
         this.sealed = sealed;
@@ -49,6 +54,7 @@ public final class TimeVaultStorage extends SavedData {
     public static TimeVaultStorage get(MinecraftServer server) {
         TimeVaultStorage existing = server.overworld().getDataStorage().get(FACTORY, NAME);
         if (existing != null) {
+            existing.reconcileIfStale(server);
             return existing;
         }
         Path file = dataFile(server);
@@ -59,7 +65,36 @@ public final class TimeVaultStorage extends SavedData {
             }
             return SEALED;
         }
-        return server.overworld().getDataStorage().computeIfAbsent(FACTORY, NAME);
+        TimeVaultStorage created = server.overworld().getDataStorage().computeIfAbsent(FACTORY, NAME);
+        created.reconcileIfStale(server);
+        return created;
+    }
+
+    /**
+     * Re-derives recorded origin eras whenever the era definitions or item tags have been
+     * reloaded. Driven off the era generation counter so a plain {@code /reload} is covered
+     * without hooking reload completion.
+     */
+    private void reconcileIfStale(MinecraftServer server) {
+        if (sealed) {
+            return;
+        }
+        int generation = TimeVaultEras.generation();
+        if (generation == reconciledGeneration || TimeVaultEras.all().isEmpty()) {
+            return;
+        }
+        reconciledGeneration = generation;
+        String earliest = TimeVaultEras.all().stream().findFirst().map(Era::id).orElse(null);
+        boolean changed = false;
+        for (TimeVaultPool pool : pools.values()) {
+            changed |= pool.reconcileEras(
+                (recorded, stack) -> TimeVaultEras.minEra(recorded, ItemEraResolver.resolveId(stack)),
+                earliest);
+        }
+        if (changed) {
+            LOGGER.info("[timevault] reconciled recorded item eras against era generation {}", generation);
+            markChangedAndFlush(server);
+        }
     }
 
     public boolean isSealed() {

@@ -1,0 +1,14 @@
+{
+  "id": "modern",
+  "order": 1,
+  "name": "continuum2.era.modern",
+  "color": "#D9A441",
+  "dimensions": [
+    "ftb:modern",
+    "minecraft:the_nether",
+    "minecraft:the_end"
+  ],
+  "dimension_patterns": [
+    { "namespace": "adv_rocketry" }
+  ]
+}

@@ -1,6 +1,7 @@
 package dev.ftb.mods.ftbcontinuum2companion;
 
 import dev.ftb.mods.ftbcontinuum2companion.client.TimeVaultClient;
+import dev.ftb.mods.ftbcontinuum2companion.command.CompanionCommands;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.TimeVault;
 import dev.ftb.mods.ftbcontinuum2companion.worldgen.BiolithDimensions;
 import dev.ftb.mods.ftbcontinuum2companion.worldgen.CompanionWorldgen;
@@ -31,6 +32,7 @@ public class FTBContinuum2Companion {
         CompanionWorldgen.init(eventBus);
         BiolithDimensions.init();
         TimeVault.init(eventBus);
+        CompanionCommands.init();
 
         if (FMLEnvironment.dist == Dist.CLIENT) {
             TimeVaultClient.init(eventBus);

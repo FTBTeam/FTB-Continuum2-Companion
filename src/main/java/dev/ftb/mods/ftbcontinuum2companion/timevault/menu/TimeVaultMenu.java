@@ -1,9 +1,16 @@
 package dev.ftb.mods.ftbcontinuum2companion.timevault.menu;
 
+import dev.ftb.mods.ftbcontinuum2companion.CompanionConfig;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.TimeVault;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.TimeVaultBlock;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.TimeVaultTier;
+import dev.ftb.mods.ftbcontinuum2companion.timevault.era.Era;
+import dev.ftb.mods.ftbcontinuum2companion.timevault.era.ItemEraResolver;
+import dev.ftb.mods.ftbcontinuum2companion.timevault.era.TimeVaultEras;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import javax.annotation.Nullable;
@@ -25,7 +32,9 @@ import net.minecraft.world.item.ItemStack;
 public class TimeVaultMenu extends AbstractContainerMenu {
     private final TimeVaultTier tier;
     private final Component teamName;
-    private final String eraKey;
+    @Nullable
+    private final String vaultEraId;
+    private final List<Era> eraTable;
     private final Container container;
     @Nullable
     private final TimeVaultViewContainer serverView;
@@ -35,23 +44,57 @@ public class TimeVaultMenu extends AbstractContainerMenu {
         this(containerId, playerInventory,
             TimeVaultTier.values()[buf.readVarInt() - 1],
             ComponentSerialization.TRUSTED_STREAM_CODEC.decode(buf),
-            buf.readUtf(),
+            readEraId(buf),
+            readEraTable(buf),
             null, ContainerLevelAccess.NULL);
     }
 
     public static TimeVaultMenu server(int containerId, Inventory playerInventory, MinecraftServer server,
-                                       UUID teamId, TimeVaultTier tier, Component teamName, String eraKey,
-                                       ContainerLevelAccess access) {
-        return new TimeVaultMenu(containerId, playerInventory, tier, teamName, eraKey,
-            new TimeVaultViewContainer(server, teamId, tier.capacity()), access);
+                                       UUID teamId, TimeVaultTier tier, Component teamName,
+                                       @Nullable String vaultEraId, ContainerLevelAccess access) {
+        return new TimeVaultMenu(containerId, playerInventory, tier, teamName, vaultEraId, TimeVaultEras.all(),
+            new TimeVaultViewContainer(server, teamId, tier.capacity(), vaultEraId), access);
+    }
+
+    public static void writeOpenPayload(RegistryFriendlyByteBuf buf, TimeVaultTier tier, Component teamName,
+                                        @Nullable String vaultEraId) {
+        buf.writeVarInt(tier.number());
+        ComponentSerialization.TRUSTED_STREAM_CODEC.encode(buf, teamName);
+        buf.writeUtf(vaultEraId == null ? "" : vaultEraId);
+        List<Era> eras = TimeVaultEras.all();
+        buf.writeVarInt(eras.size());
+        for (Era era : eras) {
+            buf.writeUtf(era.id());
+            buf.writeVarInt(era.order());
+            buf.writeUtf(era.nameKey());
+            buf.writeInt(era.color());
+        }
+    }
+
+    @Nullable
+    private static String readEraId(RegistryFriendlyByteBuf buf) {
+        String id = buf.readUtf();
+        return id.isEmpty() ? null : id;
+    }
+
+    private static List<Era> readEraTable(RegistryFriendlyByteBuf buf) {
+        int count = buf.readVarInt();
+        List<Era> eras = new ArrayList<>(count);
+        for (int i = 0; i < count; i++) {
+            eras.add(new Era(buf.readUtf(), buf.readVarInt(), buf.readUtf(), buf.readInt(),
+                List.of(), List.of(), List.of(), List.of()));
+        }
+        return List.copyOf(eras);
     }
 
     private TimeVaultMenu(int containerId, Inventory playerInventory, TimeVaultTier tier, Component teamName,
-                          String eraKey, @Nullable TimeVaultViewContainer serverView, ContainerLevelAccess access) {
+                          @Nullable String vaultEraId, List<Era> eraTable,
+                          @Nullable TimeVaultViewContainer serverView, ContainerLevelAccess access) {
         super(TimeVault.TIME_VAULT_MENU.get(), containerId);
         this.tier = tier;
         this.teamName = teamName;
-        this.eraKey = eraKey;
+        this.vaultEraId = vaultEraId;
+        this.eraTable = eraTable;
         this.serverView = serverView;
         this.container = serverView != null ? serverView : new SimpleContainer(tier.capacity());
         this.access = access;
@@ -86,8 +129,49 @@ public class TimeVaultMenu extends AbstractContainerMenu {
         return teamName;
     }
 
-    public String eraKey() {
-        return eraKey;
+    public Optional<Era> vaultEra() {
+        return eraTable.stream().filter(era -> era.id().equals(vaultEraId)).findFirst();
+    }
+
+    public boolean isUnanchored() {
+        return vaultEra().isEmpty();
+    }
+
+    public String eraDisplayKey() {
+        return vaultEra().map(Era::nameKey).orElse(TimeVaultEras.UNANCHORED_KEY);
+    }
+
+    public int eraColor() {
+        return vaultEra().map(Era::color).orElse(0x9AA0A6);
+    }
+
+    /**
+     * Resolves an item's origin era from the era table sent with the menu, so the client
+     * predicts placement exactly as the server decides it.
+     */
+    private Optional<Era> eraOf(ItemStack stack) {
+        Era best = null;
+        for (Era era : eraTable) {
+            if (stack.is(ItemEraResolver.tagFor(era)) && (best == null || era.order() < best.order())) {
+                best = era;
+            }
+        }
+        if (best != null) {
+            return Optional.of(best);
+        }
+        String fallback = CompanionConfig.untaggedItemEra();
+        return eraTable.stream().filter(era -> era.id().equals(fallback)).findFirst()
+            .or(() -> eraTable.stream().findFirst());
+    }
+
+    public boolean canAccept(ItemStack stack) {
+        if (stack.isEmpty() || isUnanchored()) {
+            return false;
+        }
+        if (stack.is(TimeVault.TEMPORAL_ANOMALY.get()) || ItemEraResolver.isForbidden(stack)) {
+            return false;
+        }
+        return TimeVaultEras.visibleIn(eraOf(stack).orElse(null), vaultEra().orElse(null));
     }
 
     public int vaultRows() {
@@ -98,7 +182,11 @@ public class TimeVaultMenu extends AbstractContainerMenu {
         if (serverView != null) {
             return serverView.isLocked(index);
         }
-        return false;
+        if (isUnanchored()) {
+            return true;
+        }
+        return index >= 0 && index < tier.capacity()
+            && container.getItem(index).is(TimeVault.TEMPORAL_ANOMALY.get());
     }
 
     @Override
@@ -137,7 +225,7 @@ public class TimeVaultMenu extends AbstractContainerMenu {
                 return ItemStack.EMPTY;
             }
         } else {
-            if (!moveItemStackTo(stack, 0, capacity, false)) {
+            if (!canAccept(stack) || !moveItemStackTo(stack, 0, capacity, false)) {
                 return ItemStack.EMPTY;
             }
         }
@@ -179,12 +267,13 @@ public class TimeVaultMenu extends AbstractContainerMenu {
 
         @Override
         public boolean mayPickup(Player player) {
-            return !isVaultSlotLocked(getContainerSlot());
+            return !isVaultSlotLocked(getContainerSlot())
+                && !getItem().is(TimeVault.TEMPORAL_ANOMALY.get());
         }
 
         @Override
         public boolean mayPlace(ItemStack stack) {
-            return !isVaultSlotLocked(getContainerSlot());
+            return !isVaultSlotLocked(getContainerSlot()) && canAccept(stack);
         }
     }
 }

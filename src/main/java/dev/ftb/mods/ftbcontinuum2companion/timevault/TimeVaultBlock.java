@@ -5,6 +5,8 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import dev.ftb.mods.ftbcontinuum2companion.timevault.data.TeamLookup;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.data.TimeVaultStorage;
+import dev.ftb.mods.ftbcontinuum2companion.timevault.era.Era;
+import dev.ftb.mods.ftbcontinuum2companion.timevault.era.TimeVaultEras;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.menu.TimeVaultMenu;
 import dev.ftb.mods.ftbteams.api.Team;
 
@@ -102,7 +104,10 @@ public class TimeVaultBlock extends BaseEntityBlock {
             return InteractionResult.CONSUME;
         }
         Component teamName = team.get().getName();
-        String eraKey = "continuum2.era.unknown";
+        String eraId = TimeVaultEras.eraFor(level).map(Era::id).orElse(null);
+        if (eraId == null) {
+            serverPlayer.displayClientMessage(Component.translatable("continuum2.time_vault.unanchored"), true);
+        }
         serverPlayer.openMenu(new MenuProvider() {
             @Override
             public Component getDisplayName() {
@@ -112,13 +117,9 @@ public class TimeVaultBlock extends BaseEntityBlock {
             @Override
             public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player p) {
                 return TimeVaultMenu.server(containerId, inventory, serverPlayer.server, team.get().getId(),
-                    tier, teamName, eraKey, ContainerLevelAccess.create(level, pos));
+                    tier, teamName, eraId, ContainerLevelAccess.create(level, pos));
             }
-        }, buf -> {
-            buf.writeVarInt(tier.number());
-            ComponentSerialization.TRUSTED_STREAM_CODEC.encode(buf, teamName);
-            buf.writeUtf(eraKey);
-        });
+        }, buf -> TimeVaultMenu.writeOpenPayload(buf, tier, teamName, eraId));
         return InteractionResult.CONSUME;
     }
 }

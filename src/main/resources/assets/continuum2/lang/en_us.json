@@ -10,7 +10,24 @@
   "block.continuum2.time_vault_6": "Time Vault Mk VI",
   "block.continuum2.time_vault_7": "Time Vault Mk VII",
 
-  "continuum2.era.unknown": "Unanchored",
+  "item.continuum2.temporal_anomaly": "Temporal Anomaly",
+  "continuum2.temporal_anomaly.tooltip": "Something is stored here that does not exist yet.",
+  "continuum2.temporal_anomaly.era": "Reachable from: %s",
+
+  "continuum2.era.prehistoric": "Prehistoric",
+  "continuum2.era.modern": "Modern",
+  "continuum2.era.future": "Future",
+  "continuum2.era.unanchored": "Unanchored",
+
   "continuum2.time_vault.no_team": "The vault does not recognise you. Join or form a team first.",
-  "continuum2.time_vault.sealed": "The vault is sealed. Its records are damaged; an operator must restore them."
+  "continuum2.time_vault.sealed": "The vault is sealed. Its records are damaged; an operator must restore them.",
+  "continuum2.time_vault.unanchored": "This place is adrift in time. The vault cannot anchor here.",
+  "continuum2.time_vault.era_locked": "%s has not been invented yet in this era.",
+  "continuum2.time_vault.forbidden": "%s cannot be carried through time.",
+
+  "commands.continuum2.era.item": "%s resolves to era %s",
+  "commands.continuum2.era.item_untagged": "%s carries no era tag; falling back to %s",
+  "commands.continuum2.era.dimension": "%s resolves to era %s",
+  "commands.continuum2.era.dimension_unanchored": "%s is unanchored: no era claims it",
+  "commands.continuum2.era.dump": "Wrote %s items to %s"
 }

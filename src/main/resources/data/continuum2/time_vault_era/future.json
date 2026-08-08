@@ -1,0 +1,17 @@
+{
+  "id": "future",
+  "order": 2,
+  "name": "continuum2.era.future",
+  "color": "#B57BEE",
+  "dimensions": [
+    "ftb:future_hub",
+    "cyberspace:cyberspace_dimension",
+    "cyberspace:darknet_dimension"
+  ],
+  "dimension_types": [
+    "ftb:future_hub"
+  ],
+  "dimension_patterns": [
+    { "namespace": "ftbteambases", "path_prefix": "private_for_" }
+  ]
+}

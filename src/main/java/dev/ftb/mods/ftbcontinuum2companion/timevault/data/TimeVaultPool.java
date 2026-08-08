@@ -2,6 +2,8 @@ package dev.ftb.mods.ftbcontinuum2companion.timevault.data;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
+import java.util.function.BiFunction;
 
 import javax.annotation.Nullable;
 
@@ -59,6 +61,38 @@ public final class TimeVaultPool {
         originEras[slot] = originEra;
         version++;
         return true;
+    }
+
+    /**
+     * Re-derives recorded origin eras against the currently loaded tags under the
+     * "never reduce visibility" rule: a recorded era may only ever move earlier.
+     * Entries with no recorded era predate the era system, so they take the earliest
+     * era rather than the current tag, which could otherwise hide them retroactively.
+     */
+    public boolean reconcileEras(BiFunction<String, ItemStack, String> reconciler, @Nullable String earliest) {
+        boolean changed = false;
+        for (int slot = 0; slot < SIZE; slot++) {
+            if (unresolved.containsKey(slot)) {
+                continue;
+            }
+            ItemStack stack = stacks.get(slot);
+            if (stack.isEmpty()) {
+                if (originEras[slot] != null) {
+                    originEras[slot] = null;
+                    changed = true;
+                }
+                continue;
+            }
+            String updated = originEras[slot] == null ? earliest : reconciler.apply(originEras[slot], stack);
+            if (!Objects.equals(originEras[slot], updated)) {
+                originEras[slot] = updated;
+                changed = true;
+            }
+        }
+        if (changed) {
+            version++;
+        }
+        return changed;
     }
 
     public boolean isEmpty() {

@@ -11,6 +11,10 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 public final class CompanionConfig {
     public static final ModConfigSpec COMMON_SPEC;
     public static final ModConfigSpec CLIENT_SPEC;
+    public static final ModConfigSpec SERVER_SPEC;
+
+    private static final String DEFAULT_UNTAGGED_ITEM_ERA = "prehistoric";
+    private static final ModConfigSpec.ConfigValue<String> UNTAGGED_ITEM_ERA;
 
     private static final ModConfigSpec.BooleanValue STUB_CONDITION_DISABLED_FEATURES;
     private static final ModConfigSpec.BooleanValue TOLERATE_CORRUPT_LIGHT_DATA;
@@ -63,6 +67,15 @@ public final class CompanionConfig {
             .define("disable_researchd_join_message", true);
         client.pop();
         CLIENT_SPEC = client.build();
+
+        ModConfigSpec.Builder server = new ModConfigSpec.Builder();
+        server.push("time_vault");
+        UNTAGGED_ITEM_ERA = server
+            .comment("Origin era recorded for items carrying no #ftb:era/* tag. prehistoric is the most permissive: untagged items are visible in every era and the vault never refuses an insert, at the cost of any tech item you forget to tag being usable in Prehistoric. Set to modern to tighten that, which leaves only the prehistoric and future allowlists to author",
+                "This is a SERVER config so it syncs to clients; the client resolves eras locally to predict slot placement and a per-side difference would show as flicker")
+            .define("untagged_item_era", DEFAULT_UNTAGGED_ITEM_ERA);
+        server.pop();
+        SERVER_SPEC = server.build();
     }
 
     private CompanionConfig() {
@@ -70,6 +83,7 @@ public final class CompanionConfig {
 
     public static void register(ModContainer container) {
         container.registerConfig(ModConfig.Type.COMMON, COMMON_SPEC);
+        container.registerConfig(ModConfig.Type.SERVER, SERVER_SPEC);
         if (FMLEnvironment.dist == Dist.CLIENT) {
             container.registerConfig(ModConfig.Type.CLIENT, CLIENT_SPEC);
         }
@@ -97,6 +111,10 @@ public final class CompanionConfig {
 
     public static List<? extends String> biolithOverworldDimensions() {
         return COMMON_SPEC.isLoaded() ? BIOLITH_OVERWORLD_DIMENSIONS.get() : List.of();
+    }
+
+    public static String untaggedItemEra() {
+        return SERVER_SPEC.isLoaded() ? UNTAGGED_ITEM_ERA.get() : DEFAULT_UNTAGGED_ITEM_ERA;
     }
 
     public static boolean disableResearchdJoinMessage() {

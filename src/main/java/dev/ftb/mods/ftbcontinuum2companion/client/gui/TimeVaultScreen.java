@@ -49,7 +49,8 @@ public class TimeVaultScreen extends AbstractContainerScreen<TimeVaultMenu> {
         Component team = menu.teamName();
         graphics.drawString(font, team, imageWidth - 8 - font.width(team), titleLabelY, ACCENT_COLOR, false);
         graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, LABEL_COLOR, false);
-        Component era = Component.translatable(menu.eraKey());
-        graphics.drawString(font, era, imageWidth - 8 - font.width(era), inventoryLabelY, ACCENT_COLOR, false);
+        Component era = Component.translatable(menu.eraDisplayKey());
+        int eraColor = menu.isUnanchored() ? LABEL_COLOR : menu.eraColor();
+        graphics.drawString(font, era, imageWidth - 8 - font.width(era), inventoryLabelY, eraColor, false);
     }
 }
