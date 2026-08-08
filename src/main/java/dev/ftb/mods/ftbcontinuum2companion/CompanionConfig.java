@@ -14,8 +14,8 @@ public final class CompanionConfig {
 
     private static final ModConfigSpec.BooleanValue STUB_CONDITION_DISABLED_FEATURES;
     private static final ModConfigSpec.BooleanValue TOLERATE_CORRUPT_LIGHT_DATA;
-    private static final ModConfigSpec.BooleanValue SERIALIZE_LOSTCITIES_GENERATION;
     private static final ModConfigSpec.BooleanValue PREVENT_LOSTCITIES_LIT_CHUNK_WRITES;
+    private static final ModConfigSpec.BooleanValue RECALC_LOSTCITIES_SECTION_COUNTS;
     private static final ModConfigSpec.BooleanValue TOLERATE_GTCEU_INDICATOR_ERRORS;
     private static final ModConfigSpec.ConfigValue<List<? extends String>> BIOLITH_OVERWORLD_DIMENSIONS;
     private static final ModConfigSpec.BooleanValue DISABLE_RESEARCHD_JOIN_MESSAGE;
@@ -33,12 +33,12 @@ public final class CompanionConfig {
         common.pop();
 
         common.push("lostcities");
-        SERIALIZE_LOSTCITIES_GENERATION = common
-            .comment("Serialize Lost Cities generation behind a global lock. Only needed on Lost Cities below 8.4.0, which shared mutable Random and scratch buffers across worldgen threads. 8.4.0 moved that state into a per-thread GenerationContext and added its own striped chunk-neighborhood locks, so this now only costs throughput")
-            .define("serialize_generation", false);
         PREVENT_LOSTCITIES_LIT_CHUNK_WRITES = common
             .comment("Prevent Lost Cities from writing blocks into already-lit neighbor chunks (border vines and cross-chunk shape updates), the root cause of its light corruption")
             .define("prevent_lit_chunk_writes", true);
+        RECALC_LOSTCITIES_SECTION_COUNTS = common
+            .comment("Recalculate LevelChunkSection block counters after Lost Cities finishes writing a chunk. Its SectionCache writes sections from worldgen threads via setBlockState(.., false), and the nonEmptyBlockCount short is mutated outside that lock, so concurrent writes lose increments. A section whose counter reaches 0 reports air for every block it holds: invisible, no collision, no interaction, until a relog reloads it from disk and recalculates")
+            .define("recalc_section_counts", true);
         common.pop();
 
         common.push("gtceu");
@@ -83,12 +83,12 @@ public final class CompanionConfig {
         return !COMMON_SPEC.isLoaded() || TOLERATE_CORRUPT_LIGHT_DATA.get();
     }
 
-    public static boolean serializeLostCitiesGeneration() {
-        return !COMMON_SPEC.isLoaded() || SERIALIZE_LOSTCITIES_GENERATION.get();
-    }
-
     public static boolean preventLostCitiesLitChunkWrites() {
         return !COMMON_SPEC.isLoaded() || PREVENT_LOSTCITIES_LIT_CHUNK_WRITES.get();
+    }
+
+    public static boolean recalcLostCitiesSectionCounts() {
+        return !COMMON_SPEC.isLoaded() || RECALC_LOSTCITIES_SECTION_COUNTS.get();
     }
 
     public static boolean tolerateGtceuIndicatorErrors() {

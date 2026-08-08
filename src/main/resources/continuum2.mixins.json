@@ -7,14 +7,10 @@
     "BaseFlowingFluidAccessor",
     "ChunkDriverMixin",
     "ChunkFixerMixin",
-    "GlobalTodoMixin",
     "LayerLightSectionStorageMixin",
-    "LostCityFeatureMixin",
-    "LostCitySphereFeatureMixin",
     "OrePlacerMixin",
     "RegistryDataLoaderMixin",
-    "ThreadedLevelLightEngineMixin",
-    "TodoQueueMixin"
+    "ThreadedLevelLightEngineMixin"
   ],
   "injectors": {
     "defaultRequire": 1
