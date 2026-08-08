@@ -20,6 +20,7 @@ public final class CompanionCommands {
         CommandDispatcher<CommandSourceStack> dispatcher = event.getDispatcher();
         dispatcher.register(Commands.literal("continuum2")
             .requires(source -> source.hasPermission(2))
-            .then(EraCommands.build()));
+            .then(EraCommands.build())
+            .then(TimeVaultCommands.build()));
     }
 }

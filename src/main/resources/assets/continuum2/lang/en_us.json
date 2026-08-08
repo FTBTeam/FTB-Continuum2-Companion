@@ -19,6 +19,10 @@
   "continuum2.era.future": "Future",
   "continuum2.era.unanchored": "Unanchored",
 
+  "subtitles.continuum2.time_vault.open": "Time Vault opens",
+  "subtitles.continuum2.time_vault.close": "Time Vault closes",
+  "subtitles.continuum2.time_vault.denied": "Time Vault refuses",
+
   "continuum2.time_vault.no_team": "The vault does not recognise you. Join or form a team first.",
   "continuum2.time_vault.sealed": "The vault is sealed. Its records are damaged; an operator must restore them.",
   "continuum2.time_vault.unanchored": "This place is adrift in time. The vault cannot anchor here.",

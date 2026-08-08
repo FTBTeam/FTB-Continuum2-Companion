@@ -3,6 +3,7 @@ package dev.ftb.mods.ftbcontinuum2companion.timevault.menu;
 import dev.ftb.mods.ftbcontinuum2companion.CompanionConfig;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.TimeVault;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.TimeVaultBlock;
+import dev.ftb.mods.ftbcontinuum2companion.timevault.TimeVaultSounds;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.TimeVaultTier;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.Era;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.ItemEraResolver;
@@ -31,7 +32,10 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 public class TimeVaultMenu extends AbstractContainerMenu {
+    public static final int MAX_VISIBLE_ROWS = 6;
+
     private final TimeVaultTier tier;
+    private int scrollRow;
     private final Component teamName;
     @Nullable
     private final String vaultEraId;
@@ -103,12 +107,9 @@ public class TimeVaultMenu extends AbstractContainerMenu {
         int capacity = tier.capacity();
         int rows = vaultRows();
         for (int i = 0; i < capacity; i++) {
-            int row = i / 9;
-            int col = i % 9;
-            int slotsInRow = Math.min(9, capacity - row * 9);
-            int xOffset = ((9 - slotsInRow) * 18) / 2;
-            addSlot(new VaultSlot(container, i, 8 + col * 18 + xOffset, 18 + row * 18));
+            addSlot(new VaultSlot(container, i, 0, 0));
         }
+        applyScroll();
 
         int playerInvY = 103 + (rows - 4) * 18;
         for (int row = 0; row < 3; row++) {
@@ -175,8 +176,62 @@ public class TimeVaultMenu extends AbstractContainerMenu {
         return TimeVaultEras.visibleIn(eraOf(stack).orElse(null), vaultEra().orElse(null));
     }
 
-    public int vaultRows() {
+    /** Total rows the pool window occupies, which may exceed what is on screen. */
+    public int totalRows() {
         return (tier.capacity() + 8) / 9;
+    }
+
+    /** Rows actually drawn; drives the GUI height and the player inventory offset. */
+    public int vaultRows() {
+        return Math.min(MAX_VISIBLE_ROWS, totalRows());
+    }
+
+    public boolean isScrollable() {
+        return totalRows() > MAX_VISIBLE_ROWS;
+    }
+
+    public int maxScrollRow() {
+        return Math.max(0, totalRows() - MAX_VISIBLE_ROWS);
+    }
+
+    public int scrollRow() {
+        return scrollRow;
+    }
+
+    /**
+     * Scrolling is purely visual, so it stays client-side: clicks travel by slot index, never
+     * by position, and the server menu keeps its own untouched layout.
+     */
+    public void setScrollRow(int row) {
+        int clamped = Math.max(0, Math.min(maxScrollRow(), row));
+        if (clamped != scrollRow) {
+            scrollRow = clamped;
+            applyScroll();
+        }
+    }
+
+    /**
+     * Slot.x/y are final in 1.21.1, so repositioning means replacing the Slot objects.
+     * Each replacement keeps the same container and container-slot index, so the parallel
+     * lastSlots/remoteSlots stay valid and no resync is triggered.
+     */
+    private void applyScroll() {
+        int capacity = tier.capacity();
+        for (int i = 0; i < capacity; i++) {
+            int row = i / 9;
+            int col = i % 9;
+            int slotsInRow = Math.min(9, capacity - row * 9);
+            int xOffset = ((9 - slotsInRow) * 18) / 2;
+            int y = isRowVisible(row) ? 18 + (row - scrollRow) * 18 : -2000;
+            VaultSlot slot = new VaultSlot(container, i, 8 + col * 18 + xOffset, y);
+            slot.index = i;
+            slots.set(i, slot);
+        }
+    }
+
+    public boolean isRowVisible(int row) {
+        int visualRow = row - scrollRow;
+        return visualRow >= 0 && visualRow < MAX_VISIBLE_ROWS;
     }
 
     public boolean isVaultSlotLocked(int index) {
@@ -258,6 +313,8 @@ public class TimeVaultMenu extends AbstractContainerMenu {
         super.removed(player);
         if (serverView != null) {
             serverView.push();
+            access.execute((level, pos) ->
+                TimeVaultBlock.playVaultSound(level, pos, TimeVaultSounds.CLOSE.get()));
         }
     }
 
@@ -275,6 +332,15 @@ public class TimeVaultMenu extends AbstractContainerMenu {
         @Override
         public boolean mayPlace(ItemStack stack) {
             return !isVaultSlotLocked(getContainerSlot()) && canAccept(stack);
+        }
+
+        /**
+         * Only affects rendering and hover lookup. Scrolled-away slots stay clickable by index,
+         * which is correct — they are this vault's own slots, not out-of-window ones.
+         */
+        @Override
+        public boolean isActive() {
+            return isRowVisible(getContainerSlot() / 9);
         }
     }
 }

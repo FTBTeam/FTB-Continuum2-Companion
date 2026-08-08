@@ -1,6 +1,7 @@
 package dev.ftb.mods.ftbcontinuum2companion.timevault;
 
 import dev.ftb.mods.ftbcontinuum2companion.timevault.data.TimeVaultStorage;
+import dev.ftb.mods.ftbcontinuum2companion.timevault.data.TimeVaultTeams;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.TimeVaultEras;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.menu.TimeVaultMenu;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.menu.TimeVaultViewContainer;
@@ -22,6 +23,8 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
@@ -77,13 +80,21 @@ public final class TimeVault {
         ITEMS.register(modBus);
         BLOCK_ENTITY_TYPES.register(modBus);
         MENU_TYPES.register(modBus);
+        TimeVaultSounds.init(modBus);
 
         modBus.addListener(TimeVault::buildCreativeTabs);
+        modBus.addListener(TimeVault::registerCapabilities);
+        TimeVaultTeams.init();
         NeoForge.EVENT_BUS.addListener(TimeVaultStorage::onPlayerLoggedOut);
         NeoForge.EVENT_BUS.addListener(TimeVaultStorage::onServerStopping);
         NeoForge.EVENT_BUS.addListener(TimeVault::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(TimeVault::onEntityJoinLevel);
         NeoForge.EVENT_BUS.addListener(TimeVault::onItemStackedOnOther);
+    }
+
+    private static void registerCapabilities(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, TIME_VAULT_BLOCK_ENTITY.get(),
+            (blockEntity, side) -> blockEntity.itemHandler());
     }
 
     private static void onAddReloadListeners(AddReloadListenerEvent event) {

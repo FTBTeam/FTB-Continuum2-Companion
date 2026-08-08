@@ -26,10 +26,40 @@ public class TimeVaultScreen extends AbstractContainerScreen<TimeVaultMenu> {
     private static final int ACCENT_COLOR = 0x48D6D6;
     private static final int LABEL_COLOR = 0x9AA0A6;
 
+    private static final int TRACK_COLOR = 0xFF121316;
+    private static final int TRACK_EDGE_COLOR = 0xFF34373C;
+    private static final int THUMB_COLOR = 0xFF3EE6DC;
+    private static final int THUMB_EDGE_COLOR = 0xFF0F4F4C;
+
+    private static final int SCROLL_X = 169;
+    private static final int SCROLL_W = 6;
+    private static final int SCROLL_Y = 17;
+    private static final int MIN_THUMB_H = 12;
+
+    private boolean draggingThumb;
+
     public TimeVaultScreen(TimeVaultMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
         this.imageHeight = 114 + menu.vaultRows() * 18;
         this.inventoryLabelY = this.imageHeight - 94;
+    }
+
+    private int trackHeight() {
+        return TimeVaultMenu.MAX_VISIBLE_ROWS * 18;
+    }
+
+    private int thumbHeight() {
+        int visible = TimeVaultMenu.MAX_VISIBLE_ROWS;
+        int total = menu.totalRows();
+        return Math.max(MIN_THUMB_H, trackHeight() * visible / Math.max(1, total));
+    }
+
+    private int thumbY() {
+        int max = menu.maxScrollRow();
+        if (max <= 0) {
+            return 0;
+        }
+        return (trackHeight() - thumbHeight()) * menu.scrollRow() / max;
     }
 
     @Override
@@ -41,6 +71,74 @@ public class TimeVaultScreen extends AbstractContainerScreen<TimeVaultMenu> {
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         graphics.blit(TEXTURES.get(menu.tier()), leftPos, topPos, 0, 0, imageWidth, imageHeight, imageWidth, imageHeight);
+        if (menu.isScrollable()) {
+            renderScrollbar(graphics);
+        }
+    }
+
+    private void renderScrollbar(GuiGraphics graphics) {
+        int x = leftPos + SCROLL_X;
+        int y = topPos + SCROLL_Y;
+        int h = trackHeight();
+        graphics.fill(x, y, x + SCROLL_W, y + h, TRACK_COLOR);
+        graphics.fill(x, y, x + 1, y + h, TRACK_EDGE_COLOR);
+        graphics.fill(x + SCROLL_W - 1, y, x + SCROLL_W, y + h, TRACK_EDGE_COLOR);
+
+        int th = thumbHeight();
+        int ty = y + thumbY();
+        graphics.fill(x + 1, ty, x + SCROLL_W - 1, ty + th, THUMB_COLOR);
+        graphics.fill(x + 1, ty + th - 1, x + SCROLL_W - 1, ty + th, THUMB_EDGE_COLOR);
+    }
+
+    private boolean overScrollbar(double mouseX, double mouseY) {
+        double x = mouseX - leftPos;
+        double y = mouseY - topPos;
+        return x >= SCROLL_X && x < SCROLL_X + SCROLL_W && y >= SCROLL_Y && y < SCROLL_Y + trackHeight();
+    }
+
+    private void scrollToMouse(double mouseY) {
+        int max = menu.maxScrollRow();
+        if (max <= 0) {
+            return;
+        }
+        int th = thumbHeight();
+        double travel = Math.max(1, trackHeight() - th);
+        double local = mouseY - topPos - SCROLL_Y - th / 2.0;
+        menu.setScrollRow((int) Math.round(local / travel * max));
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (menu.isScrollable() && scrollY != 0) {
+            menu.setScrollRow(menu.scrollRow() - (int) Math.signum(scrollY));
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (menu.isScrollable() && button == 0 && overScrollbar(mouseX, mouseY)) {
+            draggingThumb = true;
+            scrollToMouse(mouseY);
+            return true;
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+        if (draggingThumb) {
+            scrollToMouse(mouseY);
+            return true;
+        }
+        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        draggingThumb = false;
+        return super.mouseReleased(mouseX, mouseY, button);
     }
 
     @Override

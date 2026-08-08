@@ -19,11 +19,15 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -58,6 +62,10 @@ public class TimeVaultBlock extends BaseEntityBlock {
         return tier;
     }
 
+    public static void playVaultSound(Level level, BlockPos pos, SoundEvent sound) {
+        level.playSound(null, pos, sound, SoundSource.BLOCKS, 0.6F, 1.0F);
+    }
+
     @Override
     protected MapCodec<TimeVaultBlock> codec() {
         return CODEC;
@@ -79,6 +87,20 @@ public class TimeVaultBlock extends BaseEntityBlock {
         return RenderShape.MODEL;
     }
 
+    /**
+     * Records the placer's team so the T3+ item handler has an owner to resolve a pool from.
+     * The menu deliberately does not use this — it keys off whoever opens the vault, so a
+     * teammate always sees their own team's pool.
+     */
+    @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
+        super.setPlacedBy(level, pos, state, placer, stack);
+        if (!level.isClientSide && placer instanceof ServerPlayer serverPlayer
+            && level.getBlockEntity(pos) instanceof TimeVaultBlockEntity vault) {
+            TeamLookup.poolKey(serverPlayer).ifPresent(vault::setOwnerTeam);
+        }
+    }
+
     @Override
     @Nullable
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
@@ -96,11 +118,13 @@ public class TimeVaultBlock extends BaseEntityBlock {
         Optional<Team> team = TeamLookup.teamFor(serverPlayer);
         if (team.isEmpty()) {
             serverPlayer.displayClientMessage(Component.translatable("continuum2.time_vault.no_team"), true);
+            playVaultSound(level, pos, TimeVaultSounds.DENIED.get());
             return InteractionResult.CONSUME;
         }
         TimeVaultStorage storage = TimeVaultStorage.get(serverPlayer.server);
         if (storage.isSealed()) {
             serverPlayer.displayClientMessage(Component.translatable("continuum2.time_vault.sealed"), true);
+            playVaultSound(level, pos, TimeVaultSounds.DENIED.get());
             return InteractionResult.CONSUME;
         }
         Component teamName = team.get().getName();
@@ -120,6 +144,7 @@ public class TimeVaultBlock extends BaseEntityBlock {
                     tier, teamName, eraId, ContainerLevelAccess.create(level, pos));
             }
         }, buf -> TimeVaultMenu.writeOpenPayload(buf, tier, teamName, eraId));
+        playVaultSound(level, pos, eraId == null ? TimeVaultSounds.DENIED.get() : TimeVaultSounds.OPEN.get());
         return InteractionResult.CONSUME;
     }
 }

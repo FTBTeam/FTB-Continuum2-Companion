@@ -113,6 +113,18 @@ public final class TimeVaultStorage extends SavedData {
         return Map.copyOf(pools);
     }
 
+    /** Like {@link #pool} but never creates an entry, for inspection and orphan recovery. */
+    @Nullable
+    public TimeVaultPool peekPool(UUID teamId) {
+        return sealed ? null : pools.get(teamId);
+    }
+
+    public void dropPool(UUID teamId) {
+        if (!sealed) {
+            pools.remove(teamId);
+        }
+    }
+
     public void markChangedAndFlush(MinecraftServer server) {
         if (sealed) {
             return;
