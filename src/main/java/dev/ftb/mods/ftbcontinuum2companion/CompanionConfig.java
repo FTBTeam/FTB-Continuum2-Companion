@@ -18,6 +18,9 @@ public final class CompanionConfig {
 
     private static final ModConfigSpec.BooleanValue STUB_CONDITION_DISABLED_FEATURES;
     private static final ModConfigSpec.BooleanValue TOLERATE_CORRUPT_LIGHT_DATA;
+    private static final ModConfigSpec.BooleanValue TOLERATE_INVALID_BLOCK_ENTITIES;
+    private static final ModConfigSpec.BooleanValue GUARD_OVERSIZED_VEHICLE_BOUNDING_BOX;
+    private static final ModConfigSpec.BooleanValue BYPASS_BUCKETLIB_INFINITY_LOOKUP;
     private static final ModConfigSpec.BooleanValue PREVENT_LOSTCITIES_LIT_CHUNK_WRITES;
     private static final ModConfigSpec.BooleanValue RECALC_LOSTCITIES_SECTION_COUNTS;
     private static final ModConfigSpec.BooleanValue TOLERATE_GTCEU_INDICATOR_ERRORS;
@@ -34,6 +37,19 @@ public final class CompanionConfig {
         TOLERATE_CORRUPT_LIGHT_DATA = common
             .comment("Tolerate missing light data sections instead of letting the light engine die and permanently stall chunk generation")
             .define("tolerate_corrupt_light_data", true);
+        TOLERATE_INVALID_BLOCK_ENTITIES = common
+            .comment("Drop a block entity that throws while loading from disk instead of failing the whole chunk. Usually a leftover from a mod that was removed or changed its data format between pack versions")
+            .define("tolerate_invalid_block_entities", true);
+        common.pop();
+
+        common.push("compat");
+        GUARD_OVERSIZED_VEHICLE_BOUNDING_BOX = common
+            .comment("Substitute a small finite box when a ridden vehicle reports a non-finite or absurdly large bounding box during vehicle movement packets. VanillaBackport's flying Happy Ghast reports AABB.INFINITE, and the collision check that runs on every movement packet then sweeps an unbounded entity query")
+            .define("guard_oversized_vehicle_bounding_box", true);
+        BYPASS_BUCKETLIB_INFINITY_LOOKUP = common
+            .comment("Short-circuit BucketLib's infinity-enchantment check, which calls VanillaRegistries.createLookup() on first use and bootstraps the entire vanilla registry set including the multi-noise biome parameter lists. With this pack's biome count that stalls the client for minutes during JEI's recipe rebuild on world join",
+                "Only set this to false if bucketlib-server.toml has infinityEnchantmentEnabled = true, since the bypass reports the enchantment as absent")
+            .define("bypass_bucketlib_infinity_lookup", true);
         common.pop();
 
         common.push("lostcities");
@@ -97,6 +113,18 @@ public final class CompanionConfig {
 
     public static boolean tolerateCorruptLightData() {
         return !COMMON_SPEC.isLoaded() || TOLERATE_CORRUPT_LIGHT_DATA.get();
+    }
+
+    public static boolean tolerateInvalidBlockEntities() {
+        return !COMMON_SPEC.isLoaded() || TOLERATE_INVALID_BLOCK_ENTITIES.get();
+    }
+
+    public static boolean guardOversizedVehicleBoundingBox() {
+        return !COMMON_SPEC.isLoaded() || GUARD_OVERSIZED_VEHICLE_BOUNDING_BOX.get();
+    }
+
+    public static boolean bypassBucketLibInfinityLookup() {
+        return !COMMON_SPEC.isLoaded() || BYPASS_BUCKETLIB_INFINITY_LOOKUP.get();
     }
 
     public static boolean preventLostCitiesLitChunkWrites() {

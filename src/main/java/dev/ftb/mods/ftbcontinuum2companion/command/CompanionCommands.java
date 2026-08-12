@@ -21,6 +21,7 @@ public final class CompanionCommands {
         dispatcher.register(Commands.literal("continuum2")
             .requires(source -> source.hasPermission(2))
             .then(EraCommands.build())
-            .then(TimeVaultCommands.build()));
+            .then(TimeVaultCommands.build())
+            .then(VerifierCommands.build()));
     }
 }

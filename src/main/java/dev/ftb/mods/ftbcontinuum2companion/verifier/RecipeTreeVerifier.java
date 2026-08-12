@@ -1,0 +1,138 @@
+package dev.ftb.mods.ftbcontinuum2companion.verifier;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
+
+public final class RecipeTreeVerifier {
+    private RecipeTreeVerifier() {
+    }
+
+    public record Blocked(Node node, int recipeCount, ResourceLocation closestRecipe, List<Set<Node>> missingGroups) {
+    }
+
+    public record Report(String era,
+                         boolean peaceful,
+                         int seedCount,
+                         int recipeCount,
+                         int readableRecipes,
+                         int usableRecipes,
+                         int passes,
+                         Set<Node> reachable,
+                         List<Blocked> blocked,
+                         List<Node> unseeded,
+                         Map<String, Integer> unreadableByType,
+                         List<String> missingSeedEras) {
+        public int blockedCount() {
+            return blocked.size();
+        }
+
+        public int unseededCount() {
+            return unseeded.size();
+        }
+    }
+
+    public static Report run(RecipeGraph graph, Set<Node> seeds, String era, boolean peaceful,
+                             List<String> missingSeedEras) {
+        Set<Node> reachable = new LinkedHashSet<>(seeds);
+        List<GraphRecipe> pending = new ArrayList<>(graph.recipes());
+        List<GraphRecipe> usable = new ArrayList<>();
+        int passes = 0;
+
+        boolean changed = true;
+        while (changed) {
+            changed = false;
+            passes++;
+            List<GraphRecipe> stillPending = new ArrayList<>(pending.size());
+            for (GraphRecipe recipe : pending) {
+                if (recipe.satisfiedBy(reachable)) {
+                    usable.add(recipe);
+                    if (reachable.addAll(recipe.outputs())) {
+                        changed = true;
+                    }
+                } else {
+                    stillPending.add(recipe);
+                }
+            }
+            pending = stillPending;
+        }
+
+        Map<Node, List<GraphRecipe>> producers = new HashMap<>();
+        for (GraphRecipe recipe : graph.recipes()) {
+            for (Node output : recipe.outputs()) {
+                producers.computeIfAbsent(output, key -> new ArrayList<>()).add(recipe);
+            }
+        }
+
+        List<Blocked> blocked = new ArrayList<>();
+        List<Node> unseeded = new ArrayList<>();
+
+        for (Item item : BuiltInRegistries.ITEM) {
+            Node node = Node.of(item);
+            if (reachable.contains(node)) {
+                continue;
+            }
+            List<GraphRecipe> recipes = producers.get(node);
+            if (recipes == null || recipes.isEmpty()) {
+                unseeded.add(node);
+                continue;
+            }
+            GraphRecipe closest = null;
+            List<Set<Node>> missing = List.of();
+            int fewest = Integer.MAX_VALUE;
+            for (GraphRecipe recipe : recipes) {
+                List<Set<Node>> unsatisfied = unsatisfiedGroups(recipe, reachable);
+                if (unsatisfied.size() < fewest) {
+                    fewest = unsatisfied.size();
+                    closest = recipe;
+                    missing = unsatisfied;
+                }
+            }
+            blocked.add(new Blocked(node, recipes.size(), closest == null ? null : closest.id(), missing));
+        }
+
+        blocked.sort(Comparator.comparing(entry -> entry.node().id()));
+        unseeded.sort(Comparator.naturalOrder());
+
+        return new Report(era, peaceful, seeds.size(), graph.total(), graph.recipes().size(), usable.size(),
+            passes, reachable, List.copyOf(blocked), List.copyOf(unseeded), graph.unreadableByType(),
+            List.copyOf(missingSeedEras));
+    }
+
+    public static List<Set<Node>> unsatisfiedGroups(GraphRecipe recipe, Set<Node> reachable) {
+        List<Set<Node>> missing = new ArrayList<>();
+        for (Set<Node> group : recipe.inputs()) {
+            if (!GraphRecipe.satisfies(group, reachable)) {
+                missing.add(group);
+            }
+        }
+        return missing;
+    }
+
+    public static List<GraphRecipe> producersOf(RecipeGraph graph, Node node) {
+        List<GraphRecipe> producers = new ArrayList<>();
+        for (GraphRecipe recipe : graph.recipes()) {
+            if (recipe.outputs().contains(node)) {
+                producers.add(recipe);
+            }
+        }
+        return producers;
+    }
+
+    public static String describe(Set<Node> group) {
+        if (group.isEmpty()) {
+            return "<nothing matches this ingredient>";
+        }
+        List<String> names = group.stream().map(Node::toString).sorted().limit(4).toList();
+        String joined = String.join(" or ", names);
+        return group.size() > 4 ? joined + " (+" + (group.size() - 4) + " more)" : joined;
+    }
+}

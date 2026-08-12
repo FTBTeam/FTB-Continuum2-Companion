@@ -7,10 +7,16 @@
     "BaseFlowingFluidAccessor",
     "ChunkDriverMixin",
     "ChunkFixerMixin",
+    "HandleMoveVehicleBoundingBoxMixin",
+    "InvalidBlockEntityLoadGuardMixin",
     "LayerLightSectionStorageMixin",
     "OrePlacerMixin",
     "RegistryDataLoaderMixin",
-    "ThreadedLevelLightEngineMixin"
+    "StructureStartPlaceGuardMixin",
+    "ThreadedLevelLightEngineMixin",
+    "compat.bucketlib.BucketLibEnchantmentMixin",
+    "compat.create.AllSoundEventsPrepareMixin",
+    "compat.sophisticatedcore.ContentsPayloadSizeMixin"
   ],
   "injectors": {
     "defaultRequire": 1

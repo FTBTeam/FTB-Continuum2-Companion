@@ -1,0 +1,34 @@
+package dev.ftb.mods.ftbcontinuum2companion.verifier;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+
+import java.util.List;
+
+import net.minecraft.resources.ResourceLocation;
+
+public record SeedSet(String era,
+                      List<ResourceLocation> items,
+                      List<ResourceLocation> itemTags,
+                      List<ResourceLocation> fluids,
+                      List<ResourceLocation> fluidTags,
+                      List<ResourceLocation> hostileItems,
+                      List<ResourceLocation> hostileItemTags) {
+    public static final Codec<SeedSet> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+        Codec.STRING.fieldOf("era").forGetter(SeedSet::era),
+        ResourceLocation.CODEC.listOf().optionalFieldOf("items", List.of()).forGetter(SeedSet::items),
+        ResourceLocation.CODEC.listOf().optionalFieldOf("item_tags", List.of()).forGetter(SeedSet::itemTags),
+        ResourceLocation.CODEC.listOf().optionalFieldOf("fluids", List.of()).forGetter(SeedSet::fluids),
+        ResourceLocation.CODEC.listOf().optionalFieldOf("fluid_tags", List.of()).forGetter(SeedSet::fluidTags),
+        ResourceLocation.CODEC.listOf().optionalFieldOf("hostile_items", List.of()).forGetter(SeedSet::hostileItems),
+        ResourceLocation.CODEC.listOf().optionalFieldOf("hostile_item_tags", List.of()).forGetter(SeedSet::hostileItemTags)
+    ).apply(instance, SeedSet::new));
+
+    public int size() {
+        return items.size() + itemTags.size() + fluids.size() + fluidTags.size();
+    }
+
+    public int hostileSize() {
+        return hostileItems.size() + hostileItemTags.size();
+    }
+}
