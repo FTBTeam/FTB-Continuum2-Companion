@@ -1,5 +1,6 @@
 package dev.ftb.mods.ftbcontinuum2companion.travel;
 
+import java.lang.reflect.Method;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
@@ -20,6 +21,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -34,7 +36,15 @@ public final class CrossEraTravelGuard {
     private static final long GRANT_TTL_TICKS = 200L;
     private static final Map<UUID, Grant> GRANTS = new ConcurrentHashMap<>();
 
+    @Nullable
+    private static Method neoSyncIsActive;
+    private static boolean neoSyncResolved;
+
     private record Grant(ResourceLocation dimension, long expiresAtGameTime) {
+    }
+
+    private enum GrantVerdict {
+        CONSUMED, NONE, EXPIRED, MISMATCH
     }
 
     private CrossEraTravelGuard() {
@@ -51,7 +61,7 @@ public final class CrossEraTravelGuard {
             return false;
         }
         GRANTS.put(entity.getUUID(), new Grant(id, entity.level().getGameTime() + GRANT_TTL_TICKS));
-        LOGGER.debug("[travel] sanctioned cross-era travel for {} to {}", entity.getName().getString(), id);
+        LOGGER.info("[travel] sanctioned cross-era travel for {} to {}", entity.getName().getString(), id);
         return true;
     }
 
@@ -71,13 +81,24 @@ public final class CrossEraTravelGuard {
             return;
         }
 
+        if (CompanionConfig.travelEscapeExemptDimensions().contains(origin.dimension().location().toString())) {
+            return;
+        }
+
         MinecraftServer server = origin.getServer();
         ServerLevel target = server == null ? null : server.getLevel(targetKey);
         if (isExempt(origin) || isExempt(target)) {
             return;
         }
 
-        if (consumeGrant(entity, targetKey)) {
+        if (isNeoSyncTeleport()) {
+            LOGGER.debug("[travel] allowing NeoSync sync teleport for {} to {}",
+                entity.getName().getString(), targetKey.location());
+            return;
+        }
+
+        GrantVerdict verdict = consumeGrant(entity, targetKey);
+        if (verdict == GrantVerdict.CONSUMED) {
             return;
         }
 
@@ -91,30 +112,52 @@ public final class CrossEraTravelGuard {
         if (entity instanceof ServerPlayer player) {
             player.sendSystemMessage(Component.translatable(DENIED_KEY).withStyle(ChatFormatting.RED));
         }
-        LOGGER.info("[travel] blocked {} from {} ({}) to {} ({})",
+        LOGGER.info("[travel] blocked {} from {} ({}) to {} ({}); grant={}",
             entity.getName().getString(),
             origin.dimension().location(), describe(originEra),
-            targetKey.location(), describe(targetEra));
+            targetKey.location(), describe(targetEra),
+            verdict);
     }
 
     private static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         GRANTS.remove(event.getEntity().getUUID());
     }
 
-    private static boolean consumeGrant(Entity entity, ResourceKey<Level> target) {
+    private static boolean isNeoSyncTeleport() {
+        if (!neoSyncResolved) {
+            neoSyncResolved = true;
+            if (ModList.get().isLoaded("neosync")) {
+                try {
+                    neoSyncIsActive = Class.forName("com.breakinblocks.neosync.api.SyncTeleport").getMethod("isActive");
+                } catch (ReflectiveOperationException e) {
+                    LOGGER.warn("[travel] this NeoSync build has no SyncTeleport API (needs 1.5.3+); shell syncs will be refused across eras", e);
+                }
+            }
+        }
+        if (neoSyncIsActive == null) {
+            return false;
+        }
+        try {
+            return (Boolean) neoSyncIsActive.invoke(null);
+        } catch (ReflectiveOperationException e) {
+            return false;
+        }
+    }
+
+    private static GrantVerdict consumeGrant(Entity entity, ResourceKey<Level> target) {
         Grant granted = GRANTS.get(entity.getUUID());
         if (granted == null) {
-            return false;
+            return GrantVerdict.NONE;
         }
         if (entity.level().getGameTime() > granted.expiresAtGameTime()) {
             GRANTS.remove(entity.getUUID());
-            return false;
+            return GrantVerdict.EXPIRED;
         }
         if (!granted.dimension().equals(target.location())) {
-            return false;
+            return GrantVerdict.MISMATCH;
         }
         GRANTS.remove(entity.getUUID());
-        return true;
+        return GrantVerdict.CONSUMED;
     }
 
     private static boolean isExempt(@Nullable Level level) {

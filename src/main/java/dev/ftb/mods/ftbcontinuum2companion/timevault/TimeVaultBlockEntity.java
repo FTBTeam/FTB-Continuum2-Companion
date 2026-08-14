@@ -10,16 +10,20 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class TimeVaultBlockEntity extends BlockEntity {
     private static final String OWNER_TAG = "OwnerTeam";
 
+    private static final int COMPARATOR_POLL_TICKS = 20;
+
     @Nullable
     private UUID ownerTeam;
     @Nullable
     private TimeVaultItemHandler handler;
+    private int lastAnalogSignal = -1;
 
     public TimeVaultBlockEntity(BlockPos pos, BlockState state) {
         super(TimeVault.TIME_VAULT_BLOCK_ENTITY.get(), pos, state);
@@ -42,6 +46,22 @@ public class TimeVaultBlockEntity extends BlockEntity {
         setChanged();
         if (level != null) {
             level.invalidateCapabilities(worldPosition);
+        }
+    }
+
+    public int analogSignal() {
+        TimeVaultItemHandler current = itemHandler();
+        return current == null ? 0 : current.analogSignal();
+    }
+
+    public static void serverTick(Level level, BlockPos pos, BlockState state, TimeVaultBlockEntity vault) {
+        if (level.getGameTime() % COMPARATOR_POLL_TICKS != 0) {
+            return;
+        }
+        int signal = vault.analogSignal();
+        if (signal != vault.lastAnalogSignal) {
+            vault.lastAnalogSignal = signal;
+            level.updateNeighbourForOutputSignal(pos, state.getBlock());
         }
     }
 

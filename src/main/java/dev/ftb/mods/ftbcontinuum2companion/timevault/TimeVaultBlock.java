@@ -36,6 +36,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
@@ -99,6 +101,28 @@ public class TimeVaultBlock extends BaseEntityBlock {
     @Nullable
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new TimeVaultBlockEntity(pos, state);
+    }
+
+    @Override
+    @Nullable
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        if (level.isClientSide || !tier.allowsAutomation()) {
+            return null;
+        }
+        return createTickerHelper(type, TimeVault.TIME_VAULT_BLOCK_ENTITY.get(), TimeVaultBlockEntity::serverTick);
+    }
+
+    @Override
+    protected boolean hasAnalogOutputSignal(BlockState state) {
+        return tier.allowsAutomation();
+    }
+
+    @Override
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+        if (!tier.allowsAutomation()) {
+            return 0;
+        }
+        return level.getBlockEntity(pos) instanceof TimeVaultBlockEntity vault ? vault.analogSignal() : 0;
     }
 
     @Override

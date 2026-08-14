@@ -14,6 +14,7 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 
 import net.neoforged.neoforge.items.IItemHandler;
@@ -152,6 +153,32 @@ public class TimeVaultItemHandler implements IItemHandler {
         Optional<Era> vault = vaultEra();
         return pool != null && vault.isPresent() && slot >= 0 && slot < capacity()
             && !VaultRules.hidden(pool, slot, vault) && accepts(stack, vault);
+    }
+
+    public int analogSignal() {
+        TimeVaultPool pool = pool();
+        Optional<Era> vault = vaultEra();
+        int slots = capacity();
+        if (pool == null || vault.isEmpty() || slots == 0) {
+            return 0;
+        }
+        float proportion = 0F;
+        boolean any = false;
+        for (int slot = 0; slot < slots; slot++) {
+            if (VaultRules.hidden(pool, slot, vault)) {
+                continue;
+            }
+            ItemStack stack = pool.getStack(slot);
+            if (stack.isEmpty()) {
+                continue;
+            }
+            proportion += (float) stack.getCount() / Math.min(VaultRules.SLOT_LIMIT, stack.getMaxStackSize());
+            any = true;
+        }
+        if (!any) {
+            return 0;
+        }
+        return Mth.floor((proportion / slots) * 14F) + 1;
     }
 
     private void markDirty() {
