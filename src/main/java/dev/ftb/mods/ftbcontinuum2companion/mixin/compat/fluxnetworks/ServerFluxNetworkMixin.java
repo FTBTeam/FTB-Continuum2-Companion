@@ -29,7 +29,7 @@ public abstract class ServerFluxNetworkMixin {
                 continue;
             }
             if (!EraChecks.wirelessEnergyAllowed(device.getLevel(), other.getLevel().dimension())) {
-                LOGGER.debug("[era] refused flux device at {} joining network {}: {} cannot reach {}",
+                LOGGER.info("[era] refused flux device at {} joining network {}: {} cannot reach {}",
                     device.getBlockPos(), device.getNetworkID(),
                     device.getLevel().dimension().location(), other.getLevel().dimension().location());
                 cir.setReturnValue(false);

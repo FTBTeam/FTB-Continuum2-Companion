@@ -41,7 +41,7 @@ public abstract class OmniDirectionalGroupsMixin {
                 continue;
             }
             if (!Objects.equals(joiningEra, EraChecks.eraOf(server, other.getPos().getLevelKey()))) {
-                LOGGER.debug("[era] refused omnidirectional connector at {} into group {}: {} does not match {}",
+                LOGGER.info("[era] refused omnidirectional connector at {} into group {}: {} does not match {}",
                     pos.getPos().getBlockPos(), group, pos.getPos().getLevelKey().location(),
                     other.getPos().getLevelKey().location());
                 ci.cancel();

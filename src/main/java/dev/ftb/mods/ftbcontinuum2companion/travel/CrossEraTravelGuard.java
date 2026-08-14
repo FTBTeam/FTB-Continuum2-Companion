@@ -91,7 +91,7 @@ public final class CrossEraTravelGuard {
         if (entity instanceof ServerPlayer player) {
             player.sendSystemMessage(Component.translatable(DENIED_KEY).withStyle(ChatFormatting.RED));
         }
-        LOGGER.debug("[travel] blocked {} from {} ({}) to {} ({})",
+        LOGGER.info("[travel] blocked {} from {} ({}) to {} ({})",
             entity.getName().getString(),
             origin.dimension().location(), describe(originEra),
             targetKey.location(), describe(targetEra));
