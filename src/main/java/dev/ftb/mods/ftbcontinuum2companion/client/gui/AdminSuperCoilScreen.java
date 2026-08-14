@@ -9,7 +9,16 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
+import org.lwjgl.glfw.GLFW;
+
 public class AdminSuperCoilScreen extends AbstractContainerScreen<AdminSuperCoilMenu> {
+    private static final Component RATE_LABEL = Component.translatable("continuum2.admin_super_coil.rate");
+
+    private static final int BORDER_COLOR = 0xFF2B2B3F;
+    private static final int BACKGROUND_COLOR = 0xFF17171F;
+    private static final int TITLE_COLOR = 0xC8A2F8;
+    private static final int LABEL_COLOR = 0xA0A0A0;
+
     private EditBox rateBox;
 
     public AdminSuperCoilScreen(AdminSuperCoilMenu menu, Inventory inventory, Component title) {
@@ -21,8 +30,7 @@ public class AdminSuperCoilScreen extends AbstractContainerScreen<AdminSuperCoil
     @Override
     protected void init() {
         super.init();
-        rateBox = new EditBox(font, leftPos + 12, topPos + 34, 104, 18,
-            Component.translatable("continuum2.admin_super_coil.rate"));
+        rateBox = new EditBox(font, leftPos + 12, topPos + 34, 104, 18, RATE_LABEL);
         rateBox.setMaxLength(10);
         rateBox.setFilter(text -> text.chars().allMatch(Character::isDigit));
         rateBox.setValue(String.valueOf(menu.getRate()));
@@ -49,7 +57,7 @@ public class AdminSuperCoilScreen extends AbstractContainerScreen<AdminSuperCoil
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == 257 || keyCode == 335) {
+        if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER) {
             apply();
             return true;
         }
@@ -62,14 +70,14 @@ public class AdminSuperCoilScreen extends AbstractContainerScreen<AdminSuperCoil
     @Override
     protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
         guiGraphics.fill(leftPos - 1, topPos - 1, leftPos + imageWidth + 1, topPos + imageHeight + 1, 0xFF000000);
-        guiGraphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, 0xFF2B2B3F);
-        guiGraphics.fill(leftPos + 1, topPos + 1, leftPos + imageWidth - 1, topPos + imageHeight - 1, 0xFF17171F);
+        guiGraphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, BORDER_COLOR);
+        guiGraphics.fill(leftPos + 1, topPos + 1, leftPos + imageWidth - 1, topPos + imageHeight - 1, BACKGROUND_COLOR);
     }
 
     @Override
     protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
-        guiGraphics.drawString(font, title, titleLabelX, 8, 0xC8A2F8, false);
-        guiGraphics.drawString(font, Component.translatable("continuum2.admin_super_coil.rate"), titleLabelX, 22, 0xA0A0A0, false);
+        guiGraphics.drawString(font, title, titleLabelX, 8, TITLE_COLOR, false);
+        guiGraphics.drawString(font, RATE_LABEL, titleLabelX, 22, LABEL_COLOR, false);
     }
 
     @Override

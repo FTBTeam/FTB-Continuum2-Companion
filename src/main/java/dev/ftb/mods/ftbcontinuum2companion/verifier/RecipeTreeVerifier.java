@@ -13,6 +13,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 
 public final class RecipeTreeVerifier {
+    private static final int DESCRIBE_SAMPLE = 4;
+
     private RecipeTreeVerifier() {
     }
 
@@ -65,12 +67,7 @@ public final class RecipeTreeVerifier {
             pending = stillPending;
         }
 
-        Map<Node, List<GraphRecipe>> producers = new HashMap<>();
-        for (GraphRecipe recipe : graph.recipes()) {
-            for (Node output : recipe.outputs()) {
-                producers.computeIfAbsent(output, key -> new ArrayList<>()).add(recipe);
-            }
-        }
+        Map<Node, List<GraphRecipe>> producers = indexProducers(graph);
 
         List<Blocked> blocked = new ArrayList<>();
         List<Node> unseeded = new ArrayList<>();
@@ -117,22 +114,26 @@ public final class RecipeTreeVerifier {
         return missing;
     }
 
-    public static List<GraphRecipe> producersOf(RecipeGraph graph, Node node) {
-        List<GraphRecipe> producers = new ArrayList<>();
+    public static Map<Node, List<GraphRecipe>> indexProducers(RecipeGraph graph) {
+        Map<Node, List<GraphRecipe>> producers = new HashMap<>();
         for (GraphRecipe recipe : graph.recipes()) {
-            if (recipe.outputs().contains(node)) {
-                producers.add(recipe);
+            for (Node output : recipe.outputs()) {
+                producers.computeIfAbsent(output, key -> new ArrayList<>()).add(recipe);
             }
         }
         return producers;
+    }
+
+    public static List<GraphRecipe> producersOf(RecipeGraph graph, Node node) {
+        return indexProducers(graph).getOrDefault(node, List.of());
     }
 
     public static String describe(Set<Node> group) {
         if (group.isEmpty()) {
             return "<nothing matches this ingredient>";
         }
-        List<String> names = group.stream().map(Node::toString).sorted().limit(4).toList();
+        List<String> names = group.stream().map(Node::toString).sorted().limit(DESCRIBE_SAMPLE).toList();
         String joined = String.join(" or ", names);
-        return group.size() > 4 ? joined + " (+" + (group.size() - 4) + " more)" : joined;
+        return group.size() > DESCRIBE_SAMPLE ? joined + " (+" + (group.size() - DESCRIBE_SAMPLE) + " more)" : joined;
     }
 }

@@ -25,6 +25,9 @@ public class VolcanoStructure extends Structure {
         IntProvider.codec(16, 64).fieldOf("lava_sphere_depth").forGetter(s -> s.lavaSphereDepth)
     ).apply(instance, VolcanoStructure::new));
 
+    private static final int MIN_DEPTH_CLEARANCE = 24;
+    private static final int MIN_SURFACE_Y = 50;
+
     private final BlockStateProvider cone;
     private final BlockStateProvider ash;
     private final BlockStateProvider vent;
@@ -55,7 +58,7 @@ public class VolcanoStructure extends Structure {
             int cz = context.chunkPos().getMiddleBlockZ();
             int surfaceY = context.chunkGenerator().getFirstOccupiedHeight(cx, cz, Heightmap.Types.WORLD_SURFACE_WG,
                 context.heightAccessor(), context.randomState()) - 1;
-            if (surfaceY <= context.heightAccessor().getMinBuildHeight() + 24 || surfaceY < 50) {
+            if (surfaceY <= context.heightAccessor().getMinBuildHeight() + MIN_DEPTH_CLEARANCE || surfaceY < MIN_SURFACE_Y) {
                 return;
             }
             WorldgenRandom random = context.random();

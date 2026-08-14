@@ -1,0 +1,79 @@
+package dev.ftb.mods.ftbcontinuum2companion.mixin;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import net.neoforged.fml.loading.LoadingModList;
+
+import org.objectweb.asm.tree.ClassNode;
+import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
+import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
+
+public final class ContinuumMixinPlugin implements IMixinConfigPlugin {
+    private static final String COMPAT_PACKAGE = "dev.ftb.mods.ftbcontinuum2companion.mixin.compat.";
+
+    private static final Map<String, String> COMPAT_MODS = Map.ofEntries(
+        Map.entry("advancedperipherals", "advancedperipherals"),
+        Map.entry("ae2", "ae2"),
+        Map.entry("bucketlib", "bucketlib"),
+        Map.entry("create", "create"),
+        Map.entry("excessiveutilities", "excessive_utilities"),
+        Map.entry("fluxnetworks", "fluxnetworks"),
+        Map.entry("gtceu", "gtceu"),
+        Map.entry("integrateddynamics", "integrateddynamics"),
+        Map.entry("irregularimplements", "irregular_implements"),
+        Map.entry("justdirethings", "justdirethings"),
+        Map.entry("mekanism", "mekanism"),
+        Map.entry("modularrouters", "modularrouters"),
+        Map.entry("pneumaticcraft", "pneumaticcraft"),
+        Map.entry("rftoolsbuilder", "rftoolsbuilder"),
+        Map.entry("rftoolsstorage", "rftoolsstorage"),
+        Map.entry("sophisticatedcore", "sophisticatedcore"),
+        Map.entry("xnet", "xnet"));
+
+    @Override
+    public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        if (!mixinClassName.startsWith(COMPAT_PACKAGE)) {
+            return true;
+        }
+        String remainder = mixinClassName.substring(COMPAT_PACKAGE.length());
+        int dot = remainder.indexOf('.');
+        if (dot < 0) {
+            return true;
+        }
+        String modId = COMPAT_MODS.get(remainder.substring(0, dot));
+        return modId == null || isModLoaded(modId);
+    }
+
+    private static boolean isModLoaded(String modId) {
+        LoadingModList mods = LoadingModList.get();
+        return mods != null && mods.getModFileById(modId) != null;
+    }
+
+    @Override
+    public void onLoad(String mixinPackage) {
+    }
+
+    @Override
+    public String getRefMapperConfig() {
+        return null;
+    }
+
+    @Override
+    public void acceptTargets(Set<String> myTargets, Set<String> otherTargets) {
+    }
+
+    @Override
+    public List<String> getMixins() {
+        return null;
+    }
+
+    @Override
+    public void preApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
+    }
+
+    @Override
+    public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
+    }
+}

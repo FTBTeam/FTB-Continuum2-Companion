@@ -17,7 +17,6 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -48,7 +47,7 @@ public class TimeVaultBlock extends BaseEntityBlock {
     public static final MapCodec<TimeVaultBlock> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         ExtraCodecs.intRange(1, 7).fieldOf("tier").forGetter(block -> block.tier.number()),
         propertiesCodec()
-    ).apply(instance, (tierNumber, properties) -> new TimeVaultBlock(TimeVaultTier.values()[tierNumber - 1], properties)));
+    ).apply(instance, (tierNumber, properties) -> new TimeVaultBlock(TimeVaultTier.byNumber(tierNumber), properties)));
 
     private final TimeVaultTier tier;
 

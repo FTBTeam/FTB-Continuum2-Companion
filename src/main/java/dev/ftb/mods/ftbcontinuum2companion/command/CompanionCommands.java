@@ -19,7 +19,7 @@ public final class CompanionCommands {
     private static void register(RegisterCommandsEvent event) {
         CommandDispatcher<CommandSourceStack> dispatcher = event.getDispatcher();
         dispatcher.register(Commands.literal("continuum2")
-            .requires(source -> source.hasPermission(2))
+            .requires(source -> source.hasPermission(Commands.LEVEL_GAMEMASTERS))
             .then(EraCommands.build())
             .then(TimeVaultCommands.build())
             .then(VerifierCommands.build()));

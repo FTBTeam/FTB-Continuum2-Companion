@@ -1,6 +1,6 @@
 package dev.ftb.mods.ftbcontinuum2companion.admin;
 
-import dev.ftb.mods.ftbcontinuum2companion.timevault.TimeVault;
+import dev.ftb.mods.ftbcontinuum2companion.CompanionRegistries;
 
 import java.util.function.Supplier;
 
@@ -20,21 +20,21 @@ import net.neoforged.neoforge.registries.DeferredItem;
 
 public final class AdminSuperCoil {
     public static final DeferredBlock<AdminSuperCoilBlock> BLOCK =
-        TimeVault.BLOCKS.register("admin_super_coil", () -> new AdminSuperCoilBlock(BlockBehaviour.Properties.of()
+        CompanionRegistries.BLOCKS.register("admin_super_coil", () -> new AdminSuperCoilBlock(BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_PURPLE)
             .strength(-1.0F, 3600000.0F)
             .noLootTable()
             .noOcclusion()
             .sound(SoundType.METAL)));
 
-    public static final DeferredItem<BlockItem> ITEM = TimeVault.ITEMS.registerSimpleBlockItem(BLOCK);
+    public static final DeferredItem<BlockItem> ITEM = CompanionRegistries.ITEMS.registerSimpleBlockItem(BLOCK);
 
     public static final Supplier<BlockEntityType<AdminSuperCoilBlockEntity>> BLOCK_ENTITY =
-        TimeVault.BLOCK_ENTITY_TYPES.register("admin_super_coil", () ->
+        CompanionRegistries.BLOCK_ENTITY_TYPES.register("admin_super_coil", () ->
             BlockEntityType.Builder.of(AdminSuperCoilBlockEntity::new, BLOCK.get()).build(null));
 
     public static final Supplier<MenuType<AdminSuperCoilMenu>> MENU =
-        TimeVault.MENU_TYPES.register("admin_super_coil", () -> IMenuTypeExtension.create(AdminSuperCoilMenu::new));
+        CompanionRegistries.MENU_TYPES.register("admin_super_coil", () -> IMenuTypeExtension.create(AdminSuperCoilMenu::new));
 
     private AdminSuperCoil() {
     }

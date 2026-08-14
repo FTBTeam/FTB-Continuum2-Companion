@@ -1,8 +1,7 @@
 package dev.ftb.mods.ftbcontinuum2companion.timevault.capability;
 
-import dev.ftb.mods.ftbcontinuum2companion.timevault.TemporalAnomalyItem;
-import dev.ftb.mods.ftbcontinuum2companion.timevault.TimeVault;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.TimeVaultBlockEntity;
+import dev.ftb.mods.ftbcontinuum2companion.timevault.VaultRules;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.data.TimeVaultPool;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.data.TimeVaultStorage;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.Era;
@@ -45,27 +44,12 @@ public class TimeVaultItemHandler implements IItemHandler {
         return TimeVaultStorage.get(server).pool(team);
     }
 
-    private boolean hidden(TimeVaultPool pool, int slot) {
-        Optional<Era> vault = vaultEra();
-        if (vault.isEmpty()) {
-            return true;
-        }
-        if (pool.isUnresolved(slot)) {
-            return true;
-        }
-        if (pool.getStack(slot).isEmpty()) {
-            return false;
-        }
-        return !TimeVaultEras.visibleIn(TimeVaultEras.byId(pool.originEra(slot)).orElse(null), vault.get());
+    private int capacity() {
+        return blockEntity.tier().capacity();
     }
 
-    private boolean accepts(ItemStack stack) {
-        if (stack.isEmpty() || stack.is(TimeVault.TEMPORAL_ANOMALY.get()) || ItemEraResolver.isForbidden(stack)) {
-            return false;
-        }
-        Optional<Era> vault = vaultEra();
-        return vault.isPresent()
-            && TimeVaultEras.visibleIn(ItemEraResolver.resolve(stack).orElse(null), vault.get());
+    private static boolean accepts(ItemStack stack, Optional<Era> vault) {
+        return VaultRules.accepts(stack, ItemEraResolver.resolve(stack).orElse(null), vault.orElse(null));
     }
 
     @Override
@@ -73,19 +57,18 @@ public class TimeVaultItemHandler implements IItemHandler {
         if (vaultEra().isEmpty() || pool() == null) {
             return 0;
         }
-        return blockEntity.tier().capacity();
+        return capacity();
     }
 
     @Override
     public ItemStack getStackInSlot(int slot) {
         TimeVaultPool pool = pool();
-        if (pool == null || slot < 0 || slot >= getSlots()) {
+        Optional<Era> vault = vaultEra();
+        if (pool == null || vault.isEmpty() || slot < 0 || slot >= capacity()) {
             return ItemStack.EMPTY;
         }
-        if (hidden(pool, slot)) {
-            return pool.getStack(slot).isEmpty()
-                ? ItemStack.EMPTY
-                : TemporalAnomalyItem.forEra(TimeVaultEras.byId(pool.originEra(slot)));
+        if (VaultRules.hidden(pool, slot, vault)) {
+            return VaultRules.maskedStack(pool, slot);
         }
         return pool.getStack(slot).copy();
     }
@@ -93,10 +76,12 @@ public class TimeVaultItemHandler implements IItemHandler {
     @Override
     public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
         TimeVaultPool pool = pool();
-        if (pool == null || slot < 0 || slot >= getSlots() || stack.isEmpty() || !accepts(stack)) {
+        Optional<Era> vault = vaultEra();
+        if (pool == null || vault.isEmpty() || slot < 0 || slot >= capacity()
+            || stack.isEmpty() || !accepts(stack, vault)) {
             return stack;
         }
-        if (hidden(pool, slot)) {
+        if (VaultRules.hidden(pool, slot, vault)) {
             return stack;
         }
 
@@ -130,10 +115,11 @@ public class TimeVaultItemHandler implements IItemHandler {
     @Override
     public ItemStack extractItem(int slot, int amount, boolean simulate) {
         TimeVaultPool pool = pool();
-        if (pool == null || slot < 0 || slot >= getSlots() || amount <= 0) {
+        Optional<Era> vault = vaultEra();
+        if (pool == null || vault.isEmpty() || slot < 0 || slot >= capacity() || amount <= 0) {
             return ItemStack.EMPTY;
         }
-        if (hidden(pool, slot)) {
+        if (VaultRules.hidden(pool, slot, vault)) {
             return ItemStack.EMPTY;
         }
         ItemStack existing = pool.getStack(slot);
@@ -157,13 +143,15 @@ public class TimeVaultItemHandler implements IItemHandler {
 
     @Override
     public int getSlotLimit(int slot) {
-        return 64;
+        return VaultRules.SLOT_LIMIT;
     }
 
     @Override
     public boolean isItemValid(int slot, ItemStack stack) {
         TimeVaultPool pool = pool();
-        return pool != null && slot >= 0 && slot < getSlots() && !hidden(pool, slot) && accepts(stack);
+        Optional<Era> vault = vaultEra();
+        return pool != null && vault.isPresent() && slot >= 0 && slot < capacity()
+            && !VaultRules.hidden(pool, slot, vault) && accepts(stack, vault);
     }
 
     private void markDirty() {

@@ -100,12 +100,44 @@ repositories {
 			includeGroup("dev.architectury")
 		}
 	}
+
+	maven {
+		url = "https://api.modrinth.com/maven"
+		content {
+			includeGroup("maven.modrinth")
+		}
+	}
+
+	maven {
+		url = "https://cursemaven.com"
+		content {
+			includeGroup("curse.maven")
+		}
+	}
 }
 
 dependencies {
 	implementation "dev.ftb.mods:ftb-library-neoforge:${ftb_library_version}"
 	implementation "dev.ftb.mods:ftb-teams-neoforge:${ftb_teams_version}"
 	implementation "dev.architectury:architectury-neoforge:${architectury_version}"
+	compileOnly "maven.modrinth:tempad:${tempad_version}"
+	compileOnly "maven.modrinth:ae2:${ae2_version}"
+	compileOnly "maven.modrinth:mekanism:${mekanism_version}"
+	compileOnly "maven.modrinth:rftools-storage:${rftools_storage_version}"
+	compileOnly "maven.modrinth:rftools-base:${rftools_base_version}"
+	compileOnly "maven.modrinth:rftools-builder:${rftools_builder_version}"
+	compileOnly "maven.modrinth:integrated-dynamics:${integrated_dynamics_version}"
+	compileOnly "maven.modrinth:cyclops-core:${cyclops_core_version}"
+	compileOnly "maven.modrinth:modular-routers:${modular_routers_version}"
+	compileOnly "maven.modrinth:xnet:${xnet_version}"
+	compileOnly "maven.modrinth:mcjtylib:${mcjtylib_version}"
+	compileOnly "curse.maven:flux-networks-248020:${flux_networks_file}"
+	compileOnly "maven.modrinth:pneumaticcraft-repressurized:${pneumaticcraft_version}"
+	compileOnly "maven.modrinth:actually-additions:${actually_additions_version}"
+	compileOnly "maven.modrinth:advancedperipherals:${advanced_peripherals_version}"
+	compileOnly "maven.modrinth:irregular-implements:${irregular_implements_version}"
+	compileOnly "maven.modrinth:excessive-utilities:${excessive_utilities_version}"
+	compileOnly "curse.maven:justdirethings-1002348:${justdirethings_file}"
 }
 
 tasks.register("sourcesJar", Jar) {

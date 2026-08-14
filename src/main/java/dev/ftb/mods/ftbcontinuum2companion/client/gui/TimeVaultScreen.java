@@ -1,6 +1,8 @@
 package dev.ftb.mods.ftbcontinuum2companion.client.gui;
 
+import dev.ftb.mods.ftbcontinuum2companion.CompanionRegistries;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.TimeVaultTier;
+import dev.ftb.mods.ftbcontinuum2companion.timevault.era.Era;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.menu.TimeVaultMenu;
 
 import java.util.EnumMap;
@@ -17,14 +19,14 @@ public class TimeVaultScreen extends AbstractContainerScreen<TimeVaultMenu> {
 
     static {
         for (TimeVaultTier tier : TimeVaultTier.values()) {
-            TEXTURES.put(tier, ResourceLocation.fromNamespaceAndPath("continuum2",
+            TEXTURES.put(tier, ResourceLocation.fromNamespaceAndPath(CompanionRegistries.NAMESPACE,
                 "textures/gui/time_vault_" + tier.number() + ".png"));
         }
     }
 
     private static final int TITLE_COLOR = 0xE6EAEE;
-    private static final int ACCENT_COLOR = 0x48D6D6;
-    private static final int LABEL_COLOR = 0x9AA0A6;
+    private static final int ACCENT_COLOR = Era.DEFAULT_COLOR;
+    private static final int LABEL_COLOR = TimeVaultMenu.UNANCHORED_COLOR;
 
     private static final int TRACK_COLOR = 0xFF121316;
     private static final int TRACK_EDGE_COLOR = 0xFF34373C;

@@ -1,13 +1,8 @@
 package dev.ftb.mods.ftbcontinuum2companion;
 
-import java.io.IOException;
 import java.lang.reflect.Constructor;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.function.Supplier;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -22,22 +17,18 @@ import net.minecraft.world.level.ItemLike;
 
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
-import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public final class GregTechDimensionMarkers {
+    static final String GTCEU = "gtceu";
+
     private static final Logger LOGGER = LoggerFactory.getLogger(GregTechDimensionMarkers.class);
-    private static final String GTCEU = "gtceu";
     private static final String REGISTRIES_CLASS = "com.gregtechceu.gtceu.api.registry.GTRegistries";
     private static final String MARKER_CLASS = "com.gregtechceu.gtceu.api.data.DimensionMarker";
     private static final String CONFIG_FILE = "continuum2-dimension-markers.json";
-    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-
-    private static ResourceKey<? extends Registry<?>> markerRegistryKey;
-    private static Constructor<?> markerConstructor;
 
     private GregTechDimensionMarkers() {
     }
@@ -49,6 +40,8 @@ public final class GregTechDimensionMarkers {
             return;
         }
 
+        ResourceKey<? extends Registry<?>> markerRegistryKey;
+        Constructor<?> markerConstructor;
         try {
             markerRegistryKey = (ResourceKey<? extends Registry<?>>)
                 Class.forName(REGISTRIES_CLASS).getField("DIMENSION_MARKER_REGISTRY").get(null);
@@ -59,15 +52,17 @@ public final class GregTechDimensionMarkers {
             return;
         }
 
-        modBus.addListener(GregTechDimensionMarkers::onRegister);
+        modBus.addListener((RegisterEvent event) -> onRegister(event, markerRegistryKey, markerConstructor));
     }
 
-    private static void onRegister(RegisterEvent event) {
+    private static void onRegister(RegisterEvent event, ResourceKey<? extends Registry<?>> markerRegistryKey,
+                                   Constructor<?> markerConstructor) {
         if (!event.getRegistryKey().equals(markerRegistryKey)) {
             return;
         }
 
-        JsonArray entries = loadOrCreateConfig();
+        JsonArray entries = JsonConfigLoader.loadOrCreate(LOGGER, "[markers]", CONFIG_FILE,
+            GregTechDimensionMarkers::defaultConfig, JsonArray.class);
         if (entries == null) {
             return;
         }
@@ -75,12 +70,14 @@ public final class GregTechDimensionMarkers {
         LOGGER.info("[markers] registering {} dimension marker(s) directly into {}", entries.size(),
             markerRegistryKey.location());
         for (JsonElement element : entries) {
-            registerOne(event, element.getAsJsonObject());
+            registerOne(event, element.getAsJsonObject(), markerRegistryKey, markerConstructor);
         }
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private static void registerOne(RegisterEvent event, JsonObject entry) {
+    private static void registerOne(RegisterEvent event, JsonObject entry,
+                                    ResourceKey<? extends Registry<?>> markerRegistryKey,
+                                    Constructor<?> markerConstructor) {
         try {
             ResourceLocation dim = ResourceLocation.parse(entry.get("dimension").getAsString());
             int tier = entry.has("tier") ? entry.get("tier").getAsInt() : 1;
@@ -103,20 +100,6 @@ public final class GregTechDimensionMarkers {
             LOGGER.info("[markers] registered marker for {} (tier {}, icon {})", dim, tier, iconId);
         } catch (ReflectiveOperationException | RuntimeException e) {
             LOGGER.warn("[markers] skipping invalid dimension marker entry: {}", entry, e);
-        }
-    }
-
-    private static JsonArray loadOrCreateConfig() {
-        Path path = FMLPaths.CONFIGDIR.get().resolve(CONFIG_FILE);
-        try {
-            if (Files.notExists(path)) {
-                Files.writeString(path, GSON.toJson(defaultConfig()));
-                LOGGER.info("[markers] created default dimension marker config at {}", path);
-            }
-            return GSON.fromJson(Files.readString(path), JsonArray.class);
-        } catch (IOException | RuntimeException e) {
-            LOGGER.warn("[markers] could not read dimension marker config {}", path, e);
-            return null;
         }
     }
 

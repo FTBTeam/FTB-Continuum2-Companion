@@ -22,20 +22,15 @@ import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.fluids.BaseFlowingFluid;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
-import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class XycraftBioResin {
     public static final String XYCRAFT_MACHINES = "xycraft_machines";
-    public static final String NAMESPACE = "continuum2";
 
     private static final ResourceLocation RESIN_STILL = ResourceLocation.fromNamespaceAndPath(XYCRAFT_MACHINES, "resin");
     private static final ResourceLocation RESIN_FLOWING = ResourceLocation.fromNamespaceAndPath(XYCRAFT_MACHINES, "flowing_resin");
 
-    public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(NAMESPACE);
-    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(NAMESPACE);
-
-    public static DeferredBlock<LiquidBlock> BIO_RESIN_BLOCK;
-    public static DeferredItem<BucketItem> BIO_RESIN_BUCKET;
+    private static DeferredBlock<LiquidBlock> bioResinBlock;
+    private static DeferredItem<BucketItem> bioResinBucket;
 
     private XycraftBioResin() {
     }
@@ -45,14 +40,12 @@ public final class XycraftBioResin {
             return;
         }
 
-        BIO_RESIN_BLOCK = BLOCKS.register("bio_resin", () ->
+        bioResinBlock = CompanionRegistries.BLOCKS.register("bio_resin", () ->
             new LiquidBlock(source(), BlockBehaviour.Properties.ofFullCopy(Blocks.WATER).noLootTable()));
 
-        BIO_RESIN_BUCKET = ITEMS.register("bio_resin_bucket", () ->
+        bioResinBucket = CompanionRegistries.ITEMS.register("bio_resin_bucket", () ->
             new BucketItem(source(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
 
-        BLOCKS.register(modBus);
-        ITEMS.register(modBus);
         modBus.addListener(XycraftBioResin::commonSetup);
         modBus.addListener(XycraftBioResin::buildCreativeTabs);
     }
@@ -63,22 +56,22 @@ public final class XycraftBioResin {
 
     private static void commonSetup(FMLCommonSetupEvent event) {
         event.enqueueWork(() -> {
-            wire(BuiltInRegistries.FLUID.getOptional(RESIN_STILL).orElse(Fluids.EMPTY));
-            wire(BuiltInRegistries.FLUID.getOptional(RESIN_FLOWING).orElse(Fluids.EMPTY));
+            attach(BuiltInRegistries.FLUID.getOptional(RESIN_STILL).orElse(Fluids.EMPTY));
+            attach(BuiltInRegistries.FLUID.getOptional(RESIN_FLOWING).orElse(Fluids.EMPTY));
         });
     }
 
-    private static void wire(Fluid fluid) {
+    private static void attach(Fluid fluid) {
         if (fluid instanceof BaseFlowingFluid resin) {
             BaseFlowingFluidAccessor accessor = (BaseFlowingFluidAccessor) resin;
-            accessor.continuum2$setBucket(() -> BIO_RESIN_BUCKET.get());
-            accessor.continuum2$setBlock(() -> BIO_RESIN_BLOCK.get());
+            accessor.continuum2$setBucket(() -> bioResinBucket.get());
+            accessor.continuum2$setBlock(() -> bioResinBlock.get());
         }
     }
 
     private static void buildCreativeTabs(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
-            event.accept(BIO_RESIN_BUCKET.get());
+            event.accept(bioResinBucket.get());
         }
     }
 }

@@ -5,6 +5,7 @@ import dev.ftb.mods.ftbteams.api.Team;
 import dev.ftb.mods.ftbteams.api.event.TeamEvent;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -38,7 +39,6 @@ public final class TimeVaultTeams {
         }
         LOGGER.warn("[timevault] team {} ({}) was deleted with a non-empty pool; the pool is orphaned, not destroyed. "
             + "Recover it with /continuum2 timevault dump {} <player>", team.getId(), team.getShortName(), team.getId());
-        storage.markChangedAndFlush(server);
     }
 
     public static List<UUID> orphanedPools(MinecraftServer server) {
@@ -51,7 +51,7 @@ public final class TimeVaultTeams {
         return TimeVaultStorage.get(server).pools().entrySet().stream()
             .filter(entry -> !live.contains(entry.getKey()))
             .filter(entry -> !entry.getValue().isEmpty())
-            .map(java.util.Map.Entry::getKey)
+            .map(Map.Entry::getKey)
             .sorted()
             .toList();
     }

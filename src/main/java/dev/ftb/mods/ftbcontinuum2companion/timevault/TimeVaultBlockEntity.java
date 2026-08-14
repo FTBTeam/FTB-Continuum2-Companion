@@ -2,6 +2,7 @@ package dev.ftb.mods.ftbcontinuum2companion.timevault;
 
 import dev.ftb.mods.ftbcontinuum2companion.timevault.capability.TimeVaultItemHandler;
 
+import java.util.Objects;
 import java.util.UUID;
 
 import javax.annotation.Nullable;
@@ -34,8 +35,14 @@ public class TimeVaultBlockEntity extends BlockEntity {
     }
 
     public void setOwnerTeam(@Nullable UUID ownerTeam) {
+        if (Objects.equals(this.ownerTeam, ownerTeam)) {
+            return;
+        }
         this.ownerTeam = ownerTeam;
         setChanged();
+        if (level != null) {
+            level.invalidateCapabilities(worldPosition);
+        }
     }
 
     @Nullable

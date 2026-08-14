@@ -10,6 +10,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import javax.annotation.Nullable;
 
@@ -33,7 +34,7 @@ public final class TimeVaultEras extends SimpleJsonResourceReloadListener {
     private static final Gson GSON = new Gson();
 
     private static volatile List<Era> eras = List.of();
-    private static volatile int generation;
+    private static final AtomicInteger generation = new AtomicInteger();
 
     public TimeVaultEras() {
         super(GSON, DIRECTORY);
@@ -51,7 +52,7 @@ public final class TimeVaultEras extends SimpleJsonResourceReloadListener {
         List<Era> parsed = new ArrayList<>(byId.values());
         parsed.sort(Comparator.comparingInt(Era::order));
         eras = List.copyOf(parsed);
-        generation++;
+        generation.incrementAndGet();
         LOGGER.info("[timevault] loaded {} eras: {}", eras.size(), eras.stream().map(Era::id).toList());
     }
 
@@ -60,7 +61,7 @@ public final class TimeVaultEras extends SimpleJsonResourceReloadListener {
     }
 
     public static int generation() {
-        return generation;
+        return generation.get();
     }
 
     public static Optional<Era> byId(@Nullable String id) {
@@ -116,6 +117,7 @@ public final class TimeVaultEras extends SimpleJsonResourceReloadListener {
         return itemEra.order() <= vaultEra.order();
     }
 
+    @Nullable
     public static String minEra(@Nullable String recorded, @Nullable String current) {
         if (recorded == null) {
             return current;

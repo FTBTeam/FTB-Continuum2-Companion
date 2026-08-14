@@ -21,6 +21,14 @@ import net.minecraft.world.level.material.Fluids;
 
 public class VolcanoPiece extends StructurePiece {
     private static final double FLARE = 1.18;
+    private static final double CRATER_RIM_BAND = 2.5;
+    private static final double FLOW_CRATER_BAND = 2.2;
+    private static final double PROFILE_EXPONENT = 1.35;
+    private static final double EDGE_JITTER_RANGE = 6.0;
+    private static final double ASH_CHANCE_CAP = 0.85;
+    private static final double FLOW_STEP = 0.8;
+    private static final double FLOW_WOBBLE = 0.12;
+    private static final long FLOW_SEED_MIX = 0x9E3779B97F4A7C15L;
 
     private final int centerX;
     private final int centerZ;
@@ -69,8 +77,20 @@ public class VolcanoPiece extends StructurePiece {
         this.lava = decode(tag.get("Lava"));
     }
 
+    private static int skirtWidth(int radius) {
+        return Math.max(6, radius / 3);
+    }
+
+    private static int groundRadius(int radius) {
+        return (int) Math.ceil(radius * FLARE) + 3;
+    }
+
+    private static int placementOuter(int radius) {
+        return groundRadius(radius) + skirtWidth(radius);
+    }
+
     private static BoundingBox makeBox(int cx, int cz, int surfaceY, int radius, int height, int sphereRadius, int sphereDepth) {
-        int outer = (int) Math.ceil(radius * FLARE) + Math.max(6, radius / 3) + 4;
+        int outer = placementOuter(radius) + 1;
         return new BoundingBox(cx - outer, surfaceY - sphereDepth - sphereRadius - 4, cz - outer,
             cx + outer, surfaceY + height + 8, cz + outer);
     }
@@ -108,14 +128,18 @@ public class VolcanoPiece extends StructurePiece {
     }
 
     private double columnEdge(RandomSource col) {
-        return baseRadius + col.nextDouble() * 6.0 - 3.0;
+        return baseRadius + col.nextDouble() * EDGE_JITTER_RANGE - EDGE_JITTER_RANGE / 2.0;
     }
 
-    private int profileTop(double d, double edge, int rimY) {
+    private double horizontalDistance(int x, int z) {
+        return Math.sqrt((double) (x - centerX) * (x - centerX) + (double) (z - centerZ) * (z - centerZ));
+    }
+
+    private int profileTop(double d, double edge) {
         double flat = craterRadius();
         double ground = edge * FLARE;
         double n = Mth.clamp((d - flat) / Math.max(ground - flat, 1.0), 0.0, 1.0);
-        double remaining = Math.pow(0.5 + 0.5 * Math.cos(Math.PI * n), 1.35);
+        double remaining = Math.pow(0.5 + 0.5 * Math.cos(Math.PI * n), PROFILE_EXPONENT);
         return surfaceY + (int) Math.round(coneHeight * remaining);
     }
 
@@ -125,20 +149,19 @@ public class VolcanoPiece extends StructurePiece {
         int craterRadius = craterRadius();
         int rimY = surfaceY + coneHeight;
         int craterFloorY = rimY - 3;
-        int skirt = Math.max(6, baseRadius / 3);
-        int groundRadius = (int) Math.ceil(baseRadius * FLARE) + 3;
-        int outer = groundRadius + skirt;
+        int skirt = skirtWidth(baseRadius);
+        int outer = placementOuter(baseRadius);
         int sphereY = surfaceY - sphereDepth;
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 
         for (int x = Math.max(box.minX(), centerX - outer); x <= Math.min(box.maxX(), centerX + outer); x++) {
             for (int z = Math.max(box.minZ(), centerZ - outer); z <= Math.min(box.maxZ(), centerZ + outer); z++) {
-                double d = Math.sqrt((double) (x - centerX) * (x - centerX) + (double) (z - centerZ) * (z - centerZ));
+                double d = horizontalDistance(x, z);
                 RandomSource col = columnRandom(x, z);
                 double edge = columnEdge(col);
                 double groundEdge = edge * FLARE;
                 if (d <= groundEdge) {
-                    int colTop = Math.min(rimY, profileTop(d, edge, rimY) + col.nextInt(2));
+                    int colTop = Math.min(rimY, profileTop(d, edge) + col.nextInt(2));
                     int ground = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z) - 1;
                     int bottom = Math.min(ground - 2, surfaceY - 2);
                     for (int y = Math.max(bottom, box.minY()); y <= Math.min(colTop, box.maxY()); y++) {
@@ -148,20 +171,22 @@ public class VolcanoPiece extends StructurePiece {
                         }
                     }
                     if (d <= craterRadius) {
-                        for (int y = craterFloorY + 1; y <= Math.min(rimY + 2, box.maxY()); y++) {
-                            pos.set(x, y, z);
-                            level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
-                        }
-                        for (int y = craterFloorY - 2; y <= craterFloorY; y++) {
+                        clearCraterAbove(level, box, x, z, craterFloorY, rimY, pos);
+                        for (int y = Math.max(craterFloorY - 2, box.minY()); y <= Math.min(craterFloorY, box.maxY()); y++) {
                             pos.set(x, y, z);
                             level.setBlock(pos, lava.getState(random, pos), 2);
                         }
-                        pos.set(x, craterFloorY, z);
-                        level.scheduleTick(pos, Fluids.LAVA, 0);
-                        pos.set(x, craterFloorY - 3, z);
-                        level.setBlock(pos, vent.getState(random, pos), 2);
-                    } else if (d <= craterRadius + 2.5) {
-                        int top = profileTop(d, edge, rimY);
+                        if (craterFloorY >= box.minY() && craterFloorY <= box.maxY()) {
+                            pos.set(x, craterFloorY, z);
+                            level.scheduleTick(pos, Fluids.LAVA, 0);
+                        }
+                        int ventY = craterFloorY - 3;
+                        if (ventY >= box.minY() && ventY <= box.maxY()) {
+                            pos.set(x, ventY, z);
+                            level.setBlock(pos, vent.getState(random, pos), 2);
+                        }
+                    } else if (d <= craterRadius + CRATER_RIM_BAND) {
+                        int top = profileTop(d, edge);
                         for (int y = top - 1; y <= Math.min(top + 1, rimY); y++) {
                             pos.set(x, y, z);
                             if (!level.getBlockState(pos).isAir()) {
@@ -171,7 +196,7 @@ public class VolcanoPiece extends StructurePiece {
                     }
                 } else if (d <= outer) {
                     double p = 1.0 - (d - groundEdge) / (double) skirt;
-                    if (col.nextDouble() < Math.min(0.85, p)) {
+                    if (col.nextDouble() < Math.min(ASH_CHANCE_CAP, p)) {
                         int top = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z) - 1;
                         if (top >= box.minY() && top <= box.maxY()) {
                             pos.set(x, top, z);
@@ -195,10 +220,10 @@ public class VolcanoPiece extends StructurePiece {
         int flows = 2 + baseRadius / 16;
         double maxD = baseRadius * FLARE * 0.95;
         for (int i = 0; i < flows; i++) {
-            RandomSource flowRandom = RandomSource.create(shapeSeed ^ ((i + 1) * 0x9E3779B97F4A7C15L));
+            RandomSource flowRandom = RandomSource.create(shapeSeed ^ ((i + 1) * FLOW_SEED_MIX));
             double angle = flowRandom.nextDouble() * Math.PI * 2.0;
-            for (double d = craterRadius - 1.0; d < maxD; d += 0.8) {
-                angle += (flowRandom.nextDouble() - 0.5) * 0.12;
+            for (double d = craterRadius - 1.0; d < maxD; d += FLOW_STEP) {
+                angle += (flowRandom.nextDouble() - 0.5) * FLOW_WOBBLE;
                 int x = centerX + (int) Math.round(Math.cos(angle) * d);
                 int z = centerZ + (int) Math.round(Math.sin(angle) * d);
                 boolean wide = d > baseRadius * 0.45;
@@ -217,13 +242,8 @@ public class VolcanoPiece extends StructurePiece {
         if (x < box.minX() || x > box.maxX() || z < box.minZ() || z > box.maxZ()) {
             return;
         }
-        if (d <= craterRadius + 2.2) {
-            for (int y = craterFloorY + 1; y <= Math.min(rimY + 2, box.maxY()); y++) {
-                pos.set(x, y, z);
-                if (!level.getBlockState(pos).isAir()) {
-                    level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
-                }
-            }
+        if (d <= craterRadius + FLOW_CRATER_BAND) {
+            clearCraterAbove(level, box, x, z, craterFloorY, rimY, pos);
             if (craterFloorY >= box.minY() && craterFloorY <= box.maxY()) {
                 pos.set(x, craterFloorY, z);
                 level.setBlock(pos, lava.getState(random, pos), 2);
@@ -232,7 +252,7 @@ public class VolcanoPiece extends StructurePiece {
             return;
         }
         RandomSource col = columnRandom(x, z);
-        int top = profileTop(d, columnEdge(col), rimY);
+        int top = profileTop(d, columnEdge(col));
         if (top < box.minY() || top > box.maxY()) {
             return;
         }
@@ -244,6 +264,16 @@ public class VolcanoPiece extends StructurePiece {
             BlockState below = level.getBlockState(pos);
             if (below.isAir() || below.canBeReplaced() || !below.getFluidState().isEmpty()) {
                 level.setBlock(pos, cone.getState(random, pos), 2);
+            }
+        }
+    }
+
+    private void clearCraterAbove(WorldGenLevel level, BoundingBox box, int x, int z,
+                                  int craterFloorY, int rimY, BlockPos.MutableBlockPos pos) {
+        for (int y = craterFloorY + 1; y <= Math.min(rimY + 2, box.maxY()); y++) {
+            pos.set(x, y, z);
+            if (!level.getBlockState(pos).isAir()) {
+                level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
             }
         }
     }

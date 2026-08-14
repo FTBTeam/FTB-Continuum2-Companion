@@ -1,25 +1,27 @@
 package dev.ftb.mods.ftbcontinuum2companion.timevault.menu;
 
-import dev.ftb.mods.ftbcontinuum2companion.CompanionConfig;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.TimeVault;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.TimeVaultBlock;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.TimeVaultSounds;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.TimeVaultTier;
+import dev.ftb.mods.ftbcontinuum2companion.timevault.VaultRules;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.Era;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.ItemEraResolver;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.TimeVaultEras;
 
-import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 import javax.annotation.Nullable;
 
+import io.netty.buffer.ByteBuf;
+
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -33,6 +35,13 @@ import net.minecraft.world.item.ItemStack;
 
 public class TimeVaultMenu extends AbstractContainerMenu {
     public static final int MAX_VISIBLE_ROWS = 6;
+    public static final int UNANCHORED_COLOR = 0x9AA0A6;
+
+    private static final int HIDDEN_SLOT_Y = -2000;
+    private static final int PLAYER_INV_SLOTS = 36;
+    private static final int MAX_SYNCED_ERAS = 64;
+    private static final StreamCodec<ByteBuf, List<EraSummary>> ERA_TABLE_STREAM_CODEC =
+        EraSummary.STREAM_CODEC.apply(ByteBufCodecs.list(MAX_SYNCED_ERAS));
 
     private final TimeVaultTier tier;
     private int scrollRow;
@@ -47,7 +56,7 @@ public class TimeVaultMenu extends AbstractContainerMenu {
 
     public TimeVaultMenu(int containerId, Inventory playerInventory, RegistryFriendlyByteBuf buf) {
         this(containerId, playerInventory,
-            TimeVaultTier.values()[buf.readVarInt() - 1],
+            TimeVaultTier.byNumber(buf.readVarInt()),
             ComponentSerialization.TRUSTED_STREAM_CODEC.decode(buf),
             readEraId(buf),
             readEraTable(buf),
@@ -66,14 +75,7 @@ public class TimeVaultMenu extends AbstractContainerMenu {
         buf.writeVarInt(tier.number());
         ComponentSerialization.TRUSTED_STREAM_CODEC.encode(buf, teamName);
         buf.writeUtf(vaultEraId == null ? "" : vaultEraId);
-        List<Era> eras = TimeVaultEras.all();
-        buf.writeVarInt(eras.size());
-        for (Era era : eras) {
-            buf.writeUtf(era.id());
-            buf.writeVarInt(era.order());
-            buf.writeUtf(era.nameKey());
-            buf.writeInt(era.color());
-        }
+        ERA_TABLE_STREAM_CODEC.encode(buf, TimeVaultEras.all().stream().map(EraSummary::of).toList());
     }
 
     @Nullable
@@ -83,13 +85,7 @@ public class TimeVaultMenu extends AbstractContainerMenu {
     }
 
     private static List<Era> readEraTable(RegistryFriendlyByteBuf buf) {
-        int count = buf.readVarInt();
-        List<Era> eras = new ArrayList<>(count);
-        for (int i = 0; i < count; i++) {
-            eras.add(new Era(buf.readUtf(), buf.readVarInt(), buf.readUtf(), buf.readInt(),
-                List.of(), List.of(), List.of(), List.of()));
-        }
-        return List.copyOf(eras);
+        return ERA_TABLE_STREAM_CODEC.decode(buf).stream().map(EraSummary::toEra).toList();
     }
 
     private TimeVaultMenu(int containerId, Inventory playerInventory, TimeVaultTier tier, Component teamName,
@@ -144,32 +140,19 @@ public class TimeVaultMenu extends AbstractContainerMenu {
     }
 
     public int eraColor() {
-        return vaultEra().map(Era::color).orElse(0x9AA0A6);
+        return vaultEra().map(Era::color).orElse(UNANCHORED_COLOR);
     }
 
     private Optional<Era> eraOf(ItemStack stack) {
-        Era best = null;
-        for (Era era : eraTable) {
-            if (stack.is(ItemEraResolver.tagFor(era)) && (best == null || era.order() < best.order())) {
-                best = era;
-            }
+        Optional<Era> best = ItemEraResolver.bestTagged(eraTable, stack);
+        if (best.isPresent()) {
+            return best;
         }
-        if (best != null) {
-            return Optional.of(best);
-        }
-        String fallback = CompanionConfig.untaggedItemEra();
-        return eraTable.stream().filter(era -> era.id().equals(fallback)).findFirst()
-            .or(() -> eraTable.stream().max(Comparator.comparingInt(Era::order)));
+        return ItemEraResolver.fallback(eraTable);
     }
 
     public boolean canAccept(ItemStack stack) {
-        if (stack.isEmpty() || isUnanchored()) {
-            return false;
-        }
-        if (stack.is(TimeVault.TEMPORAL_ANOMALY.get()) || ItemEraResolver.isForbidden(stack)) {
-            return false;
-        }
-        return TimeVaultEras.visibleIn(eraOf(stack).orElse(null), vaultEra().orElse(null));
+        return VaultRules.accepts(stack, eraOf(stack).orElse(null), vaultEra().orElse(null));
     }
 
     public int totalRows() {
@@ -207,7 +190,7 @@ public class TimeVaultMenu extends AbstractContainerMenu {
             int col = i % 9;
             int slotsInRow = Math.min(9, capacity - row * 9);
             int xOffset = ((9 - slotsInRow) * 18) / 2;
-            int y = isRowVisible(row) ? 18 + (row - scrollRow) * 18 : -2000;
+            int y = isRowVisible(row) ? 18 + (row - scrollRow) * 18 : HIDDEN_SLOT_Y;
             VaultSlot slot = new VaultSlot(container, i, 8 + col * 18 + xOffset, y);
             slot.index = i;
             slots.set(i, slot);
@@ -217,6 +200,10 @@ public class TimeVaultMenu extends AbstractContainerMenu {
     public boolean isRowVisible(int row) {
         int visualRow = row - scrollRow;
         return visualRow >= 0 && visualRow < MAX_VISIBLE_ROWS;
+    }
+
+    public boolean isVaultSlot(Slot slot) {
+        return slot instanceof VaultSlot;
     }
 
     public boolean isVaultSlotLocked(int index) {
@@ -262,7 +249,7 @@ public class TimeVaultMenu extends AbstractContainerMenu {
         ItemStack original = stack.copy();
         int capacity = tier.capacity();
         if (index < capacity) {
-            if (!moveItemStackTo(stack, capacity, capacity + 36, true)) {
+            if (!moveItemStackTo(stack, capacity, capacity + PLAYER_INV_SLOTS, true)) {
                 return ItemStack.EMPTY;
             }
         } else {

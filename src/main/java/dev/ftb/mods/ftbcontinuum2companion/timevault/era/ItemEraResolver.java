@@ -3,6 +3,7 @@ package dev.ftb.mods.ftbcontinuum2companion.timevault.era;
 import dev.ftb.mods.ftbcontinuum2companion.CompanionConfig;
 
 import java.util.Comparator;
+import java.util.List;
 import java.util.Optional;
 
 import javax.annotation.Nullable;
@@ -33,16 +34,21 @@ public final class ItemEraResolver {
         if (stack.isEmpty()) {
             return Optional.empty();
         }
+        Optional<Era> best = bestTagged(TimeVaultEras.all(), stack);
+        if (best.isPresent()) {
+            return best;
+        }
+        return fallbackEra();
+    }
+
+    public static Optional<Era> bestTagged(List<Era> eras, ItemStack stack) {
         Era best = null;
-        for (Era era : TimeVaultEras.all()) {
+        for (Era era : eras) {
             if (stack.is(tagFor(era)) && (best == null || era.order() < best.order())) {
                 best = era;
             }
         }
-        if (best != null) {
-            return Optional.of(best);
-        }
-        return fallbackEra();
+        return Optional.ofNullable(best);
     }
 
     @Nullable
@@ -51,11 +57,16 @@ public final class ItemEraResolver {
     }
 
     public static Optional<Era> fallbackEra() {
-        Optional<Era> configured = TimeVaultEras.byId(CompanionConfig.untaggedItemEra());
-        if (configured.isPresent()) {
-            return configured;
+        return fallback(TimeVaultEras.all());
+    }
+
+    public static Optional<Era> fallback(List<Era> eras) {
+        String configured = CompanionConfig.untaggedItemEra();
+        Optional<Era> match = eras.stream().filter(era -> era.id().equals(configured)).findFirst();
+        if (match.isPresent()) {
+            return match;
         }
-        return TimeVaultEras.all().stream().max(Comparator.comparingInt(Era::order));
+        return eras.stream().max(Comparator.comparingInt(Era::order));
     }
 
     public static boolean isForbidden(ItemStack stack) {

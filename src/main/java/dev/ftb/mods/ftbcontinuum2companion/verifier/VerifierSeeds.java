@@ -15,17 +15,18 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
 
 import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.profiling.ProfilerFiller;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.level.material.Fluid;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -104,7 +105,7 @@ public final class VerifierSeeds extends SimpleJsonResourceReloadListener {
             }
         }
         for (ResourceLocation tag : set.itemTags()) {
-            forEachItemInTag(tag, into);
+            forEachInTag(BuiltInRegistries.ITEM, Registries.ITEM, tag, Node::of, into);
         }
         for (ResourceLocation id : set.fluids()) {
             if (BuiltInRegistries.FLUID.containsKey(id)) {
@@ -114,7 +115,7 @@ public final class VerifierSeeds extends SimpleJsonResourceReloadListener {
             }
         }
         for (ResourceLocation tag : set.fluidTags()) {
-            forEachFluidInTag(tag, into);
+            forEachInTag(BuiltInRegistries.FLUID, Registries.FLUID, tag, Node::of, into);
         }
 
         if (peaceful) {
@@ -123,27 +124,20 @@ public final class VerifierSeeds extends SimpleJsonResourceReloadListener {
         for (ResourceLocation id : set.hostileItems()) {
             if (BuiltInRegistries.ITEM.containsKey(id)) {
                 into.add(Node.item(id));
+            } else {
+                LOGGER.warn("[verifier] seed set {} names unknown hostile item {}", set.era(), id);
             }
         }
         for (ResourceLocation tag : set.hostileItemTags()) {
-            forEachItemInTag(tag, into);
+            forEachInTag(BuiltInRegistries.ITEM, Registries.ITEM, tag, Node::of, into);
         }
     }
 
-    private static void forEachItemInTag(ResourceLocation tag, Set<Node> into) {
-        TagKey<Item> key = TagKey.create(Registries.ITEM, tag);
-        BuiltInRegistries.ITEM.getTag(key).ifPresent(holders -> {
-            for (Holder<Item> holder : holders) {
-                into.add(Node.of(holder.value()));
-            }
-        });
-    }
-
-    private static void forEachFluidInTag(ResourceLocation tag, Set<Node> into) {
-        TagKey<Fluid> key = TagKey.create(Registries.FLUID, tag);
-        BuiltInRegistries.FLUID.getTag(key).ifPresent(holders -> {
-            for (Holder<Fluid> holder : holders) {
-                into.add(Node.of(holder.value()));
+    private static <T> void forEachInTag(Registry<T> registry, ResourceKey<Registry<T>> registryKey,
+                                         ResourceLocation tag, Function<T, Node> nodeOf, Set<Node> into) {
+        registry.getTag(TagKey.create(registryKey, tag)).ifPresent(holders -> {
+            for (Holder<T> holder : holders) {
+                into.add(nodeOf.apply(holder.value()));
             }
         });
     }

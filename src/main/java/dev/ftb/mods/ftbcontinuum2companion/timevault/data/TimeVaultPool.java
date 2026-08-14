@@ -1,5 +1,7 @@
 package dev.ftb.mods.ftbcontinuum2companion.timevault.data;
 
+import dev.ftb.mods.ftbcontinuum2companion.timevault.TimeVaultTier;
+
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -18,9 +20,17 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public final class TimeVaultPool {
-    public static final int SIZE = 108;
+    public static final int SIZE = maxTierCapacity();
 
     private static final Logger LOGGER = LoggerFactory.getLogger(TimeVaultPool.class);
+
+    private static int maxTierCapacity() {
+        int max = 0;
+        for (TimeVaultTier tier : TimeVaultTier.values()) {
+            max = Math.max(max, tier.capacity());
+        }
+        return max;
+    }
 
     private final NonNullList<ItemStack> stacks = NonNullList.withSize(SIZE, ItemStack.EMPTY);
     private final String[] originEras = new String[SIZE];

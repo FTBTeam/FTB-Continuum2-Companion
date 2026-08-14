@@ -14,6 +14,8 @@ public record Era(String id, int order, String nameKey, int color,
                   List<ResourceLocation> dimensionTypes,
                   List<DimensionPattern> patterns) {
 
+    public static final int DEFAULT_COLOR = 0x48D6D6;
+
     public static final Codec<Era> CODEC = RecordCodecBuilder.create(instance -> instance.group(
         Codec.STRING.fieldOf("id").forGetter(Era::id),
         Codec.INT.fieldOf("order").forGetter(Era::order),
@@ -26,7 +28,7 @@ public record Era(String id, int order, String nameKey, int color,
     ).apply(instance, (id, order, name, color, dims, excluded, types, patterns) ->
         new Era(id, order,
             name.orElse("continuum2.era." + id),
-            parseColor(color.orElse("#48D6D6")),
+            color.map(Era::parseColor).orElse(DEFAULT_COLOR),
             dims, excluded, types, patterns)));
 
     public String colorHex() {
@@ -53,7 +55,7 @@ public record Era(String id, int order, String nameKey, int color,
         try {
             return Integer.parseInt(hex.startsWith("#") ? hex.substring(1) : hex, 16) & 0xFFFFFF;
         } catch (NumberFormatException e) {
-            return 0x48D6D6;
+            return DEFAULT_COLOR;
         }
     }
 

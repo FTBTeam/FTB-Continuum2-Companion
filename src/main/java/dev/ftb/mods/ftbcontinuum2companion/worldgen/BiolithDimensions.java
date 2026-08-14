@@ -2,7 +2,10 @@ package dev.ftb.mods.ftbcontinuum2companion.worldgen;
 
 import dev.ftb.mods.ftbcontinuum2companion.CompanionConfig;
 
+import java.lang.reflect.InvocationTargetException;
+
 import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -34,14 +37,14 @@ public final class BiolithDimensions {
         Holder<?> overworldType = event.getServer().registryAccess()
             .registryOrThrow(Registries.DIMENSION_TYPE)
             .getHolderOrThrow(BuiltinDimensionTypes.OVERWORLD);
+        Registry<LevelStem> stems = event.getServer().registryAccess().registryOrThrow(Registries.LEVEL_STEM);
         for (String id : CompanionConfig.biolithOverworldDimensions()) {
             ResourceLocation location = ResourceLocation.tryParse(id);
             if (location == null) {
                 LOGGER.warn("Invalid dimension id in biolith.overworld_type_dimensions: {}", id);
                 continue;
             }
-            ResourceKey<LevelStem> key = ResourceKey.create(Registries.LEVEL_STEM, location);
-            LevelStem stem = event.getServer().registryAccess().registryOrThrow(Registries.LEVEL_STEM).get(key);
+            LevelStem stem = stems.get(ResourceKey.create(Registries.LEVEL_STEM, location));
             if (stem == null) {
                 continue;
             }
@@ -50,7 +53,8 @@ public final class BiolithDimensions {
                 source.getClass().getMethod("biolith$setDimensionType", Holder.class).invoke(source, overworldType);
                 LOGGER.info("Registered {} biome source with Biolith as overworld-type", location);
             } catch (ReflectiveOperationException e) {
-                LOGGER.warn("Could not register {} with Biolith: {}", location, e.toString());
+                Throwable cause = e instanceof InvocationTargetException ite && ite.getCause() != null ? ite.getCause() : e;
+                LOGGER.warn("Could not register {} with Biolith", location, cause);
             }
         }
     }

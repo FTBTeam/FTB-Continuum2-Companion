@@ -1,5 +1,8 @@
 package dev.ftb.mods.ftbcontinuum2companion.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+
 import dev.ftb.mods.ftbcontinuum2companion.CompanionConfig;
 
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
@@ -10,19 +13,24 @@ import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Redirect;
 
 @Mixin(ServerGamePacketListenerImpl.class)
 public abstract class HandleMoveVehicleBoundingBoxMixin {
     @Unique
     private static final double CONTINUUM2$MAX_VEHICLE_BOX_SIZE = 100000.0;
 
-    @Redirect(
+    @Unique
+    private static final double CONTINUUM2$FALLBACK_HALF_EXTENT = 2.0;
+
+    @Unique
+    private static final double CONTINUUM2$MAX_COORDINATE = 3.0E7;
+
+    @WrapOperation(
         method = "handleMoveVehicle",
         at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;getBoundingBox()Lnet/minecraft/world/phys/AABB;")
     )
-    private AABB continuum2$sanitizeVehicleBox(Entity vehicle) {
-        AABB box = vehicle.getBoundingBox();
+    private AABB continuum2$sanitizeVehicleBox(Entity vehicle, Operation<AABB> original) {
+        AABB box = original.call(vehicle);
         if (!CompanionConfig.guardOversizedVehicleBoundingBox()) {
             return box;
         }
@@ -33,7 +41,8 @@ public abstract class HandleMoveVehicleBoundingBoxMixin {
         double x = continuum2$clamp(pos.x);
         double y = continuum2$clamp(pos.y);
         double z = continuum2$clamp(pos.z);
-        return new AABB(x - 2.0, y - 2.0, z - 2.0, x + 2.0, y + 2.0, z + 2.0);
+        double half = CONTINUUM2$FALLBACK_HALF_EXTENT;
+        return new AABB(x - half, y - half, z - half, x + half, y + half, z + half);
     }
 
     @Unique
@@ -47,6 +56,6 @@ public abstract class HandleMoveVehicleBoundingBoxMixin {
         if (!Double.isFinite(v)) {
             return 0.0;
         }
-        return Math.max(-3.0E7, Math.min(3.0E7, v));
+        return Math.max(-CONTINUUM2$MAX_COORDINATE, Math.min(CONTINUUM2$MAX_COORDINATE, v));
     }
 }

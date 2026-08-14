@@ -34,4 +34,9 @@ public enum TimeVaultTier {
     public String path() {
         return "time_vault_" + number;
     }
+
+    public static TimeVaultTier byNumber(int number) {
+        TimeVaultTier[] tiers = values();
+        return tiers[Math.max(1, Math.min(number, tiers.length)) - 1];
+    }
 }

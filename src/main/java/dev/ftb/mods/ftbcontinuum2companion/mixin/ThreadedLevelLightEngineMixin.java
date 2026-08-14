@@ -3,6 +3,7 @@ package dev.ftb.mods.ftbcontinuum2companion.mixin;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 
+import dev.ftb.mods.ftbcontinuum2companion.CompanionConfig;
 import dev.ftb.mods.ftbcontinuum2companion.worldgen.WorldgenRescue;
 
 import net.minecraft.server.level.ThreadedLevelLightEngine;
@@ -16,10 +17,10 @@ public abstract class ThreadedLevelLightEngineMixin {
         try {
             original.call();
         } catch (NullPointerException e) {
-            if (!dev.ftb.mods.ftbcontinuum2companion.CompanionConfig.tolerateCorruptLightData()) {
+            if (!CompanionConfig.tolerateCorruptLightData()) {
                 throw e;
             }
-            WorldgenRescue.logLightDataIssue("batch failure");
+            WorldgenRescue.logLightDataIssue("batch failure", e);
         }
     }
 }

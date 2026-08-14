@@ -113,12 +113,6 @@ public final class TimeVaultStorage extends SavedData {
         return sealed ? null : pools.get(teamId);
     }
 
-    public void dropPool(UUID teamId) {
-        if (!sealed) {
-            pools.remove(teamId);
-        }
-    }
-
     public void markChangedAndFlush(MinecraftServer server) {
         if (sealed) {
             return;
@@ -191,7 +185,11 @@ public final class TimeVaultStorage extends SavedData {
         ListTag list = tag.getList("Pools", Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) {
             CompoundTag entry = list.getCompound(i);
-            storage.pools.put(entry.getUUID("Team"), TimeVaultPool.load(entry.getCompound("Pool"), provider));
+            try {
+                storage.pools.put(entry.getUUID("Team"), TimeVaultPool.load(entry.getCompound("Pool"), provider));
+            } catch (Exception e) {
+                LOGGER.error("[timevault] skipping unreadable pool entry {} of {}; its raw data stays in the file until it parses again", i, list.size(), e);
+            }
         }
         return storage;
     }

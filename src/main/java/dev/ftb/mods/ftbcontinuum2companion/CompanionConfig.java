@@ -1,20 +1,38 @@
 package dev.ftb.mods.ftbcontinuum2companion;
 
 import java.util.List;
+import java.util.Set;
+import java.util.function.Predicate;
 
-import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.config.ModConfig;
-import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 public final class CompanionConfig {
     public static final ModConfigSpec COMMON_SPEC;
-    public static final ModConfigSpec CLIENT_SPEC;
     public static final ModConfigSpec SERVER_SPEC;
 
     private static final String DEFAULT_UNTAGGED_ITEM_ERA = "future";
     private static final ModConfigSpec.ConfigValue<String> UNTAGGED_ITEM_ERA;
+    private static final ModConfigSpec.BooleanValue AE2_ERA_GATE;
+    private static final ModConfigSpec.BooleanValue MEKANISM_ERA_GATE;
+    private static final ModConfigSpec.BooleanValue RFTOOLS_STORAGE_ERA_GATE;
+    private static final ModConfigSpec.BooleanValue INTEGRATED_DYNAMICS_ERA_GATE;
+    private static final ModConfigSpec.BooleanValue MODULAR_ROUTERS_ERA_GATE;
+    private static final ModConfigSpec.BooleanValue XNET_ERA_GATE;
+    private static final ModConfigSpec.BooleanValue FLUX_NETWORKS_ERA_GATE;
+    private static final ModConfigSpec.BooleanValue GTCEU_ENDER_ERA_GATE;
+    private static final ModConfigSpec.BooleanValue PNEUMATICCRAFT_ERA_GATE;
+    private static final ModConfigSpec.BooleanValue ADVANCED_PERIPHERALS_ERA_GATE;
+    private static final ModConfigSpec.BooleanValue JUSTDIRETHINGS_ERA_GATE;
+    private static final ModConfigSpec.BooleanValue IRREGULAR_IMPLEMENTS_ERA_GATE;
+    private static final ModConfigSpec.BooleanValue EXCESSIVE_UTILITIES_ERA_GATE;
+    private static final ModConfigSpec.BooleanValue RFTOOLS_BUILDER_ERA_GATE;
+    private static final String DEFAULT_WIRELESS_ENERGY_MIN_ERA = "modern";
+    private static final ModConfigSpec.ConfigValue<String> WIRELESS_ENERGY_MIN_ERA;
+
+    private static final ModConfigSpec.BooleanValue CROSS_ERA_TRAVEL_GUARD;
+    private static final ModConfigSpec.ConfigValue<List<? extends String>> TRAVEL_EXEMPT_DIMENSION_TYPES;
 
     private static final ModConfigSpec.BooleanValue STUB_CONDITION_DISABLED_FEATURES;
     private static final ModConfigSpec.BooleanValue TOLERATE_CORRUPT_LIGHT_DATA;
@@ -25,7 +43,10 @@ public final class CompanionConfig {
     private static final ModConfigSpec.BooleanValue RECALC_LOSTCITIES_SECTION_COUNTS;
     private static final ModConfigSpec.BooleanValue TOLERATE_GTCEU_INDICATOR_ERRORS;
     private static final ModConfigSpec.ConfigValue<List<? extends String>> BIOLITH_OVERWORLD_DIMENSIONS;
-    private static final ModConfigSpec.BooleanValue DISABLE_RESEARCHD_JOIN_MESSAGE;
+
+    private static final Predicate<Object> NAMESPACED_ID = o -> o instanceof String s && s.contains(":");
+    private static final Set<String> KNOWN_ERAS = Set.of("prehistoric", "modern", "future");
+    private static final Predicate<Object> ERA_ID = o -> o instanceof String s && KNOWN_ERAS.contains(s);
 
     static {
         ModConfigSpec.Builder common = new ModConfigSpec.Builder();
@@ -70,19 +91,10 @@ public final class CompanionConfig {
         common.push("biolith");
         BIOLITH_OVERWORLD_DIMENSIONS = common
             .comment("Dimensions whose biome sources are registered with Biolith as overworld-type so its biome injections (e.g. Quark cave biomes) apply there")
-            .defineListAllowEmpty("overworld_type_dimensions", List.of("ftb:prehistoric"),
-                o -> o instanceof String s && s.contains(":"));
+            .defineListAllowEmpty("overworld_type_dimensions", List.of("ftb:prehistoric"), NAMESPACED_ID);
         common.pop();
 
         COMMON_SPEC = common.build();
-
-        ModConfigSpec.Builder client = new ModConfigSpec.Builder();
-        client.push("messages");
-        DISABLE_RESEARCHD_JOIN_MESSAGE = client
-            .comment("Force-disable the Researchd alpha welcome broadcast (its own config toggle is non-functional due to a PortingDeadLibs bug)")
-            .define("disable_researchd_join_message", true);
-        client.pop();
-        CLIENT_SPEC = client.build();
 
         ModConfigSpec.Builder server = new ModConfigSpec.Builder();
         server.push("time_vault");
@@ -91,8 +103,89 @@ public final class CompanionConfig {
                 "future is the correct default because it is safe and cheap to author: the tagging job becomes the small prehistoric and modern allowlists, and anything you forget to tag stays locked to the Future rather than leaking backwards and breaking progression",
                 "Setting this to prehistoric inverts that - every untagged item becomes reachable from every era, which effectively disables gating until the whole registry is tagged",
                 "This is a SERVER config so it syncs to clients; the client resolves eras locally to predict slot placement and a per-side difference would show as flicker")
-            .define("untagged_item_era", DEFAULT_UNTAGGED_ITEM_ERA);
+            .define("untagged_item_era", DEFAULT_UNTAGGED_ITEM_ERA, ERA_ID);
+        AE2_ERA_GATE = server
+            .comment("Apply the Time Vault era model to AE2 ME networks. In an earlier era, later-era items reachable through a cross-dimensional network (quantum bridge, wireless terminal) show as aggregated Temporal Anomaly entries in terminals and refuse both insertion and extraction, for players and automation alike")
+            .define("ae2_era_gate", true);
+        MEKANISM_ERA_GATE = server
+            .comment("Confine a Quantum Entangloporter frequency to a single era. The frequency is one shared buffer for items, fluids, chemicals, energy and heat, with no record of which machine contributed what, so there is no way to filter it per item the way the AE2 gate does",
+                "While active Entangloporters on a frequency sit in more than one era, every Entangloporter on it reports no frequency: all five capability holders hand out empty lists and the auto-eject is skipped, so nothing moves in either direction. Bring them back into one era and the frequency works again",
+                "Dimensions that no era claims count as their own era, so a frequency reaching into an unclassified dimension also stops")
+            .define("mekanism_era_gate", true);
+        RFTOOLS_STORAGE_ERA_GATE = server
+            .comment("Confine RFTools Storage Scanner access to a single era. A Storage Control or Dump screen module binds to a scanner by dimension and position, and the tablet requests items from it by dimension, so a screen in one era can read from and dump into a base in another",
+                "With this on, the scanner resolver returns nothing and remote item requests are dropped whenever the screen and the scanner sit in different eras. Same-era remote access over any distance is untouched",
+                "The inventory-info packet is not gated: it reports what a remote scanner holds without moving anything")
+            .define("rftools_storage_era_gate", true);
+        INTEGRATED_DYNAMICS_ERA_GATE = server
+            .comment("Confine an Integrated Dynamics omnidirectional connector group to a single era. Two connectors sharing a group id join their networks whatever dimension they are in, and with Integrated Tunnels that is unrestricted item, fluid and energy movement between them",
+                "With this on, a connector is refused entry to a group that already has a member in another era, so the networks never merge and nothing can be moved between them. Same-era groups over any distance are untouched",
+                "The monodirectional connectors are same-dimension by design and are not affected. Integrated Terminals and Integrated Tunnels need no gate of their own: they can only reach what the network already joined")
+            .define("integrated_dynamics_era_gate", true);
+        MODULAR_ROUTERS_ERA_GATE = server
+            .comment("Confine Modular Routers to a single era. A Sender Mk3 pushes items to any bound inventory in any dimension and the Player Module reaches the router owner's inventory wherever they are",
+                "The target check the mod already runs for every targeted module refuses a target in another era, and the Player Module reuses the mod's own dimension-blacklist path, so a router in one era simply finds nothing to act on in another. Mekanistic Routers rides on the same modules and needs no gate of its own",
+                "The mod's own dimension blacklist is a fixed list of dimensions and cannot express \"same era\", which is why this is a gate rather than a config entry")
+            .define("modular_routers_era_gate", true);
+        XNET_ERA_GATE = server
+            .comment("Confine XNet wireless channels to a single era. The dish antenna (tier infinite) connects channels across dimensions, moving items, fluids, energy and, with XNet Gases, chemicals",
+                "Both range checks on the wireless router refuse a counterpart in another era, which closes the data path and also hides cross-era channels from the router GUI. Tier 1 and tier 2 antennas are range-limited and were never able to cross a dimension",
+                "XNet Gases adds channel types to the same router and needs no gate of its own")
+            .define("xnet_era_gate", true);
+        FLUX_NETWORKS_ERA_GATE = server
+            .comment("Hold Flux networks to the wireless-energy era rule below. Flux plugs and points join a per-player wireless energy network that spans dimensions",
+                "A device is refused entry to a network holding a device the rule will not let it reach. Same-era networks over any distance are always fine")
+            .define("flux_networks_era_gate", true);
+        GTCEU_ENDER_ERA_GATE = server
+            .comment("Give each era its own set of GTCEu Ender Fluid Link and Ender Item Link channels. The covers resolve a shared virtual entry from an owner UUID plus a channel name and keep no record of which cover touched what, so there is nothing to refuse the way the other gates do",
+                "Instead the owner the covers hand the virtual registry is derived per era, so a red channel in Modern and a red channel in Future are different entries and simply never share. Channel names, colours and the cover GUI are untouched; only the registry key changes",
+                "Public channels partition the same way, so a shared channel does not bridge eras either, and covers in a dimension no era claims get their own space rather than joining anyone",
+                "This does not migrate existing channels. Anything stored in a channel created before this was turned on stays in the old entry and is no longer reachable")
+            .define("gtceu_ender_era_gate", true);
+        PNEUMATICCRAFT_ERA_GATE = server
+            .comment("Stop a PneumaticCraft Aerial Interface reaching a player in another era. It pipes items, XP and pressure into the bound player's inventory wherever that player is",
+                "This reuses the mod's own dimension-blacklist path, so the interface reports the same disconnected state it would for a blacklisted dimension and reconnects when the player returns to its era")
+            .define("pneumaticcraft_era_gate", true);
+        ADVANCED_PERIPHERALS_ERA_GATE = server
+            .comment("Stop an Advanced Peripherals Inventory Manager reaching a player in another era. It resolves its owner from the server-wide player list, so it reaches them in any dimension",
+                "The manager reports no owner across eras, which is the same state it is in when no owner is bound, so the peripheral's existing handling covers it. The block keeps working normally for a player in its own era")
+            .define("advanced_peripherals_era_gate", true);
+        JUSTDIRETHINGS_ERA_GATE = server
+            .comment("Stop a JustDireThings Player Accessor reading or writing a player's inventory across eras. This reuses the mod's own dimension-validity check, so the accessor invalidates exactly as it does for a blacklisted dimension",
+                "The mod's own player_accessor_blacklisted_dimensions list is a fixed set of dimensions and cannot express \"same era\", which is why this is a gate rather than a config entry")
+            .define("justdirethings_era_gate", true);
+        IRREGULAR_IMPLEMENTS_ERA_GATE = server
+            .comment("Hold Irregular Implements spectre coils to the wireless-energy era rule below. A coil draws from a per-player spectre energy store that every coil that player owns shares, whatever dimension it sits in",
+                "A coil in an era before the floor exposes no energy handler at all, so it neither draws nor fills. Coils at or after the floor share freely, which is the point of the carve-out")
+            .define("irregular_implements_era_gate", true);
+        EXCESSIVE_UTILITIES_ERA_GATE = server
+            .comment("Hold Excessive Utilities wireless FE batteries to the wireless-energy era rule below. They join a per-player network that spans dimensions",
+                "A battery in an era before the floor is refused entry to the network. Batteries at or after the floor share freely")
+            .define("excessive_utilities_era_gate", true);
+        RFTOOLS_BUILDER_ERA_GATE = server
+            .comment("Stop an RFTools Builder acting on a Space Chamber in another era. A chamber channel records the dimension it was created in, and the Builder resolves that dimension remotely, so it can copy or move a whole region including its inventories across eras",
+                "Across eras the Builder resolves no target level, which is the same state it is in when the chamber's dimension is unloaded, so it simply does nothing that tick")
+            .define("rftools_builder_era_gate", true);
+        WIRELESS_ENERGY_MIN_ERA = server
+            .comment("Earliest era in which a wireless energy link may cross an era boundary. Energy is not items: a beamed-in supply skews the pace of an era rather than handing a player tech they should not have, so it does not need the hard single-era rule the item networks get",
+                "modern means energy flows freely between Modern and Future in both directions, and never reaches Prehistoric. That keeps the Prehistoric era genuinely primitive, which is the one place a free power supply would break the intended experience",
+                "Set this to prehistoric to allow wireless energy everywhere, or to future to confine every cross-era link to the Future",
+                "A dimension no era claims is never reachable by a cross-era link regardless of this setting")
+            .define("wireless_energy_min_era", DEFAULT_WIRELESS_ENERGY_MIN_ERA, ERA_ID);
         server.pop();
+
+        server.push("travel");
+        CROSS_ERA_TRAVEL_GUARD = server
+            .comment("Cancel any entity transition between two dimensions that belong to different eras. Every cross-dimensional move of a player or entity in 1.21.1 runs through Entity.changeDimension, so this one check covers teleporters, portal guns, dislocators, hearthstones and /tp alike",
+                "A dimension that no era claims counts as its own era, so travel into an unclassified dimension is refused rather than quietly allowed",
+                "NeoSync shell travel is the sanctioned way across eras and is exempted by a one-shot grant the pack scripts issue when a sync starts")
+            .define("cross_era_guard", true);
+        TRAVEL_EXEMPT_DIMENSION_TYPES = server
+            .comment("Dimension types that the cross-era guard ignores on either side of a transition. Use this for interior spaces that belong to whatever era their entrance sits in rather than to an era of their own",
+                "dwm:tardis covers Doctor Who TARDIS interiors: the interior travels with its shell, so entering one is never era travel. Restricting where a TARDIS may land is a separate Phase 5 job")
+            .defineListAllowEmpty("exempt_dimension_types", List.of("dwm:tardis"), NAMESPACED_ID);
+        server.pop();
+
         SERVER_SPEC = server.build();
     }
 
@@ -102,52 +195,125 @@ public final class CompanionConfig {
     public static void register(ModContainer container) {
         container.registerConfig(ModConfig.Type.COMMON, COMMON_SPEC);
         container.registerConfig(ModConfig.Type.SERVER, SERVER_SPEC);
-        if (FMLEnvironment.dist == Dist.CLIENT) {
-            container.registerConfig(ModConfig.Type.CLIENT, CLIENT_SPEC);
-        }
+    }
+
+    private static boolean enabledOrUnloaded(ModConfigSpec spec, ModConfigSpec.BooleanValue value) {
+        return !spec.isLoaded() || value.get();
+    }
+
+    private static String stringOrDefault(ModConfigSpec spec, ModConfigSpec.ConfigValue<String> value, String fallback) {
+        return spec.isLoaded() ? value.get() : fallback;
+    }
+
+    private static List<? extends String> listOrEmpty(ModConfigSpec spec, ModConfigSpec.ConfigValue<List<? extends String>> value) {
+        return spec.isLoaded() ? value.get() : List.of();
     }
 
     public static boolean stubConditionDisabledFeatures() {
-        return !COMMON_SPEC.isLoaded() || STUB_CONDITION_DISABLED_FEATURES.get();
+        return enabledOrUnloaded(COMMON_SPEC, STUB_CONDITION_DISABLED_FEATURES);
     }
 
     public static boolean tolerateCorruptLightData() {
-        return !COMMON_SPEC.isLoaded() || TOLERATE_CORRUPT_LIGHT_DATA.get();
+        return enabledOrUnloaded(COMMON_SPEC, TOLERATE_CORRUPT_LIGHT_DATA);
     }
 
     public static boolean tolerateInvalidBlockEntities() {
-        return !COMMON_SPEC.isLoaded() || TOLERATE_INVALID_BLOCK_ENTITIES.get();
+        return enabledOrUnloaded(COMMON_SPEC, TOLERATE_INVALID_BLOCK_ENTITIES);
     }
 
     public static boolean guardOversizedVehicleBoundingBox() {
-        return !COMMON_SPEC.isLoaded() || GUARD_OVERSIZED_VEHICLE_BOUNDING_BOX.get();
+        return enabledOrUnloaded(COMMON_SPEC, GUARD_OVERSIZED_VEHICLE_BOUNDING_BOX);
     }
 
     public static boolean bypassBucketLibInfinityLookup() {
-        return !COMMON_SPEC.isLoaded() || BYPASS_BUCKETLIB_INFINITY_LOOKUP.get();
+        return enabledOrUnloaded(COMMON_SPEC, BYPASS_BUCKETLIB_INFINITY_LOOKUP);
     }
 
     public static boolean preventLostCitiesLitChunkWrites() {
-        return !COMMON_SPEC.isLoaded() || PREVENT_LOSTCITIES_LIT_CHUNK_WRITES.get();
+        return enabledOrUnloaded(COMMON_SPEC, PREVENT_LOSTCITIES_LIT_CHUNK_WRITES);
     }
 
     public static boolean recalcLostCitiesSectionCounts() {
-        return !COMMON_SPEC.isLoaded() || RECALC_LOSTCITIES_SECTION_COUNTS.get();
+        return enabledOrUnloaded(COMMON_SPEC, RECALC_LOSTCITIES_SECTION_COUNTS);
     }
 
     public static boolean tolerateGtceuIndicatorErrors() {
-        return !COMMON_SPEC.isLoaded() || TOLERATE_GTCEU_INDICATOR_ERRORS.get();
+        return enabledOrUnloaded(COMMON_SPEC, TOLERATE_GTCEU_INDICATOR_ERRORS);
     }
 
     public static List<? extends String> biolithOverworldDimensions() {
-        return COMMON_SPEC.isLoaded() ? BIOLITH_OVERWORLD_DIMENSIONS.get() : List.of();
+        return listOrEmpty(COMMON_SPEC, BIOLITH_OVERWORLD_DIMENSIONS);
     }
 
     public static String untaggedItemEra() {
-        return SERVER_SPEC.isLoaded() ? UNTAGGED_ITEM_ERA.get() : DEFAULT_UNTAGGED_ITEM_ERA;
+        return stringOrDefault(SERVER_SPEC, UNTAGGED_ITEM_ERA, DEFAULT_UNTAGGED_ITEM_ERA);
     }
 
-    public static boolean disableResearchdJoinMessage() {
-        return !CLIENT_SPEC.isLoaded() || DISABLE_RESEARCHD_JOIN_MESSAGE.get();
+    public static boolean ae2EraGate() {
+        return enabledOrUnloaded(SERVER_SPEC, AE2_ERA_GATE);
+    }
+
+    public static boolean mekanismEraGate() {
+        return enabledOrUnloaded(SERVER_SPEC, MEKANISM_ERA_GATE);
+    }
+
+    public static boolean rftoolsStorageEraGate() {
+        return enabledOrUnloaded(SERVER_SPEC, RFTOOLS_STORAGE_ERA_GATE);
+    }
+
+    public static boolean integratedDynamicsEraGate() {
+        return enabledOrUnloaded(SERVER_SPEC, INTEGRATED_DYNAMICS_ERA_GATE);
+    }
+
+    public static boolean modularRoutersEraGate() {
+        return enabledOrUnloaded(SERVER_SPEC, MODULAR_ROUTERS_ERA_GATE);
+    }
+
+    public static boolean xnetEraGate() {
+        return enabledOrUnloaded(SERVER_SPEC, XNET_ERA_GATE);
+    }
+
+    public static boolean fluxNetworksEraGate() {
+        return enabledOrUnloaded(SERVER_SPEC, FLUX_NETWORKS_ERA_GATE);
+    }
+
+    public static boolean pneumaticCraftEraGate() {
+        return enabledOrUnloaded(SERVER_SPEC, PNEUMATICCRAFT_ERA_GATE);
+    }
+
+    public static boolean advancedPeripheralsEraGate() {
+        return enabledOrUnloaded(SERVER_SPEC, ADVANCED_PERIPHERALS_ERA_GATE);
+    }
+
+    public static boolean justDireThingsEraGate() {
+        return enabledOrUnloaded(SERVER_SPEC, JUSTDIRETHINGS_ERA_GATE);
+    }
+
+    public static boolean irregularImplementsEraGate() {
+        return enabledOrUnloaded(SERVER_SPEC, IRREGULAR_IMPLEMENTS_ERA_GATE);
+    }
+
+    public static boolean excessiveUtilitiesEraGate() {
+        return enabledOrUnloaded(SERVER_SPEC, EXCESSIVE_UTILITIES_ERA_GATE);
+    }
+
+    public static boolean rftoolsBuilderEraGate() {
+        return enabledOrUnloaded(SERVER_SPEC, RFTOOLS_BUILDER_ERA_GATE);
+    }
+
+    public static boolean gtceuEnderEraGate() {
+        return enabledOrUnloaded(SERVER_SPEC, GTCEU_ENDER_ERA_GATE);
+    }
+
+    public static String wirelessEnergyMinEra() {
+        return stringOrDefault(SERVER_SPEC, WIRELESS_ENERGY_MIN_ERA, DEFAULT_WIRELESS_ENERGY_MIN_ERA);
+    }
+
+    public static boolean crossEraTravelGuard() {
+        return enabledOrUnloaded(SERVER_SPEC, CROSS_ERA_TRAVEL_GUARD);
+    }
+
+    public static List<? extends String> travelExemptDimensionTypes() {
+        return listOrEmpty(SERVER_SPEC, TRAVEL_EXEMPT_DIMENSION_TYPES);
     }
 }

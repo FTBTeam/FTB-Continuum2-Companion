@@ -1,15 +1,10 @@
 package dev.ftb.mods.ftbcontinuum2companion;
 
-import java.io.IOException;
 import java.lang.reflect.Method;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -20,7 +15,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 
 import net.neoforged.fml.ModList;
-import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 
@@ -29,23 +23,22 @@ import org.slf4j.LoggerFactory;
 
 public final class GregTechOreVeinLayers {
     private static final Logger LOGGER = LoggerFactory.getLogger(GregTechOreVeinLayers.class);
-    private static final String GTCEU = "gtceu";
     private static final String LAYERS_CLASS = "com.gregtechceu.gtceu.api.data.worldgen.WorldGenLayers";
     private static final String CONFIG_FILE = "continuum2-ore-vein-dimensions.json";
-    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     private GregTechOreVeinLayers() {
     }
 
     public static void register() {
-        if (!ModList.get().isLoaded(GTCEU)) {
+        if (!ModList.get().isLoaded(GregTechDimensionMarkers.GTCEU)) {
             return;
         }
         NeoForge.EVENT_BUS.addListener(GregTechOreVeinLayers::onServerAboutToStart);
     }
 
     private static void onServerAboutToStart(ServerAboutToStartEvent event) {
-        JsonObject config = loadOrCreateConfig();
+        JsonObject config = JsonConfigLoader.loadOrCreate(LOGGER, "[ore-layers]", CONFIG_FILE,
+            GregTechOreVeinLayers::defaultConfig, JsonObject.class);
         if (config == null) {
             return;
         }
@@ -87,20 +80,6 @@ public final class GregTechOreVeinLayers {
             LOGGER.info("[ore-layers] enabled layer '{}' for dimension {}", layerName, dim.location());
         } catch (ReflectiveOperationException | RuntimeException e) {
             LOGGER.warn("[ore-layers] failed to enable layer '{}' for {}", layerName, dim.location(), e);
-        }
-    }
-
-    private static JsonObject loadOrCreateConfig() {
-        Path path = FMLPaths.CONFIGDIR.get().resolve(CONFIG_FILE);
-        try {
-            if (Files.notExists(path)) {
-                Files.writeString(path, GSON.toJson(defaultConfig()));
-                LOGGER.info("[ore-layers] created default config at {}", path);
-            }
-            return GSON.fromJson(Files.readString(path), JsonObject.class);
-        } catch (IOException | RuntimeException e) {
-            LOGGER.warn("[ore-layers] could not read config {}", path, e);
-            return null;
         }
     }
 

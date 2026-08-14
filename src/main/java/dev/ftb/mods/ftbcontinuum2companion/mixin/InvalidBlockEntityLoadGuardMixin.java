@@ -21,6 +21,9 @@ public abstract class InvalidBlockEntityLoadGuardMixin {
         try {
             return original.call(pos, state, tag, registries);
         } catch (Throwable t) {
+            if (t instanceof VirtualMachineError vmError) {
+                throw vmError;
+            }
             if (!CompanionConfig.tolerateInvalidBlockEntities()) {
                 throw t;
             }

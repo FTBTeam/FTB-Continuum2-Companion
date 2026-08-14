@@ -5,12 +5,16 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+
+import javax.annotation.Nullable;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -30,6 +34,7 @@ public final class RecipeGraph {
     private static final Logger LOGGER = LoggerFactory.getLogger(RecipeGraph.class);
 
     private static final int MAX_OBJECT_DEPTH = 5;
+    private static final ResourceLocation UNKNOWN_TYPE = ResourceLocation.parse("minecraft:unknown");
 
     private final List<GraphRecipe> recipes;
     private final Map<String, Integer> unreadableByType;
@@ -67,15 +72,17 @@ public final class RecipeGraph {
             count++;
             Recipe<?> recipe = holder.value();
             ResourceLocation type = BuiltInRegistries.RECIPE_TYPE.getKey(recipe.getType());
-            ResourceLocation typeId = type == null ? ResourceLocation.parse("minecraft:unknown") : type;
+            ResourceLocation typeId = type == null ? UNKNOWN_TYPE : type;
 
             List<Set<Node>> inputs = new ArrayList<>();
             Set<Node> outputs = new LinkedHashSet<>();
 
             readVanilla(recipe, registries, inputs, outputs);
 
-            if (inputs.isEmpty() || outputs.isEmpty()) {
-                readReflectively(recipe, inputs, outputs);
+            boolean hadInputs = !inputs.isEmpty();
+            boolean hadOutputs = !outputs.isEmpty();
+            if (!hadInputs || !hadOutputs) {
+                readReflectively(recipe, hadInputs ? null : inputs, hadOutputs ? null : outputs);
             }
 
             if (outputs.isEmpty()) {
@@ -98,14 +105,16 @@ public final class RecipeGraph {
                     inputs.add(nodesOf(ingredient));
                 }
             }
-        } catch (Throwable ignored) {
+        } catch (Exception | LinkageError e) {
+            LOGGER.debug("[verifier] could not read ingredients of a {} recipe", recipe.getType(), e);
         }
         try {
             ItemStack result = recipe.getResultItem(registries);
             if (result != null && !result.isEmpty()) {
                 outputs.add(Node.of(result));
             }
-        } catch (Throwable ignored) {
+        } catch (Exception | LinkageError e) {
+            LOGGER.debug("[verifier] could not read the result of a {} recipe", recipe.getType(), e);
         }
     }
 
@@ -119,15 +128,17 @@ public final class RecipeGraph {
         return nodes;
     }
 
-    private static void readReflectively(Recipe<?> recipe, List<Set<Node>> inputs, Set<Node> outputs) {
-        Map<Object, Boolean> seen = new IdentityHashMap<>();
+    private static void readReflectively(Recipe<?> recipe, @Nullable List<Set<Node>> inputs, @Nullable Set<Node> outputs) {
+        Set<Object> seen = Collections.newSetFromMap(new IdentityHashMap<>());
         for (Class<?> type = recipe.getClass(); type != null && type != Object.class; type = type.getSuperclass()) {
             for (Field field : type.getDeclaredFields()) {
                 if (Modifier.isStatic(field.getModifiers())) {
                     continue;
                 }
                 Bucket bucket = bucketFor(field.getName());
-                if (bucket == Bucket.IGNORE) {
+                if (bucket == Bucket.IGNORE
+                    || (bucket == Bucket.INPUT && inputs == null)
+                    || (bucket == Bucket.OUTPUT && outputs == null)) {
                     continue;
                 }
                 Object value = readField(field, recipe);
@@ -150,7 +161,7 @@ public final class RecipeGraph {
     private enum Bucket { INPUT, OUTPUT, IGNORE }
 
     private static Bucket bucketFor(String fieldName) {
-        String name = fieldName.toLowerCase();
+        String name = fieldName.toLowerCase(Locale.ROOT);
         if (name.contains("input") || name.contains("ingredient")) {
             return Bucket.INPUT;
         }
@@ -160,17 +171,18 @@ public final class RecipeGraph {
         return Bucket.IGNORE;
     }
 
+    @Nullable
     private static Object readField(Field field, Object owner) {
         try {
             field.setAccessible(true);
             return field.get(owner);
-        } catch (Throwable ignored) {
+        } catch (Exception | LinkageError e) {
             return null;
         }
     }
 
-    private static void collect(Object value, List<Set<Node>> inputs, Set<Node> outputs,
-                                int depth, Map<Object, Boolean> seen) {
+    private static void collect(@Nullable Object value, @Nullable List<Set<Node>> inputs, @Nullable Set<Node> outputs,
+                                int depth, Set<Object> seen) {
         if (value == null || depth > MAX_OBJECT_DEPTH) {
             return;
         }
@@ -205,25 +217,31 @@ public final class RecipeGraph {
             return;
         }
         if (value instanceof Collection<?> collection) {
-            for (Object element : collection) {
-                collect(element, inputs, outputs, depth, seen);
+            if (seen.add(collection)) {
+                for (Object element : collection) {
+                    collect(element, inputs, outputs, depth + 1, seen);
+                }
             }
             return;
         }
         if (value instanceof Map<?, ?> map) {
-            for (Object element : map.values()) {
-                collect(element, inputs, outputs, depth, seen);
+            if (seen.add(map)) {
+                for (Object element : map.values()) {
+                    collect(element, inputs, outputs, depth + 1, seen);
+                }
             }
             return;
         }
         if (value.getClass().isArray()) {
-            int length = Array.getLength(value);
-            for (int i = 0; i < length; i++) {
-                collect(Array.get(value, i), inputs, outputs, depth, seen);
+            if (seen.add(value)) {
+                int length = Array.getLength(value);
+                for (int i = 0; i < length; i++) {
+                    collect(Array.get(value, i), inputs, outputs, depth + 1, seen);
+                }
             }
             return;
         }
-        if (!shouldDescend(value) || seen.putIfAbsent(value, Boolean.TRUE) != null) {
+        if (!shouldDescend(value) || !seen.add(value)) {
             return;
         }
         for (Class<?> type = value.getClass(); type != null && type != Object.class; type = type.getSuperclass()) {
@@ -238,7 +256,7 @@ public final class RecipeGraph {
 
     private static boolean shouldDescend(Object value) {
         Class<?> type = value.getClass();
-        if (type.isPrimitive() || type.isEnum()) {
+        if (type.isEnum()) {
             return false;
         }
         String name = type.getName();

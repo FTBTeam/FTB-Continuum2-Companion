@@ -1,17 +1,16 @@
 package dev.ftb.mods.ftbcontinuum2companion.timevault;
 
+import dev.ftb.mods.ftbcontinuum2companion.CompanionRegistries;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.data.TimeVaultStorage;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.data.TimeVaultTeams;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.TimeVaultEras;
 import dev.ftb.mods.ftbcontinuum2companion.verifier.VerifierSeeds;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.menu.TimeVaultMenu;
-import dev.ftb.mods.ftbcontinuum2companion.timevault.menu.TimeVaultViewContainer;
 
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.function.Supplier;
 
-import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
@@ -34,53 +33,45 @@ import net.neoforged.neoforge.event.ItemStackedOnOtherEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
-import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class TimeVault {
-    public static final String NAMESPACE = "continuum2";
-
-    public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(NAMESPACE);
-    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(NAMESPACE);
-    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITY_TYPES =
-        DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, NAMESPACE);
-    public static final DeferredRegister<MenuType<?>> MENU_TYPES =
-        DeferredRegister.create(Registries.MENU, NAMESPACE);
-
-    public static final Map<TimeVaultTier, DeferredBlock<TimeVaultBlock>> VAULT_BLOCKS = new EnumMap<>(TimeVaultTier.class);
-    public static final Map<TimeVaultTier, DeferredItem<BlockItem>> VAULT_ITEMS = new EnumMap<>(TimeVaultTier.class);
-
-    static {
-        for (TimeVaultTier tier : TimeVaultTier.values()) {
-            DeferredBlock<TimeVaultBlock> block = BLOCKS.register(tier.path(), () ->
-                new TimeVaultBlock(tier, BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.COLOR_CYAN)
-                    .strength(3.5F, 1200.0F)
-                    .sound(SoundType.DEEPSLATE_TILES)));
-            VAULT_BLOCKS.put(tier, block);
-            VAULT_ITEMS.put(tier, ITEMS.registerSimpleBlockItem(block));
-        }
-    }
+    public static final Map<TimeVaultTier, DeferredBlock<TimeVaultBlock>> VAULT_BLOCKS = registerVaultBlocks();
+    public static final Map<TimeVaultTier, DeferredItem<BlockItem>> VAULT_ITEMS = registerVaultItems();
 
     public static final DeferredItem<TemporalAnomalyItem> TEMPORAL_ANOMALY =
-        ITEMS.register("temporal_anomaly", () -> new TemporalAnomalyItem(new Item.Properties().stacksTo(1)));
+        CompanionRegistries.ITEMS.register("temporal_anomaly", () -> new TemporalAnomalyItem(new Item.Properties().stacksTo(1)));
 
     public static final Supplier<BlockEntityType<TimeVaultBlockEntity>> TIME_VAULT_BLOCK_ENTITY =
-        BLOCK_ENTITY_TYPES.register("time_vault", () ->
+        CompanionRegistries.BLOCK_ENTITY_TYPES.register("time_vault", () ->
             BlockEntityType.Builder.of(TimeVaultBlockEntity::new,
                 VAULT_BLOCKS.values().stream().map(DeferredBlock::get).toArray(Block[]::new)
             ).build(null));
 
     public static final Supplier<MenuType<TimeVaultMenu>> TIME_VAULT_MENU =
-        MENU_TYPES.register("time_vault", () -> IMenuTypeExtension.create(TimeVaultMenu::new));
+        CompanionRegistries.MENU_TYPES.register("time_vault", () -> IMenuTypeExtension.create(TimeVaultMenu::new));
 
     private TimeVault() {
     }
 
+    private static Map<TimeVaultTier, DeferredBlock<TimeVaultBlock>> registerVaultBlocks() {
+        Map<TimeVaultTier, DeferredBlock<TimeVaultBlock>> blocks = new EnumMap<>(TimeVaultTier.class);
+        for (TimeVaultTier tier : TimeVaultTier.values()) {
+            blocks.put(tier, CompanionRegistries.BLOCKS.register(tier.path(), () ->
+                new TimeVaultBlock(tier, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_CYAN)
+                    .strength(3.5F, 1200.0F)
+                    .sound(SoundType.DEEPSLATE_TILES))));
+        }
+        return blocks;
+    }
+
+    private static Map<TimeVaultTier, DeferredItem<BlockItem>> registerVaultItems() {
+        Map<TimeVaultTier, DeferredItem<BlockItem>> items = new EnumMap<>(TimeVaultTier.class);
+        VAULT_BLOCKS.forEach((tier, block) -> items.put(tier, CompanionRegistries.ITEMS.registerSimpleBlockItem(block)));
+        return items;
+    }
+
     public static void init(IEventBus modBus) {
-        BLOCKS.register(modBus);
-        ITEMS.register(modBus);
-        BLOCK_ENTITY_TYPES.register(modBus);
-        MENU_TYPES.register(modBus);
         TimeVaultSounds.init(modBus);
 
         modBus.addListener(TimeVault::buildCreativeTabs);
@@ -111,7 +102,7 @@ public final class TimeVault {
 
     private static void onItemStackedOnOther(ItemStackedOnOtherEvent event) {
         if (event.getPlayer().containerMenu instanceof TimeVaultMenu menu
-            && event.getSlot().container instanceof TimeVaultViewContainer) {
+            && menu.isVaultSlot(event.getSlot())) {
             if (menu.isVaultSlotLocked(event.getSlot().getContainerSlot())
                 || event.getCarriedItem().is(TEMPORAL_ANOMALY.get())
                 || event.getStackedOnItem().is(TEMPORAL_ANOMALY.get())) {

@@ -9,28 +9,22 @@ import dev.ftb.mods.ftbcontinuum2companion.timevault.era.TimeVaultEras;
 import dev.ftb.mods.ftbcontinuum2companion.verifier.GraphRecipe;
 import dev.ftb.mods.ftbcontinuum2companion.verifier.Node;
 import dev.ftb.mods.ftbcontinuum2companion.verifier.RecipeGraph;
+import dev.ftb.mods.ftbcontinuum2companion.verifier.RecipeGraphCache;
 import dev.ftb.mods.ftbcontinuum2companion.verifier.RecipeTreeVerifier;
 import dev.ftb.mods.ftbcontinuum2companion.verifier.SeedSet;
 import dev.ftb.mods.ftbcontinuum2companion.verifier.VerifierSeeds;
 
-import java.io.BufferedWriter;
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
 final class VerifierCommands {
@@ -55,72 +49,67 @@ final class VerifierCommands {
     private static int seeds(CommandSourceStack source) {
         Map<String, SeedSet> all = VerifierSeeds.all();
         if (all.isEmpty()) {
-            source.sendFailure(Component.literal("No seed sets loaded. Author them under data/<namespace>/"
-                + VerifierSeeds.DIRECTORY + "/<era>.json"));
+            source.sendFailure(Component.translatable("commands.continuum2.verify.no_seed_sets", VerifierSeeds.DIRECTORY));
             return 0;
         }
-        source.sendSuccess(() -> Component.literal("Verifier seed sets:").withStyle(ChatFormatting.AQUA), false);
+        source.sendSuccess(() -> Component.translatable("commands.continuum2.verify.seeds_header")
+            .withStyle(ChatFormatting.AQUA), false);
         for (Era era : TimeVaultEras.all()) {
             SeedSet set = all.get(era.id());
             if (set == null) {
-                source.sendSuccess(() -> Component.literal("  " + era.id() + ": none")
+                source.sendSuccess(() -> Component.translatable("commands.continuum2.verify.seeds_none", era.id())
                     .withStyle(ChatFormatting.GOLD), false);
             } else {
-                source.sendSuccess(() -> Component.literal("  " + era.id() + ": " + set.size()
-                    + " entries, " + set.hostileSize() + " hostile-only").withStyle(ChatFormatting.GRAY), false);
+                source.sendSuccess(() -> Component.translatable("commands.continuum2.verify.seeds_entry",
+                    era.id(), set.size(), set.hostileSize()).withStyle(ChatFormatting.GRAY), false);
             }
         }
         return all.size();
     }
 
     private static int run(CommandSourceStack source, String era, boolean peaceful) {
-        source.sendSuccess(() -> Component.literal("Building recipe graph, this can take a few seconds.")
+        source.sendSuccess(() -> Component.translatable("commands.continuum2.verify.building")
             .withStyle(ChatFormatting.GRAY), false);
 
         List<String> missingSeedEras = new ArrayList<>();
         Set<Node> seedNodes = VerifierSeeds.resolve(era, peaceful, missingSeedEras);
         if (seedNodes.isEmpty()) {
-            source.sendFailure(Component.literal("No seeds resolved for era '" + era
-                + "'. Nothing is reachable without them, so the report would be meaningless."));
+            source.sendFailure(Component.translatable("commands.continuum2.verify.no_seeds", era));
             return 0;
         }
 
-        RecipeGraph graph = RecipeGraph.build(source.getServer());
+        RecipeGraph graph = RecipeGraphCache.get(source.getServer());
         RecipeTreeVerifier.Report report = RecipeTreeVerifier.run(graph, seedNodes, era, peaceful, missingSeedEras);
 
-        Path file = source.getServer().getServerDirectory()
+        java.nio.file.Path file = source.getServer().getServerDirectory()
             .resolve("continuum2_verify_" + era + (peaceful ? "_peaceful" : "") + ".tsv");
-        try {
-            write(report, file);
-        } catch (IOException e) {
-            source.sendFailure(Component.literal("Could not write " + file + ": " + e.getMessage()));
+        if (CommandIo.writeTsv(source, file, out -> write(report, out)) < 0) {
             return 0;
         }
 
-        source.sendSuccess(() -> Component.literal("Verify " + era + (peaceful ? " (peaceful)" : ""))
+        source.sendSuccess(() -> Component.translatable(peaceful
+            ? "commands.continuum2.verify.header_peaceful"
+            : "commands.continuum2.verify.header", era)
             .withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD), true);
-        source.sendSuccess(() -> Component.literal("  seeds " + report.seedCount()
-            + ", recipes " + report.readableRecipes() + "/" + report.recipeCount() + " readable"
-            + ", " + report.usableRecipes() + " usable in " + report.passes() + " passes")
+        source.sendSuccess(() -> Component.translatable("commands.continuum2.verify.summary",
+            report.seedCount(), report.readableRecipes(), report.recipeCount(), report.usableRecipes(), report.passes())
             .withStyle(ChatFormatting.GRAY), false);
-        source.sendSuccess(() -> Component.literal("  reachable items and fluids: " + report.reachable().size())
-            .withStyle(ChatFormatting.GRAY), false);
+        source.sendSuccess(() -> Component.translatable("commands.continuum2.verify.reachable",
+            report.reachable().size()).withStyle(ChatFormatting.GRAY), false);
 
         ChatFormatting blockedColour = report.blockedCount() == 0 ? ChatFormatting.GREEN : ChatFormatting.RED;
-        source.sendSuccess(() -> Component.literal("  blocked (has recipes, none satisfiable): "
-            + report.blockedCount()).withStyle(blockedColour), false);
-        source.sendSuccess(() -> Component.literal("  unseeded (no recipe at all): " + report.unseededCount()
-            + ", these are worldgen, loot or creative-only unless a seed is missing")
-            .withStyle(ChatFormatting.GRAY), false);
+        source.sendSuccess(() -> Component.translatable("commands.continuum2.verify.blocked",
+            report.blockedCount()).withStyle(blockedColour), false);
+        source.sendSuccess(() -> Component.translatable("commands.continuum2.verify.unseeded",
+            report.unseededCount()).withStyle(ChatFormatting.GRAY), false);
 
         if (!report.missingSeedEras().isEmpty()) {
-            source.sendSuccess(() -> Component.literal("  no seed set for era(s): "
-                + String.join(", ", report.missingSeedEras())).withStyle(ChatFormatting.GOLD), false);
+            source.sendSuccess(() -> Component.translatable("commands.continuum2.verify.missing_seed_eras",
+                String.join(", ", report.missingSeedEras())).withStyle(ChatFormatting.GOLD), false);
         }
         if (graph.unreadable() > 0) {
-            source.sendSuccess(() -> Component.literal("  unreadable recipes: " + graph.unreadable()
-                + " across " + graph.unreadableByType().size() + " types, listed in the report")
-                .withStyle(ChatFormatting.GOLD), false);
+            source.sendSuccess(() -> Component.translatable("commands.continuum2.verify.unreadable",
+                graph.unreadable(), graph.unreadableByType().size()).withStyle(ChatFormatting.GOLD), false);
         }
 
         int shown = 0;
@@ -130,35 +119,33 @@ final class VerifierCommands {
             }
             String missing = entry.missingGroups().isEmpty() ? "?"
                 : RecipeTreeVerifier.describe(entry.missingGroups().get(0));
-            source.sendSuccess(() -> Component.literal("    " + entry.node() + " needs " + missing)
-                .withStyle(ChatFormatting.RED), false);
+            source.sendSuccess(() -> Component.translatable("commands.continuum2.verify.blocked_entry",
+                entry.node().toString(), missing).withStyle(ChatFormatting.RED), false);
         }
         if (report.blockedCount() > CHAT_SAMPLE) {
-            source.sendSuccess(() -> Component.literal("    ... " + (report.blockedCount() - CHAT_SAMPLE)
-                + " more in the report").withStyle(ChatFormatting.GRAY), false);
+            source.sendSuccess(() -> Component.translatable("commands.continuum2.verify.more_in_report",
+                report.blockedCount() - CHAT_SAMPLE).withStyle(ChatFormatting.GRAY), false);
         }
 
-        source.sendSuccess(() -> Component.literal("  wrote " + file).withStyle(ChatFormatting.GREEN), false);
+        source.sendSuccess(() -> Component.translatable("commands.continuum2.verify.wrote", file.toString())
+            .withStyle(ChatFormatting.GREEN), false);
         return report.blockedCount() == 0 ? 1 : 0;
     }
 
     private static int why(CommandSourceStack source) throws CommandSyntaxException {
-        ServerPlayer player = source.getPlayerOrException();
-        ItemStack stack = player.getMainHandItem();
-        if (stack.isEmpty()) {
-            source.sendFailure(Component.literal("Hold the item you want explained."));
+        Optional<ItemStack> held = CommandIo.heldItem(source, "commands.continuum2.verify.hold_item");
+        if (held.isEmpty()) {
             return 0;
         }
 
-        Node node = Node.of(stack);
-        RecipeGraph graph = RecipeGraph.build(source.getServer());
+        Node node = Node.of(held.get());
+        RecipeGraph graph = RecipeGraphCache.get(source.getServer());
         List<GraphRecipe> producers = RecipeTreeVerifier.producersOf(graph, node);
 
-        source.sendSuccess(() -> Component.literal(node + ": " + producers.size() + " recipe(s) produce it")
-            .withStyle(ChatFormatting.AQUA), false);
+        source.sendSuccess(() -> Component.translatable("commands.continuum2.verify.producers",
+            node.toString(), producers.size()).withStyle(ChatFormatting.AQUA), false);
         if (producers.isEmpty()) {
-            source.sendSuccess(() -> Component.literal("  Nothing crafts this. It has to come from worldgen, "
-                + "loot or a mob drop, so it belongs in a seed set if players can get it in an era.")
+            source.sendSuccess(() -> Component.translatable("commands.continuum2.verify.no_producers")
                 .withStyle(ChatFormatting.GRAY), false);
             return 0;
         }
@@ -166,68 +153,63 @@ final class VerifierCommands {
         int shown = 0;
         for (GraphRecipe recipe : producers) {
             if (shown++ >= CHAT_SAMPLE) {
-                source.sendSuccess(() -> Component.literal("  ... " + (producers.size() - CHAT_SAMPLE) + " more")
-                    .withStyle(ChatFormatting.GRAY), false);
+                source.sendSuccess(() -> Component.translatable("commands.continuum2.verify.more",
+                    producers.size() - CHAT_SAMPLE).withStyle(ChatFormatting.GRAY), false);
                 break;
             }
-            source.sendSuccess(() -> Component.literal("  " + recipe.id() + "  [" + recipe.type() + "]")
-                .withStyle(ChatFormatting.GRAY), false);
+            source.sendSuccess(() -> Component.translatable("commands.continuum2.verify.producer_entry",
+                recipe.id().toString(), recipe.type().toString()).withStyle(ChatFormatting.GRAY), false);
             for (Set<Node> group : recipe.inputs()) {
-                source.sendSuccess(() -> Component.literal("      needs " + RecipeTreeVerifier.describe(group))
-                    .withStyle(ChatFormatting.DARK_GRAY), false);
+                source.sendSuccess(() -> Component.translatable("commands.continuum2.verify.producer_needs",
+                    RecipeTreeVerifier.describe(group)).withStyle(ChatFormatting.DARK_GRAY), false);
             }
         }
         return producers.size();
     }
 
-    private static void write(RecipeTreeVerifier.Report report, Path file) throws IOException {
-        try (BufferedWriter out = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
-            out.write("# era\t" + report.era());
+    private static int write(RecipeTreeVerifier.Report report, java.io.BufferedWriter out) throws java.io.IOException {
+        out.write("# era\t" + report.era());
+        out.newLine();
+        out.write("# peaceful\t" + report.peaceful());
+        out.newLine();
+        out.write("# seeds\t" + report.seedCount());
+        out.newLine();
+        out.write("# recipes_total\t" + report.recipeCount());
+        out.newLine();
+        out.write("# recipes_readable\t" + report.readableRecipes());
+        out.newLine();
+        out.write("# recipes_usable\t" + report.usableRecipes());
+        out.newLine();
+        out.write("# reachable\t" + report.reachable().size());
+        out.newLine();
+        out.write("# blocked\t" + report.blockedCount());
+        out.newLine();
+        out.write("# unseeded\t" + report.unseededCount());
+        out.newLine();
+        for (String era : report.missingSeedEras()) {
+            out.write("# missing_seed_set\t" + era);
             out.newLine();
-            out.write("# peaceful\t" + report.peaceful());
-            out.newLine();
-            out.write("# seeds\t" + report.seedCount());
-            out.newLine();
-            out.write("# recipes_total\t" + report.recipeCount());
-            out.newLine();
-            out.write("# recipes_readable\t" + report.readableRecipes());
-            out.newLine();
-            out.write("# recipes_usable\t" + report.usableRecipes());
-            out.newLine();
-            out.write("# reachable\t" + report.reachable().size());
-            out.newLine();
-            out.write("# blocked\t" + report.blockedCount());
-            out.newLine();
-            out.write("# unseeded\t" + report.unseededCount());
-            out.newLine();
-            for (String era : report.missingSeedEras()) {
-                out.write("# missing_seed_set\t" + era);
-                out.newLine();
-            }
-            for (Map.Entry<String, Integer> entry : report.unreadableByType().entrySet()) {
-                out.write("# unreadable_recipe_type\t" + entry.getKey() + "\t" + entry.getValue());
-                out.newLine();
-            }
-
-            out.write("status\tnode\trecipes\tclosest_recipe\tmissing");
-            out.newLine();
-            for (RecipeTreeVerifier.Blocked entry : report.blocked()) {
-                List<String> missing = entry.missingGroups().stream()
-                    .map(RecipeTreeVerifier::describe)
-                    .toList();
-                out.write("BLOCKED\t" + entry.node() + "\t" + entry.recipeCount() + "\t"
-                    + (entry.closestRecipe() == null ? "" : entry.closestRecipe()) + "\t"
-                    + String.join(" | ", missing));
-                out.newLine();
-            }
-            for (Node node : report.unseeded()) {
-                out.write("UNSEEDED\t" + node + "\t0\t\t");
-                out.newLine();
-            }
         }
-    }
+        for (Map.Entry<String, Integer> entry : report.unreadableByType().entrySet()) {
+            out.write("# unreadable_recipe_type\t" + entry.getKey() + "\t" + entry.getValue());
+            out.newLine();
+        }
 
-    static ResourceLocation itemId(ItemStack stack) {
-        return BuiltInRegistries.ITEM.getKey(stack.getItem());
+        out.write("status\tnode\trecipes\tclosest_recipe\tmissing");
+        out.newLine();
+        for (RecipeTreeVerifier.Blocked entry : report.blocked()) {
+            List<String> missing = entry.missingGroups().stream()
+                .map(RecipeTreeVerifier::describe)
+                .toList();
+            out.write("BLOCKED\t" + entry.node() + "\t" + entry.recipeCount() + "\t"
+                + (entry.closestRecipe() == null ? "" : entry.closestRecipe()) + "\t"
+                + String.join(" | ", missing));
+            out.newLine();
+        }
+        for (Node node : report.unseeded()) {
+            out.write("UNSEEDED\t" + node + "\t0\t\t");
+            out.newLine();
+        }
+        return report.blockedCount() + report.unseededCount();
     }
 }
