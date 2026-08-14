@@ -1,0 +1,30 @@
+{
+	"variants": {
+		"facing=down": {
+			"model": "continuum2:block/admin_super_coil"
+		},
+		"facing=east": {
+			"model": "continuum2:block/admin_super_coil",
+			"x": 90,
+			"y": 270
+		},
+		"facing=north": {
+			"model": "continuum2:block/admin_super_coil",
+			"x": 90,
+			"y": 180
+		},
+		"facing=south": {
+			"model": "continuum2:block/admin_super_coil",
+			"x": 90
+		},
+		"facing=up": {
+			"model": "continuum2:block/admin_super_coil",
+			"x": 180
+		},
+		"facing=west": {
+			"model": "continuum2:block/admin_super_coil",
+			"x": 90,
+			"y": 90
+		}
+	}
+}

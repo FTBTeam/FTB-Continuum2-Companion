@@ -19,6 +19,13 @@
   "continuum2.era.future": "Future",
   "continuum2.era.unanchored": "Unanchored",
 
+  "continuum2.tempad.era_mismatch": "The timedoor collapses. That place is in another era.",
+  "continuum2.travel.era_denied": "The way closes. Nothing but a shell crosses between eras.",
+
+  "block.continuum2.admin_super_coil": "Admin Super Coil",
+  "continuum2.admin_super_coil.rate": "Output (FE/t)",
+  "continuum2.admin_super_coil.set": "Set",
+
   "subtitles.continuum2.time_vault.open": "Time Vault opens",
   "subtitles.continuum2.time_vault.close": "Time Vault closes",
   "subtitles.continuum2.time_vault.denied": "Time Vault refuses",
