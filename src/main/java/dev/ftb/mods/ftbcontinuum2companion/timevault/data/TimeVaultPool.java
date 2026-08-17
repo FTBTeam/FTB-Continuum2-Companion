@@ -73,7 +73,7 @@ public final class TimeVaultPool {
         return true;
     }
 
-    public boolean reconcileEras(BiFunction<String, ItemStack, String> reconciler, @Nullable String earliest) {
+    public boolean reconcileEras(BiFunction<String, ItemStack, String> reconciler) {
         boolean changed = false;
         for (int slot = 0; slot < SIZE; slot++) {
             if (unresolved.containsKey(slot)) {
@@ -87,7 +87,7 @@ public final class TimeVaultPool {
                 }
                 continue;
             }
-            String updated = originEras[slot] == null ? earliest : reconciler.apply(originEras[slot], stack);
+            String updated = reconciler.apply(originEras[slot], stack);
             if (!Objects.equals(originEras[slot], updated)) {
                 originEras[slot] = updated;
                 changed = true;

@@ -150,6 +150,53 @@ tasks.named("jar") {
 	dependsOn("sourcesJar")
 }
 
+def packModsDir = providers.gradleProperty("pack_mods_dir")
+	.orElse(providers.environmentVariable("CONTINUUM2_PACK_MODS"))
+
+abstract class DeployToPack extends DefaultTask {
+	@InputFile
+	abstract RegularFileProperty getSourceJar()
+
+	@Input
+	@Optional
+	abstract Property<String> getTargetDir()
+
+	@Input
+	abstract Property<String> getJarPrefix()
+
+	@TaskAction
+	void deploy() {
+		if (!targetDir.present) {
+			logger.lifecycle("pack_mods_dir is not set, skipping pack deploy")
+			return
+		}
+		def dir = new File(targetDir.get())
+		if (!dir.directory) {
+			throw new GradleException("pack_mods_dir is not a directory: ${dir}")
+		}
+		def built = sourceJar.get().asFile
+		dir.listFiles()?.findAll {
+			it.file && it.name.startsWith(jarPrefix.get()) && it.name.endsWith(".jar") && it.name != built.name
+		}?.each {
+			logger.lifecycle("Removing stale ${it.name} from the pack")
+			it.delete()
+		}
+		java.nio.file.Files.copy(built.toPath(), new File(dir, built.name).toPath(),
+			java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+		logger.lifecycle("Deployed ${built.name} to ${dir}")
+	}
+}
+
+tasks.register("deployToPack", DeployToPack) {
+	sourceJar = tasks.named("jar").flatMap { it.archiveFile }
+	targetDir = packModsDir
+	jarPrefix = "${project.archives_base_name}-"
+}
+
+tasks.named("jar") {
+	finalizedBy("deployToPack")
+}
+
 tasks.withType(ProcessResources).configureEach {
 	var replaceProperties = [
 		version: version,

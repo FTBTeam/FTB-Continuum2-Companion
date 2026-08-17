@@ -24,13 +24,23 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 public final class AeEraGate {
     private record CacheState(int generation, @Nullable String fallback, ConcurrentHashMap<Item, Optional<Era>> items) {
     }
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(AeEraGate.class);
+
     private static volatile CacheState cache = new CacheState(-1, null, new ConcurrentHashMap<>());
 
     private AeEraGate() {
+    }
+
+    public static void reportUnwrappedMenu(String menuClass, String storageClass, Era era) {
+        LOGGER.info("[ae2] {} reached broadcastChanges holding an unwrapped {}; filtering for era {} at the call site",
+            menuClass, storageClass, era.id());
     }
 
     public static boolean enabled() {

@@ -1,6 +1,5 @@
 package dev.ftb.mods.ftbcontinuum2companion.timevault.data;
 
-import dev.ftb.mods.ftbcontinuum2companion.timevault.era.Era;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.ItemEraResolver;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.TimeVaultEras;
 
@@ -79,12 +78,10 @@ public final class TimeVaultStorage extends SavedData {
             return;
         }
         reconciledGeneration = generation;
-        String earliest = TimeVaultEras.all().stream().findFirst().map(Era::id).orElse(null);
         boolean changed = false;
         for (TimeVaultPool pool : pools.values()) {
             changed |= pool.reconcileEras(
-                (recorded, stack) -> TimeVaultEras.minEra(recorded, ItemEraResolver.resolveId(stack)),
-                earliest);
+                (recorded, stack) -> TimeVaultEras.minEra(recorded, ItemEraResolver.resolveId(stack)));
         }
         if (changed) {
             LOGGER.info("[timevault] reconciled recorded item eras against era generation {}", generation);
