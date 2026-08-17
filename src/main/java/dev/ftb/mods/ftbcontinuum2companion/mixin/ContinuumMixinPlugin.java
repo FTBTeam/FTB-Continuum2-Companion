@@ -16,6 +16,7 @@ public final class ContinuumMixinPlugin implements IMixinConfigPlugin {
     private static final Map<String, String> COMPAT_MODS = Map.ofEntries(
         Map.entry("advancedperipherals", "advancedperipherals"),
         Map.entry("ae2", "ae2"),
+        Map.entry("alexscaves", "alexscaves"),
         Map.entry("bucketlib", "bucketlib"),
         Map.entry("create", "create"),
         Map.entry("excessiveutilities", "excessive_utilities"),

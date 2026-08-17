@@ -34,6 +34,7 @@ public final class CompanionConfig {
     private static final ModConfigSpec.BooleanValue CROSS_ERA_TRAVEL_GUARD;
     private static final ModConfigSpec.ConfigValue<List<? extends String>> TRAVEL_EXEMPT_DIMENSION_TYPES;
     private static final ModConfigSpec.ConfigValue<List<? extends String>> TRAVEL_ESCAPE_EXEMPT_DIMENSIONS;
+    private static final ModConfigSpec.BooleanValue CREATIVE_BYPASSES_ERA_GUARD;
 
     private static final ModConfigSpec.BooleanValue STUB_CONDITION_DISABLED_FEATURES;
     private static final ModConfigSpec.BooleanValue TOLERATE_CORRUPT_LIGHT_DATA;
@@ -189,6 +190,11 @@ public final class CompanionConfig {
             .comment("Dimensions that may always be LEFT without an era check. Travel into them is still governed by the era rules",
                 "The vanilla overworld is the staging dimension: new players are placed there for an instant before FTB Team Bases moves them to the lobby, and the overworld lock ejects anyone found there. Both of those rescue teleports are cross-era by definition and must never be refused, or a new player is stranded at world spawn with every exit blocked")
             .defineListAllowEmpty("escape_exempt_dimensions", List.of("minecraft:overworld"), NAMESPACED_ID);
+        CREATIVE_BYPASSES_ERA_GUARD = server
+            .comment("Let a player in creative mode cross era boundaries freely, so /tpx and the other admin teleports keep working",
+                "Creative already sits outside the progression rules the era model exists to protect, and being unable to reach another era is the difference between usable and useless for building, testing and moderation",
+                "This only covers the player who is in creative. Entities they are riding or that are following them are still governed by the era rules")
+            .define("creative_bypasses_era_guard", true);
         server.pop();
 
         SERVER_SPEC = server.build();
@@ -324,5 +330,9 @@ public final class CompanionConfig {
 
     public static List<? extends String> travelEscapeExemptDimensions() {
         return SERVER_SPEC.isLoaded() ? TRAVEL_ESCAPE_EXEMPT_DIMENSIONS.get() : List.of("minecraft:overworld");
+    }
+
+    public static boolean creativeBypassesEraGuard() {
+        return enabledOrUnloaded(SERVER_SPEC, CREATIVE_BYPASSES_ERA_GUARD);
     }
 }

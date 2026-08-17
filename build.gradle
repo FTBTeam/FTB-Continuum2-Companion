@@ -164,6 +164,9 @@ abstract class DeployToPack extends DefaultTask {
 	@Input
 	abstract Property<String> getJarPrefix()
 
+	@Input
+	abstract Property<String> getDeployedName()
+
 	@TaskAction
 	void deploy() {
 		if (!targetDir.present) {
@@ -175,15 +178,16 @@ abstract class DeployToPack extends DefaultTask {
 			throw new GradleException("pack_mods_dir is not a directory: ${dir}")
 		}
 		def built = sourceJar.get().asFile
+		def target = new File(dir, deployedName.get())
 		dir.listFiles()?.findAll {
-			it.file && it.name.startsWith(jarPrefix.get()) && it.name.endsWith(".jar") && it.name != built.name
+			it.file && it.name.startsWith(jarPrefix.get()) && it.name.endsWith(".jar") && it.name != target.name
 		}?.each {
 			logger.lifecycle("Removing stale ${it.name} from the pack")
 			it.delete()
 		}
-		java.nio.file.Files.copy(built.toPath(), new File(dir, built.name).toPath(),
+		java.nio.file.Files.copy(built.toPath(), target.toPath(),
 			java.nio.file.StandardCopyOption.REPLACE_EXISTING)
-		logger.lifecycle("Deployed ${built.name} to ${dir}")
+		logger.lifecycle("Deployed ${target.name} to ${dir}")
 	}
 }
 
@@ -191,6 +195,7 @@ tasks.register("deployToPack", DeployToPack) {
 	sourceJar = tasks.named("jar").flatMap { it.archiveFile }
 	targetDir = packModsDir
 	jarPrefix = "${project.archives_base_name}-"
+	deployedName = "${project.archives_base_name}-${project.version}-SNAPSHOT.jar"
 }
 
 tasks.named("jar") {

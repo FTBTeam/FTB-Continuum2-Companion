@@ -81,6 +81,13 @@ public final class CrossEraTravelGuard {
             return;
         }
 
+        if (CompanionConfig.creativeBypassesEraGuard()
+            && entity instanceof ServerPlayer player && player.isCreative()) {
+            LOGGER.info("[travel] allowing creative-mode travel for {} to {}",
+                player.getName().getString(), targetKey.location());
+            return;
+        }
+
         if (CompanionConfig.travelEscapeExemptDimensions().contains(origin.dimension().location().toString())) {
             return;
         }
