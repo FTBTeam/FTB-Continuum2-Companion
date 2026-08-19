@@ -8,6 +8,7 @@ import appeng.api.stacks.AEKey;
 
 import dev.ftb.mods.ftbcontinuum2companion.CompanionConfig;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.TimeVault;
+import dev.ftb.mods.ftbcontinuum2companion.timevault.era.ContainerItems;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.Era;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.ItemEraResolver;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.TimeVaultEras;
@@ -93,6 +94,10 @@ public final class AeEraGate {
     public static boolean isLocked(AEKey key, @Nullable Era actorEra) {
         if (!(key instanceof AEItemKey itemKey) || isUnrestricted(actorEra)) {
             return false;
+        }
+        if (ItemEraResolver.isForbidden(itemKey.getReadOnlyStack())
+            || ContainerItems.holdsItems(itemKey.getReadOnlyStack())) {
+            return true;
         }
         return !TimeVaultEras.visibleIn(itemEra(itemKey).orElse(null), actorEra);
     }

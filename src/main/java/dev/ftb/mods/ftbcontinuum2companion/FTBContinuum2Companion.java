@@ -4,6 +4,8 @@ import dev.ftb.mods.ftbcontinuum2companion.admin.AdminSuperCoil;
 import dev.ftb.mods.ftbcontinuum2companion.client.CompanionClient;
 import dev.ftb.mods.ftbcontinuum2companion.command.CompanionCommands;
 import dev.ftb.mods.ftbcontinuum2companion.compat.TempadEraLock;
+import dev.ftb.mods.ftbcontinuum2companion.compat.ae2.AeCellItems;
+import dev.ftb.mods.ftbcontinuum2companion.shells.TeamShellPurge;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.TimeVault;
 import dev.ftb.mods.ftbcontinuum2companion.travel.CrossEraTravelGuard;
 import dev.ftb.mods.ftbcontinuum2companion.verifier.RecipeGraphCache;
@@ -32,11 +34,16 @@ public class FTBContinuum2Companion {
         TimeVault.init(eventBus);
         AdminSuperCoil.init(eventBus);
         CrossEraTravelGuard.init();
+        TeamShellPurge.init();
         CompanionCommands.init();
         RecipeGraphCache.init();
 
         if (ModList.get().isLoaded("tempad")) {
             TempadEraLock.init();
+        }
+
+        if (ModList.get().isLoaded("ae2")) {
+            AeCellItems.init();
         }
 
         if (FMLEnvironment.dist == Dist.CLIENT) {

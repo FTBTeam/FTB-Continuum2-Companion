@@ -1,6 +1,7 @@
 package dev.ftb.mods.ftbcontinuum2companion.timevault;
 
 import dev.ftb.mods.ftbcontinuum2companion.timevault.data.TimeVaultPool;
+import dev.ftb.mods.ftbcontinuum2companion.timevault.era.ContainerItems;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.Era;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.ItemEraResolver;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.TimeVaultEras;
@@ -22,6 +23,9 @@ public final class VaultRules {
             return false;
         }
         if (stack.is(TimeVault.TEMPORAL_ANOMALY.get()) || ItemEraResolver.isForbidden(stack)) {
+            return false;
+        }
+        if (ContainerItems.holdsItems(stack)) {
             return false;
         }
         return TimeVaultEras.visibleIn(itemEra, vaultEra);

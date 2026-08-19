@@ -4,6 +4,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
 import dev.ftb.mods.ftbcontinuum2companion.CompanionConfig;
+import dev.ftb.mods.ftbcontinuum2companion.timevault.era.ContainerItems;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.Era;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.ItemEraResolver;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.TimeVaultEras;
@@ -33,6 +34,7 @@ import net.minecraft.world.item.ItemStack;
 
 final class EraCommands {
     private static final String DUMP_FILE = "continuum2_era_dump.tsv";
+    private static final int CONTAINER_PREVIEW = 40;
 
     private EraCommands() {
     }
@@ -42,6 +44,7 @@ final class EraCommands {
             .then(Commands.literal("item").executes(ctx -> heldItem(ctx.getSource())))
             .then(Commands.literal("dimension").executes(ctx -> dimension(ctx.getSource())))
             .then(Commands.literal("list").executes(ctx -> list(ctx.getSource())))
+            .then(Commands.literal("containers").executes(ctx -> containers(ctx.getSource())))
             .then(Commands.literal("dump").executes(ctx -> dump(ctx.getSource())));
     }
 
@@ -91,6 +94,10 @@ final class EraCommands {
             source.sendSuccess(() -> Component.translatable("commands.continuum2.era.item_forbidden",
                 ItemEraResolver.VAULT_FORBIDDEN.location().toString()).withStyle(ChatFormatting.RED), false);
         }
+        if (ContainerItems.holdsItems(stack)) {
+            source.sendSuccess(() -> Component.translatable("commands.continuum2.era.item_container")
+                .withStyle(ChatFormatting.RED), false);
+        }
         return 1;
     }
 
@@ -110,6 +117,27 @@ final class EraCommands {
                 .withStyle(ChatFormatting.GRAY), false);
         }
         return era.isPresent() ? 1 : 0;
+    }
+
+    private static int containers(CommandSourceStack source) {
+        List<String> detected = BuiltInRegistries.ITEM.stream()
+            .filter(ContainerItems::isContainerType)
+            .filter(item -> !ItemEraResolver.isForbidden(new ItemStack(item)))
+            .map(item -> BuiltInRegistries.ITEM.getKey(item).toString())
+            .sorted()
+            .toList();
+
+        source.sendSuccess(() -> Component.translatable("commands.continuum2.era.containers_header",
+            detected.size(), ItemEraResolver.VAULT_FORBIDDEN.location().toString())
+            .withStyle(ChatFormatting.AQUA), false);
+        for (String id : detected.stream().limit(CONTAINER_PREVIEW).toList()) {
+            source.sendSuccess(() -> Component.literal(id).withStyle(ChatFormatting.GRAY), false);
+        }
+        if (detected.size() > CONTAINER_PREVIEW) {
+            source.sendSuccess(() -> Component.translatable("commands.continuum2.era.containers_more",
+                detected.size() - CONTAINER_PREVIEW, DUMP_FILE).withStyle(ChatFormatting.GRAY), false);
+        }
+        return detected.size();
     }
 
     private static int dump(CommandSourceStack source) {

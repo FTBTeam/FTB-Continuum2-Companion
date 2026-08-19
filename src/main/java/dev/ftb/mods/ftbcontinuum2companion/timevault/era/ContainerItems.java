@@ -1,0 +1,121 @@
+package dev.ftb.mods.ftbcontinuum2companion.timevault.era;
+
+import dev.ftb.mods.ftbcontinuum2companion.CompanionConfig;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Predicate;
+
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.level.block.ShulkerBoxBlock;
+
+import net.neoforged.neoforge.capabilities.Capabilities;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+public final class ContainerItems {
+    private static final Logger LOGGER = LoggerFactory.getLogger(ContainerItems.class);
+
+    private static final Set<String> ITEM_LIST_KEYS = Set.of(
+        "Items", "items", "Inventory", "inventory", "inv", "Contents", "contents", "ContainerItems", "handler");
+
+    private static final int MAX_DEPTH = 4;
+
+    private static final Map<Item, Boolean> TYPE_CACHE = new ConcurrentHashMap<>();
+
+    private static final List<Predicate<Item>> TYPE_DETECTORS = new CopyOnWriteArrayList<>();
+
+    private ContainerItems() {
+    }
+
+    public static boolean holdsItems(ItemStack stack) {
+        if (stack.isEmpty() || !CompanionConfig.blockContainerItems()) {
+            return false;
+        }
+        return isContainerType(stack.getItem()) || carriesContents(stack);
+    }
+
+    public static void addTypeDetector(Predicate<Item> detector) {
+        TYPE_DETECTORS.add(detector);
+        TYPE_CACHE.clear();
+    }
+
+    public static boolean isContainerType(Item item) {
+        return TYPE_CACHE.computeIfAbsent(item, ContainerItems::probeType);
+    }
+
+    private static boolean probeType(Item item) {
+        if (item instanceof BlockItem blockItem && blockItem.getBlock() instanceof ShulkerBoxBlock) {
+            return true;
+        }
+        ItemStack probe = new ItemStack(item);
+        try {
+            if (probe.getCapability(Capabilities.ItemHandler.ITEM) != null) {
+                return true;
+            }
+            for (Predicate<Item> detector : TYPE_DETECTORS) {
+                if (detector.test(item)) {
+                    return true;
+                }
+            }
+        } catch (RuntimeException e) {
+            LOGGER.warn("[time vault] {} threw while being probed for an inventory; treating it as a container",
+                BuiltInRegistries.ITEM.getKey(item), e);
+            return true;
+        }
+        return false;
+    }
+
+    private static boolean carriesContents(ItemStack stack) {
+        if (stack.has(DataComponents.CONTAINER) || stack.has(DataComponents.BUNDLE_CONTENTS)) {
+            return true;
+        }
+        return hasNestedItems(stack.get(DataComponents.BLOCK_ENTITY_DATA))
+            || hasNestedItems(stack.get(DataComponents.CUSTOM_DATA));
+    }
+
+    private static boolean hasNestedItems(CustomData data) {
+        return data != null && scan(data.copyTag(), 0);
+    }
+
+    private static boolean scan(CompoundTag tag, int depth) {
+        if (depth > MAX_DEPTH) {
+            return false;
+        }
+        for (String key : tag.getAllKeys()) {
+            Tag value = tag.get(key);
+            if (value instanceof ListTag list) {
+                if (ITEM_LIST_KEYS.contains(key) && !list.isEmpty()) {
+                    return true;
+                }
+                for (Tag element : list) {
+                    if (element instanceof CompoundTag compound
+                        && (looksLikeItem(compound) || scan(compound, depth + 1))) {
+                        return true;
+                    }
+                }
+            } else if (value instanceof CompoundTag compound
+                && (looksLikeItem(compound) || scan(compound, depth + 1))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean looksLikeItem(CompoundTag tag) {
+        return tag.contains("id", Tag.TAG_STRING)
+            && (tag.contains("count", Tag.TAG_ANY_NUMERIC) || tag.contains("Count", Tag.TAG_ANY_NUMERIC));
+    }
+}
