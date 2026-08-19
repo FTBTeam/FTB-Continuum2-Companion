@@ -1,0 +1,11 @@
+{
+  "reason": "Content the recipe graph cannot see a path to, because it is not produced by a datapack recipe. Chipped converts between its variants in its own workbench GUI rather than through recipes. GTCEU ore blocks are worldgen: the stone, deepslate, sand and netherrack variants are mined, never crafted. Only GTCEU's ore blocks are ignored; its dusts, plates, nuggets and buckets stay visible, because those are real craft targets and an unreachable one is a genuine finding.",
+  "namespaces": [
+    "chipped"
+  ],
+  "namespace_patterns": {
+    "gtceu": [
+      "_ore$"
+    ]
+  }
+}

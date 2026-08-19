@@ -1,19 +1,14 @@
 package dev.ftb.mods.ftbcontinuum2companion.shells;
 
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.saveddata.SavedData;
 
@@ -23,7 +18,7 @@ public final class ShellPurgeQueue extends SavedData {
     private static final SavedData.Factory<ShellPurgeQueue> FACTORY =
         new SavedData.Factory<>(ShellPurgeQueue::new, ShellPurgeQueue::load, null);
 
-    private final Map<UUID, Set<ResourceLocation>> pending = new HashMap<>();
+    private final Set<UUID> pending = new LinkedHashSet<>();
 
     private ShellPurgeQueue() {
     }
@@ -32,19 +27,18 @@ public final class ShellPurgeQueue extends SavedData {
         return server.overworld().getDataStorage().computeIfAbsent(FACTORY, NAME);
     }
 
-    public void enqueue(UUID playerId, ResourceLocation dimension) {
-        if (pending.computeIfAbsent(playerId, key -> new LinkedHashSet<>()).add(dimension)) {
+    public void enqueue(UUID playerId) {
+        if (pending.add(playerId)) {
             setDirty();
         }
     }
 
-    public List<ResourceLocation> take(UUID playerId) {
-        Set<ResourceLocation> dimensions = pending.remove(playerId);
-        if (dimensions == null || dimensions.isEmpty()) {
-            return List.of();
+    public boolean take(UUID playerId) {
+        if (!pending.remove(playerId)) {
+            return false;
         }
         setDirty();
-        return List.copyOf(dimensions);
+        return true;
     }
 
     public boolean isEmpty() {
@@ -53,20 +47,9 @@ public final class ShellPurgeQueue extends SavedData {
 
     private static ShellPurgeQueue load(CompoundTag tag, HolderLookup.Provider registries) {
         ShellPurgeQueue queue = new ShellPurgeQueue();
-        ListTag entries = tag.getList("Pending", Tag.TAG_COMPOUND);
+        ListTag entries = tag.getList("Pending", Tag.TAG_INT_ARRAY);
         for (int i = 0; i < entries.size(); i++) {
-            CompoundTag entry = entries.getCompound(i);
-            if (!entry.hasUUID("Player")) {
-                continue;
-            }
-            UUID playerId = entry.getUUID("Player");
-            ListTag dimensions = entry.getList("Dimensions", Tag.TAG_STRING);
-            for (int j = 0; j < dimensions.size(); j++) {
-                ResourceLocation dimension = ResourceLocation.tryParse(dimensions.getString(j));
-                if (dimension != null) {
-                    queue.pending.computeIfAbsent(playerId, key -> new LinkedHashSet<>()).add(dimension);
-                }
-            }
+            queue.pending.add(NbtUtils.loadUUID(entries.get(i)));
         }
         return queue;
     }
@@ -74,19 +57,7 @@ public final class ShellPurgeQueue extends SavedData {
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         ListTag entries = new ListTag();
-        List<UUID> playerIds = new ArrayList<>(pending.keySet());
-        for (UUID playerId : playerIds) {
-            Set<ResourceLocation> dimensions = pending.get(playerId);
-            if (dimensions == null || dimensions.isEmpty()) {
-                continue;
-            }
-            CompoundTag entry = new CompoundTag();
-            entry.putUUID("Player", playerId);
-            ListTag list = new ListTag();
-            dimensions.forEach(dimension -> list.add(StringTag.valueOf(dimension.toString())));
-            entry.put("Dimensions", list);
-            entries.add(entry);
-        }
+        pending.forEach(playerId -> entries.add(NbtUtils.createUUID(playerId)));
         tag.put("Pending", entries);
         return tag;
     }

@@ -31,6 +31,7 @@ public final class RecipeTreeVerifier {
                          Set<Node> reachable,
                          List<Blocked> blocked,
                          List<Node> unseeded,
+                         int ignoredCount,
                          Map<String, Integer> unreadableByType,
                          List<String> missingSeedEras) {
         public int blockedCount() {
@@ -71,10 +72,15 @@ public final class RecipeTreeVerifier {
 
         List<Blocked> blocked = new ArrayList<>();
         List<Node> unseeded = new ArrayList<>();
+        int ignored = 0;
 
         for (Item item : BuiltInRegistries.ITEM) {
             Node node = Node.of(item);
             if (reachable.contains(node)) {
+                continue;
+            }
+            if (VerifierIgnores.ignored(node)) {
+                ignored++;
                 continue;
             }
             List<GraphRecipe> recipes = producers.get(node);
@@ -100,7 +106,7 @@ public final class RecipeTreeVerifier {
         unseeded.sort(Comparator.naturalOrder());
 
         return new Report(era, peaceful, seeds.size(), graph.total(), graph.recipes().size(), usable.size(),
-            passes, reachable, List.copyOf(blocked), List.copyOf(unseeded), graph.unreadableByType(),
+            passes, reachable, List.copyOf(blocked), List.copyOf(unseeded), ignored, graph.unreadableByType(),
             List.copyOf(missingSeedEras));
     }
 

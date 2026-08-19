@@ -17,10 +17,14 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.BundleContents;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
 
 import net.neoforged.neoforge.capabilities.Capabilities;
+
+import javax.annotation.Nullable;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -44,7 +48,10 @@ public final class ContainerItems {
         if (stack.isEmpty() || !CompanionConfig.blockContainerItems()) {
             return false;
         }
-        return isContainerType(stack.getItem()) || carriesContents(stack);
+        if (carriesContents(stack)) {
+            return true;
+        }
+        return !ItemEraResolver.isAllowedContainer(stack) && isContainerType(stack.getItem());
     }
 
     public static void addTypeDetector(Predicate<Item> detector) {
@@ -79,11 +86,37 @@ public final class ContainerItems {
     }
 
     private static boolean carriesContents(ItemStack stack) {
-        if (stack.has(DataComponents.CONTAINER) || stack.has(DataComponents.BUNDLE_CONTENTS)) {
-            return true;
+        return contentsReason(stack) != null;
+    }
+
+    @Nullable
+    private static String contentsReason(ItemStack stack) {
+        ItemContainerContents container = stack.get(DataComponents.CONTAINER);
+        if (container != null && container.nonEmptyStream().findAny().isPresent()) {
+            return "container_component";
         }
-        return hasNestedItems(stack.get(DataComponents.BLOCK_ENTITY_DATA))
-            || hasNestedItems(stack.get(DataComponents.CUSTOM_DATA));
+        BundleContents bundle = stack.get(DataComponents.BUNDLE_CONTENTS);
+        if (bundle != null && !bundle.isEmpty()) {
+            return "bundle_contents";
+        }
+        if (hasNestedItems(stack.get(DataComponents.BLOCK_ENTITY_DATA))) {
+            return "block_entity_data";
+        }
+        return hasNestedItems(stack.get(DataComponents.CUSTOM_DATA)) ? "custom_data" : null;
+    }
+
+    public static String reason(ItemStack stack) {
+        if (stack.isEmpty() || !CompanionConfig.blockContainerItems()) {
+            return "";
+        }
+        String contents = contentsReason(stack);
+        if (contents != null) {
+            return contents;
+        }
+        if (!isContainerType(stack.getItem())) {
+            return "";
+        }
+        return ItemEraResolver.isAllowedContainer(stack) ? "allowed" : "type_probe";
     }
 
     private static boolean hasNestedItems(CustomData data) {

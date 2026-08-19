@@ -94,9 +94,13 @@ final class EraCommands {
             source.sendSuccess(() -> Component.translatable("commands.continuum2.era.item_forbidden",
                 ItemEraResolver.VAULT_FORBIDDEN.location().toString()).withStyle(ChatFormatting.RED), false);
         }
+        String containerReason = ContainerItems.reason(stack);
         if (ContainerItems.holdsItems(stack)) {
-            source.sendSuccess(() -> Component.translatable("commands.continuum2.era.item_container")
-                .withStyle(ChatFormatting.RED), false);
+            source.sendSuccess(() -> Component.translatable("commands.continuum2.era.item_container",
+                containerReason).withStyle(ChatFormatting.RED), false);
+        } else if ("allowed".equals(containerReason)) {
+            source.sendSuccess(() -> Component.translatable("commands.continuum2.era.item_allowed_container",
+                ItemEraResolver.VAULT_ALLOWED.location().toString()).withStyle(ChatFormatting.GREEN), false);
         }
         return 1;
     }
@@ -123,9 +127,15 @@ final class EraCommands {
         List<String> detected = BuiltInRegistries.ITEM.stream()
             .filter(ContainerItems::isContainerType)
             .filter(item -> !ItemEraResolver.isForbidden(new ItemStack(item)))
+            .filter(item -> !ItemEraResolver.isAllowedContainer(new ItemStack(item)))
             .map(item -> BuiltInRegistries.ITEM.getKey(item).toString())
             .sorted()
             .toList();
+
+        DebugLog.append(source.getServer(),
+            "era containers: " + detected.size() + " runtime container items not in #"
+                + ItemEraResolver.VAULT_FORBIDDEN.location(),
+            detected);
 
         source.sendSuccess(() -> Component.translatable("commands.continuum2.era.containers_header",
             detected.size(), ItemEraResolver.VAULT_FORBIDDEN.location().toString())
@@ -135,9 +145,13 @@ final class EraCommands {
         }
         if (detected.size() > CONTAINER_PREVIEW) {
             source.sendSuccess(() -> Component.translatable("commands.continuum2.era.containers_more",
-                detected.size() - CONTAINER_PREVIEW, DUMP_FILE).withStyle(ChatFormatting.GRAY), false);
+                detected.size() - CONTAINER_PREVIEW, DebugLog.FILE_NAME).withStyle(ChatFormatting.GRAY), false);
         }
         return detected.size();
+    }
+
+    private static String containerColumn(ItemStack stack) {
+        return ContainerItems.reason(stack);
     }
 
     private static int dump(CommandSourceStack source) {
@@ -145,7 +159,7 @@ final class EraCommands {
         Path file = server.getServerDirectory().resolve(DUMP_FILE);
 
         List<String> rows = new ArrayList<>();
-        rows.add("item\tresolved_era\ttagged_era\tforbidden\ttags");
+        rows.add("item\tresolved_era\ttagged_era\tforbidden\ttags\tcontainer");
         List<Item> items = BuiltInRegistries.ITEM.stream()
             .sorted(Comparator.comparing(item -> BuiltInRegistries.ITEM.getKey(item).toString()))
             .toList();
@@ -156,7 +170,8 @@ final class EraCommands {
                 + "\t" + ItemEraResolver.resolve(stack).map(Era::id).orElse("")
                 + "\t" + tagged.map(Era::id).orElse("")
                 + "\t" + (ItemEraResolver.isForbidden(stack) ? "yes" : "")
-                + "\t" + joinedTags(stack, ",", ""));
+                + "\t" + joinedTags(stack, ",", "")
+                + "\t" + containerColumn(stack));
         }
 
         int total = rows.size() - 1;

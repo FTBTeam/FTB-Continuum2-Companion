@@ -186,6 +186,8 @@ final class VerifierCommands {
         out.newLine();
         out.write("# unseeded\t" + report.unseededCount());
         out.newLine();
+        out.write("# ignored\t" + report.ignoredCount());
+        out.newLine();
         for (String era : report.missingSeedEras()) {
             out.write("# missing_seed_set\t" + era);
             out.newLine();

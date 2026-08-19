@@ -3,5 +3,7 @@
   "items": [],
   "item_tags": [],
   "fluids": [],
-  "hostile_items": []
+  "fluid_tags": [],
+  "hostile_items": [],
+  "hostile_item_tags": []
 }

@@ -18,9 +18,13 @@ public final class ItemEraResolver {
     public static final String TAG_NAMESPACE = "ftb";
     public static final String TAG_PREFIX = "era/";
     public static final String FORBIDDEN_TAG_PATH = "vault_forbidden";
+    public static final String ALLOWED_TAG_PATH = "vault_allowed";
 
     public static final TagKey<Item> VAULT_FORBIDDEN = TagKey.create(Registries.ITEM,
         ResourceLocation.fromNamespaceAndPath(TAG_NAMESPACE, FORBIDDEN_TAG_PATH));
+
+    public static final TagKey<Item> VAULT_ALLOWED = TagKey.create(Registries.ITEM,
+        ResourceLocation.fromNamespaceAndPath(TAG_NAMESPACE, ALLOWED_TAG_PATH));
 
     private ItemEraResolver() {
     }
@@ -71,5 +75,9 @@ public final class ItemEraResolver {
 
     public static boolean isForbidden(ItemStack stack) {
         return stack.is(VAULT_FORBIDDEN);
+    }
+
+    public static boolean isAllowedContainer(ItemStack stack) {
+        return stack.is(VAULT_ALLOWED) && !stack.is(VAULT_FORBIDDEN);
     }
 }

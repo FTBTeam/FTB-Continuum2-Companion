@@ -79,7 +79,22 @@
     "minecraft:raw_gold",
     "minecraft:obsidian",
     "minecraft:turtle_scute",
-    "minecraft:bone_meal"
+    "minecraft:bone_meal",
+    "gtceu:raw_cinnabar",
+    "gtceu:raw_coal",
+    "gtceu:raw_galena",
+    "gtceu:raw_lepidolite",
+    "gtceu:raw_magnetite",
+    "gtceu:raw_redstone",
+    "gtceu:raw_rock_salt",
+    "gtceu:raw_ruby",
+    "gtceu:raw_salt",
+    "gtceu:raw_sphalerite",
+    "gtceu:raw_spodumene",
+    "gtceu:raw_sulfur",
+    "gtceu:raw_vanadium_magnetite",
+    "minecraft:weeping_vines",
+    "minecraft:twisting_vines"
   ],
   "item_tags": [
     "minecraft:logs",
@@ -103,9 +118,10 @@
     "minecraft:gunpowder",
     "minecraft:spider_eye",
     "minecraft:rotten_flesh",
-    "minecraft:ender_pearl",
     "minecraft:slime_ball",
     "minecraft:phantom_membrane",
     "minecraft:arrow"
-  ]
+  ],
+  "fluid_tags": [],
+  "hostile_item_tags": []
 }

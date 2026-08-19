@@ -31,6 +31,13 @@ ordering = "AFTER"
 side = "BOTH"
 
 [[dependencies.${mod_id}]]
+modId = "ftbteambases"
+type = "optional"
+versionRange = "[21.1.17,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
 modId = "xycraft_machines"
 type = "optional"
 versionRange = "[0.7,)"
