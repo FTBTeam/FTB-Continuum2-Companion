@@ -11,6 +11,7 @@ import dev.ftb.mods.ftbcontinuum2companion.travel.CrossEraTravelGuard;
 import dev.ftb.mods.ftbcontinuum2companion.verifier.RecipeGraphCache;
 import dev.ftb.mods.ftbcontinuum2companion.worldgen.BiolithDimensions;
 import dev.ftb.mods.ftbcontinuum2companion.worldgen.CompanionWorldgen;
+import dev.ftb.mods.ftbcontinuum2companion.worldgen.FluidSettleQueue;
 
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -30,6 +31,7 @@ public class FTBContinuum2Companion {
         GregTechDimensionMarkers.register(eventBus);
         GregTechOreVeinLayers.register();
         CompanionWorldgen.init(eventBus);
+        FluidSettleQueue.init();
         BiolithDimensions.init();
         TimeVault.init(eventBus);
         AdminSuperCoil.init(eventBus);

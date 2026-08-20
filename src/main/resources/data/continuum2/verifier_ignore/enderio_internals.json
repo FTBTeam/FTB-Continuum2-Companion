@@ -1,0 +1,11 @@
+{
+  "reason": "EnderIO's connected-texture glass. Every clear_glass and fused_quartz variant is produced by placement rather than by crafting, and their recipes run through internal collision tokens whose own root, enderio:animal_token, needs minecraft:barrier. A creative-only item at the bottom means the whole family can never be reached from seeds, so 615 of EnderIO's 648 blocked entries were one dead root repeated. The three spawner tokens are the same machinery.",
+  "namespace_patterns": {
+    "enderio": [
+      "^clear_glass",
+      "^fused_quartz",
+      "^collision_token_",
+      "^(animal|monster|player)_token$"
+    ]
+  }
+}

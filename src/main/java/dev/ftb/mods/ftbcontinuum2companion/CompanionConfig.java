@@ -42,6 +42,10 @@ public final class CompanionConfig {
     private static final ModConfigSpec.BooleanValue TOLERATE_INVALID_BLOCK_ENTITIES;
     private static final ModConfigSpec.BooleanValue GUARD_OVERSIZED_VEHICLE_BOUNDING_BOX;
     private static final ModConfigSpec.BooleanValue BYPASS_BUCKETLIB_INFINITY_LOOKUP;
+    private static final ModConfigSpec.BooleanValue BUDGET_CHUNK_FLUID_SETTLING;
+    private static final ModConfigSpec.IntValue CHUNK_FLUID_BUDGET_MILLIS;
+    private static final ModConfigSpec.IntValue CHUNK_FLUID_DRAIN_PER_TICK;
+    private static final ModConfigSpec.IntValue CHUNK_FLUID_QUEUE_LIMIT;
     private static final ModConfigSpec.BooleanValue PREVENT_LOSTCITIES_LIT_CHUNK_WRITES;
     private static final ModConfigSpec.BooleanValue RECALC_LOSTCITIES_SECTION_COUNTS;
     private static final ModConfigSpec.BooleanValue TOLERATE_GTCEU_INDICATOR_ERRORS;
@@ -77,6 +81,18 @@ public final class CompanionConfig {
         common.pop();
 
         common.push("lostcities");
+        BUDGET_CHUNK_FLUID_SETTLING = common
+            .comment("Spread the fluid settling a freshly generated chunk owes across later ticks instead of doing all of it inline. A deep ocean chunk marks every water block it places for post-processing, over 10000 of them, and settling that many in one call has been measured at about a second of server tick")
+            .define("budget_chunk_fluid_settling", true);
+        CHUNK_FLUID_BUDGET_MILLIS = common
+            .comment("How long one chunk may spend settling fluid inline before the rest is deferred. Wall clock, not a count: individual fluid ticks are not uniform cost, so a count cap does not bound the time")
+            .defineInRange("chunk_fluid_budget_millis", 15, 1, 1000);
+        CHUNK_FLUID_DRAIN_PER_TICK = common
+            .comment("How many deferred fluid positions are settled per server tick")
+            .defineInRange("chunk_fluid_drain_per_tick", 512, 16, 20000);
+        CHUNK_FLUID_QUEUE_LIMIT = common
+            .comment("Maximum deferred fluid positions held at once. Past this the budget is ignored and fluid settles inline again, so generation stalls instead of the backlog growing without bound. Nothing is ever discarded")
+            .defineInRange("chunk_fluid_queue_limit", 200000, 1000, 5000000);
         PREVENT_LOSTCITIES_LIT_CHUNK_WRITES = common
             .comment("Prevent Lost Cities from writing blocks into already-lit neighbor chunks (border vines and cross-chunk shape updates), the root cause of its light corruption")
             .define("prevent_lit_chunk_writes", true);
@@ -244,6 +260,22 @@ public final class CompanionConfig {
 
     public static boolean bypassBucketLibInfinityLookup() {
         return enabledOrUnloaded(COMMON_SPEC, BYPASS_BUCKETLIB_INFINITY_LOOKUP);
+    }
+
+    public static boolean budgetChunkFluidSettling() {
+        return enabledOrUnloaded(COMMON_SPEC, BUDGET_CHUNK_FLUID_SETTLING);
+    }
+
+    public static int chunkFluidBudgetMillis() {
+        return COMMON_SPEC.isLoaded() ? CHUNK_FLUID_BUDGET_MILLIS.get() : 15;
+    }
+
+    public static int chunkFluidDrainPerTick() {
+        return COMMON_SPEC.isLoaded() ? CHUNK_FLUID_DRAIN_PER_TICK.get() : 512;
+    }
+
+    public static int chunkFluidQueueLimit() {
+        return COMMON_SPEC.isLoaded() ? CHUNK_FLUID_QUEUE_LIMIT.get() : 200_000;
     }
 
     public static boolean preventLostCitiesLitChunkWrites() {

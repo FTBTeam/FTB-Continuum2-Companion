@@ -14,13 +14,13 @@ import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 
-import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.util.profiling.ProfilerFiller;
 
 import org.slf4j.Logger;
@@ -36,6 +36,8 @@ public final class VerifierIgnores extends SimpleJsonResourceReloadListener {
     private static volatile Set<ResourceLocation> items = Set.of();
     private static volatile List<Pattern> pathPatterns = List.of();
     private static volatile Map<String, List<Pattern>> namespacePatterns = Map.of();
+    private static volatile List<TagKey<Item>> itemTags = List.of();
+    private static volatile Set<ResourceLocation> recipeTypes = Set.of();
 
     public VerifierIgnores() {
         super(GSON, DIRECTORY);
@@ -47,6 +49,8 @@ public final class VerifierIgnores extends SimpleJsonResourceReloadListener {
         Set<ResourceLocation> parsedItems = new HashSet<>();
         List<Pattern> parsedPatterns = new ArrayList<>();
         Map<String, List<Pattern>> parsedNsPatterns = new HashMap<>();
+        List<TagKey<Item>> parsedTags = new ArrayList<>();
+        Set<ResourceLocation> parsedRecipeTypes = new HashSet<>();
 
         files.entrySet().stream()
             .sorted(Map.Entry.comparingByKey(Comparator.comparing(ResourceLocation::toString)))
@@ -56,12 +60,9 @@ public final class VerifierIgnores extends SimpleJsonResourceReloadListener {
                 .ifPresent(set -> {
                     parsedNamespaces.addAll(set.namespaces());
                     parsedItems.addAll(set.items());
+                    parsedRecipeTypes.addAll(set.recipeTypes());
                     for (ResourceLocation tag : set.itemTags()) {
-                        BuiltInRegistries.ITEM.getTag(TagKey.create(Registries.ITEM, tag)).ifPresent(holders -> {
-                            for (Holder<net.minecraft.world.item.Item> holder : holders) {
-                                parsedItems.add(BuiltInRegistries.ITEM.getKey(holder.value()));
-                            }
-                        });
+                        parsedTags.add(TagKey.create(Registries.ITEM, tag));
                     }
                     for (String regex : set.pathPatterns()) {
                         compile(entry.getKey(), regex).ifPresent(parsedPatterns::add);
@@ -78,8 +79,11 @@ public final class VerifierIgnores extends SimpleJsonResourceReloadListener {
         items = Set.copyOf(parsedItems);
         pathPatterns = List.copyOf(parsedPatterns);
         namespacePatterns = Map.copyOf(parsedNsPatterns);
-        LOGGER.info("[verifier] loaded ignore rules: {} namespaces, {} items, {} path patterns, {} scoped patterns",
-            namespaces.size(), items.size(), pathPatterns.size(), namespacePatterns.size());
+        itemTags = List.copyOf(parsedTags);
+        recipeTypes = Set.copyOf(parsedRecipeTypes);
+        LOGGER.info("[verifier] loaded ignore rules: {} namespaces, {} items, {} tags, {} path patterns, {} scoped patterns, {} recipe types",
+            namespaces.size(), items.size(), itemTags.size(), pathPatterns.size(), namespacePatterns.size(),
+            recipeTypes.size());
     }
 
     public static boolean ignored(Node node) {
@@ -97,6 +101,19 @@ public final class VerifierIgnores extends SimpleJsonResourceReloadListener {
                 return true;
             }
         }
+        return node.kind() == Node.Kind.ITEM && !itemTags.isEmpty() && taggedIgnored(id);
+    }
+
+    private static boolean taggedIgnored(ResourceLocation id) {
+        Item item = BuiltInRegistries.ITEM.getOptional(id).orElse(null);
+        if (item == null) {
+            return false;
+        }
+        for (TagKey<Item> tag : itemTags) {
+            if (item.builtInRegistryHolder().is(tag)) {
+                return true;
+            }
+        }
         return false;
     }
 
@@ -107,6 +124,10 @@ public final class VerifierIgnores extends SimpleJsonResourceReloadListener {
             LOGGER.error("[verifier] ignore set {} has a bad pattern {}: {}", file, regex, e.getMessage());
             return java.util.Optional.empty();
         }
+    }
+
+    public static boolean ignoredRecipeType(ResourceLocation type) {
+        return recipeTypes.contains(type);
     }
 
     public static int namespaceCount() {

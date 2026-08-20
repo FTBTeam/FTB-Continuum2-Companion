@@ -6,9 +6,25 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
 
-public record Node(boolean fluid, ResourceLocation id) implements Comparable<Node> {
+public record Node(Kind kind, ResourceLocation id) implements Comparable<Node> {
+    public enum Kind {
+        ITEM(""),
+        FLUID("fluid:"),
+        CHEMICAL("chemical:");
+
+        private final String prefix;
+
+        Kind(String prefix) {
+            this.prefix = prefix;
+        }
+
+        public String prefix() {
+            return prefix;
+        }
+    }
+
     public static Node of(Item item) {
-        return new Node(false, BuiltInRegistries.ITEM.getKey(item));
+        return new Node(Kind.ITEM, BuiltInRegistries.ITEM.getKey(item));
     }
 
     public static Node of(ItemStack stack) {
@@ -16,27 +32,35 @@ public record Node(boolean fluid, ResourceLocation id) implements Comparable<Nod
     }
 
     public static Node of(Fluid fluidValue) {
-        return new Node(true, BuiltInRegistries.FLUID.getKey(fluidValue));
+        return new Node(Kind.FLUID, BuiltInRegistries.FLUID.getKey(fluidValue));
     }
 
     public static Node item(ResourceLocation id) {
-        return new Node(false, id);
+        return new Node(Kind.ITEM, id);
     }
 
     public static Node fluid(ResourceLocation id) {
-        return new Node(true, id);
+        return new Node(Kind.FLUID, id);
+    }
+
+    public static Node chemical(ResourceLocation id) {
+        return new Node(Kind.CHEMICAL, id);
+    }
+
+    public boolean fluid() {
+        return kind == Kind.FLUID;
     }
 
     @Override
     public int compareTo(Node other) {
-        if (fluid != other.fluid) {
-            return fluid ? 1 : -1;
+        if (kind != other.kind) {
+            return kind.compareTo(other.kind);
         }
         return id.compareTo(other.id);
     }
 
     @Override
     public String toString() {
-        return (fluid ? "fluid:" : "") + id;
+        return kind.prefix() + id;
     }
 }

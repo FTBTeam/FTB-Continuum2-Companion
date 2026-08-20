@@ -50,7 +50,8 @@
     "gtceu:raw_talc",
     "gtceu:raw_tricalcium_phosphate",
     "minecraft:end_stone",
-    "minecraft:chorus_fruit"
+    "minecraft:chorus_fruit",
+    "tfmg:concrete"
   ],
   "item_tags": [],
   "fluids": [],

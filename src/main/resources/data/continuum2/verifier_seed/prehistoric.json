@@ -94,7 +94,12 @@
     "gtceu:raw_sulfur",
     "gtceu:raw_vanadium_magnetite",
     "minecraft:weeping_vines",
-    "minecraft:twisting_vines"
+    "minecraft:twisting_vines",
+    "create:limestone",
+    "create:asurine",
+    "create:crimsite",
+    "create:veridium",
+    "create:ochrum"
   ],
   "item_tags": [
     "minecraft:logs",

@@ -1,0 +1,6 @@
+{
+  "reason": "Items the pack has taken out of play. removals.js strips every tag from a removed item and the unification pass hides duplicate materials, both leaving c:hidden_from_recipe_viewers behind. Neither is obtainable, so an unreachable one is the intended state rather than a gap. This is a tag, not a list, so anything hidden by a later unification pass drops out on its own.",
+  "item_tags": [
+    "c:hidden_from_recipe_viewers"
+  ]
+}

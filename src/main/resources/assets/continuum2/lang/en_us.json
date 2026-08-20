@@ -42,6 +42,8 @@
   "commands.continuum2.timevault.slots_used": "  %s/%s slots used",
   "commands.continuum2.timevault.slots_used_locked": "  %s/%s slots used, %s locked (unreadable item data)",
   "commands.continuum2.timevault.untracked": "  no recorded era: %s (visible everywhere until the next reconcile)",
+  "commands.continuum2.verify.all_done": "Wrote %s verifier reports; the summary is in logs/%s",
+  "commands.continuum2.verify.all_entry": "  %s: %s reachable, %s blocked, %s unseeded",
   "commands.continuum2.verify.blocked": "  blocked (has recipes, none satisfiable): %s",
   "commands.continuum2.verify.blocked_entry": "    %s needs %s",
   "commands.continuum2.verify.building": "Building recipe graph, this can take a few seconds.",

@@ -12,6 +12,7 @@ public record SeedSet(String era,
                       List<ResourceLocation> itemTags,
                       List<ResourceLocation> fluids,
                       List<ResourceLocation> fluidTags,
+                      List<ResourceLocation> chemicals,
                       List<ResourceLocation> hostileItems,
                       List<ResourceLocation> hostileItemTags) {
     public static final Codec<SeedSet> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -20,12 +21,13 @@ public record SeedSet(String era,
         ResourceLocation.CODEC.listOf().optionalFieldOf("item_tags", List.of()).forGetter(SeedSet::itemTags),
         ResourceLocation.CODEC.listOf().optionalFieldOf("fluids", List.of()).forGetter(SeedSet::fluids),
         ResourceLocation.CODEC.listOf().optionalFieldOf("fluid_tags", List.of()).forGetter(SeedSet::fluidTags),
+        ResourceLocation.CODEC.listOf().optionalFieldOf("chemicals", List.of()).forGetter(SeedSet::chemicals),
         ResourceLocation.CODEC.listOf().optionalFieldOf("hostile_items", List.of()).forGetter(SeedSet::hostileItems),
         ResourceLocation.CODEC.listOf().optionalFieldOf("hostile_item_tags", List.of()).forGetter(SeedSet::hostileItemTags)
     ).apply(instance, SeedSet::new));
 
     public int size() {
-        return items.size() + itemTags.size() + fluids.size() + fluidTags.size();
+        return items.size() + itemTags.size() + fluids.size() + fluidTags.size() + chemicals.size();
     }
 
     public int hostileSize() {

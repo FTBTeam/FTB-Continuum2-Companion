@@ -37,6 +37,7 @@ final class VerifierCommands {
         return Commands.literal("verify")
             .then(Commands.literal("seeds").executes(ctx -> seeds(ctx.getSource())))
             .then(Commands.literal("why").executes(ctx -> why(ctx.getSource())))
+            .then(Commands.literal("all").executes(ctx -> all(ctx.getSource())))
             .then(Commands.literal("run")
                 .then(Commands.argument("era", StringArgumentType.word())
                     .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
@@ -81,8 +82,7 @@ final class VerifierCommands {
         RecipeGraph graph = RecipeGraphCache.get(source.getServer());
         RecipeTreeVerifier.Report report = RecipeTreeVerifier.run(graph, seedNodes, era, peaceful, missingSeedEras);
 
-        java.nio.file.Path file = source.getServer().getServerDirectory()
-            .resolve("continuum2_verify_" + era + (peaceful ? "_peaceful" : "") + ".tsv");
+        java.nio.file.Path file = reportPath(source, era, peaceful);
         if (CommandIo.writeTsv(source, file, out -> write(report, out)) < 0) {
             return 0;
         }
@@ -130,6 +130,64 @@ final class VerifierCommands {
         source.sendSuccess(() -> Component.translatable("commands.continuum2.verify.wrote", file.toString())
             .withStyle(ChatFormatting.GREEN), false);
         return report.blockedCount() == 0 ? 1 : 0;
+    }
+
+    private static java.nio.file.Path reportPath(CommandSourceStack source, String era, boolean peaceful) {
+        return source.getServer().getServerDirectory()
+            .resolve("continuum2_verify_" + era + (peaceful ? "_peaceful" : "") + ".tsv");
+    }
+
+    private static int all(CommandSourceStack source) {
+        source.sendSuccess(() -> Component.translatable("commands.continuum2.verify.building")
+            .withStyle(ChatFormatting.GRAY), false);
+
+        RecipeGraph graph = RecipeGraphCache.get(source.getServer());
+        List<String> log = new ArrayList<>();
+        int failed = 0;
+        int written = 0;
+
+        for (Era era : TimeVaultEras.all()) {
+            for (boolean peaceful : new boolean[] { false, true }) {
+                List<String> missingSeedEras = new ArrayList<>();
+                Set<Node> seedNodes = VerifierSeeds.resolve(era.id(), peaceful, missingSeedEras);
+                if (seedNodes.isEmpty()) {
+                    source.sendFailure(Component.translatable("commands.continuum2.verify.no_seeds", era.id()));
+                    failed++;
+                    continue;
+                }
+
+                RecipeTreeVerifier.Report report =
+                    RecipeTreeVerifier.run(graph, seedNodes, era.id(), peaceful, missingSeedEras);
+                java.nio.file.Path file = reportPath(source, era.id(), peaceful);
+                if (CommandIo.writeTsv(source, file, out -> write(report, out)) < 0) {
+                    failed++;
+                    continue;
+                }
+
+                String label = era.id() + (peaceful ? " (peaceful)" : "");
+                String line = String.format("%-24s seeds %-5d reachable %-6d blocked %-5d unseeded %-5d ignored %d",
+                    label, report.seedCount(), report.reachable().size(), report.blockedCount(),
+                    report.unseededCount(), report.ignoredCount());
+                log.add(line);
+                log.add("  wrote " + file);
+                written++;
+                source.sendSuccess(() -> Component.translatable("commands.continuum2.verify.all_entry",
+                    label, report.reachable().size(), report.blockedCount(), report.unseededCount())
+                    .withStyle(report.blockedCount() == 0 ? ChatFormatting.GREEN : ChatFormatting.GRAY), false);
+            }
+        }
+
+        if (graph.unreadable() > 0) {
+            log.add(String.format("unreadable recipes: %d across %d types (%d more are expected and ignored)",
+                graph.unreadable(), graph.unreadableByType().size(), graph.expectedUnreadable()));
+            graph.unreadableByType().forEach((type, n) -> log.add("  " + type + "	" + n));
+        }
+        DebugLog.append(source.getServer(), "verify all", log);
+
+        int reports = written;
+        source.sendSuccess(() -> Component.translatable("commands.continuum2.verify.all_done",
+            reports, DebugLog.FILE_NAME).withStyle(ChatFormatting.GREEN), true);
+        return failed == 0 ? 1 : 0;
     }
 
     private static int why(CommandSourceStack source) throws CommandSyntaxException {

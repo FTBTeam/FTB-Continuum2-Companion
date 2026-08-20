@@ -50,7 +50,13 @@ public final class VerifierSeeds extends SimpleJsonResourceReloadListener {
             .sorted(Map.Entry.comparingByKey(Comparator.comparing(ResourceLocation::toString)))
             .forEach(entry -> SeedSet.CODEC.parse(JsonOps.INSTANCE, entry.getValue())
                 .resultOrPartial(error -> LOGGER.error("[verifier] could not parse seed set {}: {}", entry.getKey(), error))
-                .ifPresent(set -> parsed.put(set.era(), set)));
+                .ifPresent(set -> {
+                    SeedSet previous = parsed.put(set.era(), set);
+                    if (previous != null) {
+                        LOGGER.warn("[verifier] {} declares era {}, overriding an earlier seed set for it; "
+                            + "later namespaces win, so this file is the one that counts", entry.getKey(), set.era());
+                    }
+                }));
         byEra = Map.copyOf(parsed);
         LOGGER.info("[verifier] loaded {} seed sets: {}", byEra.size(), byEra.keySet());
     }
@@ -116,6 +122,9 @@ public final class VerifierSeeds extends SimpleJsonResourceReloadListener {
         }
         for (ResourceLocation tag : set.fluidTags()) {
             forEachInTag(BuiltInRegistries.FLUID, Registries.FLUID, tag, Node::of, into);
+        }
+        for (ResourceLocation id : set.chemicals()) {
+            into.add(Node.chemical(id));
         }
 
         if (peaceful) {

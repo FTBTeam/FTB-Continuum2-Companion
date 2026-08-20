@@ -20,12 +20,22 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.item.BucketItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
+import net.neoforged.fml.ModList;
+
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidUtil;
+import net.neoforged.neoforge.fluids.crafting.FluidIngredient;
+import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -33,16 +43,21 @@ import org.slf4j.LoggerFactory;
 public final class RecipeGraph {
     private static final Logger LOGGER = LoggerFactory.getLogger(RecipeGraph.class);
 
+    private static final boolean CHEMICALS_PRESENT = ModList.get().isLoaded("mekanism");
     private static final int MAX_OBJECT_DEPTH = 5;
     private static final ResourceLocation UNKNOWN_TYPE = ResourceLocation.parse("minecraft:unknown");
+    private static final ResourceLocation FLUID_CONTAINER_TYPE = ResourceLocation.parse("continuum2:fluid_container");
 
     private final List<GraphRecipe> recipes;
     private final Map<String, Integer> unreadableByType;
+    private final int expectedUnreadable;
     private final int total;
 
-    private RecipeGraph(List<GraphRecipe> recipes, Map<String, Integer> unreadableByType, int total) {
+    private RecipeGraph(List<GraphRecipe> recipes, Map<String, Integer> unreadableByType,
+                        int expectedUnreadable, int total) {
         this.recipes = recipes;
         this.unreadableByType = unreadableByType;
+        this.expectedUnreadable = expectedUnreadable;
         this.total = total;
     }
 
@@ -58,6 +73,10 @@ public final class RecipeGraph {
         return total;
     }
 
+    public int expectedUnreadable() {
+        return expectedUnreadable;
+    }
+
     public int unreadable() {
         return unreadableByType.values().stream().mapToInt(Integer::intValue).sum();
     }
@@ -66,6 +85,7 @@ public final class RecipeGraph {
         HolderLookup.Provider registries = server.registryAccess();
         List<GraphRecipe> parsed = new ArrayList<>();
         Map<String, Integer> unreadable = new TreeMap<>();
+        int expected = 0;
         int count = 0;
 
         for (RecipeHolder<?> holder : server.getRecipeManager().getRecipes()) {
@@ -86,15 +106,50 @@ public final class RecipeGraph {
             }
 
             if (outputs.isEmpty()) {
-                unreadable.merge(typeId.toString(), 1, Integer::sum);
+                if (VerifierIgnores.ignoredRecipeType(typeId)) {
+                    expected++;
+                } else {
+                    unreadable.merge(typeId.toString(), 1, Integer::sum);
+                }
                 continue;
             }
             parsed.add(new GraphRecipe(holder.id(), typeId, List.copyOf(inputs), Set.copyOf(outputs)));
         }
 
-        LOGGER.info("[verifier] built recipe graph: {} of {} recipes readable, {} unreadable types",
-            parsed.size(), count, unreadable.size());
-        return new RecipeGraph(List.copyOf(parsed), Map.copyOf(unreadable), count);
+        int synthetic = addFluidContainers(parsed);
+
+        LOGGER.info("[verifier] built recipe graph: {} of {} recipes readable, {} unreadable types, {} expected, "
+            + "{} synthetic fluid-container recipes",
+            parsed.size() - synthetic, count, unreadable.size(), expected, synthetic);
+        return new RecipeGraph(List.copyOf(parsed), Map.copyOf(unreadable), expected, count);
+    }
+
+    private static int addFluidContainers(List<GraphRecipe> parsed) {
+        Node emptyBucket = Node.of(Items.BUCKET);
+        int added = 0;
+        for (Item item : BuiltInRegistries.ITEM) {
+            if (!(item instanceof BucketItem bucket)) {
+                continue;
+            }
+            Fluid fluid = bucket.content;
+            if (fluid == null || fluid == Fluids.EMPTY) {
+                fluid = FluidUtil.getFluidContained(new ItemStack(item))
+                    .map(FluidStack::getFluid)
+                    .orElse(Fluids.EMPTY);
+            }
+            if (fluid == Fluids.EMPTY) {
+                continue;
+            }
+            ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
+            if (id == null) {
+                continue;
+            }
+            parsed.add(new GraphRecipe(id, FLUID_CONTAINER_TYPE,
+                List.of(Set.of(emptyBucket), Set.of(Node.of(fluid))),
+                Set.of(Node.item(id))));
+            added++;
+        }
+        return added;
     }
 
     private static void readVanilla(Recipe<?> recipe, HolderLookup.Provider registries,
@@ -205,6 +260,14 @@ public final class RecipeGraph {
             }
             return;
         }
+        if (value instanceof SizedFluidIngredient sized) {
+            collectFluids(sized.ingredient(), inputs, outputs);
+            return;
+        }
+        if (value instanceof FluidIngredient fluidIngredient) {
+            collectFluids(fluidIngredient, inputs, outputs);
+            return;
+        }
         if (value instanceof FluidStack fluid) {
             if (!fluid.isEmpty()) {
                 Node node = Node.of(fluid.getFluid());
@@ -215,6 +278,17 @@ public final class RecipeGraph {
                 }
             }
             return;
+        }
+        if (CHEMICALS_PRESENT) {
+            Set<Node> chemicals = ChemicalNodes.nodesOf(value);
+            if (!chemicals.isEmpty()) {
+                if (inputs != null) {
+                    inputs.add(chemicals);
+                } else if (outputs != null) {
+                    outputs.addAll(chemicals);
+                }
+                return;
+            }
         }
         if (value instanceof Collection<?> collection) {
             if (seen.add(collection)) {
@@ -251,6 +325,27 @@ public final class RecipeGraph {
                 }
                 collect(readField(field, value), inputs, outputs, depth + 1, seen);
             }
+        }
+    }
+
+    private static void collectFluids(@Nullable FluidIngredient ingredient,
+                                      @Nullable List<Set<Node>> inputs, @Nullable Set<Node> outputs) {
+        if (ingredient == null || ingredient.isEmpty()) {
+            return;
+        }
+        Set<Node> nodes = new LinkedHashSet<>();
+        for (FluidStack stack : ingredient.getStacks()) {
+            if (!stack.isEmpty()) {
+                nodes.add(Node.of(stack.getFluid()));
+            }
+        }
+        if (nodes.isEmpty()) {
+            return;
+        }
+        if (outputs != null) {
+            outputs.addAll(nodes);
+        } else if (inputs != null) {
+            inputs.add(nodes);
         }
     }
 

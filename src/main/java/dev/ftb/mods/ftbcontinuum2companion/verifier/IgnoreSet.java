@@ -13,7 +13,8 @@ public record IgnoreSet(String reason,
                         List<ResourceLocation> items,
                         List<ResourceLocation> itemTags,
                         List<String> pathPatterns,
-                        Map<String, List<String>> namespacePatterns) {
+                        Map<String, List<String>> namespacePatterns,
+                        List<ResourceLocation> recipeTypes) {
     public static final Codec<IgnoreSet> CODEC = RecordCodecBuilder.create(instance -> instance.group(
         Codec.STRING.optionalFieldOf("reason", "").forGetter(IgnoreSet::reason),
         Codec.STRING.listOf().optionalFieldOf("namespaces", List.of()).forGetter(IgnoreSet::namespaces),
@@ -21,6 +22,7 @@ public record IgnoreSet(String reason,
         ResourceLocation.CODEC.listOf().optionalFieldOf("item_tags", List.of()).forGetter(IgnoreSet::itemTags),
         Codec.STRING.listOf().optionalFieldOf("path_patterns", List.of()).forGetter(IgnoreSet::pathPatterns),
         Codec.unboundedMap(Codec.STRING, Codec.STRING.listOf())
-            .optionalFieldOf("namespace_patterns", Map.of()).forGetter(IgnoreSet::namespacePatterns)
+            .optionalFieldOf("namespace_patterns", Map.of()).forGetter(IgnoreSet::namespacePatterns),
+        ResourceLocation.CODEC.listOf().optionalFieldOf("recipe_types", List.of()).forGetter(IgnoreSet::recipeTypes)
     ).apply(instance, IgnoreSet::new));
 }
