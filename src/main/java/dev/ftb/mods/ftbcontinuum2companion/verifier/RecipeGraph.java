@@ -94,6 +94,17 @@ public final class RecipeGraph {
             ResourceLocation type = BuiltInRegistries.RECIPE_TYPE.getKey(recipe.getType());
             ResourceLocation typeId = type == null ? UNKNOWN_TYPE : type;
 
+            if (CHEMICALS_PRESENT && MekanismRotary.isRotary(recipe)) {
+                List<MekanismRotary.Direction> directions = MekanismRotary.directions(recipe);
+                if (!directions.isEmpty()) {
+                    for (MekanismRotary.Direction direction : directions) {
+                        parsed.add(new GraphRecipe(holder.id().withSuffix("/" + direction.suffix()), typeId,
+                            direction.inputs(), direction.outputs()));
+                    }
+                    continue;
+                }
+            }
+
             List<Set<Node>> inputs = new ArrayList<>();
             Set<Node> outputs = new LinkedHashSet<>();
 
