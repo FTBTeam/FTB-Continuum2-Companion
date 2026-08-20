@@ -24,6 +24,7 @@ public final class ContinuumMixinPlugin implements IMixinConfigPlugin {
         Map.entry("gtceu", "gtceu"),
         Map.entry("integrateddynamics", "integrateddynamics"),
         Map.entry("irregularimplements", "irregular_implements"),
+        Map.entry("jade", "jade"),
         Map.entry("justdirethings", "justdirethings"),
         Map.entry("mekanism", "mekanism"),
         Map.entry("modularrouters", "modularrouters"),

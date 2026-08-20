@@ -42,6 +42,7 @@ public final class CompanionConfig {
     private static final ModConfigSpec.BooleanValue TOLERATE_INVALID_BLOCK_ENTITIES;
     private static final ModConfigSpec.BooleanValue GUARD_OVERSIZED_VEHICLE_BOUNDING_BOX;
     private static final ModConfigSpec.BooleanValue BYPASS_BUCKETLIB_INFINITY_LOOKUP;
+    private static final ModConfigSpec.BooleanValue HIDE_JADE_FOR_CHAMPIONS;
     private static final ModConfigSpec.BooleanValue BUDGET_CHUNK_FLUID_SETTLING;
     private static final ModConfigSpec.IntValue CHUNK_FLUID_BUDGET_MILLIS;
     private static final ModConfigSpec.IntValue CHUNK_FLUID_DRAIN_PER_TICK;
@@ -81,6 +82,9 @@ public final class CompanionConfig {
         common.pop();
 
         common.push("lostcities");
+        HIDE_JADE_FOR_CHAMPIONS = common
+            .comment("Suppress Jade's tooltip while the Champions elite bar is on screen. Both draw top centre and Champions has no config to move or disable its layer, so they overlap on every champion mob. Champions already shows the name, rank and health, which is most of what Jade would say")
+            .define("hide_jade_for_champions", true);
         BUDGET_CHUNK_FLUID_SETTLING = common
             .comment("Spread the fluid settling a freshly generated chunk owes across later ticks instead of doing all of it inline. A deep ocean chunk marks every water block it places for post-processing, over 10000 of them, and settling that many in one call has been measured at about a second of server tick")
             .define("budget_chunk_fluid_settling", true);
@@ -260,6 +264,10 @@ public final class CompanionConfig {
 
     public static boolean bypassBucketLibInfinityLookup() {
         return enabledOrUnloaded(COMMON_SPEC, BYPASS_BUCKETLIB_INFINITY_LOOKUP);
+    }
+
+    public static boolean hideJadeForChampions() {
+        return enabledOrUnloaded(COMMON_SPEC, HIDE_JADE_FOR_CHAMPIONS);
     }
 
     public static boolean budgetChunkFluidSettling() {

@@ -45,5 +45,8 @@
   ],
   "injectors": {
     "defaultRequire": 1
-  }
+  },
+  "client": [
+    "compat.jade.OverlayRendererMixin"
+  ]
 }
