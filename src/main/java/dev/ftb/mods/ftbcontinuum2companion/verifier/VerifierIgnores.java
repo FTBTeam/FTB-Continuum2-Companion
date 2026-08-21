@@ -38,6 +38,7 @@ public final class VerifierIgnores extends SimpleJsonResourceReloadListener {
     private static volatile Map<String, List<Pattern>> namespacePatterns = Map.of();
     private static volatile List<TagKey<Item>> itemTags = List.of();
     private static volatile Set<ResourceLocation> recipeTypes = Set.of();
+    private static volatile Set<ResourceLocation> expectedUnreadableTypes = Set.of();
 
     public VerifierIgnores() {
         super(GSON, DIRECTORY);
@@ -51,6 +52,7 @@ public final class VerifierIgnores extends SimpleJsonResourceReloadListener {
         Map<String, List<Pattern>> parsedNsPatterns = new HashMap<>();
         List<TagKey<Item>> parsedTags = new ArrayList<>();
         Set<ResourceLocation> parsedRecipeTypes = new HashSet<>();
+        Set<ResourceLocation> parsedExpected = new HashSet<>();
 
         files.entrySet().stream()
             .sorted(Map.Entry.comparingByKey(Comparator.comparing(ResourceLocation::toString)))
@@ -61,6 +63,7 @@ public final class VerifierIgnores extends SimpleJsonResourceReloadListener {
                     parsedNamespaces.addAll(set.namespaces());
                     parsedItems.addAll(set.items());
                     parsedRecipeTypes.addAll(set.recipeTypes());
+                    parsedExpected.addAll(set.expectedUnreadableTypes());
                     for (ResourceLocation tag : set.itemTags()) {
                         parsedTags.add(TagKey.create(Registries.ITEM, tag));
                     }
@@ -81,6 +84,7 @@ public final class VerifierIgnores extends SimpleJsonResourceReloadListener {
         namespacePatterns = Map.copyOf(parsedNsPatterns);
         itemTags = List.copyOf(parsedTags);
         recipeTypes = Set.copyOf(parsedRecipeTypes);
+        expectedUnreadableTypes = Set.copyOf(parsedExpected);
         LOGGER.info("[verifier] loaded ignore rules: {} namespaces, {} items, {} tags, {} path patterns, {} scoped patterns, {} recipe types",
             namespaces.size(), items.size(), itemTags.size(), pathPatterns.size(), namespacePatterns.size(),
             recipeTypes.size());
@@ -128,6 +132,10 @@ public final class VerifierIgnores extends SimpleJsonResourceReloadListener {
 
     public static boolean ignoredRecipeType(ResourceLocation type) {
         return recipeTypes.contains(type);
+    }
+
+    public static boolean expectedUnreadableType(ResourceLocation type) {
+        return expectedUnreadableTypes.contains(type);
     }
 
     public static int namespaceCount() {

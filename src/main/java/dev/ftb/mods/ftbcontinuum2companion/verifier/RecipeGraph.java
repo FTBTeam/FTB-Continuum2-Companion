@@ -44,6 +44,7 @@ public final class RecipeGraph {
     private static final Logger LOGGER = LoggerFactory.getLogger(RecipeGraph.class);
 
     private static final boolean CHEMICALS_PRESENT = ModList.get().isLoaded("mekanism");
+    private static final boolean GTCEU_PRESENT = ModList.get().isLoaded("gtceu");
     private static final int MAX_OBJECT_DEPTH = 5;
     private static final ResourceLocation UNKNOWN_TYPE = ResourceLocation.parse("minecraft:unknown");
     private static final ResourceLocation FLUID_CONTAINER_TYPE = ResourceLocation.parse("continuum2:fluid_container");
@@ -85,6 +86,9 @@ public final class RecipeGraph {
         HolderLookup.Provider registries = server.registryAccess();
         List<GraphRecipe> parsed = new ArrayList<>();
         Map<String, Integer> unreadable = new TreeMap<>();
+        if (GTCEU_PRESENT) {
+            GtceuMachines.reset();
+        }
         int expected = 0;
         int count = 0;
 
@@ -93,6 +97,11 @@ public final class RecipeGraph {
             Recipe<?> recipe = holder.value();
             ResourceLocation type = BuiltInRegistries.RECIPE_TYPE.getKey(recipe.getType());
             ResourceLocation typeId = type == null ? UNKNOWN_TYPE : type;
+
+            if (VerifierIgnores.ignoredRecipeType(typeId)) {
+                expected++;
+                continue;
+            }
 
             if (CHEMICALS_PRESENT && MekanismRotary.isRotary(recipe)) {
                 List<MekanismRotary.Direction> directions = MekanismRotary.directions(recipe);
@@ -116,11 +125,24 @@ public final class RecipeGraph {
                 readReflectively(recipe, hadInputs ? null : inputs, hadOutputs ? null : outputs);
             }
 
-            if (outputs.isEmpty()) {
-                if (VerifierIgnores.ignoredRecipeType(typeId)) {
+            if (inputs.isEmpty() && !outputs.isEmpty()) {
+                readReflectively(recipe, inputs, null, true);
+                inputs.removeIf(outputs::containsAll);
+            }
+
+            if (GTCEU_PRESENT && !outputs.isEmpty()) {
+                Set<Node> machines = GtceuMachines.machinesFor(typeId);
+                if (!machines.isEmpty()) {
+                    inputs.add(machines);
+                }
+            }
+
+            if (outputs.isEmpty() || inputs.isEmpty()) {
+                if (VerifierIgnores.expectedUnreadableType(typeId)) {
                     expected++;
                 } else {
-                    unreadable.merge(typeId.toString(), 1, Integer::sum);
+                    String key = outputs.isEmpty() ? typeId.toString() : typeId + " (no inputs)";
+                    unreadable.merge(key, 1, Integer::sum);
                 }
                 continue;
             }
@@ -195,6 +217,11 @@ public final class RecipeGraph {
     }
 
     private static void readReflectively(Recipe<?> recipe, @Nullable List<Set<Node>> inputs, @Nullable Set<Node> outputs) {
+        readReflectively(recipe, inputs, outputs, false);
+    }
+
+    private static void readReflectively(Recipe<?> recipe, @Nullable List<Set<Node>> inputs, @Nullable Set<Node> outputs,
+                                         boolean greedyInputs) {
         Set<Object> seen = Collections.newSetFromMap(new IdentityHashMap<>());
         for (Class<?> type = recipe.getClass(); type != null && type != Object.class; type = type.getSuperclass()) {
             for (Field field : type.getDeclaredFields()) {
@@ -202,6 +229,9 @@ public final class RecipeGraph {
                     continue;
                 }
                 Bucket bucket = bucketFor(field.getName());
+                if (bucket == Bucket.IGNORE && greedyInputs && inputs != null) {
+                    bucket = Bucket.INPUT;
+                }
                 if (bucket == Bucket.IGNORE
                     || (bucket == Bucket.INPUT && inputs == null)
                     || (bucket == Bucket.OUTPUT && outputs == null)) {
@@ -228,7 +258,7 @@ public final class RecipeGraph {
 
     private static Bucket bucketFor(String fieldName) {
         String name = fieldName.toLowerCase(Locale.ROOT);
-        if (name.contains("input") || name.contains("ingredient")) {
+        if (name.contains("input") || name.contains("ingredient") || name.contains("catalyst")) {
             return Bucket.INPUT;
         }
         if (name.contains("output") || name.contains("result")) {

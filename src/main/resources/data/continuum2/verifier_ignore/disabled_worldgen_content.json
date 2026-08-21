@@ -1,0 +1,38 @@
+{
+  "reason": "Content whose only source is worldgen the pack disables. Candy Cavity is switched off in every dimension, so the whole confectionery branch of Alex's Caves (candy cane, gingerbread, gelatin, licoroot, soda, the Candy Cavity tools and mobs) can never be obtained and is not used anywhere in the pack. Alex's Caves galena is likewise unused: the pack unifies lead and silver on GregTech materials.",
+  "namespace_patterns": {
+    "alexscaves": [
+      "alex_meal",
+      "biome_treat",
+      "cake_layer",
+      "candicorn",
+      "candy",
+      "caniac",
+      "caramel",
+      "chocolate",
+      "confection_oven",
+      "conversion_crucible",
+      "cookie",
+      "frost",
+      "galena",
+      "gelatin",
+      "ginger",
+      "gobthumper",
+      "gum",
+      "ice_cream",
+      "lico",
+      "lollipop",
+      "marshmallow",
+      "nougat",
+      "pepper",
+      "rainbounce",
+      "sack_of_sating",
+      "soda",
+      "sugar",
+      "sundae",
+      "sundrop",
+      "sweet",
+      "wafer"
+    ]
+  }
+}

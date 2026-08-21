@@ -1,0 +1,8 @@
+{
+  "reason": "Recipe types whose real gate is something the graph has no concept of: the dimension the machine runs in, or an environment the machine must be built in. Industrial Foregoing's laser drill produces ores and fluids from nothing but a coloured lens and power, with the actual restriction held in a per-entry dimension whitelist. Create's haunting needs a fan blowing through soul fire, so every haunting recipe already requires soul sand or soul soil in world even though the JSON only lists the item going in; left in, it reads as cobblestone to blackstone and sand to soul sand for free in the first era. What each era can actually reach is decided by its ore veins and its seed set instead.",
+  "recipe_types": [
+    "industrialforegoing:laser_drill_ore",
+    "industrialforegoing:laser_drill_fluid",
+    "create:haunting"
+  ]
+}

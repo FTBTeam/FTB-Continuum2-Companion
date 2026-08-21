@@ -1,0 +1,15 @@
+{
+  "reason": "Recipe types that genuinely have no item or fluid ingredient, so the graph can never satisfy them and would otherwise report them as unreadable forever. These are in-world interactions and data definitions, not crafting: XyCraft's extractor and ore tap match blocks by rule, AE2LT's lightning strike converts one blockstate into another under a bolt, Just Dire Things' goo spread and fluid drop do the same, Industrial Foregoing's stonework generator works from lava and water in its own tanks, Immersive Engineering's mineral mix is an ore vein definition rather than a recipe, Hephaestus entity melting consumes a mob, and the FramedBlocks framing saw carries only a material cost with the framed cube itself left implicit. What these produce is decided by seeds instead.",
+  "recipe_types": [
+    "framedblocks:frame",
+    "xycraft_machines:extractor",
+    "xycraft_machines:ore_tap",
+    "ae2lt:lightning_strike",
+    "justdirethings:goospread",
+    "justdirethings:fluiddrop",
+    "industrialforegoing:stonework_generate",
+    "immersiveengineering:mineral_mix",
+    "hephaestus:entity_melting",
+    "excessive_utilities:world_interaction_item"
+  ]
+}

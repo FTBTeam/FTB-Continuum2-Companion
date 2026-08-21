@@ -50,7 +50,9 @@ public final class CompanionConfig {
     private static final ModConfigSpec.BooleanValue PREVENT_LOSTCITIES_LIT_CHUNK_WRITES;
     private static final ModConfigSpec.BooleanValue RECALC_LOSTCITIES_SECTION_COUNTS;
     private static final ModConfigSpec.BooleanValue TOLERATE_GTCEU_INDICATOR_ERRORS;
+    private static final ModConfigSpec.BooleanValue KEEP_MEMORY_CARD_OWNER;
     private static final ModConfigSpec.ConfigValue<List<? extends String>> BIOLITH_OVERWORLD_DIMENSIONS;
+    private static final ModConfigSpec.ConfigValue<List<? extends String>> DIVISION_RITUAL_DIMENSIONS;
 
     private static final Predicate<Object> NAMESPACED_ID = o -> o instanceof String s && s.contains(":");
     private static final Set<String> KNOWN_ERAS = Set.of("prehistoric", "modern", "future");
@@ -109,6 +111,19 @@ public final class CompanionConfig {
         TOLERATE_GTCEU_INDICATOR_ERRORS = common
             .comment("Skip GTCEU ore surface indicators for a chunk instead of crashing when they probe outside the worldgen region")
             .define("tolerate_ore_indicator_errors", true);
+        common.pop();
+
+        common.push("advancedperipherals");
+        KEEP_MEMORY_CARD_OWNER = common
+            .comment("Leave the owner on an Advanced Peripherals memory card when it is inserted into "
+                + "an Inventory Manager, so one card can bind more than one manager")
+            .define("keep_memory_card_owner", true);
+        common.pop();
+
+        common.push("excessive_utilities");
+        DIVISION_RITUAL_DIMENSIONS = common
+            .comment("Dimensions where the Division Sigil activation ritual is allowed. The mod normally requires a biome tagged #c:is_overworld, which none of our era dimensions carry and which we cannot grant them without also letting Mekanism and Actually Additions ores generate there")
+            .defineListAllowEmpty("division_ritual_dimensions", List.of("ftb:prehistoric", "ftb:modern"), NAMESPACED_ID);
         common.pop();
 
         common.push("biolith");
@@ -294,8 +309,16 @@ public final class CompanionConfig {
         return enabledOrUnloaded(COMMON_SPEC, RECALC_LOSTCITIES_SECTION_COUNTS);
     }
 
+    public static boolean keepMemoryCardOwner() {
+        return enabledOrUnloaded(COMMON_SPEC, KEEP_MEMORY_CARD_OWNER);
+    }
+
     public static boolean tolerateGtceuIndicatorErrors() {
         return enabledOrUnloaded(COMMON_SPEC, TOLERATE_GTCEU_INDICATOR_ERRORS);
+    }
+
+    public static List<? extends String> divisionRitualDimensions() {
+        return listOrEmpty(COMMON_SPEC, DIVISION_RITUAL_DIMENSIONS);
     }
 
     public static List<? extends String> biolithOverworldDimensions() {

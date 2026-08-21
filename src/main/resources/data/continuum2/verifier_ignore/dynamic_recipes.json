@@ -1,6 +1,6 @@
 {
-  "reason": "Recipe types that legitimately declare no fixed output, so the graph reading nothing from them is correct rather than a gap. minecraft:crafting covers vanilla's special recipes, armour dyeing, book cloning, firework assembly, map extending and the rest, which compute their result from the inputs at craft time. Counting these as unreadable hides the types that really are being missed.",
-  "recipe_types": [
+  "reason": "Recipe types that legitimately declare no fixed output, so the graph reading nothing from them is correct rather than a gap. minecraft:crafting covers vanilla's special recipes, armour dyeing, book cloning, firework assembly, map extending and the rest, which compute their result from the inputs at craft time. Counting these as unreadable hides the types that really are being missed. These are expected-unreadable rather than excluded: the recipes stay in the graph when they can be read, and only their parse failures are treated as normal.",
+  "expected_unreadable_types": [
     "minecraft:crafting"
   ]
 }

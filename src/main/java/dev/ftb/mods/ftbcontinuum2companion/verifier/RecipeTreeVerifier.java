@@ -29,6 +29,7 @@ public final class RecipeTreeVerifier {
                          int usableRecipes,
                          int passes,
                          Set<Node> reachable,
+                         Map<Node, Integer> firstPass,
                          List<Blocked> blocked,
                          List<Node> unseeded,
                          int ignoredCount,
@@ -46,6 +47,10 @@ public final class RecipeTreeVerifier {
     public static Report run(RecipeGraph graph, Set<Node> seeds, String era, boolean peaceful,
                              List<String> missingSeedEras) {
         Set<Node> reachable = new LinkedHashSet<>(seeds);
+        Map<Node, Integer> firstPass = new HashMap<>();
+        for (Node seed : seeds) {
+            firstPass.put(seed, 0);
+        }
         List<GraphRecipe> pending = new ArrayList<>(graph.recipes());
         List<GraphRecipe> usable = new ArrayList<>();
         int passes = 0;
@@ -54,18 +59,29 @@ public final class RecipeTreeVerifier {
         while (changed) {
             changed = false;
             passes++;
+            Set<Node> snapshot = Set.copyOf(reachable);
+            Set<Node> gained = new LinkedHashSet<>();
             List<GraphRecipe> stillPending = new ArrayList<>(pending.size());
             for (GraphRecipe recipe : pending) {
-                if (recipe.satisfiedBy(reachable)) {
+                if (recipe.satisfiedBy(snapshot)) {
                     usable.add(recipe);
-                    if (reachable.addAll(recipe.outputs())) {
-                        changed = true;
+                    for (Node out : recipe.outputs()) {
+                        if (!snapshot.contains(out)) {
+                            gained.add(out);
+                        }
                     }
                 } else {
                     stillPending.add(recipe);
                 }
             }
             pending = stillPending;
+            if (!gained.isEmpty()) {
+                reachable.addAll(gained);
+                changed = true;
+                for (Node out : gained) {
+                    firstPass.putIfAbsent(out, passes);
+                }
+            }
         }
 
         Map<Node, List<GraphRecipe>> producers = indexProducers(graph);
@@ -106,7 +122,7 @@ public final class RecipeTreeVerifier {
         unseeded.sort(Comparator.naturalOrder());
 
         return new Report(era, peaceful, seeds.size(), graph.total(), graph.recipes().size(), usable.size(),
-            passes, reachable, List.copyOf(blocked), List.copyOf(unseeded), ignored, graph.unreadableByType(),
+            passes, reachable, Map.copyOf(firstPass), List.copyOf(blocked), List.copyOf(unseeded), ignored, graph.unreadableByType(),
             List.copyOf(missingSeedEras));
     }
 
