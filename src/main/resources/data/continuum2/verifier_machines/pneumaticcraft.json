@@ -1,0 +1,12 @@
+{
+  "reason": "PneumaticCraft machines. Excluded: crafting_shaped_pressurizable, compressor_upgrade_crafting, drone_upgrade_crafting, drone_color_crafting and gun_ammo_potion_crafting, which are crafting grid recipes; heat_properties and fuel_quality, which are data rather than processing; amadron, which is trading; explosion_crafting, which needs only TNT; and the pressure chamber enchanting pair, which moves enchantments rather than producing an item.",
+  "machines": {
+    "pneumaticcraft:thermo_plant": ["pneumaticcraft:thermopneumatic_processing_plant"],
+    "pneumaticcraft:pressure_chamber": ["pneumaticcraft:pressure_chamber_valve"],
+    "pneumaticcraft:refinery": ["pneumaticcraft:refinery"],
+    "pneumaticcraft:fluid_mixer": ["pneumaticcraft:fluid_mixer"],
+    "pneumaticcraft:heat_frame_cooling": ["pneumaticcraft:heat_frame"],
+    "pneumaticcraft:assembly_drill": ["pneumaticcraft:assembly_drill", "pneumaticcraft:assembly_controller"],
+    "pneumaticcraft:assembly_laser": ["pneumaticcraft:assembly_laser", "pneumaticcraft:assembly_controller"]
+  }
+}

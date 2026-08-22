@@ -1,0 +1,29 @@
+{
+  "reason": "Mekanism defines its own machine recipe types. Without this the verifier treats a Mekanism recipe as satisfiable from its ingredients alone, so metallurgic infusing and the rest resolve in an era where the machine cannot be built. Deliberately absent: chemical_conversion, which happens in the chemical slot of whichever machine consumes it and so is already gated by that machine's own recipe type, and mek_data, energy_conversion, bin_insert, bin_extract and clear_configuration, which are not machine processing.",
+  "machines": {
+    "mekanism:enriching": ["mekanism:enrichment_chamber"],
+    "mekanism:crushing": ["mekanism:crusher"],
+    "mekanism:smelting": ["mekanism:energized_smelter"],
+    "mekanism:combining": ["mekanism:combiner"],
+    "mekanism:purifying": ["mekanism:purification_chamber"],
+    "mekanism:injecting": ["mekanism:chemical_injection_chamber"],
+    "mekanism:compressing": ["mekanism:osmium_compressor"],
+    "mekanism:metallurgic_infusing": ["mekanism:metallurgic_infuser"],
+    "mekanism:sawing": ["mekanism:precision_sawmill"],
+    "mekanism:chemical_infusing": ["mekanism:chemical_infuser"],
+    "mekanism:oxidizing": ["mekanism:chemical_oxidizer"],
+    "mekanism:dissolution": ["mekanism:chemical_dissolution_chamber"],
+    "mekanism:washing": ["mekanism:chemical_washer"],
+    "mekanism:crystallizing": ["mekanism:chemical_crystallizer"],
+    "mekanism:separating": ["mekanism:electrolytic_separator"],
+    "mekanism:reaction": ["mekanism:pressurized_reaction_chamber"],
+    "mekanism:rotary": ["mekanism:rotary_condensentrator"],
+    "mekanism:centrifuging": ["mekanism:isotopic_centrifuge"],
+    "mekanism:activating": ["mekanism:solar_neutron_activator"],
+    "mekanism:nucleosynthesizing": ["mekanism:antiprotonic_nucleosynthesizer"],
+    "mekanism:evaporating": ["mekanism:thermal_evaporation_controller"],
+    "mekanism:pigment_extracting": ["mekanism:pigment_extractor"],
+    "mekanism:pigment_mixing": ["mekanism:pigment_mixer"],
+    "mekanism:painting": ["mekanism:painting_machine"]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "reason": "Create kinetic processing. Several types can be run by more than one machine, so those list every valid option and the verifier treats any one of them as sufficient. Excluded on purpose: mechanical_crafting and sequenced_assembly, which are multi-step assemblies whose own component recipes already gate them; item_application and deploying, which are hand-appliable as well as deployer driven; and sandpaper_polishing, item_copying and toolbox_dyeing, which need no machine at all.",
+  "machines": {
+    "create:milling": ["create:millstone", "create:crushing_wheel"],
+    "create:crushing": ["create:crushing_wheel", "create:millstone"],
+    "create:pressing": ["create:mechanical_press"],
+    "create:mixing": ["create:mechanical_mixer", "create:basin"],
+    "create:compacting": ["create:mechanical_press", "create:basin"],
+    "create:cutting": ["create:mechanical_saw"],
+    "create:splashing": ["create:encased_fan"],
+    "create:haunting": ["create:encased_fan"],
+    "create:filling": ["create:spout"],
+    "create:emptying": ["create:item_drain"]
+  }
+}

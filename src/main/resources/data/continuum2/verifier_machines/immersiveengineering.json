@@ -1,0 +1,17 @@
+{
+  "reason": "Immersive Engineering multiblocks and machines. The blast furnace and coke oven are multiblocks; their brick is listed because that is what gates construction. Excluded: blueprint, turn_and_copy, shaped_fluid, shapeless_fluid and the crafting_special types, which are workbench or crafting grid recipes; mineral_mix, thermoelectric_source, windmill_biome, generator_fuel, blast_furnace_fuel and fuel-quality style data, which are not item processing; hammer_crushing, which is a hand tool; and cloche, which is a plant grower whose seed is the real gate.",
+  "machines": {
+    "immersiveengineering:crusher": ["immersiveengineering:crusher"],
+    "immersiveengineering:metal_press": ["immersiveengineering:metal_press"],
+    "immersiveengineering:arc_furnace": ["immersiveengineering:arc_furnace"],
+    "immersiveengineering:sawmill": ["immersiveengineering:sawmill"],
+    "immersiveengineering:bottling_machine": ["immersiveengineering:bottling_machine"],
+    "immersiveengineering:alloy": ["immersiveengineering:alloy_smelter"],
+    "immersiveengineering:fermenter": ["immersiveengineering:fermenter"],
+    "immersiveengineering:squeezer": ["immersiveengineering:squeezer"],
+    "immersiveengineering:refinery": ["immersiveengineering:refinery"],
+    "immersiveengineering:mixer": ["immersiveengineering:mixer"],
+    "immersiveengineering:blast_furnace": ["immersiveengineering:blastbrick"],
+    "immersiveengineering:coke_oven": ["immersiveengineering:cokebrick"]
+  }
+}

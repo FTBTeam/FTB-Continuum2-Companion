@@ -1,0 +1,9 @@
+{
+  "reason": "Hephaestus smeltery processing. Melting and alloying happen in the smeltery, whose controller gates construction; casting needs a seared table or basin. entity_melting is excluded because it consumes a mob rather than an item, and gating it on the controller would make hostile drops look like machine output in the peaceful comparison.",
+  "machines": {
+    "hephaestus:melting": ["hephaestus:smeltery_controller", "hephaestus:seared_melter"],
+    "hephaestus:alloying": ["hephaestus:smeltery_controller"],
+    "hephaestus:casting_table": ["hephaestus:seared_table"],
+    "hephaestus:casting_basin": ["hephaestus:seared_basin"]
+  }
+}
