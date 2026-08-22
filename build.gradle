@@ -109,12 +109,22 @@ repositories {
 	}
 
 	maven {
+		url = "https://mvn.devos.one/snapshots/"
+		content {
+			includeGroup("com.tterrag.registrate")
+		}
+	}
+
+	maven {
 		url = "https://cursemaven.com"
 		content {
 			includeGroup("curse.maven")
 		}
 	}
 }
+
+def gtceuDir = providers.gradleProperty("gtceu_dir").getOrElse("../GregTech-Modern")
+def gtceuJar = file("${gtceuDir}/build/libs/gtceu-${minecraft_version}-${gtceu_version}.jar")
 
 dependencies {
 	implementation "dev.ftb.mods:ftb-library-neoforge:${ftb_library_version}"
@@ -139,6 +149,16 @@ dependencies {
 	compileOnly "maven.modrinth:irregular-implements:${irregular_implements_version}"
 	compileOnly "maven.modrinth:excessive-utilities:${excessive_utilities_version}"
 	compileOnly "curse.maven:justdirethings-1002348:${justdirethings_file}"
+
+	if (gtceuJar.exists()) {
+		compileOnly files(gtceuJar)
+	} else {
+		logger.warn("GregTech jar not found at ${gtceuJar}. Build it in the GregTech-Modern checkout or set -Pgtceu_dir=<path>.")
+	}
+	compileOnly "com.tterrag.registrate:Registrate:${registrate_version}"
+	compileOnly "maven.modrinth:ldlib:${ldlib_version}"
+	compileOnly "maven.modrinth:kubejs:${kubejs_version}"
+	compileOnly "maven.modrinth:rhino:${rhino_version}"
 }
 
 tasks.register("sourcesJar", Jar) {

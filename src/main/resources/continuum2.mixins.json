@@ -31,7 +31,6 @@
     "compat.excessiveutilities.WirelessFeTransmitterCapabilityMixin",
     "compat.fluxnetworks.ServerFluxNetworkMixin",
     "compat.gtceu.AbstractEnderLinkCoverMixin",
-    "compat.gtceu.EnderLinkVirtualEntryWidgetMixin",
     "compat.gtceu.GridCacheMixin",
     "compat.integrateddynamics.OmniDirectionalGroupsMixin",
     "compat.integrateddynamics.OmniDirectionalStateMixin",

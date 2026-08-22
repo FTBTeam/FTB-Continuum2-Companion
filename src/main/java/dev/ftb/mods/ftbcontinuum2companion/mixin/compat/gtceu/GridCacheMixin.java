@@ -1,5 +1,7 @@
 package dev.ftb.mods.ftbcontinuum2companion.mixin.compat.gtceu;
 
+import com.gregtechceu.gtceu.integration.map.cache.GridCache;
+
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 
@@ -10,14 +12,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Pseudo;
 
-@Pseudo
-@Mixin(targets = "com.gregtechceu.gtceu.integration.map.cache.GridCache", remap = false)
+@Mixin(value = GridCache.class, remap = false)
 public abstract class GridCacheMixin {
     private static final Logger CONTINUUM2$LOGGER = LoggerFactory.getLogger("Continuum2/OreVeinCache");
 
-    @WrapMethod(method = "fromNBT", require = 0)
+    @WrapMethod(method = "fromNBT", require = 1)
     private void continuum2$dropStaleVeins(ListTag tag, HolderLookup.Provider registries, Operation<Void> original) {
         try {
             original.call(tag, registries);

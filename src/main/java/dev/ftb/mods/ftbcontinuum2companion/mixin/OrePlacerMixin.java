@@ -1,5 +1,7 @@
 package dev.ftb.mods.ftbcontinuum2companion.mixin;
 
+import com.gregtechceu.gtceu.api.data.worldgen.ores.OrePlacer;
+
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 
@@ -14,9 +16,9 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 
-@Mixin(targets = "com.gregtechceu.gtceu.api.data.worldgen.ores.OrePlacer", remap = false)
+@Mixin(value = OrePlacer.class, remap = false)
 public abstract class OrePlacerMixin {
-    @WrapMethod(method = "placeOres")
+    @WrapMethod(method = "placeOres", require = 1)
     private void continuum2$tolerateUnavailableIndicatorChunks(WorldGenLevel level, ChunkGenerator generator, ChunkAccess chunk, Operation<Void> original) {
         try {
             original.call(level, generator, chunk);
