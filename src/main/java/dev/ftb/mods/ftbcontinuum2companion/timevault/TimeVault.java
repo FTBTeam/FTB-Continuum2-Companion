@@ -5,6 +5,7 @@ import dev.ftb.mods.ftbcontinuum2companion.timevault.data.TimeVaultStorage;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.data.TimeVaultTeams;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.TimeVaultEras;
 import dev.ftb.mods.ftbcontinuum2companion.verifier.VerifierIgnores;
+import dev.ftb.mods.ftbcontinuum2companion.verifier.VerifierMachines;
 import dev.ftb.mods.ftbcontinuum2companion.verifier.VerifierSeeds;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.menu.TimeVaultMenu;
 
@@ -94,6 +95,7 @@ public final class TimeVault {
         event.addListener(new TimeVaultEras());
         event.addListener(new VerifierSeeds());
         event.addListener(new VerifierIgnores());
+        event.addListener(new VerifierMachines());
     }
 
     private static void onEntityJoinLevel(EntityJoinLevelEvent event) {

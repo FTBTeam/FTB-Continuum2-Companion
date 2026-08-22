@@ -29,11 +29,15 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
+import net.neoforged.fml.ModList;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 final class EraCommands {
     private static final String DUMP_FILE = "continuum2_era_dump.tsv";
+    private static final String REGISTRY_DUMP_FILE = "continuum2_registry_dump.tsv";
     private static final int CONTAINER_PREVIEW = 40;
 
     private EraCommands() {
@@ -154,6 +158,47 @@ final class EraCommands {
         return ContainerItems.reason(stack);
     }
 
+    private static int dumpRegistries(MinecraftServer server) {
+        List<String> rows = new ArrayList<>();
+        rows.add("kind" + "\t" + "id" + "\t" + "tags");
+        for (Fluid fluid : BuiltInRegistries.FLUID) {
+            ResourceLocation id = BuiltInRegistries.FLUID.getKey(fluid);
+            if (id == null || fluid == Fluids.EMPTY) {
+                continue;
+            }
+            String tags = fluid.builtInRegistryHolder().tags()
+                .map(TagKey::location).map(ResourceLocation::toString).sorted()
+                .collect(Collectors.joining(","));
+            rows.add("fluid" + "\t" + id + "\t" + tags);
+        }
+        if (ModList.get().isLoaded("mekanism")) {
+            rows.addAll(chemicalRows());
+        }
+        rows.sort(Comparator.naturalOrder());
+        Path file = server.getServerDirectory().resolve(REGISTRY_DUMP_FILE);
+        try {
+            Files.write(file, rows, StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            return 0;
+        }
+        return rows.size() - 1;
+    }
+
+    private static List<String> chemicalRows() {
+        List<String> rows = new ArrayList<>();
+        try {
+            for (mekanism.api.chemical.Chemical chemical : mekanism.api.MekanismAPI.CHEMICAL_REGISTRY) {
+                ResourceLocation id = mekanism.api.MekanismAPI.CHEMICAL_REGISTRY.getKey(chemical);
+                if (id == null || chemical == mekanism.api.MekanismAPI.CHEMICAL_REGISTRY.get(mekanism.api.MekanismAPI.EMPTY_CHEMICAL_NAME)) {
+                    continue;
+                }
+                rows.add("chemical" + "\t" + id + "\t" + "");
+            }
+        } catch (Exception | LinkageError ignored) {
+        }
+        return rows;
+    }
+
     private static int dump(CommandSourceStack source) {
         MinecraftServer server = source.getServer();
         Path file = server.getServerDirectory().resolve(DUMP_FILE);
@@ -174,6 +219,7 @@ final class EraCommands {
                 + "\t" + containerColumn(stack));
         }
 
+        int registryRows = dumpRegistries(server);
         int total = rows.size() - 1;
         Util.ioPool().execute(() -> {
             try {

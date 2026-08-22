@@ -125,13 +125,21 @@ public final class RecipeGraph {
                 readReflectively(recipe, hadInputs ? null : inputs, hadOutputs ? null : outputs);
             }
 
+            if (outputs.isEmpty() && LycheeRecipes.isLychee(recipe)) {
+                outputs.addAll(LycheeRecipes.outputsOf(recipe));
+            }
+
             if (inputs.isEmpty() && !outputs.isEmpty()) {
                 readReflectively(recipe, inputs, null, true);
                 inputs.removeIf(outputs::containsAll);
             }
 
-            if (GTCEU_PRESENT && !outputs.isEmpty()) {
-                Set<Node> machines = GtceuMachines.machinesFor(typeId);
+            if (!outputs.isEmpty()) {
+                Set<Node> machines = new LinkedHashSet<>();
+                if (GTCEU_PRESENT) {
+                    machines.addAll(GtceuMachines.machinesFor(typeId));
+                }
+                machines.addAll(VerifierMachines.machinesFor(typeId));
                 if (!machines.isEmpty()) {
                     inputs.add(machines);
                 }
@@ -150,10 +158,11 @@ public final class RecipeGraph {
         }
 
         int synthetic = addFluidContainers(parsed);
+        int loot = BlockLoot.addTo(parsed, server);
 
         LOGGER.info("[verifier] built recipe graph: {} of {} recipes readable, {} unreadable types, {} expected, "
-            + "{} synthetic fluid-container recipes",
-            parsed.size() - synthetic, count, unreadable.size(), expected, synthetic);
+            + "{} synthetic fluid-container recipes, {} block loot tables",
+            parsed.size() - synthetic - loot, count, unreadable.size(), expected, synthetic, loot);
         return new RecipeGraph(List.copyOf(parsed), Map.copyOf(unreadable), expected, count);
     }
 

@@ -18,6 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.LinkedHashSet;
 import java.util.Set;
 
 import net.minecraft.ChatFormatting;
@@ -388,9 +389,13 @@ final class VerifierCommands {
             out.newLine();
         }
 
+        out.write("# one row per item registry entry; a node absent from this file does not exist rather than being reachable");
+        out.newLine();
         out.write("status\tnode\trecipes\tclosest_recipe\tmissing");
         out.newLine();
+        Set<Node> reported = new LinkedHashSet<>();
         for (RecipeTreeVerifier.Blocked entry : report.blocked()) {
+            reported.add(entry.node());
             List<String> missing = entry.missingGroups().stream()
                 .map(RecipeTreeVerifier::describe)
                 .toList();
@@ -400,7 +405,24 @@ final class VerifierCommands {
             out.newLine();
         }
         for (Node node : report.unseeded()) {
+            reported.add(node);
             out.write("UNSEEDED\t" + node + "\t0\t\t");
+            out.newLine();
+        }
+        for (Node node : report.reachable()) {
+            if (node.kind() != Node.Kind.ITEM || !reported.add(node)) {
+                continue;
+            }
+            Integer pass = report.firstPass().get(node);
+            out.write("REACHABLE" + "\t" + node + "\t\t\t" + (pass == null ? "seed" : "pass " + pass));
+            out.newLine();
+        }
+        for (Item ignoredItem : BuiltInRegistries.ITEM) {
+            Node node = Node.of(ignoredItem);
+            if (!reported.add(node)) {
+                continue;
+            }
+            out.write("IGNORED" + "\t" + node + "\t\t\t");
             out.newLine();
         }
         return report.blockedCount() + report.unseededCount();
