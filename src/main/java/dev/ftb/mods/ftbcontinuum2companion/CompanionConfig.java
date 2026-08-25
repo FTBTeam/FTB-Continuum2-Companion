@@ -50,6 +50,7 @@ public final class CompanionConfig {
     private static final ModConfigSpec.BooleanValue PREVENT_LOSTCITIES_LIT_CHUNK_WRITES;
     private static final ModConfigSpec.BooleanValue RECALC_LOSTCITIES_SECTION_COUNTS;
     private static final ModConfigSpec.BooleanValue TOLERATE_GTCEU_INDICATOR_ERRORS;
+    private static final ModConfigSpec.BooleanValue TOLERATE_GTCEU_MODEL_PASS_ERRORS;
     private static final ModConfigSpec.BooleanValue KEEP_MEMORY_CARD_OWNER;
     private static final ModConfigSpec.ConfigValue<List<? extends String>> BIOLITH_OVERWORLD_DIMENSIONS;
     private static final ModConfigSpec.ConfigValue<List<? extends String>> DIVISION_RITUAL_DIMENSIONS;
@@ -111,6 +112,9 @@ public final class CompanionConfig {
         TOLERATE_GTCEU_INDICATOR_ERRORS = common
             .comment("Skip GTCEU ore surface indicators for a chunk instead of crashing when they probe outside the worldgen region")
             .define("tolerate_ore_indicator_errors", true);
+        TOLERATE_GTCEU_MODEL_PASS_ERRORS = common
+            .comment("Skip a single model instead of failing mod loading when GTCEU's asset pass throws on it. It walks every baked model from every mod to apply connected textures, so one mod handing it a model with an uninitialised field takes the whole client into a broken mod state")
+            .define("tolerate_model_pass_errors", true);
         common.pop();
 
         common.push("advancedperipherals");
@@ -315,6 +319,10 @@ public final class CompanionConfig {
 
     public static boolean tolerateGtceuIndicatorErrors() {
         return enabledOrUnloaded(COMMON_SPEC, TOLERATE_GTCEU_INDICATOR_ERRORS);
+    }
+
+    public static boolean tolerateGtceuModelPassErrors() {
+        return enabledOrUnloaded(COMMON_SPEC, TOLERATE_GTCEU_MODEL_PASS_ERRORS);
     }
 
     public static List<? extends String> divisionRitualDimensions() {
