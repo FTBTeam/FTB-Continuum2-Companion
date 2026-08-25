@@ -13,7 +13,6 @@
     "InvalidBlockEntityLoadGuardMixin",
     "LayerLightSectionStorageMixin",
     "OceanMonumentCoreRoomMixin",
-    "OrePlacerMixin",
     "RegistryDataLoaderMixin",
     "StructureStartPlaceGuardMixin",
     "ThreadedLevelLightEngineMixin",
@@ -30,9 +29,13 @@
     "compat.excessiveutilities.WirelessFeTransmitterMixin",
     "compat.excessiveutilities.WirelessFeTransmitterCapabilityMixin",
     "compat.fluxnetworks.ServerFluxNetworkMixin",
-    "compat.gtceu.AbstractEnderLinkCoverMixin",
-    "compat.gtceu.GridCacheMixin",
     "compat.integrateddynamics.OmniDirectionalGroupsMixin",
+    "compat.modernindustrialization.CableTierMixin",
+    "compat.modernindustrialization.MIMachineRecipeTypesMixin",
+    "compat.modernindustrialization.MIMaterialsMixin",
+    "compat.modernindustrialization.MIMixin",
+    "compat.modernindustrialization.MultiblockHatchesMixin",
+    "compat.modernindustrialization.MaterialRegistryMixin",
     "compat.integrateddynamics.OmniDirectionalStateMixin",
     "compat.integratedterminals.TerminalStoragePortableMixin",
     "compat.irregularimplements.SpectreCoilBlockEntityMixin",
@@ -52,7 +55,6 @@
     "defaultRequire": 1
   },
   "client": [
-    "compat.gtceu.ModelEventHelperMixin",
     "compat.jade.OverlayRendererMixin"
   ]
 }

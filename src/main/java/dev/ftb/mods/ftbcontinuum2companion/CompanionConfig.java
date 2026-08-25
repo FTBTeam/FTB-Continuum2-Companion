@@ -22,7 +22,6 @@ public final class CompanionConfig {
     private static final ModConfigSpec.BooleanValue MODULAR_ROUTERS_ERA_GATE;
     private static final ModConfigSpec.BooleanValue XNET_ERA_GATE;
     private static final ModConfigSpec.BooleanValue FLUX_NETWORKS_ERA_GATE;
-    private static final ModConfigSpec.BooleanValue GTCEU_ENDER_ERA_GATE;
     private static final ModConfigSpec.BooleanValue PNEUMATICCRAFT_ERA_GATE;
     private static final ModConfigSpec.BooleanValue ADVANCED_PERIPHERALS_ERA_GATE;
     private static final ModConfigSpec.BooleanValue JUSTDIRETHINGS_ERA_GATE;
@@ -47,10 +46,12 @@ public final class CompanionConfig {
     private static final ModConfigSpec.IntValue CHUNK_FLUID_BUDGET_MILLIS;
     private static final ModConfigSpec.IntValue CHUNK_FLUID_DRAIN_PER_TICK;
     private static final ModConfigSpec.IntValue CHUNK_FLUID_QUEUE_LIMIT;
+    private static final ModConfigSpec.IntValue ORE_VEIN_GRID_SIZE;
+    private static final ModConfigSpec.IntValue ORE_VEIN_RANDOM_OFFSET;
+    private static final ModConfigSpec.IntValue ORE_VEIN_CACHE_SIZE;
+    private static final ModConfigSpec.BooleanValue ORE_VEIN_INDICATORS;
     private static final ModConfigSpec.BooleanValue PREVENT_LOSTCITIES_LIT_CHUNK_WRITES;
     private static final ModConfigSpec.BooleanValue RECALC_LOSTCITIES_SECTION_COUNTS;
-    private static final ModConfigSpec.BooleanValue TOLERATE_GTCEU_INDICATOR_ERRORS;
-    private static final ModConfigSpec.BooleanValue TOLERATE_GTCEU_MODEL_PASS_ERRORS;
     private static final ModConfigSpec.BooleanValue KEEP_MEMORY_CARD_OWNER;
     private static final ModConfigSpec.ConfigValue<List<? extends String>> BIOLITH_OVERWORLD_DIMENSIONS;
     private static final ModConfigSpec.ConfigValue<List<? extends String>> DIVISION_RITUAL_DIMENSIONS;
@@ -108,13 +109,19 @@ public final class CompanionConfig {
             .define("recalc_section_counts", true);
         common.pop();
 
-        common.push("gtceu");
-        TOLERATE_GTCEU_INDICATOR_ERRORS = common
-            .comment("Skip GTCEU ore surface indicators for a chunk instead of crashing when they probe outside the worldgen region")
-            .define("tolerate_ore_indicator_errors", true);
-        TOLERATE_GTCEU_MODEL_PASS_ERRORS = common
-            .comment("Skip a single model instead of failing mod loading when GTCEU's asset pass throws on it. It walks every baked model from every mod to apply connected textures, so one mod handing it a model with an uninitialised field takes the whole client into a broken mod state")
-            .define("tolerate_model_pass_errors", true);
+        common.push("ore_veins");
+        ORE_VEIN_GRID_SIZE = common
+            .comment("Ore veins are placed on a grid this many chunks wide; one vein per grid cell at most")
+            .defineInRange("grid_size", 3, 1, 16);
+        ORE_VEIN_RANDOM_OFFSET = common
+            .comment("Maximum random offset in blocks of a vein centre from its grid cell centre")
+            .defineInRange("random_offset", 16, 0, 64);
+        ORE_VEIN_CACHE_SIZE = common
+            .comment("Generated veins kept in memory while their chunks are still being generated")
+            .defineInRange("cache_size", 256, 16, 4096);
+        ORE_VEIN_INDICATORS = common
+            .comment("Place surface indicator blocks above veins that define them")
+            .define("indicators", true);
         common.pop();
 
         common.push("advancedperipherals");
@@ -183,12 +190,6 @@ public final class CompanionConfig {
             .comment("Hold Flux networks to the wireless-energy era rule below. Flux plugs and points join a per-player wireless energy network that spans dimensions",
                 "A device is refused entry to a network holding a device the rule will not let it reach. Same-era networks over any distance are always fine")
             .define("flux_networks_era_gate", true);
-        GTCEU_ENDER_ERA_GATE = server
-            .comment("Give each era its own set of GTCEu Ender Fluid Link and Ender Item Link channels. The covers resolve a shared virtual entry from an owner UUID plus a channel name and keep no record of which cover touched what, so there is nothing to refuse the way the other gates do",
-                "Instead the owner the covers hand the virtual registry is derived per era, so a red channel in Modern and a red channel in Future are different entries and simply never share. Channel names, colours and the cover GUI are untouched; only the registry key changes",
-                "Public channels partition the same way, so a shared channel does not bridge eras either, and covers in a dimension no era claims get their own space rather than joining anyone",
-                "This does not migrate existing channels. Anything stored in a channel created before this was turned on stays in the old entry and is no longer reachable")
-            .define("gtceu_ender_era_gate", true);
         PNEUMATICCRAFT_ERA_GATE = server
             .comment("Stop a PneumaticCraft Aerial Interface reaching a player in another era. It pipes items, XP and pressure into the bound player's inventory wherever that player is",
                 "This reuses the mod's own dimension-blacklist path, so the interface reports the same disconnected state it would for a blacklisted dimension and reconnects when the player returns to its era")
@@ -301,6 +302,22 @@ public final class CompanionConfig {
         return COMMON_SPEC.isLoaded() ? CHUNK_FLUID_DRAIN_PER_TICK.get() : 512;
     }
 
+    public static int oreVeinGridSize() {
+        return COMMON_SPEC.isLoaded() ? ORE_VEIN_GRID_SIZE.get() : 3;
+    }
+
+    public static int oreVeinRandomOffset() {
+        return COMMON_SPEC.isLoaded() ? ORE_VEIN_RANDOM_OFFSET.get() : 16;
+    }
+
+    public static int oreVeinCacheSize() {
+        return COMMON_SPEC.isLoaded() ? ORE_VEIN_CACHE_SIZE.get() : 256;
+    }
+
+    public static boolean oreVeinIndicators() {
+        return enabledOrUnloaded(COMMON_SPEC, ORE_VEIN_INDICATORS);
+    }
+
     public static int chunkFluidQueueLimit() {
         return COMMON_SPEC.isLoaded() ? CHUNK_FLUID_QUEUE_LIMIT.get() : 200_000;
     }
@@ -315,14 +332,6 @@ public final class CompanionConfig {
 
     public static boolean keepMemoryCardOwner() {
         return enabledOrUnloaded(COMMON_SPEC, KEEP_MEMORY_CARD_OWNER);
-    }
-
-    public static boolean tolerateGtceuIndicatorErrors() {
-        return enabledOrUnloaded(COMMON_SPEC, TOLERATE_GTCEU_INDICATOR_ERRORS);
-    }
-
-    public static boolean tolerateGtceuModelPassErrors() {
-        return enabledOrUnloaded(COMMON_SPEC, TOLERATE_GTCEU_MODEL_PASS_ERRORS);
     }
 
     public static List<? extends String> divisionRitualDimensions() {
@@ -391,10 +400,6 @@ public final class CompanionConfig {
 
     public static boolean rftoolsBuilderEraGate() {
         return enabledOrUnloaded(SERVER_SPEC, RFTOOLS_BUILDER_ERA_GATE);
-    }
-
-    public static boolean gtceuEnderEraGate() {
-        return enabledOrUnloaded(SERVER_SPEC, GTCEU_ENDER_ERA_GATE);
     }
 
     public static String wirelessEnergyMinEra() {

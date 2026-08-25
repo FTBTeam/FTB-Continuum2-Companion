@@ -44,7 +44,6 @@ public final class RecipeGraph {
     private static final Logger LOGGER = LoggerFactory.getLogger(RecipeGraph.class);
 
     private static final boolean CHEMICALS_PRESENT = ModList.get().isLoaded("mekanism");
-    private static final boolean GTCEU_PRESENT = ModList.get().isLoaded("gtceu");
     private static final int MAX_OBJECT_DEPTH = 5;
     private static final ResourceLocation UNKNOWN_TYPE = ResourceLocation.parse("minecraft:unknown");
     private static final ResourceLocation FLUID_CONTAINER_TYPE = ResourceLocation.parse("continuum2:fluid_container");
@@ -82,13 +81,12 @@ public final class RecipeGraph {
         return unreadableByType.values().stream().mapToInt(Integer::intValue).sum();
     }
 
+    private static final Set<String> MULTI_OUTPUT_NAMESPACES = Set.of("modern_industrialization");
+
     public static RecipeGraph build(MinecraftServer server) {
         HolderLookup.Provider registries = server.registryAccess();
         List<GraphRecipe> parsed = new ArrayList<>();
         Map<String, Integer> unreadable = new TreeMap<>();
-        if (GTCEU_PRESENT) {
-            GtceuMachines.reset();
-        }
         int expected = 0;
         int count = 0;
 
@@ -117,7 +115,11 @@ public final class RecipeGraph {
             List<Set<Node>> inputs = new ArrayList<>();
             Set<Node> outputs = new LinkedHashSet<>();
 
-            readVanilla(recipe, registries, inputs, outputs);
+            if (MULTI_OUTPUT_NAMESPACES.contains(typeId.getNamespace())) {
+                readReflectively(recipe, inputs, outputs);
+            } else {
+                readVanilla(recipe, registries, inputs, outputs);
+            }
 
             boolean hadInputs = !inputs.isEmpty();
             boolean hadOutputs = !outputs.isEmpty();
@@ -136,9 +138,6 @@ public final class RecipeGraph {
 
             if (!outputs.isEmpty()) {
                 Set<Node> machines = new LinkedHashSet<>();
-                if (GTCEU_PRESENT) {
-                    machines.addAll(GtceuMachines.machinesFor(typeId));
-                }
                 machines.addAll(VerifierMachines.machinesFor(typeId));
                 if (!machines.isEmpty()) {
                     inputs.add(machines);
@@ -321,6 +320,17 @@ public final class RecipeGraph {
         if (value instanceof FluidStack fluid) {
             if (!fluid.isEmpty()) {
                 Node node = Node.of(fluid.getFluid());
+                if (outputs != null) {
+                    outputs.add(node);
+                } else if (inputs != null) {
+                    inputs.add(Set.of(node));
+                }
+            }
+            return;
+        }
+        if (value instanceof Fluid bare) {
+            if (bare != Fluids.EMPTY) {
+                Node node = Node.of(bare);
                 if (outputs != null) {
                     outputs.add(node);
                 } else if (inputs != null) {

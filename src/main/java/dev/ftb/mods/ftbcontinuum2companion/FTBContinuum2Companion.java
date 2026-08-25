@@ -5,6 +5,7 @@ import dev.ftb.mods.ftbcontinuum2companion.client.CompanionClient;
 import dev.ftb.mods.ftbcontinuum2companion.command.CompanionCommands;
 import dev.ftb.mods.ftbcontinuum2companion.compat.TempadEraLock;
 import dev.ftb.mods.ftbcontinuum2companion.compat.ae2.AeCellItems;
+import dev.ftb.mods.ftbcontinuum2companion.compat.modernindustrialization.ContinuumTierContent;
 import dev.ftb.mods.ftbcontinuum2companion.shells.TeamShellPurge;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.TimeVault;
 import dev.ftb.mods.ftbcontinuum2companion.travel.CrossEraTravelGuard;
@@ -27,9 +28,8 @@ public class FTBContinuum2Companion {
     public FTBContinuum2Companion(IEventBus eventBus, ModContainer container) {
         CompanionConfig.register(container);
         CompanionRegistries.init(eventBus);
+        ContinuumTierContent.init();
         XycraftBioResin.init(eventBus);
-        GregTechDimensionMarkers.register(eventBus);
-        GregTechOreVeinLayers.register();
         CompanionWorldgen.init(eventBus);
         FluidSettleQueue.init();
         BiolithDimensions.init();

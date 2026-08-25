@@ -45,7 +45,7 @@ ordering = "AFTER"
 side = "BOTH"
 
 [[dependencies.${mod_id}]]
-modId = "gtceu"
+modId = "modern_industrialization"
 type = "optional"
 versionRange = "*"
 ordering = "AFTER"

@@ -87,5 +87,8 @@
   "item.continuum2.temporal_anomaly": "Temporal Anomaly",
   "subtitles.continuum2.time_vault.close": "Time Vault closes",
   "subtitles.continuum2.time_vault.denied": "Time Vault refuses",
-  "subtitles.continuum2.time_vault.open": "Time Vault opens"
+  "subtitles.continuum2.time_vault.open": "Time Vault opens",
+  "block.continuum2.iv_machine_hull": "IV Machine Hull",
+  "item.continuum2.iv_upgrade": "IV Upgrade",
+  "item.continuum2.iv_circuit": "Insane Voltage Circuit"
 }

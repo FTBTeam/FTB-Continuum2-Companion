@@ -1,6 +1,7 @@
 package dev.ftb.mods.ftbcontinuum2companion.worldgen;
 
 import dev.ftb.mods.ftbcontinuum2companion.CompanionRegistries;
+import dev.ftb.mods.ftbcontinuum2companion.worldgen.orevein.OreVeins;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.levelgen.structure.StructureType;
@@ -28,5 +29,6 @@ public final class CompanionWorldgen {
     public static void init(IEventBus modBus) {
         STRUCTURE_TYPES.register(modBus);
         STRUCTURE_PIECES.register(modBus);
+        OreVeins.init(modBus);
     }
 }
