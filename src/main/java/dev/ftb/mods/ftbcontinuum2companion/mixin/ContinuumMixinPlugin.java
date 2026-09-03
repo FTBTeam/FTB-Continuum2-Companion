@@ -32,6 +32,7 @@ public final class ContinuumMixinPlugin implements IMixinConfigPlugin {
         Map.entry("pneumaticcraft", "pneumaticcraft"),
         Map.entry("rftoolsbuilder", "rftoolsbuilder"),
         Map.entry("rftoolsstorage", "rftoolsstorage"),
+        Map.entry("scannable", "scannable"),
         Map.entry("sophisticatedcore", "sophisticatedcore"),
         Map.entry("xnet", "xnet"));
 

@@ -46,6 +46,7 @@
     "compat.modularrouters.CompiledPlayerModuleMixin",
     "compat.pneumaticcraft.AerialInterfaceMixin",
     "compat.rftoolsbuilder.BuilderTileEntityMixin",
+    "compat.scannable.ScannableConfigUnloadMixin",
     "compat.rftoolsstorage.PacketRequestItemMixin",
     "compat.rftoolsstorage.StorageControlScreenModuleMixin",
     "compat.sophisticatedcore.ContentsPayloadSizeMixin",

@@ -22,6 +22,7 @@ public final class CompanionCommands {
             .requires(source -> source.hasPermission(Commands.LEVEL_GAMEMASTERS))
             .then(EraCommands.build())
             .then(TimeVaultCommands.build())
-            .then(VerifierCommands.build()));
+            .then(VerifierCommands.build())
+            .then(WorldgenCommands.build()));
     }
 }

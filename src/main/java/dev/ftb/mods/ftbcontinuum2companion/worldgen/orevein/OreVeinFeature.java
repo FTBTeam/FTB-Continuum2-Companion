@@ -34,6 +34,29 @@ import net.minecraft.world.level.levelgen.placement.PlacementContext;
 
 public final class OreVeinFeature extends Feature<NoneFeatureConfiguration> {
     private static final Map<Long, VeinContext> CONTEXTS = new ConcurrentHashMap<>();
+    private static final Map<String, java.util.concurrent.atomic.LongAdder> PLACEMENT_AUDIT = new ConcurrentHashMap<>();
+
+    private static volatile boolean auditing = false;
+
+    public static void startAudit() {
+        PLACEMENT_AUDIT.clear();
+        auditing = true;
+    }
+
+    public static void stopAudit() {
+        auditing = false;
+        PLACEMENT_AUDIT.clear();
+    }
+
+    public static boolean auditing() {
+        return auditing;
+    }
+
+    public static Map<String, Long> auditSnapshot() {
+        Map<String, Long> out = new java.util.TreeMap<>();
+        PLACEMENT_AUDIT.forEach((k, v) -> out.put(k, v.sum()));
+        return out;
+    }
     private static volatile OreVeinCache cache = new OreVeinCache(256);
 
     public OreVeinFeature(Codec<NoneFeatureConfiguration> codec) {
@@ -43,6 +66,57 @@ public final class OreVeinFeature extends Feature<NoneFeatureConfiguration> {
     public static void reset() {
         cache = new OreVeinCache(CompanionConfig.oreVeinCacheSize());
         CONTEXTS.clear();
+        stopAudit();
+    }
+
+
+    public static String debugCell(net.minecraft.server.level.ServerLevel level, int cx, int cz) {
+        ResourceKey<Level> dimension = level.dimension();
+        Registry<OreVeinDefinition> registry = level.registryAccess().registryOrThrow(OreVeins.REGISTRY_KEY);
+        List<Map.Entry<ResourceKey<OreVeinDefinition>, OreVeinDefinition>> candidates = new ArrayList<>();
+        for (Map.Entry<ResourceKey<OreVeinDefinition>, OreVeinDefinition> entry : registry.entrySet()) {
+            OreVeinDefinition definition = entry.getValue();
+            if (definition.canGenerate() && definition.isForDimension(dimension)) {
+                candidates.add(entry);
+            }
+        }
+        int offset = CompanionConfig.oreVeinRandomOffset();
+        ChunkPos anchor = new ChunkPos(cx, cz);
+        RandomSource random = new XoroshiroRandomSource(level.getSeed() ^ anchor.toLong());
+        BlockPos center = anchor.getMiddleBlockPosition(64);
+        if (offset > 0) {
+            center = center.offset(random.nextInt(-offset, offset + 1), 0, random.nextInt(-offset, offset + 1));
+        }
+        Holder<Biome> biome = level.getUncachedNoiseBiome(
+            QuartPos.fromBlock(center.getX()), QuartPos.fromBlock(center.getY()), QuartPos.fromBlock(center.getZ()));
+        String biomeName = biome.unwrapKey().map(k -> k.location().toString()).orElse("?");
+        int total = 0;
+        StringBuilder eligible = new StringBuilder();
+        for (Map.Entry<ResourceKey<OreVeinDefinition>, OreVeinDefinition> entry : candidates) {
+            if (entry.getValue().isForBiome(biome)) {
+                total += entry.getValue().weight();
+                if (eligible.length() > 0) {
+                    eligible.append(",");
+                }
+                eligible.append(entry.getKey().location().getPath());
+            }
+        }
+        if (total <= 0) {
+            return center.getX() + "," + center.getZ() + "  " + biomeName + "  NONE_ELIGIBLE";
+        }
+        int roll = random.nextInt(total);
+        String chosen = "?";
+        for (Map.Entry<ResourceKey<OreVeinDefinition>, OreVeinDefinition> entry : candidates) {
+            if (!entry.getValue().isForBiome(biome)) {
+                continue;
+            }
+            roll -= entry.getValue().weight();
+            if (roll < 0) {
+                chosen = entry.getKey().location().getPath();
+                break;
+            }
+        }
+        return center.getX() + "," + center.getZ() + "  " + biomeName + "  eligible=[" + eligible + "]  chose=" + chosen;
     }
 
     @Override
@@ -155,7 +229,14 @@ public final class OreVeinFeature extends Feature<NoneFeatureConfiguration> {
             if (discard > 0.0F && random.nextFloat() < discard && isAdjacentToAir(level::getBlockState, pos)) {
                 continue;
             }
-            level.setBlock(pos, VeinTarget.stateFor(placement.block(), current), 2);
+            BlockState result = VeinTarget.stateFor(placement.block(), current);
+            level.setBlock(pos, result, 2);
+            if (auditing) {
+                PLACEMENT_AUDIT.computeIfAbsent(
+                    vein.id() + "	" + net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(result.getBlock())
+                        + "	y=" + pos.getY(),
+                    k -> new java.util.concurrent.atomic.LongAdder()).increment();
+            }
             placed = true;
         }
         if (CompanionConfig.oreVeinIndicators()) {
