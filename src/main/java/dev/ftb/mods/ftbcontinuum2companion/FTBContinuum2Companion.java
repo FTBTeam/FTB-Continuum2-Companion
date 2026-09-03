@@ -11,6 +11,7 @@ import dev.ftb.mods.ftbcontinuum2companion.timevault.TimeVault;
 import dev.ftb.mods.ftbcontinuum2companion.travel.CrossEraTravelGuard;
 import dev.ftb.mods.ftbcontinuum2companion.verifier.RecipeGraphCache;
 import dev.ftb.mods.ftbcontinuum2companion.worldgen.BiolithDimensions;
+import dev.ftb.mods.ftbcontinuum2companion.worldgen.GameRuleDefaults;
 import dev.ftb.mods.ftbcontinuum2companion.worldgen.CompanionWorldgen;
 import dev.ftb.mods.ftbcontinuum2companion.worldgen.FluidSettleQueue;
 
@@ -33,6 +34,7 @@ public class FTBContinuum2Companion {
         CompanionWorldgen.init(eventBus);
         FluidSettleQueue.init();
         BiolithDimensions.init();
+        GameRuleDefaults.init();
         TimeVault.init(eventBus);
         AdminSuperCoil.init(eventBus);
         CrossEraTravelGuard.init();

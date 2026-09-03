@@ -50,6 +50,7 @@ public final class CompanionConfig {
     private static final ModConfigSpec.IntValue ORE_VEIN_RANDOM_OFFSET;
     private static final ModConfigSpec.IntValue ORE_VEIN_CACHE_SIZE;
     private static final ModConfigSpec.BooleanValue ORE_VEIN_INDICATORS;
+    private static final ModConfigSpec.IntValue SPAWN_CHUNK_RADIUS;
     private static final ModConfigSpec.BooleanValue PREVENT_LOSTCITIES_LIT_CHUNK_WRITES;
     private static final ModConfigSpec.BooleanValue RECALC_LOSTCITIES_SECTION_COUNTS;
     private static final ModConfigSpec.BooleanValue KEEP_MEMORY_CARD_OWNER;
@@ -73,6 +74,9 @@ public final class CompanionConfig {
         TOLERATE_INVALID_BLOCK_ENTITIES = common
             .comment("Drop a block entity that throws while loading from disk instead of failing the whole chunk. Usually a leftover from a mod that was removed or changed its data format between pack versions")
             .define("tolerate_invalid_block_entities", true);
+        SPAWN_CHUNK_RADIUS = common
+            .comment("Value to force the spawnChunkRadius gamerule to before the level loads, applied on both a dedicated server and a single player world. The pack locks the overworld and sends players to the lobby, so overworld spawn chunks stay loaded for nothing and the first start spends time generating them. 0 skips spawn preparation entirely. Set -1 to leave the gamerule alone")
+            .defineInRange("spawn_chunk_radius", 0, -1, 32);
         common.pop();
 
         common.push("compat");
@@ -320,6 +324,10 @@ public final class CompanionConfig {
 
     public static int chunkFluidQueueLimit() {
         return COMMON_SPEC.isLoaded() ? CHUNK_FLUID_QUEUE_LIMIT.get() : 200_000;
+    }
+
+    public static int spawnChunkRadius() {
+        return COMMON_SPEC.isLoaded() ? SPAWN_CHUNK_RADIUS.get() : 0;
     }
 
     public static boolean preventLostCitiesLitChunkWrites() {
