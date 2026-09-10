@@ -51,6 +51,7 @@ public final class CompanionConfig {
     private static final ModConfigSpec.IntValue ORE_VEIN_CACHE_SIZE;
     private static final ModConfigSpec.BooleanValue ORE_VEIN_INDICATORS;
     private static final ModConfigSpec.IntValue SPAWN_CHUNK_RADIUS;
+    private static final ModConfigSpec.BooleanValue FIX_SPAWN_PROGRESS_LOG_SPAM;
     private static final ModConfigSpec.BooleanValue PREVENT_LOSTCITIES_LIT_CHUNK_WRITES;
     private static final ModConfigSpec.BooleanValue RECALC_LOSTCITIES_SECTION_COUNTS;
     private static final ModConfigSpec.BooleanValue KEEP_MEMORY_CARD_OWNER;
@@ -77,6 +78,9 @@ public final class CompanionConfig {
         SPAWN_CHUNK_RADIUS = common
             .comment("Value to force the spawnChunkRadius gamerule to before the level loads, applied on both a dedicated server and a single player world. The pack locks the overworld and sends players to the lobby, so overworld spawn chunks stay loaded for nothing and the first start spends time generating them. 0 skips spawn preparation entirely. Set -1 to leave the gamerule alone")
             .defineInRange("spawn_chunk_radius", 0, -1, 32);
+        FIX_SPAWN_PROGRESS_LOG_SPAM = common
+            .comment("Correct the throttle in vanilla's spawn progress logger. It advances its next-log time by a fixed 500ms per line printed instead of to 500ms from now, so after a quiet stretch it prints one line for every 500ms it fell behind, all at the same instant. Left alone this fills the log with hundreds of identical Preparing spawn area lines")
+            .define("fix_spawn_progress_log_spam", true);
         common.pop();
 
         common.push("compat");
@@ -328,6 +332,10 @@ public final class CompanionConfig {
 
     public static int spawnChunkRadius() {
         return COMMON_SPEC.isLoaded() ? SPAWN_CHUNK_RADIUS.get() : 0;
+    }
+
+    public static boolean fixSpawnProgressLogSpam() {
+        return enabledOrUnloaded(COMMON_SPEC, FIX_SPAWN_PROGRESS_LOG_SPAM);
     }
 
     public static boolean preventLostCitiesLitChunkWrites() {
