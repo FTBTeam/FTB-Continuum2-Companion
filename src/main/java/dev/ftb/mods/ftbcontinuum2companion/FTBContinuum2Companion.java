@@ -3,6 +3,7 @@ package dev.ftb.mods.ftbcontinuum2companion;
 import dev.ftb.mods.ftbcontinuum2companion.admin.AdminSuperCoil;
 import dev.ftb.mods.ftbcontinuum2companion.client.CompanionClient;
 import dev.ftb.mods.ftbcontinuum2companion.command.CompanionCommands;
+import dev.ftb.mods.ftbcontinuum2companion.compat.ChampionsSpawnFilter;
 import dev.ftb.mods.ftbcontinuum2companion.compat.TempadEraLock;
 import dev.ftb.mods.ftbcontinuum2companion.compat.ae2.AeCellItems;
 import dev.ftb.mods.ftbcontinuum2companion.compat.modernindustrialization.ContinuumTierContent;
@@ -48,6 +49,10 @@ public class FTBContinuum2Companion {
 
         if (ModList.get().isLoaded("ae2")) {
             AeCellItems.init();
+        }
+
+        if (ModList.get().isLoaded("champions")) {
+            ChampionsSpawnFilter.init();
         }
 
         if (FMLEnvironment.dist == Dist.CLIENT) {
