@@ -250,7 +250,7 @@ public final class OreVeinFeature extends Feature<NoneFeatureConfiguration> {
     private static boolean placeIndicator(WorldGenLevel level, GeneratedVein.IndicatorPlacement placement) {
         BlockPos column = placement.column();
         BlockPos target = switch (placement.indicator().placement()) {
-            case SURFACE -> column.atY(level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, column.getX(), column.getZ()));
+            case SURFACE -> findSurfaceTarget(level, column);
             case ABOVE -> findAir(level, column, 1);
             case BELOW -> findAir(level, column, -1);
         };
@@ -266,6 +266,14 @@ public final class OreVeinFeature extends Feature<NoneFeatureConfiguration> {
         }
         level.setBlock(target, state, 2);
         return true;
+    }
+
+    private static BlockPos findSurfaceTarget(WorldGenLevel level, BlockPos column) {
+        BlockPos groundTarget = column.atY(level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, column.getX(), column.getZ()));
+        if (level.getBlockState(groundTarget).isAir()) {
+            return groundTarget;
+        }
+        return column.atY(level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, column.getX(), column.getZ()));
     }
 
     private static BlockPos findAir(WorldGenLevel level, BlockPos start, int step) {
