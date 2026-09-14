@@ -273,7 +273,7 @@ public final class OreVeinFeature extends Feature<NoneFeatureConfiguration> {
         if (level.getBlockState(groundTarget).isAir()) {
             return groundTarget;
         }
-        return column.atY(level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, column.getX(), column.getZ()));
+        return column.atY(level.getHeight(Heightmap.Types.WORLD_SURFACE, column.getX(), column.getZ()));
     }
 
     private static BlockPos findAir(WorldGenLevel level, BlockPos start, int step) {
