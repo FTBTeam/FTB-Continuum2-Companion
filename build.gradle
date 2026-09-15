@@ -171,8 +171,6 @@ dependencies {
 	compileOnly "curse.maven:justdirethings-1002348:${justdirethings_file}"
 	compileOnly "maven.modrinth:champions-unofficial:${champions_version}"
 	compileOnly "aztech:Modern-Industrialization:${mi_version}"
-	compileOnly "maven.modrinth:immersiveengineering:${immersive_engineering_version}"
-	localRuntime "maven.modrinth:immersiveengineering:${immersive_engineering_version}"
 	compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
 	compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
 	compileOnly "dev.technici4n:GrandPower:${grandpower_version}"

@@ -1,10 +1,5 @@
 {
   "values": [
-    "continuum2:iv_machine_hull",
-    "continuum2:cast_iron_catwalk",
-    "continuum2:cast_iron_catwalk_stairs",
-    "continuum2:cast_iron_fence",
-    "continuum2:cast_iron_fence_gate",
-    "continuum2:cast_iron_shelf"
+    "continuum2:iv_machine_hull"
   ]
 }
