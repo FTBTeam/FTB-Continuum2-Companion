@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/template_fence_gate_wall",
+  "textures": {
+    "texture": "continuum2:block/metal/storage_cast_iron"
+  }
+}

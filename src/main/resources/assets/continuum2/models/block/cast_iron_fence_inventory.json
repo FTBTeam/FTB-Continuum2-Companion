@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/fence_inventory",
+  "textures": {
+    "texture": "continuum2:block/metal/storage_cast_iron"
+  }
+}

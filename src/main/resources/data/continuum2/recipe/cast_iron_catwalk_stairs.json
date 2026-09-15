@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "r": {
+      "tag": "c:rods/cast_iron"
+    },
+    "s": {
+      "tag": "c:plates/cast_iron"
+    }
+  },
+  "pattern": [
+    "s  ",
+    "rs ",
+    " rs"
+  ],
+  "result": {
+    "count": 4,
+    "id": "continuum2:cast_iron_catwalk_stairs"
+  }
+}
