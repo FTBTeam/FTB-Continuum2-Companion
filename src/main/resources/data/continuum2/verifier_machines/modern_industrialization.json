@@ -1,32 +1,127 @@
 {
-  "reason": "Modern Industrialization machine recipe types. Each type lists every machine that can run it, steam tiers included, so a recipe is reachable only once one of its machines is. forge_hammer is absent on purpose: it is a hand-operated block with no power requirement and its recipes are early-era by design.",
-  "machines": {
-    "modern_industrialization:macerator": ["modern_industrialization:bronze_macerator", "modern_industrialization:steel_macerator", "modern_industrialization:electric_macerator"],
-    "modern_industrialization:compressor": ["modern_industrialization:bronze_compressor", "modern_industrialization:steel_compressor", "modern_industrialization:electric_compressor"],
-    "modern_industrialization:cutting_machine": ["modern_industrialization:bronze_cutting_machine", "modern_industrialization:steel_cutting_machine", "modern_industrialization:electric_cutting_machine"],
-    "modern_industrialization:furnace": ["modern_industrialization:bronze_furnace", "modern_industrialization:steel_furnace", "modern_industrialization:electric_furnace"],
-    "modern_industrialization:mixer": ["modern_industrialization:bronze_mixer", "modern_industrialization:steel_mixer", "modern_industrialization:electric_mixer"],
-    "modern_industrialization:packer": ["modern_industrialization:steel_packer", "modern_industrialization:electric_packer"],
-    "modern_industrialization:unpacker": ["modern_industrialization:steel_unpacker", "modern_industrialization:electric_unpacker"],
-    "modern_industrialization:wiremill": ["modern_industrialization:steel_wiremill", "modern_industrialization:electric_wiremill"],
-    "modern_industrialization:assembler": ["modern_industrialization:assembler"],
-    "modern_industrialization:centrifuge": ["modern_industrialization:centrifuge"],
-    "modern_industrialization:chemical_reactor": ["modern_industrialization:chemical_reactor"],
-    "modern_industrialization:distillery": ["modern_industrialization:distillery"],
-    "modern_industrialization:electrolyzer": ["modern_industrialization:electrolyzer"],
-    "modern_industrialization:polarizer": ["modern_industrialization:polarizer"],
-    "modern_industrialization:blast_furnace": ["modern_industrialization:steam_blast_furnace", "modern_industrialization:electric_blast_furnace"],
-    "modern_industrialization:coke_oven": ["modern_industrialization:coke_oven"],
-    "modern_industrialization:distillation_tower": ["modern_industrialization:distillation_tower"],
-    "modern_industrialization:fusion_reactor": ["modern_industrialization:fusion_reactor"],
-    "modern_industrialization:heat_exchanger": ["modern_industrialization:heat_exchanger"],
-    "modern_industrialization:implosion_compressor": ["modern_industrialization:implosion_compressor"],
-    "modern_industrialization:oil_drilling_rig": ["modern_industrialization:oil_drilling_rig"],
-    "modern_industrialization:pressurizer": ["modern_industrialization:pressurizer"],
-    "modern_industrialization:quarry": ["modern_industrialization:steam_quarry", "modern_industrialization:electric_quarry"],
-    "modern_industrialization:vacuum_freezer": ["modern_industrialization:vacuum_freezer"],
-    "modern_industrialization:efab_mk1": ["modern_industrialization:efab_mk1"],
-    "modern_industrialization:efab_mk2": ["modern_industrialization:efab_mk2"],
-    "modern_industrialization:efab_mk3": ["modern_industrialization:efab_mk3"]
+  "reason": "Modern Industrialization machine recipe types with the EU tiers MI Energy Tiers enforces. A recipe is runnable only on an option whose max_eu covers its eu: bronze machines stop at 2 EU/t, steel at 4, and a hull-upgradable electric machine needs a hull whose tier covers the recipe once it passes 32. Electric multiblocks take their tier from an energy input hatch; one hatch of the tier below can bootstrap the next, so an LV hatch covers MV recipes. The blast furnace's ceiling is its coil. forge_hammer is absent on purpose: it is a hand-operated block with no power requirement and its recipes are early-era by design.",
+  "eu": {
+    "tiers": [
+      { "name": "lv", "max_eu": 32 },
+      { "name": "mv", "max_eu": 128 },
+      { "name": "hv", "max_eu": 1024 },
+      { "name": "ev", "max_eu": 8192 },
+      { "name": "iv", "max_eu": 32768 },
+      { "name": "sv", "max_eu": 128000000 }
+    ],
+    "hulls": [
+      { "id": "modern_industrialization:advanced_machine_hull", "max_eu": 128 },
+      { "id": "modern_industrialization:turbo_machine_hull", "max_eu": 1024 },
+      { "id": "modern_industrialization:highly_advanced_machine_hull", "max_eu": 8192 },
+      { "id": "continuum2:iv_machine_hull", "max_eu": 32768 },
+      { "id": "modern_industrialization:quantum_machine_hull", "max_eu": 128000000 }
+    ],
+    "hatches": [
+      { "id": "modern_industrialization:lv_energy_input_hatch", "max_eu": 128 },
+      { "id": "modern_industrialization:mv_energy_input_hatch", "max_eu": 1024 },
+      { "id": "modern_industrialization:hv_energy_input_hatch", "max_eu": 8192 },
+      { "id": "modern_industrialization:ev_energy_input_hatch", "max_eu": 32768 },
+      { "id": "modern_industrialization:iv_energy_input_hatch", "max_eu": 128000000 },
+      { "id": "modern_industrialization:superconductor_energy_input_hatch", "max_eu": 128000000 }
+    ],
+    "types": {
+      "modern_industrialization:macerator": [
+        { "machine": "modern_industrialization:bronze_macerator", "max_eu": 2 },
+        { "machine": "modern_industrialization:steel_macerator", "max_eu": 4 },
+        { "machine": "modern_industrialization:electric_macerator", "hulls": true }
+      ],
+      "modern_industrialization:compressor": [
+        { "machine": "modern_industrialization:bronze_compressor", "max_eu": 2 },
+        { "machine": "modern_industrialization:steel_compressor", "max_eu": 4 },
+        { "machine": "modern_industrialization:electric_compressor", "hulls": true }
+      ],
+      "modern_industrialization:cutting_machine": [
+        { "machine": "modern_industrialization:bronze_cutting_machine", "max_eu": 2 },
+        { "machine": "modern_industrialization:steel_cutting_machine", "max_eu": 4 },
+        { "machine": "modern_industrialization:electric_cutting_machine", "hulls": true }
+      ],
+      "modern_industrialization:furnace": [
+        { "machine": "modern_industrialization:bronze_furnace", "max_eu": 2 },
+        { "machine": "modern_industrialization:steel_furnace", "max_eu": 4 },
+        { "machine": "modern_industrialization:electric_furnace", "hulls": true }
+      ],
+      "modern_industrialization:mixer": [
+        { "machine": "modern_industrialization:bronze_mixer", "max_eu": 2 },
+        { "machine": "modern_industrialization:steel_mixer", "max_eu": 4 },
+        { "machine": "modern_industrialization:electric_mixer", "hulls": true }
+      ],
+      "modern_industrialization:packer": [
+        { "machine": "modern_industrialization:steel_packer", "max_eu": 4 },
+        { "machine": "modern_industrialization:electric_packer", "hulls": true }
+      ],
+      "modern_industrialization:unpacker": [
+        { "machine": "modern_industrialization:steel_unpacker", "max_eu": 4 },
+        { "machine": "modern_industrialization:electric_unpacker", "hulls": true }
+      ],
+      "modern_industrialization:wiremill": [
+        { "machine": "modern_industrialization:steel_wiremill", "max_eu": 4 },
+        { "machine": "modern_industrialization:electric_wiremill", "hulls": true }
+      ],
+      "modern_industrialization:assembler": [
+        { "machine": "modern_industrialization:assembler", "hulls": true }
+      ],
+      "modern_industrialization:centrifuge": [
+        { "machine": "modern_industrialization:centrifuge", "hulls": true }
+      ],
+      "modern_industrialization:chemical_reactor": [
+        { "machine": "modern_industrialization:chemical_reactor", "hulls": true }
+      ],
+      "modern_industrialization:distillery": [
+        { "machine": "modern_industrialization:distillery", "hulls": true }
+      ],
+      "modern_industrialization:electrolyzer": [
+        { "machine": "modern_industrialization:electrolyzer", "hulls": true }
+      ],
+      "modern_industrialization:polarizer": [
+        { "machine": "modern_industrialization:polarizer", "hulls": true }
+      ],
+      "modern_industrialization:blast_furnace": [
+        { "machine": "modern_industrialization:steam_blast_furnace", "max_eu": 4 },
+        { "machine": "modern_industrialization:electric_blast_furnace", "with": ["modern_industrialization:cupronickel_coil"], "max_eu": 32, "hatches": true },
+        { "machine": "modern_industrialization:electric_blast_furnace", "with": ["modern_industrialization:kanthal_coil"], "max_eu": 128, "hatches": true }
+      ],
+      "modern_industrialization:coke_oven": [
+        { "machine": "modern_industrialization:coke_oven", "max_eu": 4 }
+      ],
+      "modern_industrialization:quarry": [
+        { "machine": "modern_industrialization:steam_quarry", "max_eu": 4 },
+        { "machine": "modern_industrialization:electric_quarry", "hatches": true }
+      ],
+      "modern_industrialization:distillation_tower": [
+        { "machine": "modern_industrialization:distillation_tower", "hatches": true }
+      ],
+      "modern_industrialization:fusion_reactor": [
+        { "machine": "modern_industrialization:fusion_reactor", "hatches": true }
+      ],
+      "modern_industrialization:heat_exchanger": [
+        { "machine": "modern_industrialization:heat_exchanger", "hatches": true }
+      ],
+      "modern_industrialization:implosion_compressor": [
+        { "machine": "modern_industrialization:implosion_compressor", "hatches": true }
+      ],
+      "modern_industrialization:oil_drilling_rig": [
+        { "machine": "modern_industrialization:oil_drilling_rig", "hatches": true }
+      ],
+      "modern_industrialization:pressurizer": [
+        { "machine": "modern_industrialization:pressurizer", "hatches": true }
+      ],
+      "modern_industrialization:vacuum_freezer": [
+        { "machine": "modern_industrialization:vacuum_freezer", "hatches": true }
+      ],
+      "modern_industrialization:efab_mk1": [
+        { "machine": "modern_industrialization:efab_mk1", "max_eu": 4 }
+      ],
+      "modern_industrialization:efab_mk2": [
+        { "machine": "modern_industrialization:efab_mk2", "hatches": true }
+      ],
+      "modern_industrialization:efab_mk3": [
+        { "machine": "modern_industrialization:efab_mk3", "hatches": true }
+      ]
+    }
   }
 }

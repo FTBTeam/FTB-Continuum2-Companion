@@ -11,6 +11,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 
@@ -87,6 +88,7 @@ public final class RecipeGraph {
         HolderLookup.Provider registries = server.registryAccess();
         List<GraphRecipe> parsed = new ArrayList<>();
         Map<String, Integer> unreadable = new TreeMap<>();
+        VerifierMachines.Resolver machineResolver = VerifierMachines.resolver();
         int expected = 0;
         int count = 0;
 
@@ -138,7 +140,7 @@ public final class RecipeGraph {
 
             if (!outputs.isEmpty()) {
                 Set<Node> machines = new LinkedHashSet<>();
-                machines.addAll(VerifierMachines.machinesFor(typeId));
+                machines.addAll(machineResolver.machinesFor(typeId, machineEu(recipe)));
                 if (!machines.isEmpty()) {
                     inputs.add(machines);
                 }
@@ -156,12 +158,15 @@ public final class RecipeGraph {
             parsed.add(new GraphRecipe(holder.id(), typeId, List.copyOf(inputs), Set.copyOf(outputs)));
         }
 
+        List<GraphRecipe> machineTiers = machineResolver.synthetic();
+        parsed.addAll(machineTiers);
         int synthetic = addFluidContainers(parsed);
         int loot = BlockLoot.addTo(parsed, server);
 
         LOGGER.info("[verifier] built recipe graph: {} of {} recipes readable, {} unreadable types, {} expected, "
-            + "{} synthetic fluid-container recipes, {} block loot tables",
-            parsed.size() - synthetic - loot, count, unreadable.size(), expected, synthetic, loot);
+            + "{} synthetic fluid-container recipes, {} machine tier combinations, {} block loot tables",
+            parsed.size() - synthetic - loot - machineTiers.size(), count, unreadable.size(), expected, synthetic,
+            machineTiers.size(), loot);
         return new RecipeGraph(List.copyOf(parsed), Map.copyOf(unreadable), expected, count);
     }
 
@@ -188,9 +193,27 @@ public final class RecipeGraph {
             parsed.add(new GraphRecipe(id, FLUID_CONTAINER_TYPE,
                 List.of(Set.of(emptyBucket), Set.of(Node.of(fluid))),
                 Set.of(Node.item(id))));
-            added++;
+            parsed.add(new GraphRecipe(id.withSuffix("/drain"), FLUID_CONTAINER_TYPE,
+                List.of(Set.of(Node.item(id))),
+                Set.of(Node.of(fluid))));
+            added += 2;
         }
         return added;
+    }
+
+    private static long machineEu(Recipe<?> recipe) {
+        for (Class<?> type = recipe.getClass(); type != null && type != Object.class; type = type.getSuperclass()) {
+            for (Field field : type.getDeclaredFields()) {
+                if (Modifier.isStatic(field.getModifiers()) || !field.getName().equals("eu")) {
+                    continue;
+                }
+                Object value = readField(field, recipe);
+                if (value instanceof Number number) {
+                    return number.longValue();
+                }
+            }
+        }
+        return 0L;
     }
 
     private static void readVanilla(Recipe<?> recipe, HolderLookup.Provider registries,
@@ -349,6 +372,10 @@ public final class RecipeGraph {
                 }
                 return;
             }
+        }
+        if (value instanceof Optional<?> optional) {
+            collect(optional.orElse(null), inputs, outputs, depth, seen);
+            return;
         }
         if (value instanceof Collection<?> collection) {
             if (seen.add(collection)) {
