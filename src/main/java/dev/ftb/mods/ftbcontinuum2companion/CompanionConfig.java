@@ -62,6 +62,8 @@ public final class CompanionConfig {
     private static final Predicate<Object> NAMESPACED_ID = o -> o instanceof String s && s.contains(":");
     private static final Set<String> KNOWN_ERAS = Set.of("prehistoric", "modern", "future");
     private static final Predicate<Object> ERA_ID = o -> o instanceof String s && KNOWN_ERAS.contains(s);
+    private static final ModConfigSpec.IntValue FIREPIT_BASE_DURATION;
+    private static final ModConfigSpec.IntValue FIREPIT_ADDITIONAL_BLOCK_TIME;
 
     static {
         ModConfigSpec.Builder common = new ModConfigSpec.Builder();
@@ -156,6 +158,15 @@ public final class CompanionConfig {
         BIOLITH_OVERWORLD_DIMENSIONS = common
             .comment("Dimensions whose biome sources are registered with Biolith as overworld-type so its biome injections (e.g. Quark cave biomes) apply there")
             .defineListAllowEmpty("overworld_type_dimensions", List.of("ftb:prehistoric"), NAMESPACED_ID);
+        common.pop();
+
+        common.push("firepit");
+        FIREPIT_BASE_DURATION = common
+            .comment("Base firepit processing duration for one occupied input block, in ticks")
+            .defineInRange("base_duration", 1200, 1, Integer.MAX_VALUE);
+        FIREPIT_ADDITIONAL_BLOCK_TIME = common
+            .comment("Additional firepit processing time for each occupied input block after the first, in ticks")
+            .defineInRange("additional_block_time", 100, 0, Integer.MAX_VALUE);
         common.pop();
 
         COMMON_SPEC = common.build();
@@ -447,5 +458,13 @@ public final class CompanionConfig {
 
     public static boolean creativeBypassesEraGuard() {
         return enabledOrUnloaded(SERVER_SPEC, CREATIVE_BYPASSES_ERA_GUARD);
+    }
+
+    public static int firepitBaseDuration() {
+        return FIREPIT_BASE_DURATION.get();
+    }
+
+    public static int firepitAdditionalBlockTime() {
+        return FIREPIT_ADDITIONAL_BLOCK_TIME.get();
     }
 }

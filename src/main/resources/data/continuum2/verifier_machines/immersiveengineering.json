@@ -1,17 +1,131 @@
 {
-  "reason": "Immersive Engineering multiblocks and machines. The blast furnace and coke oven are multiblocks; their brick is listed because that is what gates construction. Excluded: blueprint, turn_and_copy, shaped_fluid, shapeless_fluid and the crafting_special types, which are workbench or crafting grid recipes; mineral_mix, thermoelectric_source, windmill_biome, generator_fuel, blast_furnace_fuel and fuel-quality style data, which are not item processing; hammer_crushing, which is a hand tool; and cloche, which is a plant grower whose seed is the real gate.",
+  "reason": "Immersive Engineering multiblocks and machines. Each multiblock is the set of blocks its template is built from, read out of data/immersiveengineering/structure/multiblocks/*.nbt, because the formed machine block (immersiveengineering:crusher and the rest) has no recipe and reads as unseeded if it is named directly. The steel storage block in the arc furnace is matched by tag in game, so the unified steel block stands in for it. The blast furnace recipe type runs in both the crude furnace (blast bricks, removed from the pack) and the improved furnace (reinforced blast bricks), so both are listed. Every type but the coke oven, the blast furnaces and the alloy smelter draws FE, so power.json has to put a generator in reach before any of them counts as buildable. Excluded: blueprint, turn_and_copy, shaped_fluid, shapeless_fluid and the crafting_special types, which are workbench or crafting grid recipes; mineral_mix, thermoelectric_source, windmill_biome, generator_fuel, blast_furnace_fuel and fuel-quality style data, which are not item processing; hammer_crushing, which is a hand tool; and cloche, which is a plant grower whose seed is the real gate.",
+  "power": "fe",
+  "unpowered": [
+    "immersiveengineering:coke_oven",
+    "immersiveengineering:blast_furnace",
+    "immersiveengineering:alloy"
+  ],
   "machines": {
-    "immersiveengineering:crusher": ["immersiveengineering:crusher"],
-    "immersiveengineering:metal_press": ["immersiveengineering:metal_press"],
-    "immersiveengineering:arc_furnace": ["immersiveengineering:arc_furnace"],
-    "immersiveengineering:sawmill": ["immersiveengineering:sawmill"],
-    "immersiveengineering:bottling_machine": ["immersiveengineering:bottling_machine"],
-    "immersiveengineering:alloy": ["immersiveengineering:alloy_smelter"],
-    "immersiveengineering:fermenter": ["immersiveengineering:fermenter"],
-    "immersiveengineering:squeezer": ["immersiveengineering:squeezer"],
-    "immersiveengineering:refinery": ["immersiveengineering:refinery"],
-    "immersiveengineering:mixer": ["immersiveengineering:mixer"],
-    "immersiveengineering:blast_furnace": ["immersiveengineering:blastbrick"],
-    "immersiveengineering:coke_oven": ["immersiveengineering:cokebrick"]
+    "immersiveengineering:crusher": [
+      {
+        "machine": "immersiveengineering:light_engineering",
+        "with": [
+          "immersiveengineering:rs_engineering",
+          "immersiveengineering:steel_scaffolding_standard",
+          "immersiveengineering:steel_fence",
+          "minecraft:hopper"
+        ]
+      }
+    ],
+    "immersiveengineering:metal_press": [
+      {
+        "machine": "immersiveengineering:heavy_engineering",
+        "with": [
+          "immersiveengineering:rs_engineering",
+          "immersiveengineering:steel_scaffolding_standard",
+          "immersiveengineering:conveyor_basic",
+          "minecraft:piston"
+        ]
+      }
+    ],
+    "immersiveengineering:arc_furnace": [
+      {
+        "machine": "immersiveengineering:heavy_engineering",
+        "with": [
+          "immersiveengineering:blastbrick_reinforced",
+          "immersiveengineering:light_engineering",
+          "immersiveengineering:rs_engineering",
+          "immersiveengineering:steel_scaffolding_standard",
+          "immersiveengineering:sheetmetal_steel",
+          "immersiveengineering:slab_sheetmetal_steel",
+          "modern_industrialization:steel_block",
+          "minecraft:cauldron"
+        ]
+      }
+    ],
+    "immersiveengineering:sawmill": [
+      {
+        "machine": "immersiveengineering:heavy_engineering",
+        "with": [
+          "immersiveengineering:light_engineering",
+          "immersiveengineering:rs_engineering",
+          "immersiveengineering:steel_scaffolding_standard",
+          "immersiveengineering:sheetmetal_iron",
+          "immersiveengineering:conveyor_basic"
+        ]
+      }
+    ],
+    "immersiveengineering:bottling_machine": [
+      {
+        "machine": "immersiveengineering:light_engineering",
+        "with": [
+          "immersiveengineering:rs_engineering",
+          "immersiveengineering:steel_scaffolding_standard",
+          "immersiveengineering:sheetmetal_iron",
+          "immersiveengineering:conveyor_basic",
+          "immersiveengineering:fluid_pump"
+        ]
+      }
+    ],
+    "immersiveengineering:alloy": [
+      "immersiveengineering:alloy_smelter"
+    ],
+    "immersiveengineering:fermenter": [
+      {
+        "machine": "immersiveengineering:light_engineering",
+        "with": [
+          "immersiveengineering:rs_engineering",
+          "immersiveengineering:steel_scaffolding_standard",
+          "immersiveengineering:sheetmetal_iron",
+          "immersiveengineering:fluid_pipe",
+          "minecraft:cauldron"
+        ]
+      }
+    ],
+    "immersiveengineering:squeezer": [
+      {
+        "machine": "immersiveengineering:light_engineering",
+        "with": [
+          "immersiveengineering:rs_engineering",
+          "immersiveengineering:steel_scaffolding_standard",
+          "immersiveengineering:steel_fence",
+          "immersiveengineering:fluid_pipe",
+          "immersiveengineering:wooden_barrel",
+          "minecraft:piston"
+        ]
+      }
+    ],
+    "immersiveengineering:refinery": [
+      {
+        "machine": "immersiveengineering:heavy_engineering",
+        "with": [
+          "immersiveengineering:light_engineering",
+          "immersiveengineering:rs_engineering",
+          "immersiveengineering:steel_scaffolding_standard",
+          "immersiveengineering:sheetmetal_iron",
+          "immersiveengineering:fluid_pipe"
+        ]
+      }
+    ],
+    "immersiveengineering:mixer": [
+      {
+        "machine": "immersiveengineering:light_engineering",
+        "with": [
+          "immersiveengineering:rs_engineering",
+          "immersiveengineering:steel_scaffolding_standard",
+          "immersiveengineering:sheetmetal_iron",
+          "immersiveengineering:steel_fence",
+          "immersiveengineering:fluid_pipe"
+        ]
+      }
+    ],
+    "immersiveengineering:blast_furnace": [
+      "immersiveengineering:blastbrick",
+      "immersiveengineering:blastbrick_reinforced"
+    ],
+    "immersiveengineering:coke_oven": [
+      "immersiveengineering:cokebrick"
+    ]
   }
 }

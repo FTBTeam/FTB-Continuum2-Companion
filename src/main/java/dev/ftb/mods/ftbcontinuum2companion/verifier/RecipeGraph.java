@@ -133,6 +133,12 @@ public final class RecipeGraph {
                 outputs.addAll(LycheeRecipes.outputsOf(recipe));
             }
 
+            if (CreateSequenced.isSequencedAssembly(recipe)) {
+                CreateSequenced.addSteps(recipe, inputs, outputs,
+                    (step, in) -> readReflectively(step, in, null),
+                    (whole, out) -> readReflectively(whole, null, out));
+            }
+
             if (inputs.isEmpty() && !outputs.isEmpty()) {
                 readReflectively(recipe, inputs, null, true);
                 inputs.removeIf(outputs::containsAll);
