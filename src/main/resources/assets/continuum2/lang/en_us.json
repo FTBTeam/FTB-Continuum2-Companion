@@ -121,5 +121,14 @@
   "item.continuum2.temporal_anomaly": "Temporal Anomaly",
   "subtitles.continuum2.time_vault.close": "Time Vault closes",
   "subtitles.continuum2.time_vault.denied": "Time Vault refuses",
-  "subtitles.continuum2.time_vault.open": "Time Vault opens"
+  "subtitles.continuum2.time_vault.open": "Time Vault opens",
+  "block.continuum2.firepit": "Continuum Firepit",
+  "item.continuum2.firepit": "Continuum Firepit",
+  "item.continuum2.firepit_ignitor": "Firepit Ignitor",
+  "item.continuum2.guide": "Continuum 2 Companion Guide",
+  "jade.continuum2.firepit.idle": "Firepit: idle",
+  "jei.continuum2.firepit.info.intro": "Transforms each block in the chamber independently.",
+  "jei.continuum2.firepit.info.duration": "Base duration (1x1): %s ticks",
+  "jei.continuum2.firepit.info.multiplier": "Additional time per block: %s ticks",
+  "jei.continuum2.firepit.info.sizes": "Outer sizes: 3x3x3, 5x5x5, 7x7x7, 9x9x9"
 }
