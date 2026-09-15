@@ -1,5 +1,6 @@
 package dev.ftb.mods.ftbcontinuum2companion.compat.modernindustrialization;
 
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -91,6 +92,9 @@ public final class ContinuumMaterials {
             default -> "dust";
         });
         String[] parts = mat.has("parts") ? strings(mat.getAsJsonArray("parts")) : defaultParts(kind);
+        if (mat.has("ore_set")) {
+            parts = with(parts, "crushed_dust");
+        }
         if (mat.has("external_ingot")) {
             parts = without(parts, "ingot");
             String tag = mat.has("external_ingot_tag") ? mat.get("external_ingot_tag").getAsString() : "#c:ingots/" + name;
@@ -141,6 +145,17 @@ public final class ContinuumMaterials {
             case "metal" -> new String[] {"ingot", "nugget", "dust", "tiny_dust", "plate"};
             default -> new String[] {"dust", "tiny_dust"};
         };
+    }
+
+    private static String[] with(String[] parts, String extra) {
+        for (String part : parts) {
+            if (part.equals(extra)) {
+                return parts;
+            }
+        }
+        String[] out = Arrays.copyOf(parts, parts.length + 1);
+        out[parts.length] = extra;
+        return out;
     }
 
     private static String[] without(String[] parts, String drop) {

@@ -36,6 +36,7 @@ import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.ItemStack;
@@ -47,22 +48,22 @@ public final class OreVeinCategory implements IRecipeCategory<OreVeinRecipe> {
     public static final RecipeType<OreVeinRecipe> TYPE = RecipeType.create(CompanionRegistries.NAMESPACE, "ore_vein_diagram", OreVeinRecipe.class);
 
     private static final int WIDTH = 176;
-    private static final int HEIGHT = 140;
+    private static final int HEIGHT = 120;
     private static final int MARGIN = 5;
     private static final int SLOT = 18;
     private static final int MARKER = 16;
     private static final int MARKER_GAP = 2;
+    private static final int LABEL_GAP = 4;
     private static final int LINE = 10;
     private static final int NAME_Y = 0;
-    private static final int ORES_Y = 18;
-    private static final int RANGE_LABEL_Y = 40;
-    private static final int RANGE_Y = 50;
-    private static final int WEIGHT_Y = 60;
-    private static final int DIMENSIONS_LABEL_Y = 70;
-    private static final int DIMENSIONS_Y = 80;
-    private static final int BIOMES_Y = 100;
-    private static final int SHAPE_Y = 110;
-    private static final int INDICATOR_Y = 120;
+    private static final int ORES_Y = 12;
+    private static final int RANGE_Y = 34;
+    private static final int WEIGHT_Y = 44;
+    private static final int DIMENSIONS_Y = 54;
+    private static final int BIOMES_Y = 72;
+    private static final int LAYER_Y = 82;
+    private static final int SIZE_Y = 92;
+    private static final int INDICATOR_Y = 102;
     private static final int TEXT_COLOR = 0xFF404040;
 
     private final IDrawable icon;
@@ -121,14 +122,15 @@ public final class OreVeinCategory implements IRecipeCategory<OreVeinRecipe> {
         builder.addInvisibleIngredients(RecipeIngredientRole.OUTPUT).addItemStacks(recipe.containedOresAndBlocks());
 
         List<DimensionMarker> markers = recipe.dimensionMarkers();
-        int markersPerRow = (WIDTH - 2 * MARGIN + MARKER_GAP) / (MARKER + MARKER_GAP);
+        int markersX = MARGIN + labelWidth("continuum2.jei.ore_vein_diagram.dimensions") + LABEL_GAP;
+        int markersPerRow = Math.max(1, (WIDTH - MARGIN - markersX + MARKER_GAP) / (MARKER + MARKER_GAP));
         boolean showTier = CompanionConfig.jeiShowDimensionTier();
         for (int i = 0; i < markers.size(); i++) {
             DimensionMarker marker = markers.get(i);
             int row = i / markersPerRow;
             int column = i - row * markersPerRow;
             IRecipeSlotBuilder slot = builder.addSlot(RecipeIngredientRole.CATALYST,
-                    MARGIN + column * (MARKER + MARKER_GAP), DIMENSIONS_Y + row * SLOT)
+                    markersX + column * (MARKER + MARKER_GAP), centred(DIMENSIONS_Y, MARKER) + row * SLOT)
                 .addItemStack(marker.icon());
             if (showTier) {
                 slot.setOverlay(tierOverlay.of(marker.tier()), 0, 0);
@@ -137,7 +139,8 @@ public final class OreVeinCategory implements IRecipeCategory<OreVeinRecipe> {
 
         List<IndicatorDefinition> indicators = recipe.definition().indicators();
         if (!indicators.isEmpty()) {
-            IRecipeSlotBuilder slot = builder.addInputSlot(MARGIN + 56, INDICATOR_Y - 5)
+            int slotX = MARGIN + labelWidth("continuum2.jei.ore_vein_diagram.indicator") + LABEL_GAP;
+            IRecipeSlotBuilder slot = builder.addInputSlot(slotX, centred(INDICATOR_Y, SLOT))
                 .setStandardSlotBackground();
             for (IndicatorDefinition indicator : indicators) {
                 slot.addItemStack(new ItemStack(indicator.block()));
@@ -150,28 +153,35 @@ public final class OreVeinCategory implements IRecipeCategory<OreVeinRecipe> {
     @Override
     public void createRecipeExtras(IRecipeExtrasBuilder builder, OreVeinRecipe recipe, IFocusGroup focuses) {
         OreVeinDefinition definition = recipe.definition();
-        text(builder, NAME_Y, WIDTH - 2 * MARGIN, veinName(recipe), null);
-        text(builder, RANGE_LABEL_Y, WIDTH - 2 * MARGIN, Component.translatable("continuum2.jei.ore_vein_diagram.spawn_range"), null);
-        text(builder, RANGE_Y, WIDTH - 2 * MARGIN, Component.literal(spawnRange(definition.heightRange())), null);
-        text(builder, WEIGHT_Y, WIDTH - 2 * MARGIN, Component.translatable("continuum2.jei.ore_vein_diagram.weight", definition.weight()), null);
-        text(builder, DIMENSIONS_LABEL_Y, WIDTH - 2 * MARGIN, Component.translatable("continuum2.jei.ore_vein_diagram.dimensions"), null);
+        int width = WIDTH - 2 * MARGIN;
+        text(builder, NAME_Y, width, veinName(recipe).copy().withStyle(ChatFormatting.BOLD), null);
+        text(builder, RANGE_Y, width, Component.translatable("continuum2.jei.ore_vein_diagram.spawn_range", spawnRange(definition.heightRange())), null);
+        text(builder, WEIGHT_Y, width, Component.translatable("continuum2.jei.ore_vein_diagram.weight", definition.weight()), null);
+        MutableComponent dimensions = Component.translatable("continuum2.jei.ore_vein_diagram.dimensions");
         if (recipe.dimensionMarkers().isEmpty()) {
-            text(builder, DIMENSIONS_Y, WIDTH - 2 * MARGIN, Component.translatable("continuum2.jei.ore_vein_diagram.any"), null);
+            dimensions.append(" ").append(Component.translatable("continuum2.jei.ore_vein_diagram.any"));
         }
-        text(builder, BIOMES_Y, WIDTH - 2 * MARGIN,
+        text(builder, DIMENSIONS_Y, width, dimensions, null);
+        text(builder, BIOMES_Y, width,
             Component.translatable("continuum2.jei.ore_vein_diagram.biomes", biomes(definition.biomes())), biomeList(definition.biomes()));
-        text(builder, SHAPE_Y, WIDTH - 2 * MARGIN, Component.empty()
-            .append(Component.translatable("continuum2.jei.ore_vein_diagram.layer",
-                Component.translatable("continuum2.jei.ore_vein_diagram.layer." + definition.layer().getSerializedName())))
-            .append("   ")
-            .append(Component.translatable("continuum2.jei.ore_vein_diagram.size",
-                definition.clusterSize().getMinValue() + " - " + definition.clusterSize().getMaxValue()))
+        text(builder, LAYER_Y, width, Component.translatable("continuum2.jei.ore_vein_diagram.layer",
+            Component.translatable("continuum2.jei.ore_vein_diagram.layer." + definition.layer().getSerializedName())), null);
+        text(builder, SIZE_Y, width, Component.translatable("continuum2.jei.ore_vein_diagram.size",
+                definition.clusterSize().getMinValue() + " - " + definition.clusterSize().getMaxValue())
             .append("   ")
             .append(Component.translatable("continuum2.jei.ore_vein_diagram.density",
                 String.format(Locale.ROOT, "%.0f%%", definition.density() * 100.0F))), null);
         if (!definition.indicators().isEmpty()) {
-            text(builder, INDICATOR_Y, 54, Component.translatable("continuum2.jei.ore_vein_diagram.indicator"), null);
+            text(builder, INDICATOR_Y, width, Component.translatable("continuum2.jei.ore_vein_diagram.indicator"), null);
         }
+    }
+
+    private static int labelWidth(String key) {
+        return Minecraft.getInstance().font.width(Component.translatable(key));
+    }
+
+    private static int centred(int lineY, int size) {
+        return lineY + LINE / 2 - size / 2;
     }
 
     private static void text(IRecipeExtrasBuilder builder, int y, int width, Component text, List<Component> tooltip) {

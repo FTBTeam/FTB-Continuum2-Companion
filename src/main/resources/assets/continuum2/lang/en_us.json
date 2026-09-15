@@ -101,7 +101,7 @@
   "continuum2.jei.ore_vein_diagram.layer.netherrack": "Netherrack",
   "continuum2.jei.ore_vein_diagram.layer.stone": "Stone",
   "continuum2.jei.ore_vein_diagram.size": "Size: %s",
-  "continuum2.jei.ore_vein_diagram.spawn_range": "Spawn Range:",
+  "continuum2.jei.ore_vein_diagram.spawn_range": "Spawn Range: %s",
   "continuum2.jei.ore_vein_diagram.weight": "Weight: %s",
   "continuum2.tempad.era_mismatch": "The timedoor collapses. That place is in another era.",
   "continuum2.temporal_anomaly.era": "Reachable from: %s",
