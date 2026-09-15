@@ -80,6 +80,15 @@ configurations {
 }
 
 repositories {
+	mavenCentral()
+	maven {
+		url = "https://maven.blamejared.com"
+		content { includeGroup("mezz.jei") }
+	}
+	maven {
+		url = "https://api.modrinth.com/maven"
+		content { includeGroup("maven.modrinth") }
+	}
 	maven {
 		url = "https://modmaven.dev"
 		content {
@@ -165,7 +174,12 @@ dependencies {
 	compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
 	compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
 	compileOnly "dev.technici4n:GrandPower:${grandpower_version}"
-
+	localRuntime "org.appliedenergistics:guideme:21.1.5"
+	compileOnly "maven.modrinth:jade:15.10.0+neoforge"
+	localRuntime "maven.modrinth:jade:15.10.0+neoforge"
+	compileOnly "mezz.jei:jei-1.21.1-common-api:19.25.0.322"
+	compileOnly "mezz.jei:jei-1.21.1-neoforge-api:19.25.0.322"
+	localRuntime "mezz.jei:jei-1.21.1-neoforge:19.25.0.322"
 }
 
 tasks.register("sourcesJar", Jar) {
