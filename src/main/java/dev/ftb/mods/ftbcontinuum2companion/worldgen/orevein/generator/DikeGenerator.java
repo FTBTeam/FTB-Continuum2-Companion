@@ -49,6 +49,15 @@ public record DikeGenerator(List<Entry> blocks, int minY, int maxY) implements V
     }
 
     @Override
+    public List<VeinTarget> displayTargets() {
+        List<VeinTarget> out = new ArrayList<>();
+        for (Entry entry : blocks) {
+            out.add(new VeinTarget(entry.block(), entry.weight()));
+        }
+        return out;
+    }
+
+    @Override
     public Map<BlockPos, Block> generate(VeinContext context, RandomSource random, OreVeinDefinition definition, BlockPos origin) {
         Map<BlockPos, Block> out = new HashMap<>();
         int size = definition.clusterSize().sample(random);

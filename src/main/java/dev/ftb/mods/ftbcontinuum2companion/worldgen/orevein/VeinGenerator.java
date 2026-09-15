@@ -1,5 +1,6 @@
 package dev.ftb.mods.ftbcontinuum2companion.worldgen.orevein;
 
+import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
@@ -46,4 +47,6 @@ public interface VeinGenerator {
     Map<BlockPos, Block> generate(VeinContext context, RandomSource random, OreVeinDefinition definition, BlockPos origin);
 
     int horizontalRadius(OreVeinDefinition definition);
+
+    List<VeinTarget> displayTargets();
 }

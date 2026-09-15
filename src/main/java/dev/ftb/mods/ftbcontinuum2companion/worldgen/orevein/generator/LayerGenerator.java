@@ -49,6 +49,19 @@ public record LayerGenerator(List<List<Layer>> layerPatterns) implements VeinGen
     }
 
     @Override
+    public List<VeinTarget> displayTargets() {
+        List<VeinTarget> out = new ArrayList<>();
+        for (List<Layer> pattern : layerPatterns) {
+            for (Layer layer : pattern) {
+                for (VeinTarget target : layer.targets()) {
+                    out.add(new VeinTarget(target.block(), target.weight() * layer.weight()));
+                }
+            }
+        }
+        return out;
+    }
+
+    @Override
     public Map<BlockPos, Block> generate(VeinContext context, RandomSource random, OreVeinDefinition definition, BlockPos origin) {
         Map<BlockPos, Block> out = new HashMap<>();
         if (layerPatterns.isEmpty()) {

@@ -14,6 +14,7 @@ import dev.ftb.mods.ftbcontinuum2companion.verifier.RecipeGraphCache;
 import dev.ftb.mods.ftbcontinuum2companion.worldgen.BiolithDimensions;
 import dev.ftb.mods.ftbcontinuum2companion.worldgen.GameRuleDefaults;
 import dev.ftb.mods.ftbcontinuum2companion.worldgen.CompanionWorldgen;
+import dev.ftb.mods.ftbcontinuum2companion.worldgen.DimensionMarkers;
 import dev.ftb.mods.ftbcontinuum2companion.worldgen.FluidSettleQueue;
 
 import net.neoforged.api.distmarker.Dist;
@@ -31,6 +32,7 @@ public class FTBContinuum2Companion {
         CompanionConfig.register(container);
         CompanionRegistries.init(eventBus);
         ContinuumTierContent.init();
+        DimensionMarkers.init();
         XycraftBioResin.init(eventBus);
         CompanionWorldgen.init(eventBus);
         FluidSettleQueue.init();

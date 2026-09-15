@@ -50,6 +50,7 @@ public final class CompanionConfig {
     private static final ModConfigSpec.IntValue ORE_VEIN_RANDOM_OFFSET;
     private static final ModConfigSpec.IntValue ORE_VEIN_CACHE_SIZE;
     private static final ModConfigSpec.BooleanValue ORE_VEIN_INDICATORS;
+    private static final ModConfigSpec.BooleanValue JEI_SHOW_DIMENSION_TIER;
     private static final ModConfigSpec.IntValue SPAWN_CHUNK_RADIUS;
     private static final ModConfigSpec.BooleanValue FIX_SPAWN_PROGRESS_LOG_SPAM;
     private static final ModConfigSpec.BooleanValue PREVENT_LOSTCITIES_LIT_CHUNK_WRITES;
@@ -130,6 +131,12 @@ public final class CompanionConfig {
         ORE_VEIN_INDICATORS = common
             .comment("Place surface indicator blocks above veins that define them")
             .define("indicators", true);
+        common.pop();
+
+        common.push("jei");
+        JEI_SHOW_DIMENSION_TIER = common
+            .comment("Draw the dimension tier (T1, T2, ...) on the dimension icons of the Ore Vein Diagram")
+            .define("show_dimension_tier", true);
         common.pop();
 
         common.push("advancedperipherals");
@@ -324,6 +331,10 @@ public final class CompanionConfig {
 
     public static boolean oreVeinIndicators() {
         return enabledOrUnloaded(COMMON_SPEC, ORE_VEIN_INDICATORS);
+    }
+
+    public static boolean jeiShowDimensionTier() {
+        return enabledOrUnloaded(COMMON_SPEC, JEI_SHOW_DIMENSION_TIER);
     }
 
     public static int chunkFluidQueueLimit() {

@@ -1,5 +1,6 @@
 package dev.ftb.mods.ftbcontinuum2companion.worldgen.orevein.generator;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -47,6 +48,15 @@ public record CuboidGenerator(Band top, Band middle, Band bottom, Band spread, i
     @Override
     public int horizontalRadius(OreVeinDefinition definition) {
         return Mth.ceil(definition.clusterSize().getMaxValue() / 2.0F);
+    }
+
+    @Override
+    public List<VeinTarget> displayTargets() {
+        List<VeinTarget> out = new ArrayList<>();
+        for (Band band : List.of(top, middle, bottom, spread)) {
+            out.addAll(band.targets());
+        }
+        return out;
     }
 
     @Override

@@ -1,5 +1,6 @@
 package dev.ftb.mods.ftbcontinuum2companion.worldgen.orevein.generator;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -57,6 +58,13 @@ public record VeinedGenerator(
     @Override
     public int horizontalRadius(OreVeinDefinition definition) {
         return Mth.ceil(definition.clusterSize().getMaxValue() / 2.0F);
+    }
+
+    @Override
+    public List<VeinTarget> displayTargets() {
+        List<VeinTarget> out = new ArrayList<>(oreBlocks);
+        out.addAll(rareBlocks);
+        return out;
     }
 
     @Override

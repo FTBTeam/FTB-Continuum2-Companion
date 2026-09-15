@@ -31,7 +31,7 @@ public final class OreVeins {
 
     public static void init(IEventBus modBus) {
         FEATURES.register(modBus);
-        modBus.addListener((DataPackRegistryEvent.NewRegistry event) -> event.dataPackRegistry(REGISTRY_KEY, OreVeinDefinition.CODEC));
+        modBus.addListener((DataPackRegistryEvent.NewRegistry event) -> event.dataPackRegistry(REGISTRY_KEY, OreVeinDefinition.CODEC, OreVeinDefinition.CODEC));
         NeoForge.EVENT_BUS.addListener((ServerAboutToStartEvent event) -> OreVeinFeature.reset());
     }
 }
