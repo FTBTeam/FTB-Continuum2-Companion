@@ -1,7 +1,0 @@
-{
-  "parent": "immersiveengineering:block/catwalk_stairs",
-  "textures": {
-    "side": "continuum2:block/metal_decoration/cast_iron_scaffolding",
-    "top": "continuum2:block/metal_decoration/cast_iron_scaffolding_top_grate_top"
-  }
-}
