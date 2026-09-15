@@ -2,6 +2,7 @@ package dev.ftb.mods.ftbcontinuum2companion.verifier;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
+import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.JsonOps;
 
 import java.util.ArrayList;
@@ -35,6 +36,7 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
     private static volatile List<MachineSet.Band> bands = List.of();
     private static volatile List<MachineSet.Capacity> hulls = List.of();
     private static volatile List<MachineSet.Capacity> hatches = List.of();
+    private static volatile Map<String, List<MachineSet.Option>> generators = Map.of();
 
     public VerifierMachines() {
         super(GSON, DIRECTORY);
@@ -48,8 +50,15 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
         return euTypes.containsKey(typeId);
     }
 
+    private static int unregistered(ResourceLocation id) {
+        if (id.getNamespace().equals("continuum2") && id.getPath().startsWith("verifier/")) {
+            return 0;
+        }
+        return BuiltInRegistries.ITEM.containsKey(id) ? 0 : 1;
+    }
+
     public static Resolver resolver() {
-        return new Resolver(euTypes, bands, hulls, hatches);
+        return new Resolver(euTypes, bands, hulls, hatches, generators);
     }
 
     public static final class Resolver {
@@ -60,11 +69,25 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
         private final Map<ResourceLocation, GraphRecipe> synthetic = new LinkedHashMap<>();
 
         private Resolver(Map<ResourceLocation, List<MachineSet.Option>> types, List<MachineSet.Band> bands,
-                         List<MachineSet.Capacity> hulls, List<MachineSet.Capacity> hatches) {
+                         List<MachineSet.Capacity> hulls, List<MachineSet.Capacity> hatches,
+                         Map<String, List<MachineSet.Option>> generators) {
             this.types = types;
             this.bands = bands;
             this.hulls = hulls;
             this.hatches = hatches;
+            for (Map.Entry<String, List<MachineSet.Option>> kind : generators.entrySet()) {
+                Node power = Node.item(MachineSet.powerNode(kind.getKey()));
+                for (int index = 0; index < kind.getValue().size(); index++) {
+                    MachineSet.Option option = kind.getValue().get(index);
+                    ResourceLocation id = MachineSet.powerNode(kind.getKey()).withSuffix("/" + index);
+                    List<Set<Node>> inputs = new ArrayList<>();
+                    inputs.add(Set.of(Node.item(option.machine())));
+                    for (ResourceLocation extra : option.with()) {
+                        inputs.add(Set.of(Node.item(extra)));
+                    }
+                    synthetic.put(id, new GraphRecipe(id, SYNTHETIC_TYPE, List.copyOf(inputs), Set.of(power)));
+                }
+            }
         }
 
         public Set<Node> machinesFor(ResourceLocation typeId, long eu) {
@@ -92,9 +115,9 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
                     group.add(Node.item(option.machine()));
                     continue;
                 }
-                String band = bandOf(eu);
+                String band = option.maxEu().isPresent() || needHull || option.hatches() ? bandOf(eu) : "any";
                 ResourceLocation virtual = ResourceLocation.fromNamespaceAndPath("continuum2",
-                    "verifier/" + typeId.getPath() + "/" + index + "/" + band);
+                    "verifier/" + typeId.getNamespace() + "/" + typeId.getPath() + "/" + index + "/" + band);
                 if (!synthetic.containsKey(virtual)) {
                     List<Set<Node>> inputs = new ArrayList<>();
                     inputs.add(Set.of(Node.item(option.machine())));
@@ -157,6 +180,7 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
         List<MachineSet.Band> parsedBands = new ArrayList<>();
         List<MachineSet.Capacity> parsedHulls = new ArrayList<>();
         List<MachineSet.Capacity> parsedHatches = new ArrayList<>();
+        Map<String, List<MachineSet.Option>> parsedGenerators = new HashMap<>();
         int missing = 0;
 
         for (Map.Entry<ResourceLocation, JsonElement> file : files.entrySet().stream()
@@ -168,21 +192,50 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
             if (set == null) {
                 continue;
             }
-            for (Map.Entry<String, List<ResourceLocation>> entry : set.machines().entrySet()) {
+            for (Map.Entry<String, List<Either<ResourceLocation, MachineSet.Option>>> entry : set.machines().entrySet()) {
                 ResourceLocation typeId = ResourceLocation.tryParse(entry.getKey());
                 if (typeId == null) {
                     LOGGER.error("[verifier] machine set {} has an unparseable recipe type {}",
                         file.getKey(), entry.getKey());
                     continue;
                 }
+                boolean powered = set.power().isPresent() && !set.unpowered().contains(entry.getKey());
+                boolean structured = powered || entry.getValue().stream().anyMatch(either -> either.right().isPresent());
+                if (structured) {
+                    List<MachineSet.Option> options = parsedEu.computeIfAbsent(typeId, k -> new ArrayList<>());
+                    for (Either<ResourceLocation, MachineSet.Option> either : entry.getValue()) {
+                        MachineSet.Option option = either.map(MachineSet.Option::of, o -> o);
+                        if (powered) {
+                            option = option.plus(MachineSet.powerNode(set.power().get()));
+                        }
+                        missing += unregistered(option.machine());
+                        for (ResourceLocation extra : option.with()) {
+                            missing += unregistered(extra);
+                        }
+                        options.add(option);
+                    }
+                    continue;
+                }
                 Set<Node> nodes = parsed.computeIfAbsent(typeId, k -> new LinkedHashSet<>());
-                for (ResourceLocation itemId : entry.getValue()) {
+                for (Either<ResourceLocation, MachineSet.Option> either : entry.getValue()) {
+                    ResourceLocation itemId = either.left().orElseThrow();
                     Item item = BuiltInRegistries.ITEM.getOptional(itemId).orElse(null);
                     if (item == null) {
                         missing++;
                         continue;
                     }
                     nodes.add(Node.of(item));
+                }
+            }
+            for (Map.Entry<String, List<Either<ResourceLocation, MachineSet.Option>>> kind : set.generators().entrySet()) {
+                List<MachineSet.Option> options = parsedGenerators.computeIfAbsent(kind.getKey(), k -> new ArrayList<>());
+                for (Either<ResourceLocation, MachineSet.Option> either : kind.getValue()) {
+                    MachineSet.Option option = either.map(MachineSet.Option::of, o -> o);
+                    missing += unregistered(option.machine());
+                    for (ResourceLocation extra : option.with()) {
+                        missing += unregistered(extra);
+                    }
+                    options.add(option);
                 }
             }
             if (set.eu().isEmpty()) {
@@ -193,10 +246,10 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
             parsedHulls.addAll(model.hulls());
             parsedHatches.addAll(model.hatches());
             for (MachineSet.Capacity capacity : model.hulls()) {
-                missing += BuiltInRegistries.ITEM.containsKey(capacity.id()) ? 0 : 1;
+                missing += unregistered(capacity.id());
             }
             for (MachineSet.Capacity capacity : model.hatches()) {
-                missing += BuiltInRegistries.ITEM.containsKey(capacity.id()) ? 0 : 1;
+                missing += unregistered(capacity.id());
             }
             for (Map.Entry<String, List<MachineSet.Option>> entry : model.types().entrySet()) {
                 ResourceLocation typeId = ResourceLocation.tryParse(entry.getKey());
@@ -206,9 +259,9 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
                     continue;
                 }
                 for (MachineSet.Option option : entry.getValue()) {
-                    missing += BuiltInRegistries.ITEM.containsKey(option.machine()) ? 0 : 1;
+                    missing += unregistered(option.machine());
                     for (ResourceLocation extra : option.with()) {
-                        missing += BuiltInRegistries.ITEM.containsKey(extra) ? 0 : 1;
+                        missing += unregistered(extra);
                     }
                 }
                 parsedEu.computeIfAbsent(typeId, k -> new ArrayList<>()).addAll(entry.getValue());
@@ -224,7 +277,9 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
         bands = List.copyOf(parsedBands);
         hulls = List.copyOf(parsedHulls);
         hatches = List.copyOf(parsedHatches);
-        LOGGER.info("[verifier] loaded machine requirements for {} recipe types, {} with EU tiers over {} bands ({} listed machines are not registered)",
-            byType.size() + parsedEu.size(), parsedEu.size(), bands.size(), missing);
+        generators = Map.copyOf(parsedGenerators);
+        LOGGER.info("[verifier] loaded machine requirements for {} recipe types, {} with EU tiers over {} bands, {} power kinds from {} generators ({} listed machines are not registered)",
+            byType.size() + parsedEu.size(), parsedEu.size(), bands.size(), generators.size(),
+            generators.values().stream().mapToInt(List::size).sum(), missing);
     }
 }

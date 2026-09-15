@@ -1,23 +1,67 @@
 {
-  "reason": "Oritech defines its own machine recipe types. Without this the verifier treats an Oritech recipe as satisfiable from its item ingredients alone, so it reports things as reachable in an era where the machine that makes them cannot be built.",
+  "reason": "Oritech defines its own machine recipe types. Without this the verifier treats an Oritech recipe as satisfiable from its item ingredients alone, so it reports things as reachable in an era where the machine that makes them cannot be built. The generator and steam engine types are fuel lists for machines that make FE rather than use it, so they are unpowered.",
+  "power": "fe",
+  "unpowered": [
+    "oritech:fuel_generator",
+    "oritech:bio_generator",
+    "oritech:lava_generator",
+    "oritech:steam_engine",
+    "oritech:reactor"
+  ],
   "machines": {
-    "oritech:pulverizer": ["oritech:pulverizer_block"],
-    "oritech:grinder": ["oritech:pulverizer_block"],
-    "oritech:assembler": ["oritech:assembler_block"],
-    "oritech:centrifuge": ["oritech:centrifuge_block"],
-    "oritech:centrifuge_fluid": ["oritech:centrifuge_block"],
-    "oritech:foundry": ["oritech:foundry_block"],
-    "oritech:refinery": ["oritech:refinery_block"],
-    "oritech:atomic_forge": ["oritech:atomic_forge_block"],
-    "oritech:deep_drill": ["oritech:deep_drill_block"],
-    "oritech:cooler": ["oritech:cooler_block"],
-    "oritech:laser": ["oritech:laser_arm_block"],
-    "oritech:particle_collision": ["oritech:particle_collector_block"],
-    "oritech:augment_data": ["oritech:augment_application_block"],
-    "oritech:fuel_generator": ["oritech:fuel_generator_block"],
-    "oritech:bio_generator": ["oritech:bio_generator_block"],
-    "oritech:lava_generator": ["oritech:lava_generator_block"],
-    "oritech:steam_engine": ["oritech:steam_engine_block"],
-    "oritech:reactor": ["oritech:reactor_controller"]
+    "oritech:pulverizer": [
+      "oritech:pulverizer_block"
+    ],
+    "oritech:grinder": [
+      "oritech:pulverizer_block"
+    ],
+    "oritech:assembler": [
+      "oritech:assembler_block"
+    ],
+    "oritech:centrifuge": [
+      "oritech:centrifuge_block"
+    ],
+    "oritech:centrifuge_fluid": [
+      "oritech:centrifuge_block"
+    ],
+    "oritech:foundry": [
+      "oritech:foundry_block"
+    ],
+    "oritech:refinery": [
+      "oritech:refinery_block"
+    ],
+    "oritech:atomic_forge": [
+      "oritech:atomic_forge_block"
+    ],
+    "oritech:deep_drill": [
+      "oritech:deep_drill_block"
+    ],
+    "oritech:cooler": [
+      "oritech:cooler_block"
+    ],
+    "oritech:laser": [
+      "oritech:laser_arm_block"
+    ],
+    "oritech:particle_collision": [
+      "oritech:particle_collector_block"
+    ],
+    "oritech:augment_data": [
+      "oritech:augment_application_block"
+    ],
+    "oritech:fuel_generator": [
+      "oritech:fuel_generator_block"
+    ],
+    "oritech:bio_generator": [
+      "oritech:bio_generator_block"
+    ],
+    "oritech:lava_generator": [
+      "oritech:lava_generator_block"
+    ],
+    "oritech:steam_engine": [
+      "oritech:steam_engine_block"
+    ],
+    "oritech:reactor": [
+      "oritech:reactor_controller"
+    ]
   }
 }
