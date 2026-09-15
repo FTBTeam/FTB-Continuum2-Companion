@@ -1,0 +1,5 @@
+{
+  "type": "continuum2:firepit",
+  "ingredient": {"tag": "minecraft:logs"},
+  "result": {"id": "minecraft:coal_block", "count": 1}
+}

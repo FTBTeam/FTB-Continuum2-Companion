@@ -1,0 +1,5 @@
+{
+  "type": "continuum2:firepit",
+  "ingredient": {"tag": "minecraft:sand"},
+  "result": {"id": "minecraft:glass", "count": 1}
+}
