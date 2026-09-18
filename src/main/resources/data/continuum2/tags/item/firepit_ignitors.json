@@ -2,6 +2,14 @@
   "replace": false,
   "values": [
     "continuum2:firepit_ignitor",
-    "minecraft:flint_and_steel"
+    "minecraft:flint_and_steel",
+    {
+      "id": "horsepowered:flint_and_tinder",
+      "required": false
+    },
+    {
+      "id": "cognition:flint_and_cognitive_alloy",
+      "required": false
+    }
   ]
 }

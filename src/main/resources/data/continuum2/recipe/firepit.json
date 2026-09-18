@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BIB",
+    "BCB",
+    "BBB"
+  ],
+  "key": {
+    "B": { "item": "minecraft:brick" },
+    "I": { "item": "minecraft:flint" },
+    "C": { "item": "minecraft:campfire" }
+  },
+  "result": {
+    "id": "continuum2:firepit",
+    "count": 1
+  }
+}

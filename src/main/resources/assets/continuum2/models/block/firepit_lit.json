@@ -1,1 +1,1 @@
-{"parent":"continuum2:block/firepit","textures":{"particle":"minecraft:block/fire_0"}}
+{"parent":"minecraft:block/cube_bottom_top","textures":{"top":"continuum2:block/firepit_top_lit","side":"continuum2:block/firepit_side_lit","bottom":"minecraft:block/bricks","particle":"minecraft:block/fire_0"}}

@@ -58,7 +58,7 @@ Recipes are data driven. Each recipe contains an ingredient item or item tag and
 ***
 ## <Color id="gold">Starting the process</Color>
 
-Use an item from the `continuum2:firepit_ignitors` item tag on the Firepit. The default ignitors are the <ItemLink id="firepit_ignitor"/> and <ItemLink id="minecraft:flint_and_steel"/>.
+Use an item from the `continuum2:firepit_ignitors` item tag on the Firepit. The default ignitors are the <ItemLink id="firepit_ignitor"/>, <ItemLink id="minecraft:flint_and_steel"/>, <ItemLink id="horsepowered:flint_and_tinder"/> and <ItemLink id="cognition:flint_and_cognitive_alloy"/>.
 
 Processing time is `base_duration + additional_block_time × (occupied blocks - 1)` (1200 + 100 × the additional occupied block count by default), rounded down to the nearest 50 ticks. Air positions are ignored. Processing is cancelled if the floor, hull, Firepit, or any occupied input position becomes invalid.
 
