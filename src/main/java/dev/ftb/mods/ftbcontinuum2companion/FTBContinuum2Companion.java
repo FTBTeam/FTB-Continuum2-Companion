@@ -7,6 +7,7 @@ import dev.ftb.mods.ftbcontinuum2companion.compat.ChampionsSpawnFilter;
 import dev.ftb.mods.ftbcontinuum2companion.compat.TempadEraLock;
 import dev.ftb.mods.ftbcontinuum2companion.compat.ae2.AeCellItems;
 import dev.ftb.mods.ftbcontinuum2companion.compat.modernindustrialization.ContinuumTierContent;
+import dev.ftb.mods.ftbcontinuum2companion.compat.modernindustrialization.MiWrenchTool;
 import dev.ftb.mods.ftbcontinuum2companion.shells.TeamShellPurge;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.TimeVault;
 import dev.ftb.mods.ftbcontinuum2companion.travel.CrossEraTravelGuard;
@@ -35,6 +36,7 @@ public class FTBContinuum2Companion {
         CompanionConfig.register(container);
         CompanionRegistries.init(eventBus);
         ContinuumTierContent.init();
+        MiWrenchTool.init(eventBus);
         DimensionMarkers.init();
         FirepitRegistries.register(eventBus);
         XycraftBioResin.init(eventBus);
