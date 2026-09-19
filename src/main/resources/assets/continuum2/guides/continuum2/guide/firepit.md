@@ -6,13 +6,12 @@ navigation:
   parent: index.md
 item_ids:
   - continuum2:firepit
-  - continuum2:firepit_ignitor
 ---
 # <Color id="light_purple">Firepit</Color>
 
 <Column alignItems="center" fullWidth={true}>
   <BlockImage id="firepit" scale="2"/>
-  <ItemImage id="firepit_ignitor" scale="1.5"/>
+  <ItemImage id="minecraft:flint_and_steel" scale="1.5"/>
 </Column>
 
 The Firepit transforms each occupied chamber block independently. Different input blocks can be mixed in the same chamber, and empty positions are ignored.
@@ -58,7 +57,7 @@ Recipes are data driven. Each recipe contains an ingredient item or item tag and
 ***
 ## <Color id="gold">Starting the process</Color>
 
-Use an item from the `continuum2:firepit_ignitors` item tag on the Firepit. The default ignitors are the <ItemLink id="firepit_ignitor"/>, <ItemLink id="minecraft:flint_and_steel"/>, <ItemLink id="horsepowered:flint_and_tinder"/> and <ItemLink id="cognition:flint_and_cognitive_alloy"/>.
+Use an item from the `continuum2:firepit_ignitors` item tag on the Firepit. The default ignitors are <ItemLink id="minecraft:flint_and_steel"/>, <ItemLink id="horsepowered:flint_and_tinder"/> and <ItemLink id="cognition:flint_and_cognitive_alloy"/>.
 
 Processing time is `base_duration + additional_block_time × (occupied blocks - 1)` (1200 + 100 × the additional occupied block count by default), rounded down to the nearest 50 ticks. Air positions are ignored. Processing is cancelled if the floor, hull, Firepit, or any occupied input position becomes invalid.
 

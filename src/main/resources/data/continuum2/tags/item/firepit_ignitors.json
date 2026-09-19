@@ -1,7 +1,6 @@
 {
   "replace": false,
   "values": [
-    "continuum2:firepit_ignitor",
     "minecraft:flint_and_steel",
     {
       "id": "horsepowered:flint_and_tinder",

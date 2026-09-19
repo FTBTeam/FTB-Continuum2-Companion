@@ -35,8 +35,6 @@ public final class FirepitRegistries {
             .strength(2.5F).requiresCorrectToolForDrops().lightLevel(state -> state.getValue(FirepitBlock.LIT) ? 13 : 0)));
     public static final DeferredItem<BlockItem> FIREPIT_ITEM = ITEMS.register("firepit",
         () -> new BlockItem(FIREPIT.get(), new Item.Properties()));
-    public static final DeferredItem<FirepitIgnitorItem> FIREPIT_IGNITOR = ITEMS.register("firepit_ignitor",
-        () -> new FirepitIgnitorItem(new Item.Properties().stacksTo(1).durability(64)));
     public static final net.neoforged.neoforge.registries.DeferredHolder<BlockEntityType<?>, BlockEntityType<FirepitBlockEntity>> FIREPIT_BE =
         BLOCK_ENTITIES.register("firepit", () -> BlockEntityType.Builder.of(FirepitBlockEntity::new, FIREPIT.get()).build(null));
     public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.item.crafting.RecipeType<?>, net.minecraft.world.item.crafting.RecipeType<FirepitRecipe>> FIREPIT_RECIPE_TYPE =
