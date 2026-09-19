@@ -35,7 +35,7 @@ public class FTBContinuum2Companion {
     public FTBContinuum2Companion(IEventBus eventBus, ModContainer container) {
         CompanionConfig.register(container);
         CompanionRegistries.init(eventBus);
-        ContinuumTierContent.init();
+        ContinuumTierContent.init(eventBus);
         MiWrenchTool.init(eventBus);
         DimensionMarkers.init();
         FirepitRegistries.register(eventBus);

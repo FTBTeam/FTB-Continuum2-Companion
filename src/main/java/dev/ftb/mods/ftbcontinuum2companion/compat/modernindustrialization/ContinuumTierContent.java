@@ -3,12 +3,15 @@ package dev.ftb.mods.ftbcontinuum2companion.compat.modernindustrialization;
 import dev.ftb.mods.ftbcontinuum2companion.CompanionRegistries;
 
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 
@@ -32,6 +35,15 @@ public final class ContinuumTierContent {
     private ContinuumTierContent() {
     }
 
-    public static void init() {
+    public static void init(IEventBus modBus) {
+        modBus.addListener(ContinuumTierContent::buildCreativeTabs);
+    }
+
+    private static void buildCreativeTabs(BuildCreativeModeTabContentsEvent event) {
+        if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
+            event.accept(IV_MACHINE_HULL_ITEM.get());
+            event.accept(IV_UPGRADE.get());
+            event.accept(IV_CIRCUIT.get());
+        }
     }
 }
