@@ -17,6 +17,7 @@ import java.util.TreeMap;
 
 import javax.annotation.Nullable;
 
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -25,6 +26,9 @@ import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import com.mojang.datafixers.util.Either;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -45,7 +49,7 @@ public final class RecipeGraph {
     private static final Logger LOGGER = LoggerFactory.getLogger(RecipeGraph.class);
 
     private static final boolean CHEMICALS_PRESENT = ModList.get().isLoaded("mekanism");
-    private static final int MAX_OBJECT_DEPTH = 5;
+    private static final int MAX_OBJECT_DEPTH = 8;
     private static final ResourceLocation UNKNOWN_TYPE = ResourceLocation.parse("minecraft:unknown");
     private static final ResourceLocation FLUID_CONTAINER_TYPE = ResourceLocation.parse("continuum2:fluid_container");
 
@@ -83,6 +87,7 @@ public final class RecipeGraph {
     }
 
     private static final Set<String> MULTI_OUTPUT_NAMESPACES = Set.of("modern_industrialization");
+    private static final String VANILLA_NAMESPACE = "minecraft";
 
     public static RecipeGraph build(MinecraftServer server) {
         HolderLookup.Provider registries = server.registryAccess();
@@ -100,6 +105,10 @@ public final class RecipeGraph {
 
             if (VerifierIgnores.ignoredRecipeType(typeId)) {
                 expected++;
+                continue;
+            }
+
+            if (AnimalTrapping.isTrapping(typeId) && AnimalTrapping.addTo(parsed, holder, server)) {
                 continue;
             }
 
@@ -121,6 +130,9 @@ public final class RecipeGraph {
                 readReflectively(recipe, inputs, outputs);
             } else {
                 readVanilla(recipe, registries, inputs, outputs);
+                if (!VANILLA_NAMESPACE.equals(typeId.getNamespace())) {
+                    readReflectively(recipe, null, outputs);
+                }
             }
 
             boolean hadInputs = !inputs.isEmpty();
@@ -295,10 +307,14 @@ public final class RecipeGraph {
 
     private static Bucket bucketFor(String fieldName) {
         String name = fieldName.toLowerCase(Locale.ROOT);
-        if (name.contains("input") || name.contains("ingredient") || name.contains("catalyst")) {
+        if (name.contains("input") || name.contains("ingredient") || name.contains("catalyst")
+            || name.equals("bait") || name.equals("form") || name.equals("ink") || name.equals("paper")
+            || name.equals("base") || name.equals("addition") || name.equals("template")
+            || name.equals("baseblocks")) {
             return Bucket.INPUT;
         }
-        if (name.contains("output") || name.contains("result")) {
+        if (name.contains("output") || name.contains("result")
+            || name.equals("drops") || name.equals("loot")) {
             return Bucket.OUTPUT;
         }
         return Bucket.IGNORE;
@@ -325,6 +341,42 @@ public final class RecipeGraph {
                 inputs.add(nodes);
             } else if (outputs != null) {
                 outputs.addAll(nodes);
+            }
+            return;
+        }
+        if (value instanceof Holder<?> holder) {
+            collect(holder.isBound() ? holder.value() : null, inputs, outputs, depth, seen);
+            return;
+        }
+        if (value instanceof BlockState state) {
+            collect(state.getBlock(), inputs, outputs, depth, seen);
+            return;
+        }
+        if (value instanceof Block blockValue) {
+            Item asItem = blockValue.asItem();
+            if (asItem != Items.AIR) {
+                Node node = Node.of(asItem);
+                if (outputs != null) {
+                    outputs.add(node);
+                } else if (inputs != null) {
+                    inputs.add(Set.of(node));
+                }
+            }
+            return;
+        }
+        if (value instanceof Either<?, ?> either) {
+            collect(either.left().orElse(null), inputs, outputs, depth, seen);
+            collect(either.right().orElse(null), inputs, outputs, depth, seen);
+            return;
+        }
+        if (value instanceof Item item) {
+            if (item != Items.AIR) {
+                Node node = Node.of(item);
+                if (outputs != null) {
+                    outputs.add(node);
+                } else if (inputs != null) {
+                    inputs.add(Set.of(node));
+                }
             }
             return;
         }

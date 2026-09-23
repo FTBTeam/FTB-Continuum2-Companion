@@ -76,6 +76,10 @@ public final class BlockLoot {
         return added;
     }
 
+    static void collectDrops(@Nullable Object table, Set<Node> out) {
+        collect(table, out, 0);
+    }
+
     private static void collect(@Nullable Object node, Set<Node> out, int depth) {
         if (node == null || depth > MAX_DEPTH) {
             return;

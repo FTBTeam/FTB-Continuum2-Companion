@@ -1,0 +1,38 @@
+{
+  "reason": "LTX Industries defines ten machine recipe types of its own, 300 recipes in total. Without this the verifier cannot read any of them, so everything LTXi makes reports as UNSEEDED and every downstream item as BLOCKED, including the Chem Lab and the Material Fusing Chamber that the quest book asks for. Energizing has no machine named after it; the Voltaic Injector and the Molecular Reconstructor are both charging machines and either satisfies it.",
+  "power": "fe",
+  "machines": {
+    "ltxi:grinding": [
+      "ltxi:grinder"
+    ],
+    "ltxi:mixing": [
+      "ltxi:mixer"
+    ],
+    "ltxi:assembling": [
+      "ltxi:assembler"
+    ],
+    "ltxi:fabricating": [
+      "ltxi:fabricator",
+      "ltxi:auto_fabricator"
+    ],
+    "ltxi:material_fusing": [
+      "ltxi:material_fusing_chamber"
+    ],
+    "ltxi:electro_centrifuging": [
+      "ltxi:electrocentrifuge"
+    ],
+    "ltxi:chemical_reacting": [
+      "ltxi:chem_lab"
+    ],
+    "ltxi:geo_synthesis": [
+      "ltxi:geo_synthesizer"
+    ],
+    "ltxi:garden_simulating": [
+      "ltxi:digital_garden"
+    ],
+    "ltxi:energizing": [
+      "ltxi:voltaic_injector",
+      "ltxi:molecular_reconstructor"
+    ]
+  }
+}

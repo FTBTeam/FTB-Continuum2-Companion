@@ -106,6 +106,9 @@ public final class ContinuumMaterials {
                 wrapper.addExternalPart(entry.getKey(), entry.getValue().getAsString());
             }
         }
+        if (mat.has("ore_set")) {
+            wrapper.ore(oreJson(mat.get("ore_set").getAsString(), !kind.equals("metal")));
+        }
         if (parts.length > 0) {
             wrapper.addParts(parts);
         }
@@ -117,9 +120,6 @@ public final class ContinuumMaterials {
         }
         if (mat.has("machine_casing") && mat.get("machine_casing").getAsBoolean()) {
             wrapper.machineCasing();
-        }
-        if (mat.has("ore_set")) {
-            wrapper.ore(oreJson(mat.get("ore_set").getAsString(), !kind.equals("metal")));
         }
         if (kind.equals("metal") && !mat.has("external_ingot")) {
             wrapper.rawMetal(mat.has("raw_set") ? mat.get("raw_set").getAsString() : "iron");
