@@ -126,6 +126,15 @@
     ],
     "immersiveengineering:coke_oven": [
       "immersiveengineering:cokebrick"
+    ],
+    "immersiveengineering:blueprint": [
+      "immersiveengineering:blueprint"
+    ],
+    "immersiveengineering:cloche": [
+      "immersiveengineering:cloche"
+    ],
+    "immersiveengineering:fertilizer": [
+      "immersiveengineering:fertilizer"
     ]
   }
 }

@@ -1,0 +1,8 @@
+{
+  "reason": "Cognition molecular metamorphosis, which runs in the metamorpher.",
+  "machines": {
+    "cognition:molecular_metamorphosis": [
+      "cognition:molecular_metamorpher"
+    ]
+  }
+}

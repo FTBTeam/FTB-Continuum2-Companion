@@ -1,9 +1,11 @@
 {
-  "reason": "Content whose only source is worldgen the pack disables. Candy Cavity is switched off in every dimension, so the whole confectionery branch of Alex's Caves (candy cane, gingerbread, gelatin, licoroot, soda, the Candy Cavity tools and mobs) can never be obtained and is not used anywhere in the pack. Alex's Caves galena is likewise unused: the pack unifies lead and silver on Modern Industrialization materials.",
+  "reason": "Content whose only source is worldgen the pack disables. Candy Cavity is switched off in every dimension, so the whole confectionery branch of Alex's Caves (candy cane, gingerbread, gelatin, licoroot, soda, the Candy Cavity tools and mobs) can never be obtained and is not used anywhere in the pack. Alex's Caves galena is likewise unused: the pack unifies lead and silver on Modern Industrialization materials. The Alex's Caves nuclear line (uranium, hazmat gear, raygun, tremorzilla, toxic waste drums) is removed and hidden in removals.js, so none of it is obtainable either.",
   "namespace_patterns": {
     "alexscaves": [
+      "acidic_radrock",
       "alex_meal",
       "biome_treat",
+      "block_of_uranium",
       "cake_layer",
       "candicorn",
       "candy",
@@ -19,20 +21,29 @@
       "ginger",
       "gobthumper",
       "gum",
+      "hazmat_",
       "ice_cream",
       "lico",
       "lollipop",
       "marshmallow",
       "nougat",
+      "nuclear_",
       "pepper",
+      "radrock_uranium",
       "rainbounce",
+      "raygun",
+      "resistor_shield",
       "sack_of_sating",
       "soda",
       "sugar",
       "sundae",
       "sundrop",
       "sweet",
-      "wafer"
+      "tremorzilla",
+      "unrefined_waste",
+      "uranium",
+      "wafer",
+      "waste_drum"
     ]
   }
 }

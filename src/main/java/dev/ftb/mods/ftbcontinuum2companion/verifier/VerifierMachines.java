@@ -13,6 +13,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -40,6 +41,28 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
 
     public VerifierMachines() {
         super(GSON, DIRECTORY);
+    }
+
+    private static final Set<ResourceLocation> REQUESTED = ConcurrentHashMap.newKeySet();
+
+    public static void noteRequested(ResourceLocation typeId) {
+        REQUESTED.add(typeId);
+    }
+
+    public static List<ResourceLocation> configuredButUnused() {
+        List<ResourceLocation> unused = new ArrayList<>();
+        for (ResourceLocation typeId : byType.keySet()) {
+            if (!REQUESTED.contains(typeId)) {
+                unused.add(typeId);
+            }
+        }
+        for (ResourceLocation typeId : euTypes.keySet()) {
+            if (!REQUESTED.contains(typeId) && !unused.contains(typeId)) {
+                unused.add(typeId);
+            }
+        }
+        unused.sort(Comparator.comparing(ResourceLocation::toString));
+        return unused;
     }
 
     public static Set<Node> machinesFor(ResourceLocation typeId) {

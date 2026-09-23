@@ -1,0 +1,18 @@
+{
+  "reason": "Actually Additions machine processing. The atomic reconstructor drives the lens recipes and the crusher drives the dusts.",
+  "machines": {
+    "actuallyadditions:color_change": [
+      "actuallyadditions:atomic_reconstructor"
+    ],
+    "actuallyadditions:crushing": [
+      "actuallyadditions:crusher",
+      "actuallyadditions:crusher_double"
+    ],
+    "actuallyadditions:laser": [
+      "actuallyadditions:atomic_reconstructor"
+    ],
+    "actuallyadditions:mining_lens": [
+      "actuallyadditions:atomic_reconstructor"
+    ]
+  }
+}

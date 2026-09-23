@@ -1,0 +1,23 @@
+{
+  "reason": "Just Dire Things goo. Goo spreading and fluid dropping happen inside a goo block, and every JDT ore is an ordinary block a goo block transmuted, so without this the whole material ladder reads as free. The registered recipe type ids end in 'recipe', which is not what the recipe JSON's type field says.",
+  "machines": {
+    "justdirethings:goospreadrecipe": [
+      "justdirethings:gooblock_tier1",
+      "justdirethings:gooblock_tier2",
+      "justdirethings:gooblock_tier3",
+      "justdirethings:gooblock_tier4"
+    ],
+    "justdirethings:goospreadrecipe_tag": [
+      "justdirethings:gooblock_tier1",
+      "justdirethings:gooblock_tier2",
+      "justdirethings:gooblock_tier3",
+      "justdirethings:gooblock_tier4"
+    ],
+    "justdirethings:fluiddroprecipe": [
+      "justdirethings:gooblock_tier1",
+      "justdirethings:gooblock_tier2",
+      "justdirethings:gooblock_tier3",
+      "justdirethings:gooblock_tier4"
+    ]
+  }
+}

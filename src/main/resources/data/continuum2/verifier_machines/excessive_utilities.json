@@ -1,0 +1,17 @@
+{
+  "reason": "Excessive Utilities machine crafting. The QED and the crusher are blocks, and their outputs were reading as free because neither appears as an ingredient.",
+  "machines": {
+    "excessive_utilities:crusher": [
+      "excessive_utilities:crusher"
+    ],
+    "excessive_utilities:enchanter": [
+      "excessive_utilities:enchanter"
+    ],
+    "excessive_utilities:qed": [
+      "excessive_utilities:qed"
+    ],
+    "excessive_utilities:resonator": [
+      "excessive_utilities:resonator"
+    ]
+  }
+}

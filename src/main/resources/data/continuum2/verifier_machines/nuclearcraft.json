@@ -1,0 +1,83 @@
+{
+  "reason": "NuclearCraft processing. Every one of these recipe types runs inside its own machine block, so the output is only reachable once that block is built.",
+  "machines": {
+    "nuclearcraft:alloy_smelter": [
+      "nuclearcraft:alloy_smelter"
+    ],
+    "nuclearcraft:analyzer": [
+      "nuclearcraft:analyzer"
+    ],
+    "nuclearcraft:assembler": [
+      "nuclearcraft:assembler"
+    ],
+    "nuclearcraft:centrifuge": [
+      "nuclearcraft:centrifuge"
+    ],
+    "nuclearcraft:chemical_reactor": [
+      "nuclearcraft:chemical_reactor"
+    ],
+    "nuclearcraft:crystallizer": [
+      "nuclearcraft:crystallizer"
+    ],
+    "nuclearcraft:decay_hastener": [
+      "nuclearcraft:decay_hastener"
+    ],
+    "nuclearcraft:electrolyzer": [
+      "nuclearcraft:electrolyzer"
+    ],
+    "nuclearcraft:fission_reactor": [
+      "nuclearcraft:fission_reactor_controller"
+    ],
+    "nuclearcraft:fluid_enricher": [
+      "nuclearcraft:fluid_enricher"
+    ],
+    "nuclearcraft:fluid_infuser": [
+      "nuclearcraft:fluid_infuser"
+    ],
+    "nuclearcraft:fuel_reprocessor": [
+      "nuclearcraft:fuel_reprocessor"
+    ],
+    "nuclearcraft:ingot_former": [
+      "nuclearcraft:ingot_former"
+    ],
+    "nuclearcraft:irradiator": [
+      "nuclearcraft:irradiator"
+    ],
+    "nuclearcraft:isotope_separator": [
+      "nuclearcraft:isotope_separator"
+    ],
+    "nuclearcraft:leacher": [
+      "nuclearcraft:leacher"
+    ],
+    "nuclearcraft:manufactory": [
+      "nuclearcraft:manufactory"
+    ],
+    "nuclearcraft:melter": [
+      "nuclearcraft:melter"
+    ],
+    "nuclearcraft:msr_controller": [
+      "nuclearcraft:msr_controller"
+    ],
+    "nuclearcraft:pressurizer": [
+      "nuclearcraft:pressurizer"
+    ],
+    "nuclearcraft:pump": [
+      "nuclearcraft:pump"
+    ],
+    "nuclearcraft:rock_crusher": [
+      "nuclearcraft:rock_crusher"
+    ],
+    "nuclearcraft:steam_turbine": [
+      "nuclearcraft:steam_turbine"
+    ],
+    "nuclearcraft:subatomic_liquifier": [
+      "nuclearcraft:subatomic_liquifier"
+    ],
+    "nuclearcraft:supercooler": [
+      "nuclearcraft:supercooler"
+    ],
+    "nuclearcraft:heat_exchanger": [
+      "nuclearcraft:heat_exchanger"
+    ]
+  }
+}

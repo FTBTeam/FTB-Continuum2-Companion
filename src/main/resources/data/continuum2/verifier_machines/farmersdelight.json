@@ -1,0 +1,11 @@
+{
+  "reason": "Farmer's Delight cooking and cutting, each on its own block.",
+  "machines": {
+    "farmersdelight:cooking": [
+      "farmersdelight:cooking_pot"
+    ],
+    "farmersdelight:cutting": [
+      "farmersdelight:cutting_board"
+    ]
+  }
+}

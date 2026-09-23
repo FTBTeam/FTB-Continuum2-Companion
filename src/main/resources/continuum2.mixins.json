@@ -21,6 +21,7 @@
     "compat.advancedperipherals.MemoryCardOwnerMixin",
     "compat.ae2.MEStorageMenuMixin",
     "compat.ae2.NetworkStorageMixin",
+    "compat.ae2.MeteoritePlacerBudsMixin",
     "compat.alexscaves.AcWorldSeedHolderAccessor",
     "compat.alexscaves.MultiNoiseBiomeSourceMixin",
     "compat.bucketlib.BucketLibEnchantmentMixin",

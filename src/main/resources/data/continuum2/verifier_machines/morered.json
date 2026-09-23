@@ -1,0 +1,8 @@
+{
+  "reason": "More Red soldering, which runs on the soldering table.",
+  "machines": {
+    "morered:soldering": [
+      "morered:soldering_table"
+    ]
+  }
+}

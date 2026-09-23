@@ -1,0 +1,14 @@
+{
+  "reason": "Extended AE crystal assembly.",
+  "machines": {
+    "extendedae:circuit_cutter": [
+      "extendedae:circuit_cutter"
+    ],
+    "extendedae:crystal_assembler": [
+      "extendedae:crystal_assembler"
+    ],
+    "extendedae:crystal_fixer": [
+      "extendedae:crystal_fixer"
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "reason": "Continuum2 machine processing. Each recipe type runs inside its own machine block.",
+  "machines": {
+    "continuum2:firepit": [
+      "continuum2:firepit"
+    ]
+  }
+}

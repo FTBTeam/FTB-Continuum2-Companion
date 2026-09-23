@@ -1,0 +1,14 @@
+{
+  "reason": "Industrial Foregoing machine processing.",
+  "machines": {
+    "industrialforegoing:dissolution_chamber": [
+      "industrialforegoing:dissolution_chamber"
+    ],
+    "industrialforegoing:fluid_extractor": [
+      "industrialforegoing:fluid_extractor"
+    ],
+    "industrialforegoing:laser_drill_ore": [
+      "industrialforegoing:laser_drill"
+    ]
+  }
+}

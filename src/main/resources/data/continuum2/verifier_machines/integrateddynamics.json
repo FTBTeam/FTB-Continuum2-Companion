@@ -1,0 +1,19 @@
+{
+  "reason": "Integrated Dynamics squeezing and drying. The mechanical variants are the powered tier and also run the manual recipes, so either block satisfies a manual recipe while a mechanical recipe needs the mechanical block.",
+  "machines": {
+    "integrateddynamics:squeezer": [
+      "integrateddynamics:squeezer",
+      "integrateddynamics:mechanical_squeezer"
+    ],
+    "integrateddynamics:mechanical_squeezer": [
+      "integrateddynamics:mechanical_squeezer"
+    ],
+    "integrateddynamics:drying_basin": [
+      "integrateddynamics:drying_basin",
+      "integrateddynamics:mechanical_drying_basin"
+    ],
+    "integrateddynamics:mechanical_drying_basin": [
+      "integrateddynamics:mechanical_drying_basin"
+    ]
+  }
+}

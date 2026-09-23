@@ -1,0 +1,11 @@
+{
+  "reason": "XyCraft extraction.",
+  "machines": {
+    "xycraft_machines:extractor": [
+      "xycraft_machines:extractor"
+    ],
+    "xycraft_machines:isolator": [
+      "xycraft_machines:isolator"
+    ]
+  }
+}

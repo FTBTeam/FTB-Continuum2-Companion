@@ -99,6 +99,11 @@ public final class VerifierSeeds extends SimpleJsonResourceReloadListener {
         for (SeedSet set : applicable) {
             expand(set, peaceful, seeds);
         }
+        for (SeedSet set : applicable) {
+            for (ResourceLocation id : set.excludedItems()) {
+                seeds.remove(Node.item(id));
+            }
+        }
         return seeds;
     }
 

@@ -1,0 +1,8 @@
+{
+  "reason": "RFTools Utility spawning, which runs in the powered spawner.",
+  "machines": {
+    "rftoolsutility:spawner": [
+      "rftoolsutility:spawner"
+    ]
+  }
+}

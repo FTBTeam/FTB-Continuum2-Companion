@@ -1,0 +1,16 @@
+{
+  "reason": "FTB Stuff processing. Hammering needs a hammer of some tier in hand; the dripper, fusing machine and wooden basin are blocks.",
+  "machines": {
+    "ftbstuff:hammer": [
+      "ftbstuff:diamond_auto_hammer",
+      "ftbstuff:diamond_hammer",
+      "ftbstuff:gold_auto_hammer",
+      "ftbstuff:gold_hammer",
+      "ftbstuff:iron_auto_hammer",
+      "ftbstuff:iron_hammer",
+      "ftbstuff:netherite_auto_hammer",
+      "ftbstuff:netherite_hammer",
+      "ftbstuff:stone_hammer"
+    ]
+  }
+}

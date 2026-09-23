@@ -1,0 +1,8 @@
+{
+  "reason": "Draconic Evolution fusion crafting, which needs the crafting core and its injector ring.",
+  "machines": {
+    "draconicevolution:fusion_crafting": [
+      "draconicevolution:crafting_core"
+    ]
+  }
+}

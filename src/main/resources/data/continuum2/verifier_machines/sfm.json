@@ -1,0 +1,8 @@
+{
+  "reason": "Sfm machine processing. Each recipe type runs inside its own machine block.",
+  "machines": {
+    "sfm:printing_press": [
+      "sfm:printing_press"
+    ]
+  }
+}

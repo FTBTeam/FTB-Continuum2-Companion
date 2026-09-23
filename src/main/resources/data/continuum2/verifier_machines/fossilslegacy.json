@@ -1,0 +1,26 @@
+{
+  "reason": "Fossils and Archaeology processing. Analyzation runs in the analyzer, cultivation in a cultivator of any colour.",
+  "machines": {
+    "fossilslegacy:analyzation": [
+      "fossilslegacy:analyzer"
+    ],
+    "fossilslegacy:cultivation": [
+      "fossilslegacy:black_cultivator",
+      "fossilslegacy:blue_cultivator",
+      "fossilslegacy:brown_cultivator",
+      "fossilslegacy:cyan_cultivator",
+      "fossilslegacy:gray_cultivator",
+      "fossilslegacy:green_cultivator",
+      "fossilslegacy:light_blue_cultivator",
+      "fossilslegacy:light_gray_cultivator",
+      "fossilslegacy:lime_cultivator",
+      "fossilslegacy:magenta_cultivator",
+      "fossilslegacy:orange_cultivator",
+      "fossilslegacy:pink_cultivator",
+      "fossilslegacy:purple_cultivator",
+      "fossilslegacy:red_cultivator",
+      "fossilslegacy:white_cultivator",
+      "fossilslegacy:yellow_cultivator"
+    ]
+  }
+}

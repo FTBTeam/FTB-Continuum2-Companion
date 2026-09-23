@@ -97,11 +97,13 @@ public final class RecipeGraph {
         int expected = 0;
         int count = 0;
 
+        Set<ResourceLocation> seenTypes = new LinkedHashSet<>();
         for (RecipeHolder<?> holder : server.getRecipeManager().getRecipes()) {
             count++;
             Recipe<?> recipe = holder.value();
             ResourceLocation type = BuiltInRegistries.RECIPE_TYPE.getKey(recipe.getType());
             ResourceLocation typeId = type == null ? UNKNOWN_TYPE : type;
+            seenTypes.add(typeId);
 
             if (VerifierIgnores.ignoredRecipeType(typeId)) {
                 expected++;
@@ -158,6 +160,7 @@ public final class RecipeGraph {
 
             if (!outputs.isEmpty()) {
                 Set<Node> machines = new LinkedHashSet<>();
+                VerifierMachines.noteRequested(typeId);
                 machines.addAll(machineResolver.machinesFor(typeId, machineEu(recipe)));
                 if (!machines.isEmpty()) {
                     inputs.add(machines);
@@ -185,6 +188,45 @@ public final class RecipeGraph {
             + "{} synthetic fluid-container recipes, {} machine tier combinations, {} block loot tables",
             parsed.size() - synthetic - loot - machineTiers.size(), count, unreadable.size(), expected, synthetic,
             machineTiers.size(), loot);
+        List<ResourceLocation> unusedGates = VerifierMachines.configuredButUnused();
+        if (!unusedGates.isEmpty()) {
+            List<String> notes = new ArrayList<>();
+            for (ResourceLocation gate : unusedGates) {
+                if (VerifierIgnores.ignoredRecipeType(gate)) {
+                    continue;
+                }
+                String near = "";
+                for (ResourceLocation seen : seenTypes) {
+                    if (!seen.getNamespace().equals(gate.getNamespace())) {
+                        continue;
+                    }
+                    if (seen.getPath().startsWith(gate.getPath()) || gate.getPath().startsWith(seen.getPath())) {
+                        near = near.isEmpty() ? seen.toString() : near + ", " + seen;
+                    }
+                }
+                if (seenTypes.contains(gate)) {
+                    notes.add(gate + " is registered, but none of its recipes declare an item output");
+                } else if (near.isEmpty()) {
+                    List<String> sameNamespace = new ArrayList<>();
+                    for (ResourceLocation seen : seenTypes) {
+                        if (seen.getNamespace().equals(gate.getNamespace())) {
+                            sameNamespace.add(seen.getPath());
+                        }
+                    }
+                    sameNamespace.sort(null);
+                    notes.add(gate + " is not a registered recipe type; " + gate.getNamespace()
+                        + " registers " + (sameNamespace.isEmpty() ? "no recipe types at all" : sameNamespace.toString()));
+                } else {
+                    notes.add(gate + " is not registered; did you mean " + near + "?");
+                }
+            }
+            if (!notes.isEmpty()) {
+                LOGGER.warn("[verifier] {} machine requirement(s) gate nothing:", notes.size());
+                for (String note : notes) {
+                    LOGGER.warn("[verifier]   {}", note);
+                }
+            }
+        }
         return new RecipeGraph(List.copyOf(parsed), Map.copyOf(unreadable), expected, count);
     }
 

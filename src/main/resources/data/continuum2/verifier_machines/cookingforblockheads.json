@@ -1,0 +1,8 @@
+{
+  "reason": "Cookingforblockheads machine processing. Each recipe type runs inside its own machine block.",
+  "machines": {
+    "cookingforblockheads:toaster": [
+      "cookingforblockheads:toaster"
+    ]
+  }
+}

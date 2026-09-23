@@ -1,0 +1,17 @@
+{
+  "reason": "Ender IO machine processing. Each recipe type belongs to one machine block.",
+  "machines": {
+    "enderio:alloy_smelting": [
+      "enderio:alloy_smelter"
+    ],
+    "enderio:enchanting": [
+      "enderio:enchanter"
+    ],
+    "enderio:painting": [
+      "enderio:painting_machine"
+    ],
+    "enderio:sag_milling": [
+      "enderio:sag_mill"
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "reason": "Framed Blocks framing. Every frame comes off a framing saw.",
+  "machines": {
+    "framedblocks:frame": [
+      "framedblocks:framing_saw",
+      "framedblocks:powered_framing_saw"
+    ]
+  }
+}

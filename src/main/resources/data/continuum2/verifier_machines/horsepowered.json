@@ -1,0 +1,15 @@
+{
+  "reason": "Horse Powered animal-driven machines. Each process needs its block built and an animal walking it.",
+  "machines": {
+    "horsepowered:chopping": [
+      "horsepowered:chopping_block"
+    ],
+    "horsepowered:grinding": [
+      "horsepowered:grindstone",
+      "horsepowered:hand_grindstone"
+    ],
+    "horsepowered:pressing": [
+      "horsepowered:press"
+    ]
+  }
+}

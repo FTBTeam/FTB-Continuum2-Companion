@@ -1,0 +1,11 @@
+{
+  "reason": "Applied Energistics machine processing.",
+  "machines": {
+    "ae2:charger": [
+      "ae2:charger"
+    ],
+    "ae2:inscriber": [
+      "ae2:inscriber"
+    ]
+  }
+}
