@@ -1,5 +1,5 @@
 {
-  "reason": "Fossils and Archaeology processing. Analyzation runs in the analyzer, cultivation in a cultivator of any colour.",
+  "reason": "Fossils and Archaeology processing. Analyzation runs in the analyzer, which is a Future machine because sequencing a fossil's genome is the Future's job; archaeology restores artifacts at the workbench, which stays Prehistoric and is where the Ancient Clock comes from; cultivation runs in a cultivator of any colour.",
   "machines": {
     "fossilslegacy:analyzation": [
       "fossilslegacy:analyzer"
@@ -21,6 +21,9 @@
       "fossilslegacy:red_cultivator",
       "fossilslegacy:white_cultivator",
       "fossilslegacy:yellow_cultivator"
+    ],
+    "fossilslegacy:archaeology": [
+      "fossilslegacy:archaeology_workbench"
     ]
   }
 }

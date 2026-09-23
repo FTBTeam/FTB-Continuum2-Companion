@@ -1,0 +1,8 @@
+{
+  "reason": "Base Create parts whose crafting recipes the pack overrides to produce the Create Tiers primitive instead, so the base item is no longer something a player makes. The tags every consumer reads carry the primitive, so nothing is lost. Only the large cogwheel has no remaining route; shaft, cogwheel and both gearboxes still turn up through deploying or block loot and are listed so a later change does not read as a regression.",
+  "items": [
+    "create:large_cogwheel",
+    "create:gearbox",
+    "create:vertical_gearbox"
+  ]
+}
