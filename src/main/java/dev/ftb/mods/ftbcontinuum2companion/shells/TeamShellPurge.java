@@ -10,6 +10,7 @@ import dev.ftb.mods.ftbteams.api.event.PlayerLeftPartyTeamEvent;
 import dev.ftb.mods.ftbteams.api.event.TeamEvent;
 
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerPlayer;
@@ -24,6 +25,8 @@ import org.slf4j.LoggerFactory;
 public final class TeamShellPurge {
     private static final Logger LOGGER = LoggerFactory.getLogger(TeamShellPurge.class);
     private static final int SETTLE_TICKS = 5;
+    private static final String PERSISTED = "PlayerPersisted";
+    private static final String[] ERA_KEYS = {"ftb_era_return", "ftb_era_anchor"};
 
     private static boolean basesLoaded;
 
@@ -40,6 +43,8 @@ public final class TeamShellPurge {
         Team team = event.getTeam();
         UUID playerId = event.getPlayerId();
         ServerPlayer player = event.getPlayer();
+        LOGGER.info("[shells] player {} left party team {} (deleted={}, online={})",
+            playerId, team == null ? null : team.getId(), event.getTeamDeleted(), player != null);
         MinecraftServer server = player != null ? player.getServer() : teamServer();
         if (server == null) {
             LOGGER.warn("[shells] {} left team {} but no server was available; their shells were left in place",
@@ -84,6 +89,7 @@ public final class TeamShellPurge {
                 return;
             }
             purgeAll(server, player, reason);
+            clearEraTravelData(player);
             if (basesLoaded) {
                 LobbyReturn.ensureInLobby(player);
             }
@@ -105,9 +111,21 @@ public final class TeamShellPurge {
             return;
         }
 
-        if (purged > 0) {
-            LOGGER.info("[shells] wiped {} shell(s) belonging to {} after {}", purged, player.getScoreboardName(),
-                reason);
+        LOGGER.info("[shells] wiped {} shell(s) belonging to {} after {}", purged, player.getScoreboardName(),
+            reason);
+    }
+
+    private static void clearEraTravelData(ServerPlayer player) {
+        CompoundTag persisted = player.getPersistentData().getCompound(PERSISTED);
+        int cleared = 0;
+        for (String key : ERA_KEYS) {
+            if (persisted.contains(key)) {
+                persisted.remove(key);
+                cleared++;
+            }
+        }
+        if (cleared > 0) {
+            LOGGER.info("[shells] cleared {} era travel record(s) for {}", cleared, player.getScoreboardName());
         }
     }
 
