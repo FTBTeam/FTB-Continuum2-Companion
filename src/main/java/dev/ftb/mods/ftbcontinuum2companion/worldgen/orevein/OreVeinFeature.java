@@ -33,7 +33,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
 import net.minecraft.world.level.levelgen.placement.PlacementContext;
 
 public final class OreVeinFeature extends Feature<NoneFeatureConfiguration> {
-    private static final Map<Long, VeinContext> CONTEXTS = new ConcurrentHashMap<>();
+    private static final Map<ResourceKey<Level>, VeinContext> CONTEXTS = new ConcurrentHashMap<>();
     private static final Map<String, java.util.concurrent.atomic.LongAdder> PLACEMENT_AUDIT = new ConcurrentHashMap<>();
 
     private static volatile boolean auditing = false;
@@ -140,8 +140,8 @@ public final class OreVeinFeature extends Feature<NoneFeatureConfiguration> {
         int offset = CompanionConfig.oreVeinRandomOffset();
         int search = Mth.ceil((maxRadius + offset) / 16.0) + 1;
         ChunkPos chunk = new ChunkPos(ctx.origin());
-        VeinContext context = CONTEXTS.computeIfAbsent(level.getSeed(),
-            seed -> VeinContext.create(seed, level.getMinBuildHeight(), level.getMaxBuildHeight()));
+        VeinContext context = CONTEXTS.computeIfAbsent(dimension,
+            key -> VeinContext.create(level.getSeed(), level.getMinBuildHeight(), level.getMaxBuildHeight()));
         boolean placed = false;
         for (int cx = chunk.x - search; cx <= chunk.x + search; cx++) {
             if (Math.floorMod(cx, grid) != 0) {
