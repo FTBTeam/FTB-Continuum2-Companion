@@ -1,0 +1,8 @@
+{
+  "reason": "Tempad upgrades are installed at the Workstation.",
+  "machines": {
+    "tempad:upgrade": [
+      "tempad:workstation"
+    ]
+  }
+}

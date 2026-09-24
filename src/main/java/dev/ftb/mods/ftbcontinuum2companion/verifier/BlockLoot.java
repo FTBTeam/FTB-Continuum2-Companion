@@ -80,6 +80,27 @@ public final class BlockLoot {
         collect(table, out, 0);
     }
 
+    private static void addItem(@Nullable Object item, Set<Node> out) {
+        Item value = null;
+        if (item instanceof Holder<?> holder && holder.value() instanceof Item held) {
+            value = held;
+        } else if (item instanceof Item direct) {
+            value = direct;
+        } else if (item instanceof ResourceLocation id) {
+            value = BuiltInRegistries.ITEM.getOptional(id).orElse(null);
+        } else if (item instanceof String text) {
+            ResourceLocation id = ResourceLocation.tryParse(text);
+            value = id == null ? null : BuiltInRegistries.ITEM.getOptional(id).orElse(null);
+        }
+        if (value == null) {
+            return;
+        }
+        ItemStack stack = new ItemStack(value);
+        if (!stack.isEmpty()) {
+            out.add(Node.of(stack));
+        }
+    }
+
     private static void collect(@Nullable Object node, Set<Node> out, int depth) {
         if (node == null || depth > MAX_DEPTH) {
             return;
@@ -90,14 +111,12 @@ public final class BlockLoot {
             }
             return;
         }
-        Object item = read(node, "item");
-        if (item instanceof Holder<?> holder && holder.value() instanceof Item value) {
-            ItemStack stack = new ItemStack(value);
-            if (!stack.isEmpty()) {
-                out.add(Node.of(stack));
-            }
-        }
-        for (String field : new String[] { "pools", "entries", "children", "terms" }) {
+        addItem(read(node, "item"), out);
+        addItem(read(node, "name"), out);
+        // `results` is not vanilla. Fossils and Archaeology's `loot_one_item_of_many_random` entry
+        // holds its drops there, which is why scarab gems, fossils and relic scrap all read as
+        // having no source while fossil ore drops them every time it is mined.
+        for (String field : new String[] { "pools", "entries", "children", "terms", "results" }) {
             Object nested = read(node, field);
             if (nested != null) {
                 collect(nested, out, depth + 1);

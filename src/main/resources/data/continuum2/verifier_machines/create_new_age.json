@@ -1,0 +1,10 @@
+{
+  "reason": "Create New Age has one recipe type of its own. Energising runs only in an Energiser, which the pack retiers to MV precisely so Create's electricity is not a Prehistoric craft. Left unmodelled it ran for free, so overcharged iron, gold and diamond and everything built from them read as reachable at pass 5 in the Prehistoric while the Energiser itself was blocked. Any of the three tiers is enough, because they differ in throughput rather than in what they can make.",
+  "machines": {
+    "create_new_age:energising": [
+      "create_new_age:basic_energiser",
+      "create_new_age:reinforced_energiser",
+      "create_new_age:advanced_energiser"
+    ]
+  }
+}

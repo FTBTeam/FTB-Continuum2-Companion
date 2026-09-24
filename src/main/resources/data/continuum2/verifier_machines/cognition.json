@@ -1,6 +1,15 @@
 {
-  "reason": "Cognition molecular metamorphosis, which runs in the metamorpher.",
+  "reason": "Cognition's four item types all run in the Molecular Metamorpher. The file used to carry only molecular_metamorphosis, so infecting, emptying and filling ran for free.",
   "machines": {
+    "cognition:infecting": [
+      "cognition:molecular_metamorpher"
+    ],
+    "cognition:emptying": [
+      "cognition:molecular_metamorpher"
+    ],
+    "cognition:filling": [
+      "cognition:molecular_metamorpher"
+    ],
     "cognition:molecular_metamorphosis": [
       "cognition:molecular_metamorpher"
     ]

@@ -162,7 +162,9 @@ public final class RecipeGraph {
                 Set<Node> machines = new LinkedHashSet<>();
                 VerifierMachines.noteRequested(typeId);
                 machines.addAll(machineResolver.machinesFor(typeId, machineEu(recipe)));
-                if (!machines.isEmpty()) {
+                if (machines.isEmpty()) {
+                    VerifierMachines.noteUngated(typeId);
+                } else {
                     inputs.add(machines);
                 }
             }
@@ -188,6 +190,21 @@ public final class RecipeGraph {
             + "{} synthetic fluid-container recipes, {} machine tier combinations, {} block loot tables",
             parsed.size() - synthetic - loot - machineTiers.size(), count, unreadable.size(), expected, synthetic,
             machineTiers.size(), loot);
+        List<Map.Entry<ResourceLocation, Integer>> ungated = VerifierMachines.ungatedTypes();
+        List<String> ungatedNotes = new ArrayList<>();
+        for (Map.Entry<ResourceLocation, Integer> entry : ungated) {
+            if (VerifierIgnores.ignoredRecipeType(entry.getKey())) {
+                continue;
+            }
+            ungatedNotes.add(entry.getValue() + "\u00d7 " + entry.getKey());
+        }
+        if (!ungatedNotes.isEmpty()) {
+            LOGGER.warn("[verifier] {} recipe type(s) run with no machine; each is either genuinely"
+                + " hand-craftable or a hole in verifier_machines/:", ungatedNotes.size());
+            for (String note : ungatedNotes) {
+                LOGGER.warn("[verifier]   {}", note);
+            }
+        }
         List<ResourceLocation> unusedGates = VerifierMachines.configuredButUnused();
         if (!unusedGates.isEmpty()) {
             List<String> notes = new ArrayList<>();

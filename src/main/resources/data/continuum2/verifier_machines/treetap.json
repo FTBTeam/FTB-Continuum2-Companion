@@ -1,0 +1,8 @@
+{
+  "reason": "Tapping needs a Tap driven into a log.",
+  "machines": {
+    "treetap:tap_extract": [
+      "treetap:tap"
+    ]
+  }
+}

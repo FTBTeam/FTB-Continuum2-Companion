@@ -13,6 +13,15 @@
     ],
     "actuallyadditions:mining_lens": [
       "actuallyadditions:atomic_reconstructor"
+    ],
+    "actuallyadditions:empower": [
+      "actuallyadditions:empowerer"
+    ],
+    "actuallyadditions:fermenting": [
+      "actuallyadditions:fermenting_barrel"
+    ],
+    "actuallyadditions:pressing": [
+      "actuallyadditions:canola_press"
     ]
   }
 }

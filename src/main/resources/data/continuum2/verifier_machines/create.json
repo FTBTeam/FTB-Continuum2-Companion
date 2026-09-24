@@ -1,5 +1,5 @@
 {
-  "reason": "Create kinetic processing. Several types can be run by more than one machine, so those list every valid option and the verifier treats any one of them as sufficient. Excluded on purpose: mechanical_crafting and sequenced_assembly, which are multi-step assemblies whose own component recipes already gate them; item_application and deploying, which are hand-appliable as well as deployer driven; and sandpaper_polishing, item_copying and toolbox_dyeing, which need no machine at all.",
+  "reason": "Create kinetic processing. Several types can be run by more than one machine, so those list every valid option and the verifier treats any one of them as sufficient. Excluded on purpose: mechanical_crafting and sequenced_assembly, which are multi-step assemblies whose own component recipes already gate them; item_application and deploying, which are hand-appliable as well as deployer driven; and sandpaper_polishing, item_copying and toolbox_dyeing, which need no machine at all. Haunting also needs the fan blowing through soul fire, so it carries soul sand as an extra requirement. That gate is inert today, because `dimension_gated.json` already keeps the whole type out of the graph; it is here so the type is still right if that exclusion is ever lifted.",
   "machines": {
     "create:milling": [
       "create:millstone",
@@ -27,7 +27,12 @@
       "create:encased_fan"
     ],
     "create:haunting": [
-      "create:encased_fan"
+      {
+        "machine": "create:encased_fan",
+        "with": [
+          "minecraft:soul_sand"
+        ]
+      }
     ],
     "create:filling": [
       "create:spout"

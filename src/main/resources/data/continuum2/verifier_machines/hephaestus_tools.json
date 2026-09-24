@@ -1,0 +1,8 @@
+{
+  "reason": "Tool parts are cut at the Arsenal Table, which is this fork's Part Builder. The pattern the recipe names is an ordinary item and the graph already reads it; the table is what was missing.",
+  "machines": {
+    "hephaestus_tools:part_builder": [
+      "hephaestus_tools:arsenal_table"
+    ]
+  }
+}

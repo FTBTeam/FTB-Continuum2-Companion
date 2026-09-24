@@ -1,0 +1,12 @@
+{
+  "reason": "Brushing is player driven here. The Unearther box, the Echo Encoder and the worker token are removed and hidden, so the only thing a recipe of this type needs is a brush in hand, which the type names as #c:tools/brush. The vanilla brush is in that tag and is the cheapest way in; FTB Unearthed's own four brushes ship with no crafting recipe at all, so the pack authors that ladder.",
+  "machines": {
+    "ftbunearthed:unearther": [
+      "minecraft:brush",
+      "ftbunearthed:crude_brush",
+      "ftbunearthed:reinforced_brush",
+      "ftbunearthed:super_brush",
+      "ftbunearthed:unbreakable_brush"
+    ]
+  }
+}

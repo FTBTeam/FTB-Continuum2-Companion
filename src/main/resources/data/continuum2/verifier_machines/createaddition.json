@@ -1,0 +1,11 @@
+{
+  "reason": "Create Addition's two processing types. Rolling is the Rolling Mill, and charging is the Tesla Coil, which is the whole point of the mod's electricity: without it, charging ran for free and 50 recipes ignored the gate.",
+  "machines": {
+    "createaddition:rolling": [
+      "createaddition:rolling_mill"
+    ],
+    "createaddition:charging": [
+      "createaddition:tesla_coil"
+    ]
+  }
+}

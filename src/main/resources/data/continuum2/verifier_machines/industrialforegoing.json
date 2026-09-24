@@ -1,5 +1,5 @@
 {
-  "reason": "Industrial Foregoing machine processing.",
+  "reason": "Industrial Foregoing machine processing. The crusher type is gated on a block Industrial Foregoing does not register in this version, the same treatment XyCraft's missing machines get: three recipes that cannot be run in game should not read as free. Silicon is unaffected, coming from ftbmaterials at pass 1 anyway.",
   "machines": {
     "industrialforegoing:dissolution_chamber": [
       "industrialforegoing:dissolution_chamber"
@@ -9,6 +9,11 @@
     ],
     "industrialforegoing:laser_drill_ore": [
       "industrialforegoing:laser_drill"
+    ],
+    "industrialforegoing:crusher": [
+      {
+        "machine": "industrialforegoing:crusher"
+      }
     ]
   }
 }

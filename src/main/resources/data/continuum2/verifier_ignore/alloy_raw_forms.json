@@ -1,7 +1,9 @@
 {
-  "reason": "Modern Industrialization's material template gives tungsten steel a raw ore form and a raw block, and its runtime datagen writes the recipes that convert one into the other. Tungsten steel is an alloy, so no vein anywhere drops the raw form and the pair can only ever refer to itself. The ingot comes out of the blast furnace and nothing in the pack consumes the raw form.",
+  "reason": "Modern Industrialization's material template gives every metal a raw ore form and a raw block, and its runtime datagen writes the recipes that convert one into the other. Tungsten steel and nichrome are alloys, so no vein anywhere drops either raw form and each pair can only ever refer to itself. Both ingots come out of an alloying step and nothing in the pack consumes the raw form.",
   "items": [
     "modern_industrialization:raw_tungsten_steel",
-    "modern_industrialization:raw_tungsten_steel_block"
+    "modern_industrialization:raw_tungsten_steel_block",
+    "modern_industrialization:raw_nichrome",
+    "modern_industrialization:raw_nichrome_block"
   ]
 }

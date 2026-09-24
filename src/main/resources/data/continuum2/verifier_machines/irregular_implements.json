@@ -1,0 +1,8 @@
+{
+  "reason": "Imbuing happens at the Imbuing Station and nowhere else.",
+  "machines": {
+    "irregular_implements:imbuing": [
+      "irregular_implements:imbuing_station"
+    ]
+  }
+}

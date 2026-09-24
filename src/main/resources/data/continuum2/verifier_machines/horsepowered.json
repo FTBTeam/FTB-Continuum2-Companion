@@ -1,5 +1,5 @@
 {
-  "reason": "Horse Powered animal-driven machines. Each process needs its block built and an animal walking it.",
+  "reason": "Horse Powered animal-driven machines. Each process needs its block built and an animal walking it. Crushing is the Granite Anvil, not the Grindstone: the pack's own granite_anvil_recipes emit horsepowered:crushing, and gating it on the Grindstone deadlocked the era, because the Grindstone is built from ftb:stone_brick and the anvil is the only thing that makes one. The hand grindstone is removed in this pack, so it is not an alternative to anything.",
   "machines": {
     "horsepowered:chopping": [
       "horsepowered:chopping_block"
@@ -9,6 +9,15 @@
       "horsepowered:hand_grindstone"
     ],
     "horsepowered:pressing": [
+      "horsepowered:press"
+    ],
+    "horsepowered:crushing": [
+      "horsepowered:granite_anvil"
+    ],
+    "horsepowered:drying": [
+      "horsepowered:drying_rack"
+    ],
+    "horsepowered:bottling": [
       "horsepowered:press"
     ]
   }

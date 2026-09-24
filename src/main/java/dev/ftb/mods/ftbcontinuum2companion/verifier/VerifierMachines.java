@@ -44,9 +44,32 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
     }
 
     private static final Set<ResourceLocation> REQUESTED = ConcurrentHashMap.newKeySet();
+    private static final Map<ResourceLocation, Integer> UNGATED = new ConcurrentHashMap<>();
 
     public static void noteRequested(ResourceLocation typeId) {
         REQUESTED.add(typeId);
+    }
+
+    public static void noteUngated(ResourceLocation typeId) {
+        UNGATED.merge(typeId, 1, Integer::sum);
+    }
+
+    public static void resetUngated() {
+        UNGATED.clear();
+    }
+
+    /** Recipe types the graph read that no machine set gates, most recipes first.
+     *
+     * <p>A type with no entry here needs no machine, which is right for a crafting grid and wrong
+     * for everything else. It is the quietest failure the verifier has: the machine itself reports
+     * BLOCKED exactly as intended while its recipes run anyway. It hid Better Fusion Reactor's
+     * Irradiator turning dirt into soul soil in the Prehistoric, and Create New Age's Energiser
+     * overcharging iron there, both on 2026-09-24. */
+    public static List<Map.Entry<ResourceLocation, Integer>> ungatedTypes() {
+        List<Map.Entry<ResourceLocation, Integer>> out = new ArrayList<>(UNGATED.entrySet());
+        out.sort(Comparator.comparingInt((Map.Entry<ResourceLocation, Integer> e) -> -e.getValue())
+            .thenComparing(e -> e.getKey().toString()));
+        return out;
     }
 
     public static List<ResourceLocation> configuredButUnused() {

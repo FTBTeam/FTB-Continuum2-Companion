@@ -1,5 +1,5 @@
 {
-  "reason": "NuclearCraft processing. Every one of these recipe types runs inside its own machine block, so the output is only reachable once that block is built.",
+  "reason": "NuclearCraft processing. Every one of these recipe types runs inside its own machine block, so the output is only reachable once that block is built. Nuclear blast and fission boiling are reactor events rather than machines, and the Fission Reactor Controller is what has to exist for either to happen. Leaving nuclear_blast ungated turned coal ore into deepslate diamond ore for free, which is the only reason diamond ever read REACHABLE in the Prehistoric and why the era looked like it contradicted its own spec.",
   "machines": {
     "nuclearcraft:alloy_smelter": [
       "nuclearcraft:alloy_smelter"
@@ -78,6 +78,18 @@
     ],
     "nuclearcraft:heat_exchanger": [
       "nuclearcraft:heat_exchanger"
+    ],
+    "nuclearcraft:fusion_reactor": [
+      "nuclearcraft:fusion_reactor_core"
+    ],
+    "nuclearcraft:turbine": [
+      "nuclearcraft:turbine_controller"
+    ],
+    "nuclearcraft:nuclear_blast": [
+      "nuclearcraft:fission_reactor_controller"
+    ],
+    "nuclearcraft:fission_boiling": [
+      "nuclearcraft:fission_reactor_controller"
     ]
   }
 }

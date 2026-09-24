@@ -12,6 +12,19 @@
     ],
     "enderio:sag_milling": [
       "enderio:sag_mill"
+    ],
+    "enderio:soul_binding": [
+      "enderio:soul_binder"
+    ],
+    "enderio:slicing": [
+      "enderio:slice_and_splice"
+    ],
+    "enderio:vat_fermenting": [
+      "enderio:vat"
+    ],
+    "enderio:tank": [
+      "enderio:fluid_tank",
+      "enderio:pressurized_fluid_tank"
     ]
   }
 }
