@@ -13,7 +13,8 @@ import net.minecraft.resources.ResourceLocation;
 
 public record MachineSet(String reason, Map<String, List<Either<ResourceLocation, Option>>> machines, Optional<EuModel> eu,
                          Optional<String> power, List<String> unpowered,
-                         Map<String, List<Either<ResourceLocation, Option>>> generators) {
+                         Map<String, List<Either<ResourceLocation, Option>>> generators,
+                         Map<String, List<ResourceLocation>> conditions) {
     public static final Codec<MachineSet> CODEC = RecordCodecBuilder.create(instance -> instance.group(
         Codec.STRING.optionalFieldOf("reason", "").forGetter(MachineSet::reason),
         Codec.unboundedMap(Codec.STRING, Codec.either(ResourceLocation.CODEC, Option.CODEC).listOf())
@@ -22,7 +23,9 @@ public record MachineSet(String reason, Map<String, List<Either<ResourceLocation
         Codec.STRING.optionalFieldOf("power").forGetter(MachineSet::power),
         Codec.STRING.listOf().optionalFieldOf("unpowered", List.of()).forGetter(MachineSet::unpowered),
         Codec.unboundedMap(Codec.STRING, Codec.either(ResourceLocation.CODEC, Option.CODEC).listOf())
-            .optionalFieldOf("generators", Map.of()).forGetter(MachineSet::generators)
+            .optionalFieldOf("generators", Map.of()).forGetter(MachineSet::generators),
+        Codec.unboundedMap(Codec.STRING, ResourceLocation.CODEC.listOf())
+            .optionalFieldOf("conditions", Map.of()).forGetter(MachineSet::conditions)
     ).apply(instance, MachineSet::new));
 
     public static ResourceLocation powerNode(String kind) {

@@ -20,8 +20,10 @@ import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -167,6 +169,7 @@ public final class RecipeGraph {
                 } else {
                     inputs.add(machines);
                 }
+                MachineConditions.addTo(recipe, inputs);
             }
 
             if (outputs.isEmpty() || inputs.isEmpty()) {
@@ -202,6 +205,17 @@ public final class RecipeGraph {
             LOGGER.warn("[verifier] {} recipe type(s) run with no machine; each is either genuinely"
                 + " hand-craftable or a hole in verifier_machines/:", ungatedNotes.size());
             for (String note : ungatedNotes) {
+                LOGGER.warn("[verifier]   {}", note);
+            }
+        }
+        List<String> ungatedConditionNotes = new ArrayList<>();
+        for (Map.Entry<ResourceLocation, Integer> entry : VerifierMachines.ungatedConditions()) {
+            ungatedConditionNotes.add(entry.getValue() + "× " + entry.getKey());
+        }
+        if (!ungatedConditionNotes.isEmpty()) {
+            LOGGER.warn("[verifier] {} MI process condition(s) run with no hatch; a recipe carrying one"
+                + " reads as buildable whether or not the hatch exists at its tier:", ungatedConditionNotes.size());
+            for (String note : ungatedConditionNotes) {
                 LOGGER.warn("[verifier]   {}", note);
             }
         }
@@ -314,6 +328,48 @@ public final class RecipeGraph {
         }
     }
 
+    private static Set<Node> tagNodes(TagKey<?> tag) {
+        Set<Node> nodes = new LinkedHashSet<>();
+        if (Registries.ITEM.equals(tag.registry())) {
+            BuiltInRegistries.ITEM.getTag(TagKey.create(Registries.ITEM, tag.location()))
+                .ifPresent(named -> named.forEach(holder -> {
+                    if (holder.value() != Items.AIR) {
+                        nodes.add(Node.of(holder.value()));
+                    }
+                }));
+        } else if (Registries.FLUID.equals(tag.registry())) {
+            BuiltInRegistries.FLUID.getTag(TagKey.create(Registries.FLUID, tag.location()))
+                .ifPresent(named -> named.forEach(holder -> {
+                    if (holder.value() != Fluids.EMPTY) {
+                        nodes.add(Node.of(holder.value()));
+                    }
+                }));
+        }
+        return nodes;
+    }
+
+    private static Node emptyTagNode(ResourceLocation location) {
+        return Node.item(ResourceLocation.fromNamespaceAndPath("continuum2",
+            "verifier/empty_tag/" + location.getNamespace() + "/" + location.getPath()));
+    }
+
+    private static Set<Node> rawTagNodes(ResourceLocation location) {
+        Set<Node> nodes = new LinkedHashSet<>();
+        nodes.addAll(tagNodes(TagKey.create(Registries.ITEM, location)));
+        nodes.addAll(tagNodes(TagKey.create(Registries.FLUID, location)));
+        return nodes;
+    }
+
+    private static void collectRawTag(ResourceLocation location, @Nullable List<Set<Node>> inputs,
+                                      @Nullable Set<Node> outputs) {
+        Set<Node> nodes = rawTagNodes(location);
+        if (inputs != null) {
+            inputs.add(nodes.isEmpty() ? Set.of(emptyTagNode(location)) : nodes);
+        } else if (outputs != null) {
+            outputs.addAll(nodes);
+        }
+    }
+
     private static Set<Node> nodesOf(Ingredient ingredient) {
         Set<Node> nodes = new LinkedHashSet<>();
         for (ItemStack stack : ingredient.getItems()) {
@@ -367,6 +423,8 @@ public final class RecipeGraph {
     private static Bucket bucketFor(String fieldName) {
         String name = fieldName.toLowerCase(Locale.ROOT);
         if (name.contains("input") || name.contains("ingredient") || name.contains("catalyst")
+            || (name.contains("tags") && !name.contains("output"))
+            || name.equals("fluida") || name.equals("fluidb")
             || name.equals("bait") || name.equals("form") || name.equals("ink") || name.equals("paper")
             || name.equals("base") || name.equals("addition") || name.equals("template")
             || name.equals("baseblocks")) {
@@ -405,6 +463,15 @@ public final class RecipeGraph {
         }
         if (value instanceof Holder<?> holder) {
             collect(holder.isBound() ? holder.value() : null, inputs, outputs, depth, seen);
+            return;
+        }
+        if (value instanceof TagKey<?> tag) {
+            Set<Node> nodes = tagNodes(tag);
+            if (inputs != null) {
+                inputs.add(nodes.isEmpty() ? Set.of(emptyTagNode(tag.location())) : nodes);
+            } else if (outputs != null) {
+                outputs.addAll(nodes);
+            }
             return;
         }
         if (value instanceof BlockState state) {
@@ -527,7 +594,12 @@ public final class RecipeGraph {
                 if (Modifier.isStatic(field.getModifiers())) {
                     continue;
                 }
-                collect(readField(field, value), inputs, outputs, depth + 1, seen);
+                Object read = readField(field, value);
+                if (read instanceof ResourceLocation location && "tag".equals(field.getName())) {
+                    collectRawTag(location, inputs, outputs);
+                    continue;
+                }
+                collect(read, inputs, outputs, depth + 1, seen);
             }
         }
     }

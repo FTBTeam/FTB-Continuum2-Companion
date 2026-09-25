@@ -1,0 +1,6 @@
+{
+  "reason": "Recipe types whose machine the installed jar does not register, so the multiblock cannot be built and the recipes can never run. Gating them in verifier_machines/ does not work: an unregistered machine id is dropped from the option list, and a type whose every option is dropped ends up with no requirement at all, which is the opposite of the truth. Excluding the type is the honest reading. NuclearCraft 1.3.1-beta1 ships 29 kugelblitz chamber recipes, the guide page, the ponder scene and the multiblock tool structure, and registers no controller block for it, so the chamber exists only on paper. Recheck after a NuclearCraft update: once the controller is registered this file loses its entry and the type moves to verifier_machines/nuclearcraft.json.",
+  "recipe_types": [
+    "nuclearcraft:kugelblitz_chamber"
+  ]
+}

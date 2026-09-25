@@ -38,6 +38,7 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
     private static volatile List<MachineSet.Capacity> hulls = List.of();
     private static volatile List<MachineSet.Capacity> hatches = List.of();
     private static volatile Map<String, List<MachineSet.Option>> generators = Map.of();
+    private static volatile Map<ResourceLocation, Set<Node>> byCondition = Map.of();
 
     public VerifierMachines() {
         super(GSON, DIRECTORY);
@@ -45,6 +46,8 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
 
     private static final Set<ResourceLocation> REQUESTED = ConcurrentHashMap.newKeySet();
     private static final Map<ResourceLocation, Integer> UNGATED = new ConcurrentHashMap<>();
+    private static final Set<ResourceLocation> CONDITIONS_REQUESTED = ConcurrentHashMap.newKeySet();
+    private static final Map<ResourceLocation, Integer> UNGATED_CONDITIONS = new ConcurrentHashMap<>();
 
     public static void noteRequested(ResourceLocation typeId) {
         REQUESTED.add(typeId);
@@ -56,6 +59,7 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
 
     public static void resetUngated() {
         UNGATED.clear();
+        UNGATED_CONDITIONS.clear();
     }
 
     /** Recipe types the graph read that no machine set gates, most recipes first.
@@ -90,6 +94,33 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
 
     public static Set<Node> machinesFor(ResourceLocation typeId) {
         return byType.getOrDefault(typeId, Set.of());
+    }
+
+    public static void noteConditionRequested(ResourceLocation conditionId) {
+        CONDITIONS_REQUESTED.add(conditionId);
+    }
+
+    public static void noteUngatedCondition(ResourceLocation conditionId) {
+        UNGATED_CONDITIONS.merge(conditionId, 1, Integer::sum);
+    }
+
+    /** The items that satisfy one MI process condition, any one of which is enough.
+     *
+     * <p>A condition the graph reads with no entry here is treated as free, which is the same
+     * hole {@link #ungatedTypes()} describes one level down. It hid two recipes until 2026-09-24:
+     * the EFAB Mk I Engineer's Workbench carries {@code miei:stress} and is Prehistoric, and the
+     * Advanced Rocketry fuel tank carries {@code miei:pressure} and {@code miei:heat} at HV, while
+     * MIEI registered every hatch at EV and above only. Both read REACHABLE and neither could be
+     * built. */
+    public static Set<Node> conditionNodes(ResourceLocation conditionId) {
+        return byCondition.getOrDefault(conditionId, Set.of());
+    }
+
+    public static List<Map.Entry<ResourceLocation, Integer>> ungatedConditions() {
+        List<Map.Entry<ResourceLocation, Integer>> out = new ArrayList<>(UNGATED_CONDITIONS.entrySet());
+        out.sort(Comparator.comparingInt((Map.Entry<ResourceLocation, Integer> e) -> -e.getValue())
+            .thenComparing(e -> e.getKey().toString()));
+        return out;
     }
 
     public static boolean modelsEu(ResourceLocation typeId) {
@@ -227,6 +258,7 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
         List<MachineSet.Capacity> parsedHulls = new ArrayList<>();
         List<MachineSet.Capacity> parsedHatches = new ArrayList<>();
         Map<String, List<MachineSet.Option>> parsedGenerators = new HashMap<>();
+        Map<ResourceLocation, Set<Node>> parsedConditions = new HashMap<>();
         int missing = 0;
 
         for (Map.Entry<ResourceLocation, JsonElement> file : files.entrySet().stream()
@@ -284,6 +316,23 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
                     options.add(option);
                 }
             }
+            for (Map.Entry<String, List<ResourceLocation>> entry : set.conditions().entrySet()) {
+                ResourceLocation conditionId = ResourceLocation.tryParse(entry.getKey());
+                if (conditionId == null) {
+                    LOGGER.error("[verifier] machine set {} has an unparseable process condition {}",
+                        file.getKey(), entry.getKey());
+                    continue;
+                }
+                Set<Node> nodes = parsedConditions.computeIfAbsent(conditionId, k -> new LinkedHashSet<>());
+                for (ResourceLocation itemId : entry.getValue()) {
+                    Item item = BuiltInRegistries.ITEM.getOptional(itemId).orElse(null);
+                    if (item == null) {
+                        missing++;
+                        continue;
+                    }
+                    nodes.add(Node.of(item));
+                }
+            }
             if (set.eu().isEmpty()) {
                 continue;
             }
@@ -315,6 +364,7 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
         }
 
         parsed.values().removeIf(Set::isEmpty);
+        parsedConditions.values().removeIf(Set::isEmpty);
         parsedBands.sort(Comparator.comparingLong(MachineSet.Band::maxEu));
         parsedHulls.sort(Comparator.comparingLong(MachineSet.Capacity::maxEu));
         parsedHatches.sort(Comparator.comparingLong(MachineSet.Capacity::maxEu));
@@ -324,8 +374,9 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
         hulls = List.copyOf(parsedHulls);
         hatches = List.copyOf(parsedHatches);
         generators = Map.copyOf(parsedGenerators);
-        LOGGER.info("[verifier] loaded machine requirements for {} recipe types, {} with EU tiers over {} bands, {} power kinds from {} generators ({} listed machines are not registered)",
+        byCondition = Map.copyOf(parsedConditions);
+        LOGGER.info("[verifier] loaded machine requirements for {} recipe types, {} with EU tiers over {} bands, {} power kinds from {} generators, {} process conditions ({} listed machines are not registered)",
             byType.size() + parsedEu.size(), parsedEu.size(), bands.size(), generators.size(),
-            generators.values().stream().mapToInt(List::size).sum(), missing);
+            generators.values().stream().mapToInt(List::size).sum(), byCondition.size(), missing);
     }
 }
