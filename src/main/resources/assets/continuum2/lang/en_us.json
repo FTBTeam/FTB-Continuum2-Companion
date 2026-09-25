@@ -115,6 +115,7 @@
   "continuum2.time_vault.sealed": "The vault is sealed. Its records are damaged; an operator must restore them.",
   "continuum2.time_vault.unanchored": "This place is adrift in time. The vault cannot anchor here.",
   "continuum2.travel.era_denied": "The way closes. Nothing but a shell crosses between eras.",
+  "ftb.immersiveengineering.no_mineral_veins": "This pack replaced Immersive Engineering mineral veins with its own ore veins, so an Excavator would have nothing to dig.",
   "item.continuum2.bio_resin_bucket": "Bio Resin Bucket",
   "item.continuum2.firepit": "Firepit",
   "item.continuum2.future_hub_marker": "Future Hub Marker",
