@@ -1,5 +1,5 @@
 {
-  "reason": "Industrial Foregoing machine processing. The crusher type is gated on a block Industrial Foregoing does not register in this version, the same treatment XyCraft's missing machines get: three recipes that cannot be run in game should not read as free. Silicon is unaffected, coming from ftbmaterials at pass 1 anyway.",
+  "reason": "Industrial Foregoing machine processing. The crusher type is gated on a block Industrial Foregoing does not register in this version, the same treatment XyCraft's missing machines get: three recipes that cannot be run in game should not read as free. Silicon is unaffected, coming from ftbmaterials at pass 1 anyway. The crusher type named a block that does not exist, so its three recipes ran free and one of them turns any sand into silicon. They belong to the Material Stonework Factory, which also owns stonework_generate.",
   "machines": {
     "industrialforegoing:dissolution_chamber": [
       "industrialforegoing:dissolution_chamber"
@@ -11,9 +11,13 @@
       "industrialforegoing:laser_drill"
     ],
     "industrialforegoing:crusher": [
-      {
-        "machine": "industrialforegoing:crusher"
-      }
+      "industrialforegoing:material_stonework_factory"
+    ],
+    "industrialforegoing:stonework_generate": [
+      "industrialforegoing:material_stonework_factory"
+    ],
+    "industrialforegoing:laser_drill_fluid": [
+      "industrialforegoing:laser_drill"
     ]
   }
 }

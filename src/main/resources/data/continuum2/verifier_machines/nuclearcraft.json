@@ -1,5 +1,5 @@
 {
-  "reason": "NuclearCraft processing. Every one of these recipe types runs inside its own machine block, so the output is only reachable once that block is built. Nuclear blast and fission boiling are reactor events rather than machines, and the Fission Reactor Controller is what has to exist for either to happen. Leaving nuclear_blast ungated turned coal ore into deepslate diamond ore for free, which is the only reason diamond ever read REACHABLE in the Prehistoric and why the era looked like it contradicted its own spec. The particle accelerator line arrived with NuclearCraft 1.3.1-beta1 and brought the largest free route the pack has had: 417 target chamber recipes, each firing an accelerator beam at an item to transmute it, ran with no machine at all. The Target Chamber Controller is the gate, and it is behind the accelerator that feeds it a beam.",
+  "reason": "NuclearCraft processing. Every one of these recipe types runs inside its own machine block, so the output is only reachable once that block is built. Nuclear blast and fission boiling are reactor events rather than machines, and the Fission Reactor Controller is what has to exist for either to happen. Leaving nuclear_blast ungated turned coal ore into deepslate diamond ore for free, which is the only reason diamond ever read REACHABLE in the Prehistoric and why the era looked like it contradicted its own spec. The particle accelerator line arrived with NuclearCraft 1.3.1-beta1 and brought the largest free route the pack has had: 417 target chamber recipes, each firing an accelerator beam at an item to transmute it, ran with no machine at all. The Target Chamber Controller is the gate, and it is behind the accelerator that feeds it a beam. The collision and decay chambers were absent, so 73 recipes ran free. The kugelblitz chamber stays out: the jar registers no controller for it, so verifier_ignore/unbuildable_multiblocks.json owns it.",
   "machines": {
     "nuclearcraft:alloy_smelter": [
       "nuclearcraft:alloy_smelter"
@@ -93,6 +93,12 @@
     ],
     "nuclearcraft:target_chamber": [
       "nuclearcraft:target_chamber_controller"
+    ],
+    "nuclearcraft:collision_chamber": [
+      "nuclearcraft:collision_chamber_controller"
+    ],
+    "nuclearcraft:decay_chamber": [
+      "nuclearcraft:decay_chamber_controller"
     ]
   }
 }

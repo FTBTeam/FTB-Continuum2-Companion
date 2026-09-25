@@ -1,5 +1,5 @@
 {
-  "reason": "Immersive Engineering multiblocks and machines. Each multiblock is the set of blocks its template is built from, read out of data/immersiveengineering/structure/multiblocks/*.nbt, because the formed machine block (immersiveengineering:crusher and the rest) has no recipe and reads as unseeded if it is named directly. The steel storage block in the arc furnace is matched by tag in game, so the unified steel block stands in for it. The blast furnace recipe type runs in both the crude furnace (blast bricks, removed from the pack) and the improved furnace (reinforced blast bricks), so both are listed. Every type but the coke oven, the blast furnaces and the alloy smelter draws FE, so power.json has to put a generator in reach before any of them counts as buildable. Excluded: blueprint, turn_and_copy, shaped_fluid, shapeless_fluid and the crafting_special types, which are workbench or crafting grid recipes; mineral_mix, thermoelectric_source, windmill_biome, generator_fuel, blast_furnace_fuel and fuel-quality style data, which are not item processing; hammer_crushing, which is a hand tool; and cloche, which is a plant grower whose seed is the real gate.",
+  "reason": "Immersive Engineering multiblocks and machines. Each multiblock is the set of blocks its template is built from, read out of data/immersiveengineering/structure/multiblocks/*.nbt, because the formed machine block (immersiveengineering:crusher and the rest) has no recipe and reads as unseeded if it is named directly. The steel storage block in the arc furnace is matched by tag in game, so the unified steel block stands in for it. The blast furnace recipe type runs in both the crude furnace (blast bricks, removed from the pack) and the improved furnace (reinforced blast bricks), so both are listed. Every type but the coke oven, the blast furnaces and the alloy smelter draws FE, so power.json has to put a generator in reach before any of them counts as buildable. Excluded: blueprint, turn_and_copy, shaped_fluid, shapeless_fluid and the crafting_special types, which are workbench or crafting grid recipes; mineral_mix, thermoelectric_source, windmill_biome, generator_fuel, blast_furnace_fuel and fuel-quality style data, which are not item processing; hammer_crushing, which is a hand tool; and cloche, which is a plant grower whose seed is the real gate. Hammer crushing is gated on the engineer's hammer, which is a tool rather than a machine but is still the thing a player has to have.",
   "power": "fe",
   "unpowered": [
     "immersiveengineering:coke_oven",
@@ -135,6 +135,9 @@
     ],
     "immersiveengineering:fertilizer": [
       "immersiveengineering:fertilizer"
+    ],
+    "immersiveengineering:hammer_crushing": [
+      "immersiveengineering:hammer"
     ]
   }
 }

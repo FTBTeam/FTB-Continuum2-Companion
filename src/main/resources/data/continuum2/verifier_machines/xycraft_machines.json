@@ -1,5 +1,5 @@
 {
-  "reason": "XyCraft extraction. Eleven more recipe types are named after machines XyCraft does not register in this version: it ships the recipes ahead of the blocks. Each is gated on its own machine id even though nothing registers it, which is the truthful answer, because the recipe cannot be run in game either. The boot line \"N listed machines are not registered\" counts them on purpose, and if XyCraft ever adds the blocks the gates start working with no change here.",
+  "reason": "XyCraft extraction. Eleven more recipe types are named after machines XyCraft does not register in this version: it ships the recipes ahead of the blocks. Each is gated on its own machine id even though nothing registers it, which is the truthful answer, because the recipe cannot be run in game either. The boot line \"N listed machines are not registered\" counts them on purpose, and if XyCraft ever adds the blocks the gates start working with no change here. Eleven of these types named a per-machine block the jar does not register, so every option was dropped and the type ran ungated, which is the opposite of the truth. XyCraft builds those from machine_base plus ports rather than a controller of their own, so machine_base is the requirement: it is BLOCKED in the Prehistoric, which is what 17 already claims.",
   "machines": {
     "xycraft_machines:extractor": [
       "xycraft_machines:extractor"
@@ -8,59 +8,37 @@
       "xycraft_machines:isolator"
     ],
     "xycraft_machines:refinery": [
-      {
-        "machine": "xycraft_machines:refinery"
-      }
+      "xycraft_machines:machine_base"
     ],
     "xycraft_machines:solidifier": [
-      {
-        "machine": "xycraft_machines:solidifier"
-      }
+      "xycraft_machines:machine_base"
     ],
     "xycraft_machines:blender": [
-      {
-        "machine": "xycraft_machines:blender"
-      }
+      "xycraft_machines:machine_base"
     ],
     "xycraft_machines:centrifuge": [
-      {
-        "machine": "xycraft_machines:centrifuge"
-      }
+      "xycraft_machines:machine_base"
     ],
     "xycraft_machines:crusher": [
-      {
-        "machine": "xycraft_machines:crusher"
-      }
+      "xycraft_machines:machine_base"
     ],
     "xycraft_machines:ark_melter": [
-      {
-        "machine": "xycraft_machines:ark_melter"
-      }
+      "xycraft_machines:machine_base"
     ],
     "xycraft_machines:squasher": [
-      {
-        "machine": "xycraft_machines:squasher"
-      }
+      "xycraft_machines:machine_base"
     ],
     "xycraft_machines:cry_chamber": [
-      {
-        "machine": "xycraft_machines:cry_chamber"
-      }
+      "xycraft_machines:machine_base"
     ],
     "xycraft_machines:atmospheric_vacuum": [
-      {
-        "machine": "xycraft_machines:atmospheric_vacuum"
-      }
+      "xycraft_machines:machine_base"
     ],
     "xycraft_machines:fluid_tank_fill": [
-      {
-        "machine": "xycraft_machines:fluid_tank_fill"
-      }
+      "xycraft_machines:machine_base"
     ],
     "xycraft_machines:fluid_tank_drain": [
-      {
-        "machine": "xycraft_machines:fluid_tank_drain"
-      }
+      "xycraft_machines:machine_base"
     ]
   }
 }
