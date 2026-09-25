@@ -1,5 +1,5 @@
 {
-  "reason": "Items with no craft path by design: creative and command-only blocks, spawn eggs, decorative pottery sherds, and mob-only or structure-only drops. They can never be produced from seeds, so counting them as unreachable buries the real findings.",
+  "reason": "Items with no craft path by design: creative and command-only blocks, spawn eggs, decorative pottery sherds, and mob-only or structure-only drops. They can never be produced from seeds, so counting them as unreachable buries the real findings. The armadillo scute was here and should not have been: armadillos are a passive mob that spawn in the vanilla savanna and badlands, which ftb:modern generates, and the scute is brushed off a live one. It is seeded in modern instead, which gives the wolf armour family back its seven items. The five mob heads left with them and are seeded instead. A charged creeper kill gives the zombie, creeper, skeleton and piglin heads, and the dragon head sits on the outside of an End ship, so all five are obtainable in normal play while the player head is not. Leaving them here blocked EnderIO's Z-Logic Controller and the seven soul items above it, and it contradicted the wither skeleton skull, which was already seeded.",
   "items": [
     "minecraft:air",
     "minecraft:barrier",
@@ -31,12 +31,6 @@
     "minecraft:suspicious_sand",
     "minecraft:suspicious_gravel",
     "minecraft:player_head",
-    "minecraft:dragon_head",
-    "minecraft:creeper_head",
-    "minecraft:zombie_head",
-    "minecraft:skeleton_skull",
-    "minecraft:piglin_head",
-    "minecraft:armadillo_scute",
     "minecraft:axolotl_bucket",
     "minecraft:cod_bucket",
     "minecraft:salmon_bucket",

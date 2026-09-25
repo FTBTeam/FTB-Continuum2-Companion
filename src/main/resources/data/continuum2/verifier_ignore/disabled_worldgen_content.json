@@ -1,5 +1,5 @@
 {
-  "reason": "Content whose only source is worldgen the pack disables. Candy Cavity is switched off in every dimension, so the whole confectionery branch of Alex's Caves (candy cane, gingerbread, gelatin, licoroot, soda, the Candy Cavity tools and mobs) can never be obtained and is not used anywhere in the pack. Alex's Caves galena is likewise unused: the pack unifies lead and silver on Modern Industrialization materials. The Alex's Caves nuclear line (uranium, hazmat gear, raygun, tremorzilla, toxic waste drums) is removed and hidden in removals.js, so none of it is obtainable either.",
+  "reason": "Content whose only source is worldgen the pack disables. Candy Cavity is switched off in every dimension, so the whole confectionery branch of Alex's Caves (candy cane, gingerbread, gelatin, licoroot, soda, the Candy Cavity tools and mobs) can never be obtained and is not used anywhere in the pack. Alex's Caves galena is likewise unused: the pack unifies lead and silver on Modern Industrialization materials. The Alex's Caves nuclear line (uranium, hazmat gear, raygun, tremorzilla, toxic waste drums) is removed and hidden in removals.js, so none of it is obtainable either. Every Transport, Fuel and Machinery Guns biome modifier carries neoforge:false, the striated ores included, so its bauxite and galena stone types never place and neither does its lithium ore. The pack's bauxite is the Modern Industrialization vein and its lithium ingot comes off NuclearCraft, so the TFMG stone families and the raw lithium forms are the only dead branch; the lithium torch, charge and blade stay reachable and stay checked.",
   "namespace_patterns": {
     "alexscaves": [
       "acidic_radrock",
@@ -44,6 +44,13 @@
       "uranium",
       "wafer",
       "waste_drum"
+    ],
+    "tfmg": [
+      "bauxite",
+      "galena",
+      "^raw_lithium",
+      "^crushed_raw_lithium$",
+      "lithium_ore$"
     ]
   }
 }

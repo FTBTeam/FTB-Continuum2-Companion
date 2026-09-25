@@ -105,7 +105,7 @@ public final class RecipeGraph {
             ResourceLocation typeId = type == null ? UNKNOWN_TYPE : type;
             seenTypes.add(typeId);
 
-            if (VerifierIgnores.ignoredRecipeType(typeId)) {
+            if (VerifierIgnores.ignoredRecipeType(typeId) || VerifierIgnores.ignoredRecipeId(holder.id())) {
                 expected++;
                 continue;
             }

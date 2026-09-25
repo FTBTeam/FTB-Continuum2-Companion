@@ -42,6 +42,16 @@ final class VerifierCommands {
         return Commands.literal("verify")
             .then(Commands.literal("seeds").executes(ctx -> seeds(ctx.getSource())))
             .then(Commands.literal("why").executes(ctx -> why(ctx.getSource()))
+                .then(Commands.literal("fluid")
+                    .then(Commands.argument("fluid", ResourceLocationArgument.id())
+                        .suggests((ctx, builder) -> SharedSuggestionProvider.suggestResource(
+                            BuiltInRegistries.FLUID.keySet(), builder))
+                        .then(Commands.argument("era", StringArgumentType.word())
+                            .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
+                                TimeVaultEras.all().stream().map(Era::id).toList(), builder))
+                            .executes(ctx -> whyNode(ctx.getSource(),
+                                Node.fluid(ResourceLocationArgument.getId(ctx, "fluid")),
+                                StringArgumentType.getString(ctx, "era"))))))
                 .then(Commands.argument("item", ResourceLocationArgument.id())
                     .suggests((ctx, builder) -> SharedSuggestionProvider.suggestResource(
                         BuiltInRegistries.ITEM.keySet(), builder))
@@ -239,6 +249,10 @@ final class VerifierCommands {
         if (era == null) {
             return describeProducers(source, node);
         }
+        return whyNode(source, node, era);
+    }
+
+    private static int whyNode(CommandSourceStack source, Node node, String era) {
         whyLog = new ArrayList<>();
         Set<Node> seedNodes = VerifierSeeds.resolve(era, false, new ArrayList<>());
         if (seedNodes.isEmpty()) {
