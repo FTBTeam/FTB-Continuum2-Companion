@@ -2,17 +2,14 @@ package dev.ftb.mods.ftbcontinuum2companion.verifier;
 
 import java.util.LinkedHashSet;
 import java.util.Set;
-
 import mekanism.api.chemical.Chemical;
 import mekanism.api.chemical.ChemicalStack;
 import mekanism.api.recipes.ingredients.ChemicalStackIngredient;
 import mekanism.api.recipes.ingredients.chemical.ChemicalIngredient;
-
 import net.minecraft.resources.ResourceLocation;
 
 final class ChemicalNodes {
-    private ChemicalNodes() {
-    }
+    private ChemicalNodes() {}
 
     static Set<Node> nodesOf(Object value) {
         if (value instanceof ChemicalStack stack) {

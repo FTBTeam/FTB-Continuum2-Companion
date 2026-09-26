@@ -1,21 +1,17 @@
 package dev.ftb.mods.ftbcontinuum2companion.timevault.data;
 
 import dev.ftb.mods.ftbcontinuum2companion.timevault.TimeVaultTier;
-
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.BiFunction;
-
 import javax.annotation.Nullable;
-
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -65,7 +61,10 @@ public final class TimeVaultPool {
     }
 
     public boolean setOriginEra(int slot, @Nullable String originEra) {
-        if (slot < 0 || slot >= SIZE || unresolved.containsKey(slot) || stacks.get(slot).isEmpty()) {
+        if (slot < 0
+                || slot >= SIZE
+                || unresolved.containsKey(slot)
+                || stacks.get(slot).isEmpty()) {
             return false;
         }
         originEras[slot] = originEra;
@@ -148,10 +147,13 @@ public final class TimeVaultPool {
                 continue;
             }
             try {
-                ItemStack stack = ItemStack.parse(provider, entry.getCompound("Item")).orElse(ItemStack.EMPTY);
+                ItemStack stack =
+                        ItemStack.parse(provider, entry.getCompound("Item")).orElse(ItemStack.EMPTY);
                 if (stack.isEmpty()) {
                     pool.unresolved.put(slot, entry.copy());
-                    LOGGER.warn("[timevault] slot {} holds an unresolvable item; preserving raw data and locking the slot", slot);
+                    LOGGER.warn(
+                            "[timevault] slot {} holds an unresolvable item; preserving raw data and locking the slot",
+                            slot);
                     continue;
                 }
                 pool.stacks.set(slot, stack);

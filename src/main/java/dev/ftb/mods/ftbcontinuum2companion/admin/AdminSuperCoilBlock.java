@@ -1,9 +1,7 @@
 package dev.ftb.mods.ftbcontinuum2companion.admin;
 
 import com.mojang.serialization.MapCodec;
-
 import javax.annotation.Nullable;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -29,7 +27,6 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -85,20 +82,24 @@ public class AdminSuperCoilBlock extends BaseEntityBlock {
     }
 
     @Override
-    public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
+    public void setPlacedBy(
+            Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
         super.setPlacedBy(level, pos, state, placer, stack);
         if (level.isClientSide()) {
             return;
         }
         if (!(placer instanceof ServerPlayer player) || !player.hasPermissions(2)) {
             level.removeBlock(pos, false);
-            LOGGER.warn("[admin_super_coil] removed non-operator placement at {} by {}", pos,
-                placer == null ? "unknown" : placer.getName().getString());
+            LOGGER.warn(
+                    "[admin_super_coil] removed non-operator placement at {} by {}",
+                    pos,
+                    placer == null ? "unknown" : placer.getName().getString());
         }
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+    protected InteractionResult useWithoutItem(
+            BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         if (!player.hasPermissions(2)) {
             return InteractionResult.PASS;
         }
@@ -106,12 +107,15 @@ public class AdminSuperCoilBlock extends BaseEntityBlock {
             return InteractionResult.PASS;
         }
         if (player instanceof ServerPlayer serverPlayer) {
-            serverPlayer.openMenu(new SimpleMenuProvider(
-                (containerId, inventory, menuPlayer) -> new AdminSuperCoilMenu(containerId, inventory, pos, coil.getRate()),
-                Component.translatable(getDescriptionId())), buf -> {
-                buf.writeBlockPos(pos);
-                buf.writeInt(coil.getRate());
-            });
+            serverPlayer.openMenu(
+                    new SimpleMenuProvider(
+                            (containerId, inventory, menuPlayer) ->
+                                    new AdminSuperCoilMenu(containerId, inventory, pos, coil.getRate()),
+                            Component.translatable(getDescriptionId())),
+                    buf -> {
+                        buf.writeBlockPos(pos);
+                        buf.writeInt(coil.getRate());
+                    });
         }
         return InteractionResult.sidedSuccess(level.isClientSide());
     }
@@ -124,7 +128,8 @@ public class AdminSuperCoilBlock extends BaseEntityBlock {
 
     @Override
     @Nullable
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(
+            Level level, BlockState state, BlockEntityType<T> type) {
         if (level.isClientSide()) {
             return null;
         }

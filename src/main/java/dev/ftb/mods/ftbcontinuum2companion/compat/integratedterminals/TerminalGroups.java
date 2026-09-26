@@ -2,9 +2,7 @@ package dev.ftb.mods.ftbcontinuum2companion.compat.integratedterminals;
 
 import java.lang.reflect.Method;
 import java.util.concurrent.atomic.AtomicBoolean;
-
 import net.minecraft.world.item.ItemStack;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -18,8 +16,7 @@ public final class TerminalGroups {
     private static volatile Method getGroupId;
     private static volatile boolean resolved;
 
-    private TerminalGroups() {
-    }
+    private TerminalGroups() {}
 
     public static int groupIdOf(ItemStack stack) {
         Method method = resolve();
@@ -57,8 +54,7 @@ public final class TerminalGroups {
 
     private static void report(Exception e) {
         if (REPORTED.compareAndSet(false, true)) {
-            LOGGER.warn("[era] cannot read the group id off a portable storage terminal, "
-                + "leaving it ungated", e);
+            LOGGER.warn("[era] cannot read the group id off a portable storage terminal, " + "leaving it ungated", e);
         }
     }
 }

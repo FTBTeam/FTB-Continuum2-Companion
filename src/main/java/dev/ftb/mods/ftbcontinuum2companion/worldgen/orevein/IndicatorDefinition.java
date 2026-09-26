@@ -1,11 +1,9 @@
 package dev.ftb.mods.ftbcontinuum2companion.worldgen.orevein;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.RandomSource;
@@ -18,12 +16,21 @@ import net.minecraft.world.level.block.Block;
 
 public record IndicatorDefinition(Block block, IntProvider radius, FloatProvider density, Placement placement) {
     public static final Codec<IndicatorDefinition> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-        Codec.STRING.optionalFieldOf("type", "surface").forGetter(d -> "surface"),
-        BuiltInRegistries.BLOCK.byNameCodec().fieldOf("block").forGetter(IndicatorDefinition::block),
-        IntProvider.codec(0, 64).optionalFieldOf("radius", ConstantInt.of(5)).forGetter(IndicatorDefinition::radius),
-        FloatProvider.codec(0.0F, 1.0F).optionalFieldOf("density", ConstantFloat.of(0.2F)).forGetter(IndicatorDefinition::density),
-        Placement.CODEC.optionalFieldOf("placement", Placement.SURFACE).forGetter(IndicatorDefinition::placement)
-    ).apply(instance, (type, block, radius, density, placement) -> new IndicatorDefinition(block, radius, density, placement)));
+                    Codec.STRING.optionalFieldOf("type", "surface").forGetter(d -> "surface"),
+                    BuiltInRegistries.BLOCK.byNameCodec().fieldOf("block").forGetter(IndicatorDefinition::block),
+                    IntProvider.codec(0, 64)
+                            .optionalFieldOf("radius", ConstantInt.of(5))
+                            .forGetter(IndicatorDefinition::radius),
+                    FloatProvider.codec(0.0F, 1.0F)
+                            .optionalFieldOf("density", ConstantFloat.of(0.2F))
+                            .forGetter(IndicatorDefinition::density),
+                    Placement.CODEC
+                            .optionalFieldOf("placement", Placement.SURFACE)
+                            .forGetter(IndicatorDefinition::placement))
+            .apply(
+                    instance,
+                    (type, block, radius, density, placement) ->
+                            new IndicatorDefinition(block, radius, density, placement)));
 
     public List<BlockPos> columns(RandomSource random, BlockPos center) {
         int r = radius.sample(random);

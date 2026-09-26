@@ -3,7 +3,6 @@ package dev.ftb.mods.ftbcontinuum2companion.shells;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;
-
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -16,12 +15,11 @@ public final class ShellPurgeQueue extends SavedData {
     public static final String NAME = "continuum2_shell_purges";
 
     private static final SavedData.Factory<ShellPurgeQueue> FACTORY =
-        new SavedData.Factory<>(ShellPurgeQueue::new, ShellPurgeQueue::load, null);
+            new SavedData.Factory<>(ShellPurgeQueue::new, ShellPurgeQueue::load, null);
 
     private final Set<UUID> pending = new LinkedHashSet<>();
 
-    private ShellPurgeQueue() {
-    }
+    private ShellPurgeQueue() {}
 
     public static ShellPurgeQueue get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(FACTORY, NAME);

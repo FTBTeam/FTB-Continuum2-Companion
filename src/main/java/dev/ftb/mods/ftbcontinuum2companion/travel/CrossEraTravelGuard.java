@@ -1,16 +1,14 @@
 package dev.ftb.mods.ftbcontinuum2companion.travel;
 
+import dev.ftb.mods.ftbcontinuum2companion.CompanionConfig;
+import dev.ftb.mods.ftbcontinuum2companion.compat.EraChecks;
+import dev.ftb.mods.ftbcontinuum2companion.compat.curios.CuriosEraClear;
 import java.lang.reflect.Method;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-
 import javax.annotation.Nullable;
-
-import dev.ftb.mods.ftbcontinuum2companion.CompanionConfig;
-import dev.ftb.mods.ftbcontinuum2companion.compat.EraChecks;
-
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -22,13 +20,11 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
-
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerRespawnPositionEvent;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -42,17 +38,19 @@ public final class CrossEraTravelGuard {
 
     @Nullable
     private static Method neoSyncIsActive;
+
     private static boolean neoSyncResolved;
 
-    private record Grant(ResourceLocation dimension, long expiresAtGameTime) {
-    }
+    private record Grant(ResourceLocation dimension, long expiresAtGameTime) {}
 
     private enum GrantVerdict {
-        CONSUMED, NONE, EXPIRED, MISMATCH
+        CONSUMED,
+        NONE,
+        EXPIRED,
+        MISMATCH
     }
 
-    private CrossEraTravelGuard() {
-    }
+    private CrossEraTravelGuard() {}
 
     public static void init() {
         NeoForge.EVENT_BUS.addListener(CrossEraTravelGuard::onTravel);
@@ -66,7 +64,10 @@ public final class CrossEraTravelGuard {
             return false;
         }
         GRANTS.put(entity.getUUID(), new Grant(id, entity.level().getGameTime() + GRANT_TTL_TICKS));
-        LOGGER.info("[travel] sanctioned cross-era travel for {} to {}", entity.getName().getString(), id);
+        LOGGER.info(
+                "[travel] sanctioned cross-era travel for {} to {}",
+                entity.getName().getString(),
+                id);
         return true;
     }
 
@@ -87,13 +88,17 @@ public final class CrossEraTravelGuard {
         }
 
         if (CompanionConfig.creativeBypassesEraGuard()
-            && entity instanceof ServerPlayer player && player.isCreative()) {
-            LOGGER.info("[travel] allowing creative-mode travel for {} to {}",
-                player.getName().getString(), targetKey.location());
+                && entity instanceof ServerPlayer player
+                && player.isCreative()) {
+            LOGGER.info(
+                    "[travel] allowing creative-mode travel for {} to {}",
+                    player.getName().getString(),
+                    targetKey.location());
             return;
         }
 
-        if (CompanionConfig.travelEscapeExemptDimensions().contains(origin.dimension().location().toString())) {
+        if (CompanionConfig.travelEscapeExemptDimensions()
+                .contains(origin.dimension().location().toString())) {
             return;
         }
 
@@ -104,8 +109,10 @@ public final class CrossEraTravelGuard {
         }
 
         if (isNeoSyncTeleport()) {
-            LOGGER.debug("[travel] allowing NeoSync sync teleport for {} to {}",
-                entity.getName().getString(), targetKey.location());
+            LOGGER.debug(
+                    "[travel] allowing NeoSync sync teleport for {} to {}",
+                    entity.getName().getString(),
+                    targetKey.location());
             return;
         }
 
@@ -124,11 +131,14 @@ public final class CrossEraTravelGuard {
         if (entity instanceof ServerPlayer player) {
             player.sendSystemMessage(Component.translatable(DENIED_KEY).withStyle(ChatFormatting.RED));
         }
-        LOGGER.info("[travel] blocked {} from {} ({}) to {} ({}); grant={}",
-            entity.getName().getString(),
-            origin.dimension().location(), describe(originEra),
-            targetKey.location(), describe(targetEra),
-            verdict);
+        LOGGER.info(
+                "[travel] blocked {} from {} ({}) to {} ({}); grant={}",
+                entity.getName().getString(),
+                origin.dimension().location(),
+                describe(originEra),
+                targetKey.location(),
+                describe(targetEra),
+                verdict);
     }
 
     private static void onRespawnPosition(PlayerRespawnPositionEvent event) {
@@ -153,13 +163,17 @@ public final class CrossEraTravelGuard {
         }
 
         if (CompanionConfig.creativeBypassesEraGuard()
-            && entity instanceof ServerPlayer player && player.isCreative()) {
-            LOGGER.info("[travel] allowing creative-mode respawn inventory for {} to {}",
-                player.getName().getString(), target.dimension().location());
+                && entity instanceof ServerPlayer player
+                && player.isCreative()) {
+            LOGGER.info(
+                    "[travel] allowing creative-mode respawn inventory for {} to {}",
+                    player.getName().getString(),
+                    target.dimension().location());
             return;
         }
 
-        if (CompanionConfig.travelEscapeExemptDimensions().contains(origin.dimension().location().toString())) {
+        if (CompanionConfig.travelEscapeExemptDimensions()
+                .contains(origin.dimension().location().toString())) {
             return;
         }
 
@@ -174,13 +188,19 @@ public final class CrossEraTravelGuard {
         }
 
         entity.getInventory().clearContent();
+        if (ModList.get().isLoaded("curios")) {
+            CuriosEraClear.clear(entity);
+        }
         if (entity instanceof ServerPlayer player) {
             player.sendSystemMessage(Component.translatable(RESPAWN_DENIED_KEY).withStyle(ChatFormatting.RED));
         }
-        LOGGER.info("[travel] cleared keepInventory contents for {} respawning from {} ({}) to {} ({})",
-            entity.getName().getString(),
-            origin.dimension().location(), describe(originEra),
-            target.dimension().location(), describe(targetEra));
+        LOGGER.info(
+                "[travel] cleared keepInventory contents for {} respawning from {} ({}) to {} ({})",
+                entity.getName().getString(),
+                origin.dimension().location(),
+                describe(originEra),
+                target.dimension().location(),
+                describe(targetEra));
     }
 
     private static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
@@ -192,9 +212,12 @@ public final class CrossEraTravelGuard {
             neoSyncResolved = true;
             if (ModList.get().isLoaded("neosync")) {
                 try {
-                    neoSyncIsActive = Class.forName("com.breakinblocks.neosync.api.SyncTeleport").getMethod("isActive");
+                    neoSyncIsActive = Class.forName("com.breakinblocks.neosync.api.SyncTeleport")
+                            .getMethod("isActive");
                 } catch (ReflectiveOperationException e) {
-                    LOGGER.warn("[travel] this NeoSync build has no SyncTeleport API (needs 1.5.3+); shell syncs will be refused across eras", e);
+                    LOGGER.warn(
+                            "[travel] this NeoSync build has no SyncTeleport API (needs 1.5.3+); shell syncs will be refused across eras",
+                            e);
                 }
             }
         }
@@ -228,9 +251,10 @@ public final class CrossEraTravelGuard {
         if (level == null) {
             return false;
         }
-        ResourceLocation type = level.dimensionTypeRegistration().unwrapKey()
-            .map(ResourceKey::location)
-            .orElse(null);
+        ResourceLocation type = level.dimensionTypeRegistration()
+                .unwrapKey()
+                .map(ResourceKey::location)
+                .orElse(null);
         return type != null && CompanionConfig.travelExemptDimensionTypes().contains(type.toString());
     }
 

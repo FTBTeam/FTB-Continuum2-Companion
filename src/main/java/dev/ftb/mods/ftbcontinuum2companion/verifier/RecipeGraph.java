@@ -1,5 +1,6 @@
 package dev.ftb.mods.ftbcontinuum2companion.verifier;
 
+import com.mojang.datafixers.util.Either;
 import java.lang.reflect.Array;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
@@ -15,9 +16,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
-
 import javax.annotation.Nullable;
-
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -29,22 +28,18 @@ import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import com.mojang.datafixers.util.Either;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.Recipe;
-import net.minecraft.world.item.crafting.RecipeHolder;
-
 import net.neoforged.fml.ModList;
-
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidUtil;
 import net.neoforged.neoforge.fluids.crafting.FluidIngredient;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -61,8 +56,8 @@ public final class RecipeGraph {
     private final int expectedUnreadable;
     private final int total;
 
-    private RecipeGraph(List<GraphRecipe> recipes, Map<String, Integer> unreadableByType,
-                        int expectedUnreadable, int total) {
+    private RecipeGraph(
+            List<GraphRecipe> recipes, Map<String, Integer> unreadableByType, int expectedUnreadable, int total) {
         this.recipes = recipes;
         this.unreadableByType = unreadableByType;
         this.expectedUnreadable = expectedUnreadable;
@@ -124,8 +119,11 @@ public final class RecipeGraph {
                 List<MekanismRotary.Direction> directions = MekanismRotary.directions(recipe);
                 if (!directions.isEmpty()) {
                     for (MekanismRotary.Direction direction : directions) {
-                        parsed.add(new GraphRecipe(holder.id().withSuffix("/" + direction.suffix()), typeId,
-                            direction.inputs(), direction.outputs()));
+                        parsed.add(new GraphRecipe(
+                                holder.id().withSuffix("/" + direction.suffix()),
+                                typeId,
+                                direction.inputs(),
+                                direction.outputs()));
                     }
                     continue;
                 }
@@ -154,9 +152,12 @@ public final class RecipeGraph {
             }
 
             if (CreateSequenced.isSequencedAssembly(recipe)) {
-                CreateSequenced.addSteps(recipe, inputs, outputs,
-                    (step, in) -> readReflectively(step, in, null),
-                    (whole, out) -> readReflectively(whole, null, out));
+                CreateSequenced.addSteps(
+                        recipe,
+                        inputs,
+                        outputs,
+                        (step, in) -> readReflectively(step, in, null),
+                        (whole, out) -> readReflectively(whole, null, out));
             }
 
             if (inputs.isEmpty() && !outputs.isEmpty()) {
@@ -193,10 +194,16 @@ public final class RecipeGraph {
         int synthetic = addFluidContainers(parsed);
         int loot = BlockLoot.addTo(parsed, server);
 
-        LOGGER.info("[verifier] built recipe graph: {} of {} recipes readable, {} unreadable types, {} expected, "
-            + "{} synthetic fluid-container recipes, {} machine tier combinations, {} block loot tables",
-            parsed.size() - synthetic - loot - machineTiers.size(), count, unreadable.size(), expected, synthetic,
-            machineTiers.size(), loot);
+        LOGGER.info(
+                "[verifier] built recipe graph: {} of {} recipes readable, {} unreadable types, {} expected, "
+                        + "{} synthetic fluid-container recipes, {} machine tier combinations, {} block loot tables",
+                parsed.size() - synthetic - loot - machineTiers.size(),
+                count,
+                unreadable.size(),
+                expected,
+                synthetic,
+                machineTiers.size(),
+                loot);
         List<Map.Entry<ResourceLocation, Integer>> ungated = VerifierMachines.ungatedTypes();
         List<String> ungatedNotes = new ArrayList<>();
         for (Map.Entry<ResourceLocation, Integer> entry : ungated) {
@@ -206,8 +213,10 @@ public final class RecipeGraph {
             ungatedNotes.add(entry.getValue() + "\u00d7 " + entry.getKey());
         }
         if (!ungatedNotes.isEmpty()) {
-            LOGGER.warn("[verifier] {} recipe type(s) run with no machine; each is either genuinely"
-                + " hand-craftable or a hole in verifier_machines/:", ungatedNotes.size());
+            LOGGER.warn(
+                    "[verifier] {} recipe type(s) run with no machine; each is either genuinely"
+                            + " hand-craftable or a hole in verifier_machines/:",
+                    ungatedNotes.size());
             for (String note : ungatedNotes) {
                 LOGGER.warn("[verifier]   {}", note);
             }
@@ -217,18 +226,24 @@ public final class RecipeGraph {
             ungatedConditionNotes.add(entry.getValue() + "× " + entry.getKey());
         }
         if (!ungatedConditionNotes.isEmpty()) {
-            LOGGER.warn("[verifier] {} MI process condition(s) run with no hatch; a recipe carrying one"
-                + " reads as buildable whether or not the hatch exists at its tier:", ungatedConditionNotes.size());
+            LOGGER.warn(
+                    "[verifier] {} MI process condition(s) run with no hatch; a recipe carrying one"
+                            + " reads as buildable whether or not the hatch exists at its tier:",
+                    ungatedConditionNotes.size());
             for (String note : ungatedConditionNotes) {
                 LOGGER.warn("[verifier]   {}", note);
             }
         }
         if (!COMPONENT_COLLAPSED.isEmpty()) {
-            int total = COMPONENT_COLLAPSED.values().stream().mapToInt(Integer::intValue).sum();
-            LOGGER.warn("[verifier] {} ingredient(s) across {} recipe type(s) require a specific data"
-                + " component, which a node does not carry; those inputs read as satisfied once any"
-                + " variant of the item is reachable, so reachability for those chains is overstated:",
-                total, COMPONENT_COLLAPSED.size());
+            int total = COMPONENT_COLLAPSED.values().stream()
+                    .mapToInt(Integer::intValue)
+                    .sum();
+            LOGGER.warn(
+                    "[verifier] {} ingredient(s) across {} recipe type(s) require a specific data"
+                            + " component, which a node does not carry; those inputs read as satisfied once any"
+                            + " variant of the item is reachable, so reachability for those chains is overstated:",
+                    total,
+                    COMPONENT_COLLAPSED.size());
             for (Map.Entry<ResourceLocation, Integer> entry : COMPONENT_COLLAPSED.entrySet()) {
                 LOGGER.warn("[verifier]   {}× {}", entry.getValue(), entry.getKey());
             }
@@ -245,7 +260,8 @@ public final class RecipeGraph {
                     if (!seen.getNamespace().equals(gate.getNamespace())) {
                         continue;
                     }
-                    if (seen.getPath().startsWith(gate.getPath()) || gate.getPath().startsWith(seen.getPath())) {
+                    if (seen.getPath().startsWith(gate.getPath())
+                            || gate.getPath().startsWith(seen.getPath())) {
                         near = near.isEmpty() ? seen.toString() : near + ", " + seen;
                     }
                 }
@@ -259,8 +275,8 @@ public final class RecipeGraph {
                         }
                     }
                     sameNamespace.sort(null);
-                    notes.add(gate + " is not a registered recipe type; " + gate.getNamespace()
-                        + " registers " + (sameNamespace.isEmpty() ? "no recipe types at all" : sameNamespace.toString()));
+                    notes.add(gate + " is not a registered recipe type; " + gate.getNamespace() + " registers "
+                            + (sameNamespace.isEmpty() ? "no recipe types at all" : sameNamespace.toString()));
                 } else {
                     notes.add(gate + " is not registered; did you mean " + near + "?");
                 }
@@ -285,8 +301,8 @@ public final class RecipeGraph {
             Fluid fluid = bucket.content;
             if (fluid == null || fluid == Fluids.EMPTY) {
                 fluid = FluidUtil.getFluidContained(new ItemStack(item))
-                    .map(FluidStack::getFluid)
-                    .orElse(Fluids.EMPTY);
+                        .map(FluidStack::getFluid)
+                        .orElse(Fluids.EMPTY);
             }
             if (fluid == Fluids.EMPTY) {
                 continue;
@@ -295,12 +311,16 @@ public final class RecipeGraph {
             if (id == null) {
                 continue;
             }
-            parsed.add(new GraphRecipe(id, FLUID_CONTAINER_TYPE,
-                List.of(Set.of(emptyBucket), Set.of(Node.of(fluid))),
-                Set.of(Node.item(id))));
-            parsed.add(new GraphRecipe(id.withSuffix("/drain"), FLUID_CONTAINER_TYPE,
-                List.of(Set.of(Node.item(id))),
-                Set.of(Node.of(fluid))));
+            parsed.add(new GraphRecipe(
+                    id,
+                    FLUID_CONTAINER_TYPE,
+                    List.of(Set.of(emptyBucket), Set.of(Node.of(fluid))),
+                    Set.of(Node.item(id))));
+            parsed.add(new GraphRecipe(
+                    id.withSuffix("/drain"),
+                    FLUID_CONTAINER_TYPE,
+                    List.of(Set.of(Node.item(id))),
+                    Set.of(Node.of(fluid))));
             added += 2;
         }
         return added;
@@ -321,8 +341,8 @@ public final class RecipeGraph {
         return 0L;
     }
 
-    private static void readVanilla(Recipe<?> recipe, HolderLookup.Provider registries,
-                                    List<Set<Node>> inputs, Set<Node> outputs) {
+    private static void readVanilla(
+            Recipe<?> recipe, HolderLookup.Provider registries, List<Set<Node>> inputs, Set<Node> outputs) {
         try {
             for (Ingredient ingredient : recipe.getIngredients()) {
                 if (!ingredient.isEmpty()) {
@@ -351,26 +371,28 @@ public final class RecipeGraph {
     private static Set<Node> tagNodes(TagKey<?> tag) {
         Set<Node> nodes = new LinkedHashSet<>();
         if (Registries.ITEM.equals(tag.registry())) {
-            BuiltInRegistries.ITEM.getTag(TagKey.create(Registries.ITEM, tag.location()))
-                .ifPresent(named -> named.forEach(holder -> {
-                    if (holder.value() != Items.AIR) {
-                        nodes.add(Node.of(holder.value()));
-                    }
-                }));
+            BuiltInRegistries.ITEM
+                    .getTag(TagKey.create(Registries.ITEM, tag.location()))
+                    .ifPresent(named -> named.forEach(holder -> {
+                        if (holder.value() != Items.AIR) {
+                            nodes.add(Node.of(holder.value()));
+                        }
+                    }));
         } else if (Registries.FLUID.equals(tag.registry())) {
-            BuiltInRegistries.FLUID.getTag(TagKey.create(Registries.FLUID, tag.location()))
-                .ifPresent(named -> named.forEach(holder -> {
-                    if (holder.value() != Fluids.EMPTY) {
-                        nodes.add(Node.of(holder.value()));
-                    }
-                }));
+            BuiltInRegistries.FLUID
+                    .getTag(TagKey.create(Registries.FLUID, tag.location()))
+                    .ifPresent(named -> named.forEach(holder -> {
+                        if (holder.value() != Fluids.EMPTY) {
+                            nodes.add(Node.of(holder.value()));
+                        }
+                    }));
         }
         return nodes;
     }
 
     private static Node emptyTagNode(ResourceLocation location) {
-        return Node.item(ResourceLocation.fromNamespaceAndPath("continuum2",
-            "verifier/empty_tag/" + location.getNamespace() + "/" + location.getPath()));
+        return Node.item(ResourceLocation.fromNamespaceAndPath(
+                "continuum2", "verifier/empty_tag/" + location.getNamespace() + "/" + location.getPath()));
     }
 
     private static Set<Node> rawTagNodes(ResourceLocation location) {
@@ -380,8 +402,8 @@ public final class RecipeGraph {
         return nodes;
     }
 
-    private static void collectRawTag(ResourceLocation location, @Nullable List<Set<Node>> inputs,
-                                      @Nullable Set<Node> outputs) {
+    private static void collectRawTag(
+            ResourceLocation location, @Nullable List<Set<Node>> inputs, @Nullable Set<Node> outputs) {
         Set<Node> nodes = rawTagNodes(location);
         if (inputs != null) {
             inputs.add(nodes.isEmpty() ? Set.of(emptyTagNode(location)) : nodes);
@@ -413,12 +435,13 @@ public final class RecipeGraph {
         return nodes;
     }
 
-    private static void readReflectively(Recipe<?> recipe, @Nullable List<Set<Node>> inputs, @Nullable Set<Node> outputs) {
+    private static void readReflectively(
+            Recipe<?> recipe, @Nullable List<Set<Node>> inputs, @Nullable Set<Node> outputs) {
         readReflectively(recipe, inputs, outputs, false);
     }
 
-    private static void readReflectively(Recipe<?> recipe, @Nullable List<Set<Node>> inputs, @Nullable Set<Node> outputs,
-                                         boolean greedyInputs) {
+    private static void readReflectively(
+            Recipe<?> recipe, @Nullable List<Set<Node>> inputs, @Nullable Set<Node> outputs, boolean greedyInputs) {
         Set<Object> seen = Collections.newSetFromMap(new IdentityHashMap<>());
         for (Class<?> type = recipe.getClass(); type != null && type != Object.class; type = type.getSuperclass()) {
             for (Field field : type.getDeclaredFields()) {
@@ -430,8 +453,8 @@ public final class RecipeGraph {
                     bucket = Bucket.INPUT;
                 }
                 if (bucket == Bucket.IGNORE
-                    || (bucket == Bucket.INPUT && inputs == null)
-                    || (bucket == Bucket.OUTPUT && outputs == null)) {
+                        || (bucket == Bucket.INPUT && inputs == null)
+                        || (bucket == Bucket.OUTPUT && outputs == null)) {
                     continue;
                 }
                 Object value = readField(field, recipe);
@@ -451,20 +474,31 @@ public final class RecipeGraph {
         }
     }
 
-    private enum Bucket { INPUT, OUTPUT, IGNORE }
+    private enum Bucket {
+        INPUT,
+        OUTPUT,
+        IGNORE
+    }
 
     private static Bucket bucketFor(String fieldName) {
         String name = fieldName.toLowerCase(Locale.ROOT);
-        if (name.contains("input") || name.contains("ingredient") || name.contains("catalyst")
-            || (name.contains("tags") && !name.contains("output"))
-            || name.equals("fluida") || name.equals("fluidb")
-            || name.equals("bait") || name.equals("form") || name.equals("ink") || name.equals("paper")
-            || name.equals("base") || name.equals("addition") || name.equals("template")
-            || name.equals("baseblocks")) {
+        if (name.contains("input")
+                || name.contains("ingredient")
+                || name.contains("catalyst")
+                || (name.contains("tags") && !name.contains("output"))
+                || name.equals("fluida")
+                || name.equals("fluidb")
+                || name.equals("bait")
+                || name.equals("form")
+                || name.equals("ink")
+                || name.equals("paper")
+                || name.equals("base")
+                || name.equals("addition")
+                || name.equals("template")
+                || name.equals("baseblocks")) {
             return Bucket.INPUT;
         }
-        if (name.contains("output") || name.contains("result")
-            || name.equals("drops") || name.equals("loot")) {
+        if (name.contains("output") || name.contains("result") || name.equals("drops") || name.equals("loot")) {
             return Bucket.OUTPUT;
         }
         return Bucket.IGNORE;
@@ -480,8 +514,12 @@ public final class RecipeGraph {
         }
     }
 
-    private static void collect(@Nullable Object value, @Nullable List<Set<Node>> inputs, @Nullable Set<Node> outputs,
-                                int depth, Set<Object> seen) {
+    private static void collect(
+            @Nullable Object value,
+            @Nullable List<Set<Node>> inputs,
+            @Nullable Set<Node> outputs,
+            int depth,
+            Set<Object> seen) {
         if (value == null || depth > MAX_OBJECT_DEPTH) {
             return;
         }
@@ -637,8 +675,8 @@ public final class RecipeGraph {
         }
     }
 
-    private static void collectFluids(@Nullable FluidIngredient ingredient,
-                                      @Nullable List<Set<Node>> inputs, @Nullable Set<Node> outputs) {
+    private static void collectFluids(
+            @Nullable FluidIngredient ingredient, @Nullable List<Set<Node>> inputs, @Nullable Set<Node> outputs) {
         if (ingredient == null || ingredient.isEmpty()) {
             return;
         }
@@ -664,8 +702,11 @@ public final class RecipeGraph {
             return false;
         }
         String name = type.getName();
-        if (name.startsWith("java.") || name.startsWith("javax.") || name.startsWith("sun.")
-            || name.startsWith("jdk.") || name.startsWith("it.unimi.dsi")) {
+        if (name.startsWith("java.")
+                || name.startsWith("javax.")
+                || name.startsWith("sun.")
+                || name.startsWith("jdk.")
+                || name.startsWith("it.unimi.dsi")) {
             return false;
         }
 

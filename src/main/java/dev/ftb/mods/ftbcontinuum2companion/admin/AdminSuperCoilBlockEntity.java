@@ -1,7 +1,6 @@
 package dev.ftb.mods.ftbcontinuum2companion.admin;
 
 import java.util.EnumMap;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -10,7 +9,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-
 import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.energy.IEnergyStorage;
@@ -20,7 +18,7 @@ public class AdminSuperCoilBlockEntity extends BlockEntity {
     private int availableThisTick;
 
     private final EnumMap<Direction, BlockCapabilityCache<IEnergyStorage, Direction>> neighborCaches =
-        new EnumMap<>(Direction.class);
+            new EnumMap<>(Direction.class);
 
     private final IEnergyStorage energyView = new IEnergyStorage() {
         @Override
@@ -86,8 +84,10 @@ public class AdminSuperCoilBlockEntity extends BlockEntity {
     }
 
     private BlockCapabilityCache<IEnergyStorage, Direction> neighborCache(ServerLevel level, Direction direction) {
-        return neighborCaches.computeIfAbsent(direction, dir -> BlockCapabilityCache.create(
-            Capabilities.EnergyStorage.BLOCK, level, worldPosition.relative(dir), dir.getOpposite()));
+        return neighborCaches.computeIfAbsent(
+                direction,
+                dir -> BlockCapabilityCache.create(
+                        Capabilities.EnergyStorage.BLOCK, level, worldPosition.relative(dir), dir.getOpposite()));
     }
 
     public IEnergyStorage energyView() {

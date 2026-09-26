@@ -6,14 +6,11 @@ import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.AEKey;
 import appeng.api.stacks.KeyCounter;
 import appeng.api.storage.MEStorage;
-
 import dev.ftb.mods.ftbcontinuum2companion.timevault.TemporalAnomalyItem;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.Era;
-
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
-
 import net.minecraft.network.chat.Component;
 
 public class EraFilteredMEStorage implements MEStorage {
@@ -58,8 +55,7 @@ public class EraFilteredMEStorage implements MEStorage {
         for (var entry : raw) {
             AEKey key = entry.getKey();
             long amount = entry.getLongValue();
-            if (key instanceof AEItemKey itemKey && !AeEraGate.isAnomaly(key)
-                && AeEraGate.isLocked(key, viewerEra)) {
+            if (key instanceof AEItemKey itemKey && !AeEraGate.isAnomaly(key) && AeEraGate.isLocked(key, viewerEra)) {
                 Era origin = AeEraGate.itemEra(itemKey).orElse(null);
                 if (origin != null) {
                     hidden.merge(origin, amount, Long::sum);
@@ -68,8 +64,7 @@ public class EraFilteredMEStorage implements MEStorage {
             }
             out.add(key, amount);
         }
-        hidden.forEach((era, amount) ->
-            out.add(AEItemKey.of(TemporalAnomalyItem.forEra(Optional.of(era))), amount));
+        hidden.forEach((era, amount) -> out.add(AEItemKey.of(TemporalAnomalyItem.forEra(Optional.of(era))), amount));
     }
 
     @Override

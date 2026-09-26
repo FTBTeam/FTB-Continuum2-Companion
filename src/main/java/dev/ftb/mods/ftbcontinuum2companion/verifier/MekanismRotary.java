@@ -4,18 +4,14 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
-
 import mekanism.api.chemical.ChemicalStack;
 import mekanism.api.recipes.RotaryRecipe;
-
 import net.neoforged.neoforge.fluids.FluidStack;
 
 final class MekanismRotary {
-    private MekanismRotary() {
-    }
+    private MekanismRotary() {}
 
-    record Direction(List<Set<Node>> inputs, Set<Node> outputs, String suffix) {
-    }
+    record Direction(List<Set<Node>> inputs, Set<Node> outputs, String suffix) {}
 
     static boolean isRotary(Object recipe) {
         return recipe instanceof RotaryRecipe;

@@ -1,20 +1,16 @@
 package dev.ftb.mods.ftbcontinuum2companion.worldgen;
 
 import dev.ftb.mods.ftbcontinuum2companion.CompanionConfig;
-
 import net.minecraft.world.level.GameRules;
-
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public final class GameRuleDefaults {
     private static final Logger LOGGER = LoggerFactory.getLogger(GameRuleDefaults.class);
 
-    private GameRuleDefaults() {
-    }
+    private GameRuleDefaults() {}
 
     public static void init() {
         NeoForge.EVENT_BUS.addListener(GameRuleDefaults::onServerAboutToStart);

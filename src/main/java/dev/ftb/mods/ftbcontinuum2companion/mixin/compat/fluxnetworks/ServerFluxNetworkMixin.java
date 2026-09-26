@@ -2,15 +2,12 @@ package dev.ftb.mods.ftbcontinuum2companion.mixin.compat.fluxnetworks;
 
 import dev.ftb.mods.ftbcontinuum2companion.CompanionConfig;
 import dev.ftb.mods.ftbcontinuum2companion.compat.EraChecks;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-
 import sonar.fluxnetworks.common.connection.ServerFluxNetwork;
 import sonar.fluxnetworks.common.device.TileFluxDevice;
 
@@ -28,10 +25,14 @@ public abstract class ServerFluxNetworkMixin {
             if (other == null || other.getLevel() == null) {
                 continue;
             }
-            if (!EraChecks.wirelessEnergyAllowed(device.getLevel(), other.getLevel().dimension())) {
-                LOGGER.info("[era] refused flux device at {} joining network {}: {} cannot reach {}",
-                    device.getBlockPos(), device.getNetworkID(),
-                    device.getLevel().dimension().location(), other.getLevel().dimension().location());
+            if (!EraChecks.wirelessEnergyAllowed(
+                    device.getLevel(), other.getLevel().dimension())) {
+                LOGGER.info(
+                        "[era] refused flux device at {} joining network {}: {} cannot reach {}",
+                        device.getBlockPos(),
+                        device.getNetworkID(),
+                        device.getLevel().dimension().location(),
+                        other.getLevel().dimension().location());
                 cir.setReturnValue(false);
                 return;
             }

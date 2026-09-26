@@ -3,7 +3,6 @@ package dev.ftb.mods.ftbcontinuum2companion.command;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.Era;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.TimeVaultEras;
 import dev.ftb.mods.ftbcontinuum2companion.verifier.GraphRecipe;
@@ -13,88 +12,113 @@ import dev.ftb.mods.ftbcontinuum2companion.verifier.RecipeGraphCache;
 import dev.ftb.mods.ftbcontinuum2companion.verifier.RecipeTreeVerifier;
 import dev.ftb.mods.ftbcontinuum2companion.verifier.SeedSet;
 import dev.ftb.mods.ftbcontinuum2companion.verifier.VerifierSeeds;
-
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.LinkedHashSet;
 import java.util.Set;
-
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
 final class VerifierCommands {
     private static final int CHAT_SAMPLE = 8;
 
-    private VerifierCommands() {
-    }
+    private VerifierCommands() {}
 
     static LiteralArgumentBuilder<CommandSourceStack> build() {
         return Commands.literal("verify")
-            .then(Commands.literal("seeds").executes(ctx -> seeds(ctx.getSource())))
-            .then(Commands.literal("why").executes(ctx -> why(ctx.getSource()))
-                .then(Commands.literal("fluid")
-                    .then(Commands.argument("fluid", ResourceLocationArgument.id())
-                        .suggests((ctx, builder) -> SharedSuggestionProvider.suggestResource(
-                            BuiltInRegistries.FLUID.keySet(), builder))
+                .then(Commands.literal("seeds").executes(ctx -> seeds(ctx.getSource())))
+                .then(Commands.literal("why")
+                        .executes(ctx -> why(ctx.getSource()))
+                        .then(Commands.literal("fluid")
+                                .then(Commands.argument("fluid", ResourceLocationArgument.id())
+                                        .suggests((ctx, builder) -> SharedSuggestionProvider.suggestResource(
+                                                BuiltInRegistries.FLUID.keySet(), builder))
+                                        .then(Commands.argument("era", StringArgumentType.word())
+                                                .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
+                                                        TimeVaultEras.all().stream()
+                                                                .map(Era::id)
+                                                                .toList(),
+                                                        builder))
+                                                .executes(ctx -> whyNode(
+                                                        ctx.getSource(),
+                                                        Node.fluid(ResourceLocationArgument.getId(ctx, "fluid")),
+                                                        StringArgumentType.getString(ctx, "era"))))))
+                        .then(Commands.argument("item", ResourceLocationArgument.id())
+                                .suggests((ctx, builder) -> SharedSuggestionProvider.suggestResource(
+                                        BuiltInRegistries.ITEM.keySet(), builder))
+                                .executes(ctx ->
+                                        whyItem(ctx.getSource(), ResourceLocationArgument.getId(ctx, "item"), null))
+                                .then(Commands.argument("era", StringArgumentType.word())
+                                        .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
+                                                TimeVaultEras.all().stream()
+                                                        .map(Era::id)
+                                                        .toList(),
+                                                builder))
+                                        .executes(ctx -> whyItem(
+                                                ctx.getSource(),
+                                                ResourceLocationArgument.getId(ctx, "item"),
+                                                StringArgumentType.getString(ctx, "era"))))))
+                .then(Commands.literal("all").executes(ctx -> all(ctx.getSource())))
+                .then(Commands.literal("run")
                         .then(Commands.argument("era", StringArgumentType.word())
-                            .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
-                                TimeVaultEras.all().stream().map(Era::id).toList(), builder))
-                            .executes(ctx -> whyNode(ctx.getSource(),
-                                Node.fluid(ResourceLocationArgument.getId(ctx, "fluid")),
-                                StringArgumentType.getString(ctx, "era"))))))
-                .then(Commands.argument("item", ResourceLocationArgument.id())
-                    .suggests((ctx, builder) -> SharedSuggestionProvider.suggestResource(
-                        BuiltInRegistries.ITEM.keySet(), builder))
-                    .executes(ctx -> whyItem(ctx.getSource(), ResourceLocationArgument.getId(ctx, "item"), null))
-                    .then(Commands.argument("era", StringArgumentType.word())
-                        .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
-                            TimeVaultEras.all().stream().map(Era::id).toList(), builder))
-                        .executes(ctx -> whyItem(ctx.getSource(), ResourceLocationArgument.getId(ctx, "item"),
-                            StringArgumentType.getString(ctx, "era"))))))
-            .then(Commands.literal("all").executes(ctx -> all(ctx.getSource())))
-            .then(Commands.literal("run")
-                .then(Commands.argument("era", StringArgumentType.word())
-                    .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
-                        TimeVaultEras.all().stream().map(Era::id).toList(), builder))
-                    .executes(ctx -> run(ctx.getSource(), StringArgumentType.getString(ctx, "era"), false))
-                    .then(Commands.literal("peaceful")
-                        .executes(ctx -> run(ctx.getSource(), StringArgumentType.getString(ctx, "era"), true)))));
+                                .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
+                                        TimeVaultEras.all().stream()
+                                                .map(Era::id)
+                                                .toList(),
+                                        builder))
+                                .executes(ctx -> run(ctx.getSource(), StringArgumentType.getString(ctx, "era"), false))
+                                .then(Commands.literal("peaceful")
+                                        .executes(ctx -> run(
+                                                ctx.getSource(), StringArgumentType.getString(ctx, "era"), true)))));
     }
 
     private static int seeds(CommandSourceStack source) {
         Map<String, SeedSet> all = VerifierSeeds.all();
         if (all.isEmpty()) {
-            source.sendFailure(Component.translatable("commands.continuum2.verify.no_seed_sets", VerifierSeeds.DIRECTORY));
+            source.sendFailure(
+                    Component.translatable("commands.continuum2.verify.no_seed_sets", VerifierSeeds.DIRECTORY));
             return 0;
         }
-        source.sendSuccess(() -> Component.translatable("commands.continuum2.verify.seeds_header")
-            .withStyle(ChatFormatting.AQUA), false);
+        source.sendSuccess(
+                () -> Component.translatable("commands.continuum2.verify.seeds_header")
+                        .withStyle(ChatFormatting.AQUA),
+                false);
         for (Era era : TimeVaultEras.all()) {
             SeedSet set = all.get(era.id());
             if (set == null) {
-                source.sendSuccess(() -> Component.translatable("commands.continuum2.verify.seeds_none", era.id())
-                    .withStyle(ChatFormatting.GOLD), false);
+                source.sendSuccess(
+                        () -> Component.translatable("commands.continuum2.verify.seeds_none", era.id())
+                                .withStyle(ChatFormatting.GOLD),
+                        false);
             } else {
-                source.sendSuccess(() -> Component.translatable("commands.continuum2.verify.seeds_entry",
-                    era.id(), set.size(), set.hostileSize()).withStyle(ChatFormatting.GRAY), false);
+                source.sendSuccess(
+                        () -> Component.translatable(
+                                        "commands.continuum2.verify.seeds_entry",
+                                        era.id(),
+                                        set.size(),
+                                        set.hostileSize())
+                                .withStyle(ChatFormatting.GRAY),
+                        false);
             }
         }
         return all.size();
     }
 
     private static int run(CommandSourceStack source, String era, boolean peaceful) {
-        source.sendSuccess(() -> Component.translatable("commands.continuum2.verify.building")
-            .withStyle(ChatFormatting.GRAY), false);
+        source.sendSuccess(
+                () -> Component.translatable("commands.continuum2.verify.building")
+                        .withStyle(ChatFormatting.GRAY),
+                false);
 
         List<String> missingSeedEras = new ArrayList<>();
         Set<Node> seedNodes = VerifierSeeds.resolve(era, peaceful, missingSeedEras);
@@ -111,29 +135,57 @@ final class VerifierCommands {
             return 0;
         }
 
-        source.sendSuccess(() -> Component.translatable(peaceful
-            ? "commands.continuum2.verify.header_peaceful"
-            : "commands.continuum2.verify.header", era)
-            .withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD), true);
-        source.sendSuccess(() -> Component.translatable("commands.continuum2.verify.summary",
-            report.seedCount(), report.readableRecipes(), report.recipeCount(), report.usableRecipes(), report.passes())
-            .withStyle(ChatFormatting.GRAY), false);
-        source.sendSuccess(() -> Component.translatable("commands.continuum2.verify.reachable",
-            report.reachable().size()).withStyle(ChatFormatting.GRAY), false);
+        source.sendSuccess(
+                () -> Component.translatable(
+                                peaceful
+                                        ? "commands.continuum2.verify.header_peaceful"
+                                        : "commands.continuum2.verify.header",
+                                era)
+                        .withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD),
+                true);
+        source.sendSuccess(
+                () -> Component.translatable(
+                                "commands.continuum2.verify.summary",
+                                report.seedCount(),
+                                report.readableRecipes(),
+                                report.recipeCount(),
+                                report.usableRecipes(),
+                                report.passes())
+                        .withStyle(ChatFormatting.GRAY),
+                false);
+        source.sendSuccess(
+                () -> Component.translatable(
+                                "commands.continuum2.verify.reachable",
+                                report.reachable().size())
+                        .withStyle(ChatFormatting.GRAY),
+                false);
 
         ChatFormatting blockedColour = report.blockedCount() == 0 ? ChatFormatting.GREEN : ChatFormatting.RED;
-        source.sendSuccess(() -> Component.translatable("commands.continuum2.verify.blocked",
-            report.blockedCount()).withStyle(blockedColour), false);
-        source.sendSuccess(() -> Component.translatable("commands.continuum2.verify.unseeded",
-            report.unseededCount()).withStyle(ChatFormatting.GRAY), false);
+        source.sendSuccess(
+                () -> Component.translatable("commands.continuum2.verify.blocked", report.blockedCount())
+                        .withStyle(blockedColour),
+                false);
+        source.sendSuccess(
+                () -> Component.translatable("commands.continuum2.verify.unseeded", report.unseededCount())
+                        .withStyle(ChatFormatting.GRAY),
+                false);
 
         if (!report.missingSeedEras().isEmpty()) {
-            source.sendSuccess(() -> Component.translatable("commands.continuum2.verify.missing_seed_eras",
-                String.join(", ", report.missingSeedEras())).withStyle(ChatFormatting.GOLD), false);
+            source.sendSuccess(
+                    () -> Component.translatable(
+                                    "commands.continuum2.verify.missing_seed_eras",
+                                    String.join(", ", report.missingSeedEras()))
+                            .withStyle(ChatFormatting.GOLD),
+                    false);
         }
         if (graph.unreadable() > 0) {
-            source.sendSuccess(() -> Component.translatable("commands.continuum2.verify.unreadable",
-                graph.unreadable(), graph.unreadableByType().size()).withStyle(ChatFormatting.GOLD), false);
+            source.sendSuccess(
+                    () -> Component.translatable(
+                                    "commands.continuum2.verify.unreadable",
+                                    graph.unreadable(),
+                                    graph.unreadableByType().size())
+                            .withStyle(ChatFormatting.GOLD),
+                    false);
         }
 
         int shown = 0;
@@ -141,29 +193,43 @@ final class VerifierCommands {
             if (shown++ >= CHAT_SAMPLE) {
                 break;
             }
-            String missing = entry.missingGroups().isEmpty() ? "?"
-                : RecipeTreeVerifier.describe(entry.missingGroups().get(0));
-            source.sendSuccess(() -> Component.translatable("commands.continuum2.verify.blocked_entry",
-                entry.node().toString(), missing).withStyle(ChatFormatting.RED), false);
+            String missing = entry.missingGroups().isEmpty()
+                    ? "?"
+                    : RecipeTreeVerifier.describe(entry.missingGroups().get(0));
+            source.sendSuccess(
+                    () -> Component.translatable(
+                                    "commands.continuum2.verify.blocked_entry",
+                                    entry.node().toString(),
+                                    missing)
+                            .withStyle(ChatFormatting.RED),
+                    false);
         }
         if (report.blockedCount() > CHAT_SAMPLE) {
-            source.sendSuccess(() -> Component.translatable("commands.continuum2.verify.more_in_report",
-                report.blockedCount() - CHAT_SAMPLE).withStyle(ChatFormatting.GRAY), false);
+            source.sendSuccess(
+                    () -> Component.translatable(
+                                    "commands.continuum2.verify.more_in_report", report.blockedCount() - CHAT_SAMPLE)
+                            .withStyle(ChatFormatting.GRAY),
+                    false);
         }
 
-        source.sendSuccess(() -> Component.translatable("commands.continuum2.verify.wrote", file.toString())
-            .withStyle(ChatFormatting.GREEN), false);
+        source.sendSuccess(
+                () -> Component.translatable("commands.continuum2.verify.wrote", file.toString())
+                        .withStyle(ChatFormatting.GREEN),
+                false);
         return report.blockedCount() == 0 ? 1 : 0;
     }
 
     private static java.nio.file.Path reportPath(CommandSourceStack source, String era, boolean peaceful) {
-        return source.getServer().getServerDirectory()
-            .resolve("continuum2_verify_" + era + (peaceful ? "_peaceful" : "") + ".tsv");
+        return source.getServer()
+                .getServerDirectory()
+                .resolve("continuum2_verify_" + era + (peaceful ? "_peaceful" : "") + ".tsv");
     }
 
     private static int all(CommandSourceStack source) {
-        source.sendSuccess(() -> Component.translatable("commands.continuum2.verify.building")
-            .withStyle(ChatFormatting.GRAY), false);
+        source.sendSuccess(
+                () -> Component.translatable("commands.continuum2.verify.building")
+                        .withStyle(ChatFormatting.GRAY),
+                false);
 
         RecipeGraph graph = RecipeGraphCache.get(source.getServer());
         List<String> log = new ArrayList<>();
@@ -171,7 +237,7 @@ final class VerifierCommands {
         int written = 0;
 
         for (Era era : TimeVaultEras.all()) {
-            for (boolean peaceful : new boolean[] { false, true }) {
+            for (boolean peaceful : new boolean[] {false, true}) {
                 List<String> missingSeedEras = new ArrayList<>();
                 Set<Node> seedNodes = VerifierSeeds.resolve(era.id(), peaceful, missingSeedEras);
                 if (seedNodes.isEmpty()) {
@@ -181,7 +247,7 @@ final class VerifierCommands {
                 }
 
                 RecipeTreeVerifier.Report report =
-                    RecipeTreeVerifier.run(graph, seedNodes, era.id(), peaceful, missingSeedEras);
+                        RecipeTreeVerifier.run(graph, seedNodes, era.id(), peaceful, missingSeedEras);
                 java.nio.file.Path file = reportPath(source, era.id(), peaceful);
                 if (CommandIo.writeTsv(source, file, out -> write(report, out)) < 0) {
                     failed++;
@@ -189,31 +255,44 @@ final class VerifierCommands {
                 }
 
                 String label = era.id() + (peaceful ? " (peaceful)" : "");
-                String line = String.format("%-24s seeds %-5d reachable %-6d blocked %-5d unseeded %-5d ignored %d",
-                    label, report.seedCount(), report.reachable().size(), report.blockedCount(),
-                    report.unseededCount(), report.ignoredCount());
+                String line = String.format(
+                        "%-24s seeds %-5d reachable %-6d blocked %-5d unseeded %-5d ignored %d",
+                        label,
+                        report.seedCount(),
+                        report.reachable().size(),
+                        report.blockedCount(),
+                        report.unseededCount(),
+                        report.ignoredCount());
                 log.add(line);
                 log.add("  wrote " + file);
                 written++;
-                source.sendSuccess(() -> Component.translatable("commands.continuum2.verify.all_entry",
-                    label, report.reachable().size(), report.blockedCount(), report.unseededCount())
-                    .withStyle(report.blockedCount() == 0 ? ChatFormatting.GREEN : ChatFormatting.GRAY), false);
+                source.sendSuccess(
+                        () -> Component.translatable(
+                                        "commands.continuum2.verify.all_entry",
+                                        label,
+                                        report.reachable().size(),
+                                        report.blockedCount(),
+                                        report.unseededCount())
+                                .withStyle(report.blockedCount() == 0 ? ChatFormatting.GREEN : ChatFormatting.GRAY),
+                        false);
             }
         }
 
         if (graph.unreadable() > 0) {
-            log.add(String.format("unreadable recipes: %d across %d types (%d more are expected and ignored)",
-                graph.unreadable(), graph.unreadableByType().size(), graph.expectedUnreadable()));
+            log.add(String.format(
+                    "unreadable recipes: %d across %d types (%d more are expected and ignored)",
+                    graph.unreadable(), graph.unreadableByType().size(), graph.expectedUnreadable()));
             graph.unreadableByType().forEach((type, n) -> log.add("  " + type + "	" + n));
         }
         DebugLog.append(source.getServer(), "verify all", log);
 
         int reports = written;
-        source.sendSuccess(() -> Component.translatable("commands.continuum2.verify.all_done",
-            reports, DebugLog.FILE_NAME).withStyle(ChatFormatting.GREEN), true);
+        source.sendSuccess(
+                () -> Component.translatable("commands.continuum2.verify.all_done", reports, DebugLog.FILE_NAME)
+                        .withStyle(ChatFormatting.GREEN),
+                true);
         return failed == 0 ? 1 : 0;
     }
-
 
     private static List<String> whyLog = null;
 
@@ -226,17 +305,19 @@ final class VerifierCommands {
         return result;
     }
 
-
     private static void say(CommandSourceStack source, String text, ChatFormatting style) {
         if (whyLog != null) {
             whyLog.add(text);
         }
-        source.sendSuccess(() -> Component.literal(text).withStyle(st -> st.withColor(style)
-            .withClickEvent(new net.minecraft.network.chat.ClickEvent(
-                net.minecraft.network.chat.ClickEvent.Action.COPY_TO_CLIPBOARD, text))
-            .withHoverEvent(new net.minecraft.network.chat.HoverEvent(
-                net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT,
-                Component.literal("Click to copy")))), false);
+        source.sendSuccess(
+                () -> Component.literal(text)
+                        .withStyle(st -> st.withColor(style)
+                                .withClickEvent(new net.minecraft.network.chat.ClickEvent(
+                                        net.minecraft.network.chat.ClickEvent.Action.COPY_TO_CLIPBOARD, text))
+                                .withHoverEvent(new net.minecraft.network.chat.HoverEvent(
+                                        net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT,
+                                        Component.literal("Click to copy")))),
+                false);
     }
 
     private static int whyItem(CommandSourceStack source, ResourceLocation id, @javax.annotation.Nullable String era) {
@@ -266,18 +347,20 @@ final class VerifierCommands {
         List<GraphRecipe> producers = RecipeTreeVerifier.producersOf(graph, node);
 
         if (!reachable.contains(node)) {
-            say(source, node + ": not reachable in " + era + " ("
-                + producers.size() + " producers, none satisfiable)", ChatFormatting.AQUA);
+            say(
+                    source,
+                    node + ": not reachable in " + era + " (" + producers.size() + " producers, none satisfiable)",
+                    ChatFormatting.AQUA);
             List<GraphRecipe> closest = producers.stream()
-                .sorted(java.util.Comparator.comparingInt(r -> RecipeTreeVerifier.unsatisfiedGroups(r, reachable).size()))
-                .limit(CHAT_SAMPLE)
-                .toList();
+                    .sorted(java.util.Comparator.comparingInt(r ->
+                            RecipeTreeVerifier.unsatisfiedGroups(r, reachable).size()))
+                    .limit(CHAT_SAMPLE)
+                    .toList();
             for (GraphRecipe recipe : closest) {
                 List<Set<Node>> missing = RecipeTreeVerifier.unsatisfiedGroups(recipe, reachable);
                 say(source, "  " + recipe.id() + "  [" + recipe.type() + "]", ChatFormatting.YELLOW);
                 for (Set<Node> group : missing) {
-                    say(source, "      missing "
-                        + RecipeTreeVerifier.describe(group), ChatFormatting.DARK_GRAY);
+                    say(source, "      missing " + RecipeTreeVerifier.describe(group), ChatFormatting.DARK_GRAY);
                 }
             }
             if (producers.size() > CHAT_SAMPLE) {
@@ -291,12 +374,16 @@ final class VerifierCommands {
             return flushWhy(source, 0);
         }
         List<GraphRecipe> live = producers.stream()
-            .filter(r -> r.satisfiedBy(reachable))
-            .filter(r -> r.inputs().stream().allMatch(group -> group.stream()
-                .anyMatch(in -> firstPass.getOrDefault(in, Integer.MAX_VALUE) < pass)))
-            .toList();
-        say(source, node + ": first reachable on pass " + pass + " in " + era
-            + "; " + live.size() + " of " + producers.size() + " producers unlocked it", ChatFormatting.AQUA);
+                .filter(r -> r.satisfiedBy(reachable))
+                .filter(r -> r.inputs().stream()
+                        .allMatch(group ->
+                                group.stream().anyMatch(in -> firstPass.getOrDefault(in, Integer.MAX_VALUE) < pass)))
+                .toList();
+        say(
+                source,
+                node + ": first reachable on pass " + pass + " in " + era + "; " + live.size() + " of "
+                        + producers.size() + " producers unlocked it",
+                ChatFormatting.AQUA);
         if (live.isEmpty()) {
             say(source, "  no producer unlocked it, which should not happen", ChatFormatting.GRAY);
             return flushWhy(source, 0);
@@ -304,8 +391,7 @@ final class VerifierCommands {
         for (GraphRecipe recipe : live) {
             say(source, "  " + recipe.id() + "  [" + recipe.type() + "]", ChatFormatting.GREEN);
             for (Set<Node> group : recipe.inputs()) {
-                say(source, "      needs "
-                    + RecipeTreeVerifier.describe(group), ChatFormatting.DARK_GRAY);
+                say(source, "      needs " + RecipeTreeVerifier.describe(group), ChatFormatting.DARK_GRAY);
             }
         }
         return flushWhy(source, live.size());
@@ -314,25 +400,39 @@ final class VerifierCommands {
     private static int describeProducers(CommandSourceStack source, Node node) {
         RecipeGraph graph = RecipeGraphCache.get(source.getServer());
         List<GraphRecipe> producers = RecipeTreeVerifier.producersOf(graph, node);
-        source.sendSuccess(() -> Component.translatable("commands.continuum2.verify.producers",
-            node.toString(), producers.size()).withStyle(ChatFormatting.AQUA), false);
+        source.sendSuccess(
+                () -> Component.translatable("commands.continuum2.verify.producers", node.toString(), producers.size())
+                        .withStyle(ChatFormatting.AQUA),
+                false);
         if (producers.isEmpty()) {
-            source.sendSuccess(() -> Component.translatable("commands.continuum2.verify.no_producers")
-                .withStyle(ChatFormatting.GRAY), false);
+            source.sendSuccess(
+                    () -> Component.translatable("commands.continuum2.verify.no_producers")
+                            .withStyle(ChatFormatting.GRAY),
+                    false);
             return 0;
         }
         int shown = 0;
         for (GraphRecipe recipe : producers) {
             if (shown++ >= CHAT_SAMPLE) {
-                source.sendSuccess(() -> Component.translatable("commands.continuum2.verify.more",
-                    producers.size() - CHAT_SAMPLE).withStyle(ChatFormatting.GRAY), false);
+                source.sendSuccess(
+                        () -> Component.translatable("commands.continuum2.verify.more", producers.size() - CHAT_SAMPLE)
+                                .withStyle(ChatFormatting.GRAY),
+                        false);
                 break;
             }
-            source.sendSuccess(() -> Component.translatable("commands.continuum2.verify.producer_entry",
-                recipe.id().toString(), recipe.type().toString()).withStyle(ChatFormatting.GRAY), false);
+            source.sendSuccess(
+                    () -> Component.translatable(
+                                    "commands.continuum2.verify.producer_entry",
+                                    recipe.id().toString(),
+                                    recipe.type().toString())
+                            .withStyle(ChatFormatting.GRAY),
+                    false);
             for (Set<Node> group : recipe.inputs()) {
-                source.sendSuccess(() -> Component.translatable("commands.continuum2.verify.producer_needs",
-                    RecipeTreeVerifier.describe(group)).withStyle(ChatFormatting.DARK_GRAY), false);
+                source.sendSuccess(
+                        () -> Component.translatable(
+                                        "commands.continuum2.verify.producer_needs", RecipeTreeVerifier.describe(group))
+                                .withStyle(ChatFormatting.DARK_GRAY),
+                        false);
             }
         }
         return producers.size();
@@ -348,26 +448,40 @@ final class VerifierCommands {
         RecipeGraph graph = RecipeGraphCache.get(source.getServer());
         List<GraphRecipe> producers = RecipeTreeVerifier.producersOf(graph, node);
 
-        source.sendSuccess(() -> Component.translatable("commands.continuum2.verify.producers",
-            node.toString(), producers.size()).withStyle(ChatFormatting.AQUA), false);
+        source.sendSuccess(
+                () -> Component.translatable("commands.continuum2.verify.producers", node.toString(), producers.size())
+                        .withStyle(ChatFormatting.AQUA),
+                false);
         if (producers.isEmpty()) {
-            source.sendSuccess(() -> Component.translatable("commands.continuum2.verify.no_producers")
-                .withStyle(ChatFormatting.GRAY), false);
+            source.sendSuccess(
+                    () -> Component.translatable("commands.continuum2.verify.no_producers")
+                            .withStyle(ChatFormatting.GRAY),
+                    false);
             return 0;
         }
 
         int shown = 0;
         for (GraphRecipe recipe : producers) {
             if (shown++ >= CHAT_SAMPLE) {
-                source.sendSuccess(() -> Component.translatable("commands.continuum2.verify.more",
-                    producers.size() - CHAT_SAMPLE).withStyle(ChatFormatting.GRAY), false);
+                source.sendSuccess(
+                        () -> Component.translatable("commands.continuum2.verify.more", producers.size() - CHAT_SAMPLE)
+                                .withStyle(ChatFormatting.GRAY),
+                        false);
                 break;
             }
-            source.sendSuccess(() -> Component.translatable("commands.continuum2.verify.producer_entry",
-                recipe.id().toString(), recipe.type().toString()).withStyle(ChatFormatting.GRAY), false);
+            source.sendSuccess(
+                    () -> Component.translatable(
+                                    "commands.continuum2.verify.producer_entry",
+                                    recipe.id().toString(),
+                                    recipe.type().toString())
+                            .withStyle(ChatFormatting.GRAY),
+                    false);
             for (Set<Node> group : recipe.inputs()) {
-                source.sendSuccess(() -> Component.translatable("commands.continuum2.verify.producer_needs",
-                    RecipeTreeVerifier.describe(group)).withStyle(ChatFormatting.DARK_GRAY), false);
+                source.sendSuccess(
+                        () -> Component.translatable(
+                                        "commands.continuum2.verify.producer_needs", RecipeTreeVerifier.describe(group))
+                                .withStyle(ChatFormatting.DARK_GRAY),
+                        false);
             }
         }
         return producers.size();
@@ -403,7 +517,8 @@ final class VerifierCommands {
             out.newLine();
         }
 
-        out.write("# one row per item registry entry; a node absent from this file does not exist rather than being reachable");
+        out.write(
+                "# one row per item registry entry; a node absent from this file does not exist rather than being reachable");
         out.newLine();
         out.write("status\tnode\trecipes\tclosest_recipe\tmissing");
         out.newLine();
@@ -411,11 +526,11 @@ final class VerifierCommands {
         for (RecipeTreeVerifier.Blocked entry : report.blocked()) {
             reported.add(entry.node());
             List<String> missing = entry.missingGroups().stream()
-                .map(RecipeTreeVerifier::describe)
-                .toList();
+                    .map(RecipeTreeVerifier::describe)
+                    .toList();
             out.write("BLOCKED\t" + entry.node() + "\t" + entry.recipeCount() + "\t"
-                + (entry.closestRecipe() == null ? "" : entry.closestRecipe()) + "\t"
-                + String.join(" | ", missing));
+                    + (entry.closestRecipe() == null ? "" : entry.closestRecipe()) + "\t"
+                    + String.join(" | ", missing));
             out.newLine();
         }
         for (Node node : report.unseeded()) {

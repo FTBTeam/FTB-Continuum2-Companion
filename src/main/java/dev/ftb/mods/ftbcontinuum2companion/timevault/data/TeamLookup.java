@@ -1,16 +1,13 @@
 package dev.ftb.mods.ftbcontinuum2companion.timevault.data;
 
-import java.util.Optional;
-import java.util.UUID;
-
 import dev.ftb.mods.ftbteams.api.FTBTeamsAPI;
 import dev.ftb.mods.ftbteams.api.Team;
-
+import java.util.Optional;
+import java.util.UUID;
 import net.minecraft.server.level.ServerPlayer;
 
 public final class TeamLookup {
-    private TeamLookup() {
-    }
+    private TeamLookup() {}
 
     public static Optional<Team> teamFor(ServerPlayer player) {
         if (!FTBTeamsAPI.api().isManagerLoaded()) {

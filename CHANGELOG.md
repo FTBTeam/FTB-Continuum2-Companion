@@ -7,3 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [21.1.35]
 
+### Fixed
+
+- Respawning into an earlier era with keepInventory on also clears Curios slots (FTBTesting/Testing-Issues#4472)
+

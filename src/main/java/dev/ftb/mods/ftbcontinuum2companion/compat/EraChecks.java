@@ -1,13 +1,10 @@
 package dev.ftb.mods.ftbcontinuum2companion.compat;
 
-import java.util.Objects;
-
-import javax.annotation.Nullable;
-
 import dev.ftb.mods.ftbcontinuum2companion.CompanionConfig;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.Era;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.TimeVaultEras;
-
+import java.util.Objects;
+import javax.annotation.Nullable;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.Level;
@@ -16,8 +13,7 @@ public final class EraChecks {
     public static final String UNANCHORED = "unanchored";
     public static final String BLOCKED_KEY = "continuum2.era_gate.blocked";
 
-    private EraChecks() {
-    }
+    private EraChecks() {}
 
     @Nullable
     public static String eraOf(@Nullable Level level) {
@@ -81,8 +77,8 @@ public final class EraChecks {
 
     private static int wirelessFloor() {
         return TimeVaultEras.byId(CompanionConfig.wirelessEnergyMinEra())
-            .map(Era::order)
-            .orElse(Integer.MAX_VALUE);
+                .map(Era::order)
+                .orElse(Integer.MAX_VALUE);
     }
 
     private static boolean atOrAfter(@Nullable String eraId, int floor) {

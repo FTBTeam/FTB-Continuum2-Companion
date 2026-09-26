@@ -1,11 +1,9 @@
 package dev.ftb.mods.ftbcontinuum2companion.worldgen.orevein;
 
-import java.util.List;
-import java.util.Optional;
-
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-
+import java.util.List;
+import java.util.Optional;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
@@ -15,19 +13,30 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public record VeinTarget(Block block, int weight) {
     public static final Codec<VeinTarget> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-        BuiltInRegistries.BLOCK.byNameCodec().fieldOf("block").forGetter(VeinTarget::block),
-        Codec.intRange(1, Integer.MAX_VALUE).optionalFieldOf("weight", 1).forGetter(VeinTarget::weight)
-    ).apply(instance, VeinTarget::new));
+                    BuiltInRegistries.BLOCK.byNameCodec().fieldOf("block").forGetter(VeinTarget::block),
+                    Codec.intRange(1, Integer.MAX_VALUE)
+                            .optionalFieldOf("weight", 1)
+                            .forGetter(VeinTarget::weight))
+            .apply(instance, VeinTarget::new));
 
     public static final Codec<List<VeinTarget>> LIST_CODEC = Codec.withAlternative(
-        CODEC.listOf(),
-        BuiltInRegistries.BLOCK.byNameCodec().listOf().xmap(
-            blocks -> blocks.stream().map(b -> new VeinTarget(b, 1)).toList(),
-            targets -> targets.stream().map(VeinTarget::block).toList()));
+            CODEC.listOf(),
+            BuiltInRegistries.BLOCK
+                    .byNameCodec()
+                    .listOf()
+                    .xmap(
+                            blocks -> blocks.stream()
+                                    .map(b -> new VeinTarget(b, 1))
+                                    .toList(),
+                            targets -> targets.stream().map(VeinTarget::block).toList()));
 
     public static final Codec<List<VeinTarget>> SINGLE_OR_LIST_CODEC = Codec.withAlternative(
-        LIST_CODEC,
-        BuiltInRegistries.BLOCK.byNameCodec().xmap(b -> List.of(new VeinTarget(b, 1)), list -> list.getFirst().block()));
+            LIST_CODEC,
+            BuiltInRegistries.BLOCK
+                    .byNameCodec()
+                    .xmap(
+                            b -> List.of(new VeinTarget(b, 1)),
+                            list -> list.getFirst().block()));
 
     public static VeinTarget pick(List<VeinTarget> targets, RandomSource random) {
         int total = 0;
@@ -55,7 +64,9 @@ public record VeinTarget(Block block, int weight) {
             return lookup(id.withPath("deepslate_" + id.getPath())).orElse(base).defaultBlockState();
         }
         if (!deep && deepVariant) {
-            return lookup(id.withPath(id.getPath().substring("deepslate_".length()))).orElse(base).defaultBlockState();
+            return lookup(id.withPath(id.getPath().substring("deepslate_".length())))
+                    .orElse(base)
+                    .defaultBlockState();
         }
         return base.defaultBlockState();
     }

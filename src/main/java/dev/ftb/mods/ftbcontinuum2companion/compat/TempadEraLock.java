@@ -2,18 +2,15 @@ package dev.ftb.mods.ftbcontinuum2companion.compat;
 
 import earth.terrarium.tempad.api.event.TimedoorEvent;
 import earth.terrarium.tempad.common.entity.TimedoorEntity;
-
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
-
 import net.neoforged.neoforge.common.NeoForge;
 
 public final class TempadEraLock {
     private static final String ERROR_KEY = "continuum2.tempad.era_mismatch";
 
-    private TempadEraLock() {
-    }
+    private TempadEraLock() {}
 
     public static void init() {
         NeoForge.EVENT_BUS.addListener(TempadEraLock::onTimedoorOpen);

@@ -3,9 +3,7 @@ package dev.ftb.mods.ftbcontinuum2companion.mixin;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-
 import net.neoforged.fml.loading.LoadingModList;
-
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
@@ -14,30 +12,30 @@ public final class ContinuumMixinPlugin implements IMixinConfigPlugin {
     private static final String COMPAT_PACKAGE = "dev.ftb.mods.ftbcontinuum2companion.mixin.compat.";
 
     private static final Map<String, String> COMPAT_MODS = Map.ofEntries(
-        Map.entry("advancedperipherals", "advancedperipherals"),
-        Map.entry("ae2", "ae2"),
-        Map.entry("alexscaves", "alexscaves"),
-        Map.entry("bucketlib", "bucketlib"),
-        Map.entry("create", "create"),
-        Map.entry("excessiveutilities", "excessive_utilities"),
-        Map.entry("fluxnetworks", "fluxnetworks"),
-        Map.entry("ftbquests", "ftbquests"),
-        Map.entry("immersiveengineering", "immersiveengineering"),
-        Map.entry("integrateddynamics", "integrateddynamics"),
-        Map.entry("integratedterminals", "integratedterminals"),
-        Map.entry("irregularimplements", "irregular_implements"),
-        Map.entry("jade", "jade"),
-        Map.entry("justdirethings", "justdirethings"),
-        Map.entry("mekanism", "mekanism"),
-        Map.entry("modernindustrialization", "modern_industrialization"),
-        Map.entry("modularrouters", "modularrouters"),
-        Map.entry("pneumaticcraft", "pneumaticcraft"),
-        Map.entry("rftoolsbuilder", "rftoolsbuilder"),
-        Map.entry("rftoolsstorage", "rftoolsstorage"),
-        Map.entry("scannable", "scannable"),
-        Map.entry("sophisticatedcore", "sophisticatedcore"),
-        Map.entry("xaeroworldmap", "xaeroworldmap"),
-        Map.entry("xnet", "xnet"));
+            Map.entry("advancedperipherals", "advancedperipherals"),
+            Map.entry("ae2", "ae2"),
+            Map.entry("alexscaves", "alexscaves"),
+            Map.entry("bucketlib", "bucketlib"),
+            Map.entry("create", "create"),
+            Map.entry("excessiveutilities", "excessive_utilities"),
+            Map.entry("fluxnetworks", "fluxnetworks"),
+            Map.entry("ftbquests", "ftbquests"),
+            Map.entry("immersiveengineering", "immersiveengineering"),
+            Map.entry("integrateddynamics", "integrateddynamics"),
+            Map.entry("integratedterminals", "integratedterminals"),
+            Map.entry("irregularimplements", "irregular_implements"),
+            Map.entry("jade", "jade"),
+            Map.entry("justdirethings", "justdirethings"),
+            Map.entry("mekanism", "mekanism"),
+            Map.entry("modernindustrialization", "modern_industrialization"),
+            Map.entry("modularrouters", "modularrouters"),
+            Map.entry("pneumaticcraft", "pneumaticcraft"),
+            Map.entry("rftoolsbuilder", "rftoolsbuilder"),
+            Map.entry("rftoolsstorage", "rftoolsstorage"),
+            Map.entry("scannable", "scannable"),
+            Map.entry("sophisticatedcore", "sophisticatedcore"),
+            Map.entry("xaeroworldmap", "xaeroworldmap"),
+            Map.entry("xnet", "xnet"));
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
@@ -59,8 +57,7 @@ public final class ContinuumMixinPlugin implements IMixinConfigPlugin {
     }
 
     @Override
-    public void onLoad(String mixinPackage) {
-    }
+    public void onLoad(String mixinPackage) {}
 
     @Override
     public String getRefMapperConfig() {
@@ -68,8 +65,7 @@ public final class ContinuumMixinPlugin implements IMixinConfigPlugin {
     }
 
     @Override
-    public void acceptTargets(Set<String> myTargets, Set<String> otherTargets) {
-    }
+    public void acceptTargets(Set<String> myTargets, Set<String> otherTargets) {}
 
     @Override
     public List<String> getMixins() {
@@ -77,10 +73,8 @@ public final class ContinuumMixinPlugin implements IMixinConfigPlugin {
     }
 
     @Override
-    public void preApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
-    }
+    public void preApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {}
 
     @Override
-    public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
-    }
+    public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {}
 }

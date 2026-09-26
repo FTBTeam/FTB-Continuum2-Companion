@@ -1,9 +1,7 @@
 package dev.ftb.mods.ftbcontinuum2companion.verifier;
 
 import javax.annotation.Nullable;
-
 import net.minecraft.server.MinecraftServer;
-
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.TagsUpdatedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
@@ -12,8 +10,7 @@ public final class RecipeGraphCache {
     @Nullable
     private static volatile RecipeGraph cached;
 
-    private RecipeGraphCache() {
-    }
+    private RecipeGraphCache() {}
 
     public static void init() {
         NeoForge.EVENT_BUS.addListener((TagsUpdatedEvent event) -> {

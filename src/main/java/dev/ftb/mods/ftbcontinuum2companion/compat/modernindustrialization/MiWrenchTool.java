@@ -7,7 +7,6 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Tiers;
-
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.event.ModifyDefaultComponentsEvent;
@@ -16,10 +15,9 @@ public final class MiWrenchTool {
     public static final String MODERN_INDUSTRIALIZATION = "modern_industrialization";
 
     private static final ResourceLocation WRENCH =
-        ResourceLocation.fromNamespaceAndPath(MODERN_INDUSTRIALIZATION, "wrench");
+            ResourceLocation.fromNamespaceAndPath(MODERN_INDUSTRIALIZATION, "wrench");
 
-    private MiWrenchTool() {
-    }
+    private MiWrenchTool() {}
 
     public static void init(IEventBus modBus) {
         if (!ModList.get().isLoaded(MODERN_INDUSTRIALIZATION)) {
@@ -35,7 +33,9 @@ public final class MiWrenchTool {
             return;
         }
 
-        event.modify(wrench, builder -> builder.set(DataComponents.TOOL,
-            Tiers.IRON.createToolProperties(BlockTags.MINEABLE_WITH_PICKAXE)));
+        event.modify(
+                wrench,
+                builder -> builder.set(
+                        DataComponents.TOOL, Tiers.IRON.createToolProperties(BlockTags.MINEABLE_WITH_PICKAXE)));
     }
 }

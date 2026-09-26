@@ -1,19 +1,15 @@
 package dev.ftb.mods.ftbcontinuum2companion.compat.modernindustrialization;
 
-import java.util.Arrays;
-import java.util.LinkedHashMap;
-import java.util.Map;
-
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-
 import aztech.modern_industrialization.compat.kubejs.material.MaterialBuilderJSWrapper;
 import aztech.modern_industrialization.materials.MaterialBuilder;
 import aztech.modern_industrialization.materials.MaterialRegistry;
-
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import dev.ftb.mods.ftbcontinuum2companion.JsonConfigLoader;
-
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -24,8 +20,7 @@ public final class ContinuumMaterials {
     private static final Map<String, JsonObject> MODIFY = new LinkedHashMap<>();
     private static JsonObject table;
 
-    private ContinuumMaterials() {
-    }
+    private ContinuumMaterials() {}
 
     public static void addMaterials() {
         JsonArray materials = table().getAsJsonArray("materials");
@@ -86,22 +81,26 @@ public final class ContinuumMaterials {
         if (mat.has("hardness")) {
             wrapper.hardness(mat.get("hardness").getAsString());
         }
-        wrapper.setMainPart(switch (kind) {
-            case "gem" -> "gem";
-            case "metal" -> "ingot";
-            default -> "dust";
-        });
+        wrapper.setMainPart(
+                switch (kind) {
+                    case "gem" -> "gem";
+                    case "metal" -> "ingot";
+                    default -> "dust";
+                });
         String[] parts = mat.has("parts") ? strings(mat.getAsJsonArray("parts")) : defaultParts(kind);
         if (mat.has("ore_set")) {
             parts = with(parts, "crushed_dust");
         }
         if (mat.has("external_ingot")) {
             parts = without(parts, "ingot");
-            String tag = mat.has("external_ingot_tag") ? mat.get("external_ingot_tag").getAsString() : "#c:ingots/" + name;
+            String tag = mat.has("external_ingot_tag")
+                    ? mat.get("external_ingot_tag").getAsString()
+                    : "#c:ingots/" + name;
             wrapper.addExternalPart("ingot", mat.get("external_ingot").getAsString(), tag);
         }
         if (mat.has("external_parts")) {
-            for (Map.Entry<String, JsonElement> entry : mat.getAsJsonObject("external_parts").entrySet()) {
+            for (Map.Entry<String, JsonElement> entry :
+                    mat.getAsJsonObject("external_parts").entrySet()) {
                 parts = without(parts, entry.getKey());
                 wrapper.addExternalPart(entry.getKey(), entry.getValue().getAsString());
             }
@@ -180,7 +179,8 @@ public final class ContinuumMaterials {
             JsonObject defaults = new JsonObject();
             defaults.add("modify", new JsonObject());
             defaults.add("materials", new JsonArray());
-            JsonObject loaded = JsonConfigLoader.loadOrCreate(LOGGER, "[mi materials]", FILE, () -> defaults, JsonObject.class);
+            JsonObject loaded =
+                    JsonConfigLoader.loadOrCreate(LOGGER, "[mi materials]", FILE, () -> defaults, JsonObject.class);
             table = loaded != null ? loaded : defaults;
             JsonObject modify = table.getAsJsonObject("modify");
             if (modify != null) {

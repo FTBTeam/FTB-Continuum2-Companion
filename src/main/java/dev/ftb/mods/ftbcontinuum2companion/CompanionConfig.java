@@ -3,7 +3,6 @@ package dev.ftb.mods.ftbcontinuum2companion;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
-
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.ModConfigSpec;
@@ -69,212 +68,210 @@ public final class CompanionConfig {
         ModConfigSpec.Builder common = new ModConfigSpec.Builder();
 
         common.push("worldgen");
-        STUB_CONDITION_DISABLED_FEATURES = common
-            .comment("Register no-op stubs for configured/placed features that were disabled via neoforge:false conditions, so mod code hard-referencing them cannot crash")
-            .define("stub_condition_disabled_features", true);
-        TOLERATE_CORRUPT_LIGHT_DATA = common
-            .comment("Tolerate missing light data sections instead of letting the light engine die and permanently stall chunk generation")
-            .define("tolerate_corrupt_light_data", true);
-        TOLERATE_INVALID_BLOCK_ENTITIES = common
-            .comment("Drop a block entity that throws while loading from disk instead of failing the whole chunk. Usually a leftover from a mod that was removed or changed its data format between pack versions")
-            .define("tolerate_invalid_block_entities", true);
-        SPAWN_CHUNK_RADIUS = common
-            .comment("Value to force the spawnChunkRadius gamerule to before the level loads, applied on both a dedicated server and a single player world. The pack locks the overworld and sends players to the lobby, so overworld spawn chunks stay loaded for nothing and the first start spends time generating them. 0 skips spawn preparation entirely. Set -1 to leave the gamerule alone")
-            .defineInRange("spawn_chunk_radius", 0, -1, 32);
-        FIX_SPAWN_PROGRESS_LOG_SPAM = common
-            .comment("Correct the throttle in vanilla's spawn progress logger. It advances its next-log time by a fixed 500ms per line printed instead of to 500ms from now, so after a quiet stretch it prints one line for every 500ms it fell behind, all at the same instant. Left alone this fills the log with hundreds of identical Preparing spawn area lines")
-            .define("fix_spawn_progress_log_spam", true);
+        STUB_CONDITION_DISABLED_FEATURES = common.comment(
+                        "Register no-op stubs for configured/placed features that were disabled via neoforge:false conditions, so mod code hard-referencing them cannot crash")
+                .define("stub_condition_disabled_features", true);
+        TOLERATE_CORRUPT_LIGHT_DATA = common.comment(
+                        "Tolerate missing light data sections instead of letting the light engine die and permanently stall chunk generation")
+                .define("tolerate_corrupt_light_data", true);
+        TOLERATE_INVALID_BLOCK_ENTITIES = common.comment(
+                        "Drop a block entity that throws while loading from disk instead of failing the whole chunk. Usually a leftover from a mod that was removed or changed its data format between pack versions")
+                .define("tolerate_invalid_block_entities", true);
+        SPAWN_CHUNK_RADIUS = common.comment(
+                        "Value to force the spawnChunkRadius gamerule to before the level loads, applied on both a dedicated server and a single player world. The pack locks the overworld and sends players to the lobby, so overworld spawn chunks stay loaded for nothing and the first start spends time generating them. 0 skips spawn preparation entirely. Set -1 to leave the gamerule alone")
+                .defineInRange("spawn_chunk_radius", 0, -1, 32);
+        FIX_SPAWN_PROGRESS_LOG_SPAM = common.comment(
+                        "Correct the throttle in vanilla's spawn progress logger. It advances its next-log time by a fixed 500ms per line printed instead of to 500ms from now, so after a quiet stretch it prints one line for every 500ms it fell behind, all at the same instant. Left alone this fills the log with hundreds of identical Preparing spawn area lines")
+                .define("fix_spawn_progress_log_spam", true);
         common.pop();
 
         common.push("compat");
-        GUARD_OVERSIZED_VEHICLE_BOUNDING_BOX = common
-            .comment("Substitute a small finite box when a ridden vehicle reports a non-finite or absurdly large bounding box during vehicle movement packets. VanillaBackport's flying Happy Ghast reports AABB.INFINITE, and the collision check that runs on every movement packet then sweeps an unbounded entity query")
-            .define("guard_oversized_vehicle_bounding_box", true);
-        BYPASS_BUCKETLIB_INFINITY_LOOKUP = common
-            .comment("Short-circuit BucketLib's infinity-enchantment check, which calls VanillaRegistries.createLookup() on first use and bootstraps the entire vanilla registry set including the multi-noise biome parameter lists. With this pack's biome count that stalls the client for minutes during JEI's recipe rebuild on world join",
-                "Only set this to false if bucketlib-server.toml has infinityEnchantmentEnabled = true, since the bypass reports the enchantment as absent")
-            .define("bypass_bucketlib_infinity_lookup", true);
+        GUARD_OVERSIZED_VEHICLE_BOUNDING_BOX = common.comment(
+                        "Substitute a small finite box when a ridden vehicle reports a non-finite or absurdly large bounding box during vehicle movement packets. VanillaBackport's flying Happy Ghast reports AABB.INFINITE, and the collision check that runs on every movement packet then sweeps an unbounded entity query")
+                .define("guard_oversized_vehicle_bounding_box", true);
+        BYPASS_BUCKETLIB_INFINITY_LOOKUP = common.comment(
+                        "Short-circuit BucketLib's infinity-enchantment check, which calls VanillaRegistries.createLookup() on first use and bootstraps the entire vanilla registry set including the multi-noise biome parameter lists. With this pack's biome count that stalls the client for minutes during JEI's recipe rebuild on world join",
+                        "Only set this to false if bucketlib-server.toml has infinityEnchantmentEnabled = true, since the bypass reports the enchantment as absent")
+                .define("bypass_bucketlib_infinity_lookup", true);
         common.pop();
 
         common.push("lostcities");
-        HIDE_JADE_FOR_CHAMPIONS = common
-            .comment("Suppress Jade's tooltip while the Champions elite bar is on screen. Both draw top centre and Champions has no config to move or disable its layer, so they overlap on every champion mob. Champions already shows the name, rank and health, which is most of what Jade would say")
-            .define("hide_jade_for_champions", true);
-        BUDGET_CHUNK_FLUID_SETTLING = common
-            .comment("Spread the fluid settling a freshly generated chunk owes across later ticks instead of doing all of it inline. A deep ocean chunk marks every water block it places for post-processing, over 10000 of them, and settling that many in one call has been measured at about a second of server tick")
-            .define("budget_chunk_fluid_settling", true);
-        CHUNK_FLUID_BUDGET_MILLIS = common
-            .comment("How long one chunk may spend settling fluid inline before the rest is deferred. Wall clock, not a count: individual fluid ticks are not uniform cost, so a count cap does not bound the time")
-            .defineInRange("chunk_fluid_budget_millis", 15, 1, 1000);
-        CHUNK_FLUID_DRAIN_PER_TICK = common
-            .comment("How many deferred fluid positions are settled per server tick")
-            .defineInRange("chunk_fluid_drain_per_tick", 512, 16, 20000);
-        CHUNK_FLUID_QUEUE_LIMIT = common
-            .comment("Maximum deferred fluid positions held at once. Past this the budget is ignored and fluid settles inline again, so generation stalls instead of the backlog growing without bound. A deferred position whose chunk unloads is retried rather than discarded, and the whole queue is cleared when the server stops")
-            .defineInRange("chunk_fluid_queue_limit", 200000, 1000, 5000000);
-        PREVENT_LOSTCITIES_LIT_CHUNK_WRITES = common
-            .comment("Prevent Lost Cities from writing blocks into already-lit neighbor chunks (border vines and cross-chunk shape updates), the root cause of its light corruption")
-            .define("prevent_lit_chunk_writes", true);
-        RECALC_LOSTCITIES_SECTION_COUNTS = common
-            .comment("Recalculate LevelChunkSection block counters after Lost Cities finishes writing a chunk. Its SectionCache writes sections from worldgen threads via setBlockState(.., false), and the nonEmptyBlockCount short is mutated outside that lock, so concurrent writes lose increments. A section whose counter reaches 0 reports air for every block it holds: invisible, no collision, no interaction, until a relog reloads it from disk and recalculates")
-            .define("recalc_section_counts", true);
+        HIDE_JADE_FOR_CHAMPIONS = common.comment(
+                        "Suppress Jade's tooltip while the Champions elite bar is on screen. Both draw top centre and Champions has no config to move or disable its layer, so they overlap on every champion mob. Champions already shows the name, rank and health, which is most of what Jade would say")
+                .define("hide_jade_for_champions", true);
+        BUDGET_CHUNK_FLUID_SETTLING = common.comment(
+                        "Spread the fluid settling a freshly generated chunk owes across later ticks instead of doing all of it inline. A deep ocean chunk marks every water block it places for post-processing, over 10000 of them, and settling that many in one call has been measured at about a second of server tick")
+                .define("budget_chunk_fluid_settling", true);
+        CHUNK_FLUID_BUDGET_MILLIS = common.comment(
+                        "How long one chunk may spend settling fluid inline before the rest is deferred. Wall clock, not a count: individual fluid ticks are not uniform cost, so a count cap does not bound the time")
+                .defineInRange("chunk_fluid_budget_millis", 15, 1, 1000);
+        CHUNK_FLUID_DRAIN_PER_TICK = common.comment("How many deferred fluid positions are settled per server tick")
+                .defineInRange("chunk_fluid_drain_per_tick", 512, 16, 20000);
+        CHUNK_FLUID_QUEUE_LIMIT = common.comment(
+                        "Maximum deferred fluid positions held at once. Past this the budget is ignored and fluid settles inline again, so generation stalls instead of the backlog growing without bound. A deferred position whose chunk unloads is retried rather than discarded, and the whole queue is cleared when the server stops")
+                .defineInRange("chunk_fluid_queue_limit", 200000, 1000, 5000000);
+        PREVENT_LOSTCITIES_LIT_CHUNK_WRITES = common.comment(
+                        "Prevent Lost Cities from writing blocks into already-lit neighbor chunks (border vines and cross-chunk shape updates), the root cause of its light corruption")
+                .define("prevent_lit_chunk_writes", true);
+        RECALC_LOSTCITIES_SECTION_COUNTS = common.comment(
+                        "Recalculate LevelChunkSection block counters after Lost Cities finishes writing a chunk. Its SectionCache writes sections from worldgen threads via setBlockState(.., false), and the nonEmptyBlockCount short is mutated outside that lock, so concurrent writes lose increments. A section whose counter reaches 0 reports air for every block it holds: invisible, no collision, no interaction, until a relog reloads it from disk and recalculates")
+                .define("recalc_section_counts", true);
         common.pop();
 
         common.push("ore_veins");
-        ORE_VEIN_GRID_SIZE = common
-            .comment("Ore veins are placed on a grid this many chunks wide; one vein per grid cell at most")
-            .defineInRange("grid_size", 3, 1, 16);
-        ORE_VEIN_RANDOM_OFFSET = common
-            .comment("Maximum random offset in blocks of a vein centre from its grid cell centre")
-            .defineInRange("random_offset", 16, 0, 64);
-        ORE_VEIN_CACHE_SIZE = common
-            .comment("Generated veins kept in memory while their chunks are still being generated")
-            .defineInRange("cache_size", 256, 16, 4096);
-        ORE_VEIN_INDICATORS = common
-            .comment("Place surface indicator blocks above veins that define them")
-            .define("indicators", true);
+        ORE_VEIN_GRID_SIZE = common.comment(
+                        "Ore veins are placed on a grid this many chunks wide; one vein per grid cell at most")
+                .defineInRange("grid_size", 3, 1, 16);
+        ORE_VEIN_RANDOM_OFFSET = common.comment(
+                        "Maximum random offset in blocks of a vein centre from its grid cell centre")
+                .defineInRange("random_offset", 16, 0, 64);
+        ORE_VEIN_CACHE_SIZE = common.comment(
+                        "Generated veins kept in memory while their chunks are still being generated")
+                .defineInRange("cache_size", 256, 16, 4096);
+        ORE_VEIN_INDICATORS = common.comment("Place surface indicator blocks above veins that define them")
+                .define("indicators", true);
         common.pop();
 
         common.push("jei");
-        JEI_SHOW_DIMENSION_TIER = common
-            .comment("Draw the dimension tier (T1, T2, ...) on the dimension icons of the Ore Vein Diagram")
-            .define("show_dimension_tier", true);
+        JEI_SHOW_DIMENSION_TIER = common.comment(
+                        "Draw the dimension tier (T1, T2, ...) on the dimension icons of the Ore Vein Diagram")
+                .define("show_dimension_tier", true);
         common.pop();
 
         common.push("advancedperipherals");
-        KEEP_MEMORY_CARD_OWNER = common
-            .comment("Leave the owner on an Advanced Peripherals memory card when it is inserted into "
-                + "an Inventory Manager, so one card can bind more than one manager")
-            .define("keep_memory_card_owner", true);
+        KEEP_MEMORY_CARD_OWNER = common.comment(
+                        "Leave the owner on an Advanced Peripherals memory card when it is inserted into "
+                                + "an Inventory Manager, so one card can bind more than one manager")
+                .define("keep_memory_card_owner", true);
         common.pop();
 
         common.push("excessive_utilities");
-        DIVISION_RITUAL_DIMENSIONS = common
-            .comment("Dimensions where the Division Sigil activation ritual is allowed. The mod normally requires a biome tagged #c:is_overworld, which none of our era dimensions carry and which we cannot grant them without also letting Mekanism and Actually Additions ores generate there")
-            .defineListAllowEmpty("division_ritual_dimensions", List.of("ftb:prehistoric", "ftb:modern"), NAMESPACED_ID);
+        DIVISION_RITUAL_DIMENSIONS = common.comment(
+                        "Dimensions where the Division Sigil activation ritual is allowed. The mod normally requires a biome tagged #c:is_overworld, which none of our era dimensions carry and which we cannot grant them without also letting Mekanism and Actually Additions ores generate there")
+                .defineListAllowEmpty(
+                        "division_ritual_dimensions", List.of("ftb:prehistoric", "ftb:modern"), NAMESPACED_ID);
         common.pop();
 
         common.push("biolith");
-        BIOLITH_OVERWORLD_DIMENSIONS = common
-            .comment("Dimensions whose biome sources are registered with Biolith as overworld-type so its biome injections (e.g. Quark cave biomes) apply there")
-            .defineListAllowEmpty("overworld_type_dimensions", List.of("ftb:prehistoric"), NAMESPACED_ID);
+        BIOLITH_OVERWORLD_DIMENSIONS = common.comment(
+                        "Dimensions whose biome sources are registered with Biolith as overworld-type so its biome injections (e.g. Quark cave biomes) apply there")
+                .defineListAllowEmpty("overworld_type_dimensions", List.of("ftb:prehistoric"), NAMESPACED_ID);
         common.pop();
 
         common.push("firepit");
-        FIREPIT_BASE_DURATION = common
-            .comment("Base firepit processing duration for one occupied input block, in ticks")
-            .defineInRange("base_duration", 1200, 1, Integer.MAX_VALUE);
-        FIREPIT_ADDITIONAL_BLOCK_TIME = common
-            .comment("Additional firepit processing time for each occupied input block after the first, in ticks")
-            .defineInRange("additional_block_time", 100, 0, Integer.MAX_VALUE);
+        FIREPIT_BASE_DURATION = common.comment(
+                        "Base firepit processing duration for one occupied input block, in ticks")
+                .defineInRange("base_duration", 1200, 1, Integer.MAX_VALUE);
+        FIREPIT_ADDITIONAL_BLOCK_TIME = common.comment(
+                        "Additional firepit processing time for each occupied input block after the first, in ticks")
+                .defineInRange("additional_block_time", 100, 0, Integer.MAX_VALUE);
         common.pop();
 
         COMMON_SPEC = common.build();
 
         ModConfigSpec.Builder server = new ModConfigSpec.Builder();
         server.push("time_vault");
-        UNTAGGED_ITEM_ERA = server
-            .comment("Origin era recorded for items carrying no #ftb:era/* tag. An item is reachable from its origin era and every era after it, so future means an untagged item is reachable from the Future era only",
-                "future is the correct default because it is safe and cheap to author: the tagging job becomes the small prehistoric and modern allowlists, and anything you forget to tag stays locked to the Future rather than leaking backwards and breaking progression",
-                "Setting this to prehistoric inverts that - every untagged item becomes reachable from every era, which effectively disables gating until the whole registry is tagged",
-                "This is a SERVER config so it syncs to clients; the client resolves eras locally to predict slot placement and a per-side difference would show as flicker")
-            .define("untagged_item_era", DEFAULT_UNTAGGED_ITEM_ERA, ERA_ID);
-        BLOCK_CONTAINER_ITEMS = server
-            .comment("Refuse any item that can hold other items - backpacks, bundles, shulker boxes, storage cells, filled block containers - everywhere the era model is enforced: Time Vault insertion and the per-item AE2 gate",
-                "Without this an item's own era tag decides whether it may move, so a container tagged for an early era carries whatever is inside it past the gate, which is the one way to reach later-era items in an earlier era",
-                "Detection is by capability and contents, not by name: an item is a container if it hands out an item handler, is a shulker box, or carries items in its components. Anything that slips through goes in the #ftb:vault_forbidden item tag, which applies whatever this is set to")
-            .define("block_container_items", true);
-        AE2_ERA_GATE = server
-            .comment("Apply the Time Vault era model to AE2 ME networks. In an earlier era, later-era items reachable through a cross-dimensional network (quantum bridge, wireless terminal) show as aggregated Temporal Anomaly entries in terminals and refuse insertion and extraction",
-                "The check is on the era of whoever or whatever performs the insert or extract, not on where the item ends up: it does not follow an item to a storage bus, P2P tunnel or pattern provider sitting in another era. Item P2P tunnels and pattern-provider pushes bypass the check entirely, since neither goes through NetworkStorage. Not reachable today because the quantum ring and quantum link are Future-tagged, so a cross-era link never forms")
-            .define("ae2_era_gate", true);
-        QUEST_REWARD_ERA_GATE = server
-            .comment("Hold a quest reward that belongs to a later era instead of handing it over. FTB Quests marks a reward claimed before it gives it, so refusing the item outright would lose it; the stack goes into the team's Time Vault pool recorded at its own era instead, where it stays invisible until the team reaches that era",
-                "This covers fixed item rewards, random reward tables, loot rewards and the all-table reward, because all of those roll their table and then claim an item reward, and it covers both the manual claim and the automated claim into a block",
-                "With no team or no vault pool to hold it, the item is handed over as it is and the player is told; losing it would be worse than an early item")
-            .define("quest_reward_era_gate", true);
-        MEKANISM_ERA_GATE = server
-            .comment("Confine a Quantum Entangloporter frequency to a single era. The frequency is one shared buffer for items, fluids, chemicals, energy and heat, with no record of which machine contributed what, so there is no way to filter it per item the way the AE2 gate does",
-                "While active Entangloporters on a frequency sit in more than one era, every Entangloporter on it reports no frequency: all five capability holders hand out empty lists and the auto-eject is skipped, so nothing moves in either direction. Bring them back into one era and the frequency works again",
-                "Dimensions that no era claims count as their own era, so a frequency reaching into an unclassified dimension also stops")
-            .define("mekanism_era_gate", true);
-        INTEGRATED_DYNAMICS_ERA_GATE = server
-            .comment("Confine an Integrated Dynamics omnidirectional connector group to a single era. Two connectors sharing a group id join their networks whatever dimension they are in, and with Integrated Tunnels that is unrestricted item, fluid and energy movement between them",
-                "With this on, a connector is refused entry to a group that already has a member in another era, so the networks never merge and nothing can be moved between them. Same-era groups over any distance are untouched",
-                "The monodirectional connectors are same-dimension by design and are not affected. Integrated Terminals and Integrated Tunnels need no gate of their own: they can only reach what the network already joined")
-            .define("integrated_dynamics_era_gate", true);
-        MODULAR_ROUTERS_ERA_GATE = server
-            .comment("Confine Modular Routers to a single era. A Sender Mk3 pushes items to any bound inventory in any dimension and the Player Module reaches the router owner's inventory wherever they are",
-                "The target check the mod already runs for every targeted module refuses a target in another era, and the Player Module reuses the mod's own dimension-blacklist path, so a router in one era simply finds nothing to act on in another. Mekanistic Routers rides on the same modules and needs no gate of its own",
-                "The mod's own dimension blacklist is a fixed list of dimensions and cannot express \"same era\", which is why this is a gate rather than a config entry")
-            .define("modular_routers_era_gate", true);
-        XNET_ERA_GATE = server
-            .comment("Confine XNet wireless channels to a single era. The dish antenna (tier infinite) connects channels across dimensions, moving items, fluids, energy and, with XNet Gases, chemicals",
-                "Both range checks on the wireless router refuse a counterpart in another era, which closes the data path and also hides cross-era channels from the router GUI. Tier 1 and tier 2 antennas are range-limited and were never able to cross a dimension",
-                "XNet Gases adds channel types to the same router and needs no gate of its own")
-            .define("xnet_era_gate", true);
-        FLUX_NETWORKS_ERA_GATE = server
-            .comment("Hold Flux networks to the wireless-energy era rule below. Flux plugs and points join a per-player wireless energy network that spans dimensions",
-                "A device is refused entry to a network holding a device the rule will not let it reach. Same-era networks over any distance are always fine")
-            .define("flux_networks_era_gate", true);
-        PNEUMATICCRAFT_ERA_GATE = server
-            .comment("Stop a PneumaticCraft Aerial Interface reaching a player in another era. It pipes items, XP and pressure into the bound player's inventory wherever that player is",
-                "This reuses the mod's own dimension-blacklist path, so the interface reports the same disconnected state it would for a blacklisted dimension and reconnects when the player returns to its era")
-            .define("pneumaticcraft_era_gate", true);
-        ADVANCED_PERIPHERALS_ERA_GATE = server
-            .comment("Stop an Advanced Peripherals Inventory Manager reaching a player in another era. It resolves its owner from the server-wide player list, so it reaches them in any dimension",
-                "The manager reports no owner across eras, which is the same state it is in when no owner is bound, so the peripheral's existing handling covers it. The block keeps working normally for a player in its own era")
-            .define("advanced_peripherals_era_gate", true);
-        JUSTDIRETHINGS_ERA_GATE = server
-            .comment("Stop a JustDireThings Player Accessor reading or writing a player's inventory across eras. This reuses the mod's own dimension-validity check, so the accessor invalidates exactly as it does for a blacklisted dimension",
-                "The mod's own player_accessor_blacklisted_dimensions list is a fixed set of dimensions and cannot express \"same era\", which is why this is a gate rather than a config entry")
-            .define("justdirethings_era_gate", true);
-        IRREGULAR_IMPLEMENTS_ERA_GATE = server
-            .comment("Hold Irregular Implements spectre coils to the wireless-energy era rule below. A coil draws from a per-player spectre energy store that every coil that player owns shares, whatever dimension it sits in",
-                "A coil in an era before the floor exposes no energy handler at all, so it neither draws nor fills. Coils at or after the floor share freely, which is the point of the carve-out")
-            .define("irregular_implements_era_gate", true);
-        EXCESSIVE_UTILITIES_ERA_GATE = server
-            .comment("Hold Excessive Utilities wireless FE batteries to the wireless-energy era rule below. They join a per-player network that spans dimensions",
-                "A battery in an era before the floor is refused entry to the network. Batteries at or after the floor share freely")
-            .define("excessive_utilities_era_gate", true);
-        RFTOOLS_BUILDER_ERA_GATE = server
-            .comment("Stop an RFTools Builder acting on a Space Chamber in another era. A chamber channel records the dimension it was created in, and the Builder resolves that dimension remotely, so it can copy or move a whole region including its inventories across eras",
-                "Across eras the Builder resolves no target level, which is the same state it is in when the chamber's dimension is unloaded, so it simply does nothing that tick")
-            .define("rftools_builder_era_gate", true);
-        WIRELESS_ENERGY_MIN_ERA = server
-            .comment("Earliest era in which a wireless energy link may cross an era boundary. Energy is not items: a beamed-in supply skews the pace of an era rather than handing a player tech they should not have, so it does not need the hard single-era rule the item networks get",
-                "modern means energy flows freely between Modern and Future in both directions, and never reaches Prehistoric. That keeps the Prehistoric era genuinely primitive, which is the one place a free power supply would break the intended experience",
-                "Set this to prehistoric to allow wireless energy everywhere, or to future to confine every cross-era link to the Future",
-                "A dimension no era claims is never reachable by a cross-era link regardless of this setting")
-            .define("wireless_energy_min_era", DEFAULT_WIRELESS_ENERGY_MIN_ERA, ERA_ID);
+        UNTAGGED_ITEM_ERA = server.comment(
+                        "Origin era recorded for items carrying no #ftb:era/* tag. An item is reachable from its origin era and every era after it, so future means an untagged item is reachable from the Future era only",
+                        "future is the correct default because it is safe and cheap to author: the tagging job becomes the small prehistoric and modern allowlists, and anything you forget to tag stays locked to the Future rather than leaking backwards and breaking progression",
+                        "Setting this to prehistoric inverts that - every untagged item becomes reachable from every era, which effectively disables gating until the whole registry is tagged",
+                        "This is a SERVER config so it syncs to clients; the client resolves eras locally to predict slot placement and a per-side difference would show as flicker")
+                .define("untagged_item_era", DEFAULT_UNTAGGED_ITEM_ERA, ERA_ID);
+        BLOCK_CONTAINER_ITEMS = server.comment(
+                        "Refuse any item that can hold other items - backpacks, bundles, shulker boxes, storage cells, filled block containers - everywhere the era model is enforced: Time Vault insertion and the per-item AE2 gate",
+                        "Without this an item's own era tag decides whether it may move, so a container tagged for an early era carries whatever is inside it past the gate, which is the one way to reach later-era items in an earlier era",
+                        "Detection is by capability and contents, not by name: an item is a container if it hands out an item handler, is a shulker box, or carries items in its components. Anything that slips through goes in the #ftb:vault_forbidden item tag, which applies whatever this is set to")
+                .define("block_container_items", true);
+        AE2_ERA_GATE = server.comment(
+                        "Apply the Time Vault era model to AE2 ME networks. In an earlier era, later-era items reachable through a cross-dimensional network (quantum bridge, wireless terminal) show as aggregated Temporal Anomaly entries in terminals and refuse insertion and extraction",
+                        "The check is on the era of whoever or whatever performs the insert or extract, not on where the item ends up: it does not follow an item to a storage bus, P2P tunnel or pattern provider sitting in another era. Item P2P tunnels and pattern-provider pushes bypass the check entirely, since neither goes through NetworkStorage. Not reachable today because the quantum ring and quantum link are Future-tagged, so a cross-era link never forms")
+                .define("ae2_era_gate", true);
+        QUEST_REWARD_ERA_GATE = server.comment(
+                        "Hold a quest reward that belongs to a later era instead of handing it over. FTB Quests marks a reward claimed before it gives it, so refusing the item outright would lose it; the stack goes into the team's Time Vault pool recorded at its own era instead, where it stays invisible until the team reaches that era",
+                        "This covers fixed item rewards, random reward tables, loot rewards and the all-table reward, because all of those roll their table and then claim an item reward, and it covers both the manual claim and the automated claim into a block",
+                        "With no team or no vault pool to hold it, the item is handed over as it is and the player is told; losing it would be worse than an early item")
+                .define("quest_reward_era_gate", true);
+        MEKANISM_ERA_GATE = server.comment(
+                        "Confine a Quantum Entangloporter frequency to a single era. The frequency is one shared buffer for items, fluids, chemicals, energy and heat, with no record of which machine contributed what, so there is no way to filter it per item the way the AE2 gate does",
+                        "While active Entangloporters on a frequency sit in more than one era, every Entangloporter on it reports no frequency: all five capability holders hand out empty lists and the auto-eject is skipped, so nothing moves in either direction. Bring them back into one era and the frequency works again",
+                        "Dimensions that no era claims count as their own era, so a frequency reaching into an unclassified dimension also stops")
+                .define("mekanism_era_gate", true);
+        INTEGRATED_DYNAMICS_ERA_GATE = server.comment(
+                        "Confine an Integrated Dynamics omnidirectional connector group to a single era. Two connectors sharing a group id join their networks whatever dimension they are in, and with Integrated Tunnels that is unrestricted item, fluid and energy movement between them",
+                        "With this on, a connector is refused entry to a group that already has a member in another era, so the networks never merge and nothing can be moved between them. Same-era groups over any distance are untouched",
+                        "The monodirectional connectors are same-dimension by design and are not affected. Integrated Terminals and Integrated Tunnels need no gate of their own: they can only reach what the network already joined")
+                .define("integrated_dynamics_era_gate", true);
+        MODULAR_ROUTERS_ERA_GATE = server.comment(
+                        "Confine Modular Routers to a single era. A Sender Mk3 pushes items to any bound inventory in any dimension and the Player Module reaches the router owner's inventory wherever they are",
+                        "The target check the mod already runs for every targeted module refuses a target in another era, and the Player Module reuses the mod's own dimension-blacklist path, so a router in one era simply finds nothing to act on in another. Mekanistic Routers rides on the same modules and needs no gate of its own",
+                        "The mod's own dimension blacklist is a fixed list of dimensions and cannot express \"same era\", which is why this is a gate rather than a config entry")
+                .define("modular_routers_era_gate", true);
+        XNET_ERA_GATE = server.comment(
+                        "Confine XNet wireless channels to a single era. The dish antenna (tier infinite) connects channels across dimensions, moving items, fluids, energy and, with XNet Gases, chemicals",
+                        "Both range checks on the wireless router refuse a counterpart in another era, which closes the data path and also hides cross-era channels from the router GUI. Tier 1 and tier 2 antennas are range-limited and were never able to cross a dimension",
+                        "XNet Gases adds channel types to the same router and needs no gate of its own")
+                .define("xnet_era_gate", true);
+        FLUX_NETWORKS_ERA_GATE = server.comment(
+                        "Hold Flux networks to the wireless-energy era rule below. Flux plugs and points join a per-player wireless energy network that spans dimensions",
+                        "A device is refused entry to a network holding a device the rule will not let it reach. Same-era networks over any distance are always fine")
+                .define("flux_networks_era_gate", true);
+        PNEUMATICCRAFT_ERA_GATE = server.comment(
+                        "Stop a PneumaticCraft Aerial Interface reaching a player in another era. It pipes items, XP and pressure into the bound player's inventory wherever that player is",
+                        "This reuses the mod's own dimension-blacklist path, so the interface reports the same disconnected state it would for a blacklisted dimension and reconnects when the player returns to its era")
+                .define("pneumaticcraft_era_gate", true);
+        ADVANCED_PERIPHERALS_ERA_GATE = server.comment(
+                        "Stop an Advanced Peripherals Inventory Manager reaching a player in another era. It resolves its owner from the server-wide player list, so it reaches them in any dimension",
+                        "The manager reports no owner across eras, which is the same state it is in when no owner is bound, so the peripheral's existing handling covers it. The block keeps working normally for a player in its own era")
+                .define("advanced_peripherals_era_gate", true);
+        JUSTDIRETHINGS_ERA_GATE = server.comment(
+                        "Stop a JustDireThings Player Accessor reading or writing a player's inventory across eras. This reuses the mod's own dimension-validity check, so the accessor invalidates exactly as it does for a blacklisted dimension",
+                        "The mod's own player_accessor_blacklisted_dimensions list is a fixed set of dimensions and cannot express \"same era\", which is why this is a gate rather than a config entry")
+                .define("justdirethings_era_gate", true);
+        IRREGULAR_IMPLEMENTS_ERA_GATE = server.comment(
+                        "Hold Irregular Implements spectre coils to the wireless-energy era rule below. A coil draws from a per-player spectre energy store that every coil that player owns shares, whatever dimension it sits in",
+                        "A coil in an era before the floor exposes no energy handler at all, so it neither draws nor fills. Coils at or after the floor share freely, which is the point of the carve-out")
+                .define("irregular_implements_era_gate", true);
+        EXCESSIVE_UTILITIES_ERA_GATE = server.comment(
+                        "Hold Excessive Utilities wireless FE batteries to the wireless-energy era rule below. They join a per-player network that spans dimensions",
+                        "A battery in an era before the floor is refused entry to the network. Batteries at or after the floor share freely")
+                .define("excessive_utilities_era_gate", true);
+        RFTOOLS_BUILDER_ERA_GATE = server.comment(
+                        "Stop an RFTools Builder acting on a Space Chamber in another era. A chamber channel records the dimension it was created in, and the Builder resolves that dimension remotely, so it can copy or move a whole region including its inventories across eras",
+                        "Across eras the Builder resolves no target level, which is the same state it is in when the chamber's dimension is unloaded, so it simply does nothing that tick")
+                .define("rftools_builder_era_gate", true);
+        WIRELESS_ENERGY_MIN_ERA = server.comment(
+                        "Earliest era in which a wireless energy link may cross an era boundary. Energy is not items: a beamed-in supply skews the pace of an era rather than handing a player tech they should not have, so it does not need the hard single-era rule the item networks get",
+                        "modern means energy flows freely between Modern and Future in both directions, and never reaches Prehistoric. That keeps the Prehistoric era genuinely primitive, which is the one place a free power supply would break the intended experience",
+                        "Set this to prehistoric to allow wireless energy everywhere, or to future to confine every cross-era link to the Future",
+                        "A dimension no era claims is never reachable by a cross-era link regardless of this setting")
+                .define("wireless_energy_min_era", DEFAULT_WIRELESS_ENERGY_MIN_ERA, ERA_ID);
         server.pop();
 
         server.push("travel");
-        CROSS_ERA_TRAVEL_GUARD = server
-            .comment("Cancel any entity transition between two dimensions that belong to different eras. Every cross-dimensional move of a player or entity in 1.21.1 runs through Entity.changeDimension, so this one check covers teleporters, portal guns, dislocators, hearthstones and /tp alike",
-                "A dimension that no era claims counts as its own era, so travel into an unclassified dimension is refused rather than quietly allowed",
-                "NeoSync shell travel is the sanctioned way across eras and is exempted by a one-shot grant the pack scripts issue when a sync starts")
-            .define("cross_era_guard", true);
-        TRAVEL_EXEMPT_DIMENSION_TYPES = server
-            .comment("Dimension types that the cross-era guard ignores on either side of a transition. Use this for interior spaces that belong to whatever era their entrance sits in rather than to an era of their own",
-                "dwm:tardis covers Doctor Who TARDIS interiors: the interior travels with its shell, so entering one is never era travel. Restricting where a TARDIS may land is a separate Phase 5 job")
-            .defineListAllowEmpty("exempt_dimension_types", List.of("dwm:tardis"), NAMESPACED_ID);
-        TRAVEL_ESCAPE_EXEMPT_DIMENSIONS = server
-            .comment("Dimensions that may always be LEFT without an era check. Travel into them is still governed by the era rules",
-                "The vanilla overworld is the staging dimension: new players are placed there for an instant before FTB Team Bases moves them to the lobby, and the overworld lock ejects anyone found there. Both of those rescue teleports are cross-era by definition and must never be refused, or a new player is stranded at world spawn with every exit blocked")
-            .defineListAllowEmpty("escape_exempt_dimensions", List.of("minecraft:overworld"), NAMESPACED_ID);
-        CREATIVE_BYPASSES_ERA_GUARD = server
-            .comment("Let a player in creative mode cross era boundaries freely, so /tpx and the other admin teleports keep working",
-                "Creative already sits outside the progression rules the era model exists to protect, and being unable to reach another era is the difference between usable and useless for building, testing and moderation",
-                "This only covers the player who is in creative. Entities they are riding or that are following them are still governed by the era rules")
-            .define("creative_bypasses_era_guard", true);
+        CROSS_ERA_TRAVEL_GUARD = server.comment(
+                        "Cancel any entity transition between two dimensions that belong to different eras. Every cross-dimensional move of a player or entity in 1.21.1 runs through Entity.changeDimension, so this one check covers teleporters, portal guns, dislocators, hearthstones and /tp alike",
+                        "A dimension that no era claims counts as its own era, so travel into an unclassified dimension is refused rather than quietly allowed",
+                        "NeoSync shell travel is the sanctioned way across eras and is exempted by a one-shot grant the pack scripts issue when a sync starts")
+                .define("cross_era_guard", true);
+        TRAVEL_EXEMPT_DIMENSION_TYPES = server.comment(
+                        "Dimension types that the cross-era guard ignores on either side of a transition. Use this for interior spaces that belong to whatever era their entrance sits in rather than to an era of their own",
+                        "dwm:tardis covers Doctor Who TARDIS interiors: the interior travels with its shell, so entering one is never era travel. Restricting where a TARDIS may land is a separate Phase 5 job")
+                .defineListAllowEmpty("exempt_dimension_types", List.of("dwm:tardis"), NAMESPACED_ID);
+        TRAVEL_ESCAPE_EXEMPT_DIMENSIONS = server.comment(
+                        "Dimensions that may always be LEFT without an era check. Travel into them is still governed by the era rules",
+                        "The vanilla overworld is the staging dimension: new players are placed there for an instant before FTB Team Bases moves them to the lobby, and the overworld lock ejects anyone found there. Both of those rescue teleports are cross-era by definition and must never be refused, or a new player is stranded at world spawn with every exit blocked")
+                .defineListAllowEmpty("escape_exempt_dimensions", List.of("minecraft:overworld"), NAMESPACED_ID);
+        CREATIVE_BYPASSES_ERA_GUARD = server.comment(
+                        "Let a player in creative mode cross era boundaries freely, so /tpx and the other admin teleports keep working",
+                        "Creative already sits outside the progression rules the era model exists to protect, and being unable to reach another era is the difference between usable and useless for building, testing and moderation",
+                        "This only covers the player who is in creative. Entities they are riding or that are following them are still governed by the era rules")
+                .define("creative_bypasses_era_guard", true);
         server.pop();
 
         SERVER_SPEC = server.build();
     }
 
-    private CompanionConfig() {
-    }
+    private CompanionConfig() {}
 
     public static void register(ModContainer container) {
         container.registerConfig(ModConfig.Type.COMMON, COMMON_SPEC);
@@ -285,11 +282,13 @@ public final class CompanionConfig {
         return !spec.isLoaded() || value.get();
     }
 
-    private static String stringOrDefault(ModConfigSpec spec, ModConfigSpec.ConfigValue<String> value, String fallback) {
+    private static String stringOrDefault(
+            ModConfigSpec spec, ModConfigSpec.ConfigValue<String> value, String fallback) {
         return spec.isLoaded() ? value.get() : fallback;
     }
 
-    private static List<? extends String> listOrEmpty(ModConfigSpec spec, ModConfigSpec.ConfigValue<List<? extends String>> value) {
+    private static List<? extends String> listOrEmpty(
+            ModConfigSpec spec, ModConfigSpec.ConfigValue<List<? extends String>> value) {
         return spec.isLoaded() ? value.get() : List.of();
     }
 

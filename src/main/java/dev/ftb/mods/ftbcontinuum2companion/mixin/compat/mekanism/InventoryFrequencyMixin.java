@@ -1,27 +1,21 @@
 package dev.ftb.mods.ftbcontinuum2companion.mixin.compat.mekanism;
 
 import com.google.common.collect.Table;
-
-import java.util.HashSet;
-import java.util.Set;
-
 import dev.ftb.mods.ftbcontinuum2companion.CompanionConfig;
 import dev.ftb.mods.ftbcontinuum2companion.compat.EraChecks;
 import dev.ftb.mods.ftbcontinuum2companion.compat.mekanism.EntangloporterEraLedger;
 import dev.ftb.mods.ftbcontinuum2companion.compat.mekanism.EraSpanningFrequency;
-
-import mekanism.common.lib.frequency.Frequency;
+import java.util.HashSet;
+import java.util.Set;
 import mekanism.common.content.entangloporter.InventoryFrequency;
+import mekanism.common.lib.frequency.Frequency;
 import mekanism.common.tile.TileEntityQuantumEntangloporter;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
-
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;

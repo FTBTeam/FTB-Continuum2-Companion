@@ -1,19 +1,16 @@
 package dev.ftb.mods.ftbcontinuum2companion.worldgen.orevein.generator;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-
 import dev.ftb.mods.ftbcontinuum2companion.worldgen.orevein.OreVeinDefinition;
 import dev.ftb.mods.ftbcontinuum2companion.worldgen.orevein.VeinContext;
 import dev.ftb.mods.ftbcontinuum2companion.worldgen.orevein.VeinGenerator;
 import dev.ftb.mods.ftbcontinuum2companion.worldgen.orevein.VeinTarget;
-
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.Mth;
@@ -22,18 +19,20 @@ import net.minecraft.world.level.block.Block;
 
 public record DikeGenerator(List<Entry> blocks, int minY, int maxY) implements VeinGenerator {
     public static final MapCodec<DikeGenerator> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-        Entry.CODEC.listOf().fieldOf("blocks").forGetter(DikeGenerator::blocks),
-        Codec.INT.fieldOf("min_y").forGetter(DikeGenerator::minY),
-        Codec.INT.fieldOf("max_y").forGetter(DikeGenerator::maxY)
-    ).apply(instance, DikeGenerator::new));
+                    Entry.CODEC.listOf().fieldOf("blocks").forGetter(DikeGenerator::blocks),
+                    Codec.INT.fieldOf("min_y").forGetter(DikeGenerator::minY),
+                    Codec.INT.fieldOf("max_y").forGetter(DikeGenerator::maxY))
+            .apply(instance, DikeGenerator::new));
 
     public record Entry(Block block, int weight, int minY, int maxY) {
         public static final Codec<Entry> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            BuiltInRegistries.BLOCK.byNameCodec().fieldOf("block").forGetter(Entry::block),
-            Codec.intRange(1, Integer.MAX_VALUE).optionalFieldOf("weight", 1).forGetter(Entry::weight),
-            Codec.INT.optionalFieldOf("min_y", Integer.MIN_VALUE).forGetter(Entry::minY),
-            Codec.INT.optionalFieldOf("max_y", Integer.MAX_VALUE).forGetter(Entry::maxY)
-        ).apply(instance, Entry::new));
+                        BuiltInRegistries.BLOCK.byNameCodec().fieldOf("block").forGetter(Entry::block),
+                        Codec.intRange(1, Integer.MAX_VALUE)
+                                .optionalFieldOf("weight", 1)
+                                .forGetter(Entry::weight),
+                        Codec.INT.optionalFieldOf("min_y", Integer.MIN_VALUE).forGetter(Entry::minY),
+                        Codec.INT.optionalFieldOf("max_y", Integer.MAX_VALUE).forGetter(Entry::maxY))
+                .apply(instance, Entry::new));
     }
 
     private static final double NOISE_SCALE = 1.0 / 6.0;
@@ -58,7 +57,8 @@ public record DikeGenerator(List<Entry> blocks, int minY, int maxY) implements V
     }
 
     @Override
-    public Map<BlockPos, Block> generate(VeinContext context, RandomSource random, OreVeinDefinition definition, BlockPos origin) {
+    public Map<BlockPos, Block> generate(
+            VeinContext context, RandomSource random, OreVeinDefinition definition, BlockPos origin) {
         Map<BlockPos, Block> out = new HashMap<>();
         int size = definition.clusterSize().sample(random);
         int radius = Mth.ceil(size / 2.0F);
@@ -84,7 +84,11 @@ public record DikeGenerator(List<Entry> blocks, int minY, int maxY) implements V
                     if (dx * dx + dz * dz > radiusSq) {
                         continue;
                     }
-                    double value = context.dikeNoise().getValue((dx + noiseOffset) * NOISE_SCALE, y * NOISE_SCALE, (dz + noiseOffset) * NOISE_SCALE);
+                    double value = context.dikeNoise()
+                            .getValue(
+                                    (dx + noiseOffset) * NOISE_SCALE,
+                                    y * NOISE_SCALE,
+                                    (dz + noiseOffset) * NOISE_SCALE);
                     if (value < 0.35 || random.nextFloat() > definition.density()) {
                         continue;
                     }

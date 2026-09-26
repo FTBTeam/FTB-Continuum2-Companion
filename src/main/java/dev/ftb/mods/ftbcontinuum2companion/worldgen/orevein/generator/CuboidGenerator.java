@@ -1,39 +1,39 @@
 package dev.ftb.mods.ftbcontinuum2companion.worldgen.orevein.generator;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-
 import dev.ftb.mods.ftbcontinuum2companion.worldgen.orevein.OreVeinDefinition;
 import dev.ftb.mods.ftbcontinuum2companion.worldgen.orevein.VeinContext;
 import dev.ftb.mods.ftbcontinuum2companion.worldgen.orevein.VeinGenerator;
 import dev.ftb.mods.ftbcontinuum2companion.worldgen.orevein.VeinTarget;
-
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 
-public record CuboidGenerator(Band top, Band middle, Band bottom, Band spread, int minY, int maxY) implements VeinGenerator {
+public record CuboidGenerator(Band top, Band middle, Band bottom, Band spread, int minY, int maxY)
+        implements VeinGenerator {
     public static final MapCodec<CuboidGenerator> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-        Band.CODEC.fieldOf("top").forGetter(CuboidGenerator::top),
-        Band.CODEC.fieldOf("middle").forGetter(CuboidGenerator::middle),
-        Band.CODEC.fieldOf("bottom").forGetter(CuboidGenerator::bottom),
-        Band.CODEC.fieldOf("spread").forGetter(CuboidGenerator::spread),
-        Codec.INT.optionalFieldOf("min_y", Integer.MIN_VALUE).forGetter(CuboidGenerator::minY),
-        Codec.INT.optionalFieldOf("max_y", Integer.MAX_VALUE).forGetter(CuboidGenerator::maxY)
-    ).apply(instance, CuboidGenerator::new));
+                    Band.CODEC.fieldOf("top").forGetter(CuboidGenerator::top),
+                    Band.CODEC.fieldOf("middle").forGetter(CuboidGenerator::middle),
+                    Band.CODEC.fieldOf("bottom").forGetter(CuboidGenerator::bottom),
+                    Band.CODEC.fieldOf("spread").forGetter(CuboidGenerator::spread),
+                    Codec.INT.optionalFieldOf("min_y", Integer.MIN_VALUE).forGetter(CuboidGenerator::minY),
+                    Codec.INT.optionalFieldOf("max_y", Integer.MAX_VALUE).forGetter(CuboidGenerator::maxY))
+            .apply(instance, CuboidGenerator::new));
 
     public record Band(List<VeinTarget> targets, int layers) {
         public static final Codec<Band> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            VeinTarget.SINGLE_OR_LIST_CODEC.fieldOf("targets").forGetter(Band::targets),
-            Codec.intRange(-1, Integer.MAX_VALUE).optionalFieldOf("layers", -1).forGetter(Band::layers)
-        ).apply(instance, Band::new));
+                        VeinTarget.SINGLE_OR_LIST_CODEC.fieldOf("targets").forGetter(Band::targets),
+                        Codec.intRange(-1, Integer.MAX_VALUE)
+                                .optionalFieldOf("layers", -1)
+                                .forGetter(Band::layers))
+                .apply(instance, Band::new));
 
         int layersOr(int fallback) {
             return layers < 0 ? fallback : layers;
@@ -60,7 +60,8 @@ public record CuboidGenerator(Band top, Band middle, Band bottom, Band spread, i
     }
 
     @Override
-    public Map<BlockPos, Block> generate(VeinContext context, RandomSource random, OreVeinDefinition definition, BlockPos origin) {
+    public Map<BlockPos, Block> generate(
+            VeinContext context, RandomSource random, OreVeinDefinition definition, BlockPos origin) {
         Map<BlockPos, Block> out = new HashMap<>();
         int size = definition.clusterSize().sample(random);
         int radius = Mth.ceil(size / 2.0F);

@@ -2,16 +2,12 @@ package dev.ftb.mods.ftbcontinuum2companion.mixin.compat.rftoolsstorage;
 
 import dev.ftb.mods.ftbcontinuum2companion.CompanionConfig;
 import dev.ftb.mods.ftbcontinuum2companion.compat.EraChecks;
-
 import mcjty.rftoolsstorage.modules.scanner.network.PacketRequestItem;
-
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-
 import net.neoforged.neoforge.network.handling.IPayloadContext;
-
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;

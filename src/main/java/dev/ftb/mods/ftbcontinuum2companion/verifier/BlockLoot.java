@@ -1,7 +1,6 @@
 package dev.ftb.mods.ftbcontinuum2companion.verifier;
 
 import java.lang.reflect.Field;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -9,12 +8,9 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
-
 import javax.annotation.Nullable;
-
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -22,7 +18,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.storage.loot.LootTable;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -34,8 +29,7 @@ public final class BlockLoot {
     private static final AtomicBoolean REPORTED = new AtomicBoolean();
     private static final int MAX_DEPTH = 6;
 
-    private BlockLoot() {
-    }
+    private BlockLoot() {}
 
     public static int addTo(List<GraphRecipe> parsed, MinecraftServer server) {
         int added = 0;
@@ -69,8 +63,7 @@ public final class BlockLoot {
             if (id == null) {
                 continue;
             }
-            parsed.add(new GraphRecipe(id.withPrefix("block_loot/"), TYPE,
-                List.of(Set.of(source)), Set.copyOf(drops)));
+            parsed.add(new GraphRecipe(id.withPrefix("block_loot/"), TYPE, List.of(Set.of(source)), Set.copyOf(drops)));
             added++;
         }
         return added;
@@ -116,7 +109,7 @@ public final class BlockLoot {
         // `results` is not vanilla. Fossils and Archaeology's `loot_one_item_of_many_random` entry
         // holds its drops there, which is why scarab gems, fossils and relic scrap all read as
         // having no source while fossil ore drops them every time it is mined.
-        for (String field : new String[] { "pools", "entries", "children", "terms", "results" }) {
+        for (String field : new String[] {"pools", "entries", "children", "terms", "results"}) {
             Object nested = read(node, field);
             if (nested != null) {
                 collect(nested, out, depth + 1);

@@ -2,12 +2,9 @@ package dev.ftb.mods.ftbcontinuum2companion.timevault;
 
 import dev.ftb.mods.ftbcontinuum2companion.timevault.capability.TimeVaultItemHandler;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.data.TeamLookup;
-
 import java.util.Objects;
 import java.util.UUID;
-
 import javax.annotation.Nullable;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -22,8 +19,10 @@ public class TimeVaultBlockEntity extends BlockEntity {
 
     @Nullable
     private UUID placer;
+
     @Nullable
     private TimeVaultItemHandler handler;
+
     private int lastAnalogSignal = -1;
 
     public TimeVaultBlockEntity(BlockPos pos, BlockState state) {

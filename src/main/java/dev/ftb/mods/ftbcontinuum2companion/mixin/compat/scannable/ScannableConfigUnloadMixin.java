@@ -1,7 +1,6 @@
 package dev.ftb.mods.ftbcontinuum2companion.mixin.compat.scannable;
 
 import net.neoforged.fml.event.config.ModConfigEvent;
-
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;

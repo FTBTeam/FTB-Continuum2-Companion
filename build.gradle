@@ -173,6 +173,7 @@ dependencies {
 	compileOnly "maven.modrinth:excessive-utilities:${excessive_utilities_version}"
 	compileOnly "curse.maven:justdirethings-1002348:${justdirethings_file}"
 	compileOnly "maven.modrinth:champions-unofficial:${champions_version}"
+	compileOnly "maven.modrinth:curios:${curios_version}"
 	compileOnly "aztech:Modern-Industrialization:${mi_version}"
 	compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
 	compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"

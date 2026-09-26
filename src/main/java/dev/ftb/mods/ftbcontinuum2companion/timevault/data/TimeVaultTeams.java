@@ -3,23 +3,19 @@ package dev.ftb.mods.ftbcontinuum2companion.timevault.data;
 import dev.ftb.mods.ftbteams.api.FTBTeamsAPI;
 import dev.ftb.mods.ftbteams.api.Team;
 import dev.ftb.mods.ftbteams.api.event.TeamEvent;
-
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
-
 import net.minecraft.server.MinecraftServer;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public final class TimeVaultTeams {
     private static final Logger LOGGER = LoggerFactory.getLogger(TimeVaultTeams.class);
 
-    private TimeVaultTeams() {
-    }
+    private TimeVaultTeams() {}
 
     public static void init() {
         TeamEvent.DELETED.register(event -> onTeamDeleted(event.getTeam()));
@@ -27,8 +23,8 @@ public final class TimeVaultTeams {
 
     private static void onTeamDeleted(Team team) {
         MinecraftServer server = FTBTeamsAPI.api().isManagerLoaded()
-            ? FTBTeamsAPI.api().getManager().getServer()
-            : null;
+                ? FTBTeamsAPI.api().getManager().getServer()
+                : null;
         if (server == null) {
             return;
         }
@@ -37,8 +33,12 @@ public final class TimeVaultTeams {
         if (pool == null || pool.isEmpty()) {
             return;
         }
-        LOGGER.warn("[timevault] team {} ({}) was deleted with a non-empty pool; the pool is orphaned, not destroyed. "
-            + "Recover it with /continuum2 timevault dump {} <player>", team.getId(), team.getShortName(), team.getId());
+        LOGGER.warn(
+                "[timevault] team {} ({}) was deleted with a non-empty pool; the pool is orphaned, not destroyed. "
+                        + "Recover it with /continuum2 timevault dump {} <player>",
+                team.getId(),
+                team.getShortName(),
+                team.getId());
     }
 
     public static List<UUID> orphanedPools(MinecraftServer server) {
@@ -46,13 +46,13 @@ public final class TimeVaultTeams {
             return List.of();
         }
         Set<UUID> live = FTBTeamsAPI.api().getManager().getTeams().stream()
-            .map(Team::getId)
-            .collect(Collectors.toSet());
+                .map(Team::getId)
+                .collect(Collectors.toSet());
         return TimeVaultStorage.get(server).pools().entrySet().stream()
-            .filter(entry -> !live.contains(entry.getKey()))
-            .filter(entry -> !entry.getValue().isEmpty())
-            .map(Map.Entry::getKey)
-            .sorted()
-            .toList();
+                .filter(entry -> !live.contains(entry.getKey()))
+                .filter(entry -> !entry.getValue().isEmpty())
+                .map(Map.Entry::getKey)
+                .sorted()
+                .toList();
     }
 }

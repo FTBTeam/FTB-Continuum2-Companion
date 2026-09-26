@@ -7,7 +7,6 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
@@ -15,26 +14,25 @@ import net.minecraft.world.item.Item;
 public final class RecipeTreeVerifier {
     private static final int DESCRIBE_SAMPLE = 4;
 
-    private RecipeTreeVerifier() {
-    }
+    private RecipeTreeVerifier() {}
 
-    public record Blocked(Node node, int recipeCount, ResourceLocation closestRecipe, List<Set<Node>> missingGroups) {
-    }
+    public record Blocked(Node node, int recipeCount, ResourceLocation closestRecipe, List<Set<Node>> missingGroups) {}
 
-    public record Report(String era,
-                         boolean peaceful,
-                         int seedCount,
-                         int recipeCount,
-                         int readableRecipes,
-                         int usableRecipes,
-                         int passes,
-                         Set<Node> reachable,
-                         Map<Node, Integer> firstPass,
-                         List<Blocked> blocked,
-                         List<Node> unseeded,
-                         int ignoredCount,
-                         Map<String, Integer> unreadableByType,
-                         List<String> missingSeedEras) {
+    public record Report(
+            String era,
+            boolean peaceful,
+            int seedCount,
+            int recipeCount,
+            int readableRecipes,
+            int usableRecipes,
+            int passes,
+            Set<Node> reachable,
+            Map<Node, Integer> firstPass,
+            List<Blocked> blocked,
+            List<Node> unseeded,
+            int ignoredCount,
+            Map<String, Integer> unreadableByType,
+            List<String> missingSeedEras) {
         public int blockedCount() {
             return blocked.size();
         }
@@ -44,8 +42,8 @@ public final class RecipeTreeVerifier {
         }
     }
 
-    public static Report run(RecipeGraph graph, Set<Node> seeds, String era, boolean peaceful,
-                             List<String> missingSeedEras) {
+    public static Report run(
+            RecipeGraph graph, Set<Node> seeds, String era, boolean peaceful, List<String> missingSeedEras) {
         Set<Node> reachable = new LinkedHashSet<>(seeds);
         Map<Node, Integer> firstPass = new HashMap<>();
         for (Node seed : seeds) {
@@ -121,9 +119,21 @@ public final class RecipeTreeVerifier {
         blocked.sort(Comparator.comparing(entry -> entry.node().id()));
         unseeded.sort(Comparator.naturalOrder());
 
-        return new Report(era, peaceful, seeds.size(), graph.total(), graph.recipes().size(), usable.size(),
-            passes, reachable, Map.copyOf(firstPass), List.copyOf(blocked), List.copyOf(unseeded), ignored, graph.unreadableByType(),
-            List.copyOf(missingSeedEras));
+        return new Report(
+                era,
+                peaceful,
+                seeds.size(),
+                graph.total(),
+                graph.recipes().size(),
+                usable.size(),
+                passes,
+                reachable,
+                Map.copyOf(firstPass),
+                List.copyOf(blocked),
+                List.copyOf(unseeded),
+                ignored,
+                graph.unreadableByType(),
+                List.copyOf(missingSeedEras));
     }
 
     public static List<Set<Node>> unsatisfiedGroups(GraphRecipe recipe, Set<Node> reachable) {
@@ -154,7 +164,11 @@ public final class RecipeTreeVerifier {
         if (group.isEmpty()) {
             return "<nothing matches this ingredient>";
         }
-        List<String> names = group.stream().map(Node::toString).sorted().limit(DESCRIBE_SAMPLE).toList();
+        List<String> names = group.stream()
+                .map(Node::toString)
+                .sorted()
+                .limit(DESCRIBE_SAMPLE)
+                .toList();
         String joined = String.join(" or ", names);
         return group.size() > DESCRIBE_SAMPLE ? joined + " (+" + (group.size() - DESCRIBE_SAMPLE) + " more)" : joined;
     }

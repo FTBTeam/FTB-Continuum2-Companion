@@ -1,7 +1,6 @@
 package dev.ftb.mods.ftbcontinuum2companion.timevault.era;
 
 import dev.ftb.mods.ftbcontinuum2companion.CompanionConfig;
-
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -9,7 +8,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Predicate;
-
+import javax.annotation.Nullable;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
@@ -26,11 +25,7 @@ import net.minecraft.world.item.component.BundleContents;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
-
 import net.neoforged.neoforge.capabilities.Capabilities;
-
-import javax.annotation.Nullable;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -38,7 +33,7 @@ public final class ContainerItems {
     private static final Logger LOGGER = LoggerFactory.getLogger(ContainerItems.class);
 
     private static final Set<String> ITEM_LIST_KEYS = Set.of(
-        "Items", "items", "Inventory", "inventory", "inv", "Contents", "contents", "ContainerItems", "handler");
+            "Items", "items", "Inventory", "inventory", "inv", "Contents", "contents", "ContainerItems", "handler");
 
     private static final int MAX_DEPTH = 4;
 
@@ -48,8 +43,7 @@ public final class ContainerItems {
 
     private static final List<Predicate<Item>> TYPE_DETECTORS = new CopyOnWriteArrayList<>();
 
-    private ContainerItems() {
-    }
+    private ContainerItems() {}
 
     public static boolean holdsItems(ItemStack stack) {
         if (stack.isEmpty() || !CompanionConfig.blockContainerItems()) {
@@ -85,8 +79,10 @@ public final class ContainerItems {
                 }
             }
         } catch (RuntimeException e) {
-            LOGGER.warn("[time vault] {} threw while being probed for an inventory; treating it as a container",
-                BuiltInRegistries.ITEM.getKey(item), e);
+            LOGGER.warn(
+                    "[time vault] {} threw while being probed for an inventory; treating it as a container",
+                    BuiltInRegistries.ITEM.getKey(item),
+                    e);
             return true;
         }
         return false;
@@ -121,7 +117,10 @@ public final class ContainerItems {
         if (patch.isEmpty() || !hasForeignComponent(patch)) {
             return null;
         }
-        Tag encoded = DataComponentPatch.CODEC.encodeStart(NbtOps.INSTANCE, patch).result().orElse(null);
+        Tag encoded = DataComponentPatch.CODEC
+                .encodeStart(NbtOps.INSTANCE, patch)
+                .result()
+                .orElse(null);
         if (!(encoded instanceof CompoundTag all)) {
             return null;
         }
@@ -180,12 +179,12 @@ public final class ContainerItems {
                 }
                 for (Tag element : list) {
                     if (element instanceof CompoundTag compound
-                        && (looksLikeItem(compound) || scan(compound, depth + 1))) {
+                            && (looksLikeItem(compound) || scan(compound, depth + 1))) {
                         return true;
                     }
                 }
             } else if (value instanceof CompoundTag compound
-                && (looksLikeItem(compound) || scan(compound, depth + 1))) {
+                    && (looksLikeItem(compound) || scan(compound, depth + 1))) {
                 return true;
             }
         }
@@ -194,6 +193,6 @@ public final class ContainerItems {
 
     private static boolean looksLikeItem(CompoundTag tag) {
         return tag.contains("id", Tag.TAG_STRING)
-            && (tag.contains("count", Tag.TAG_ANY_NUMERIC) || tag.contains("Count", Tag.TAG_ANY_NUMERIC));
+                && (tag.contains("count", Tag.TAG_ANY_NUMERIC) || tag.contains("Count", Tag.TAG_ANY_NUMERIC));
     }
 }

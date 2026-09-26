@@ -8,9 +8,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
-
 import javax.annotation.Nullable;
-
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -21,7 +19,6 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.storage.loot.LootTable;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -33,8 +30,7 @@ public final class AnimalTrapping {
     private static final Map<String, Field> FIELDS = new ConcurrentHashMap<>();
     private static final AtomicBoolean REPORTED = new AtomicBoolean();
 
-    private AnimalTrapping() {
-    }
+    private AnimalTrapping() {}
 
     public static boolean isTrapping(ResourceLocation typeId) {
         return RECIPE_TYPE.equals(typeId.toString());

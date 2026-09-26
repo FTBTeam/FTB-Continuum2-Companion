@@ -9,9 +9,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
-
 import net.minecraft.server.MinecraftServer;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -21,8 +19,7 @@ public final class DebugLog {
     private static final Logger LOGGER = LoggerFactory.getLogger(DebugLog.class);
     private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
-    private DebugLog() {
-    }
+    private DebugLog() {}
 
     public static Path file(MinecraftServer server) {
         return server.getServerDirectory().resolve("logs").resolve(FILE_NAME);
@@ -37,8 +34,7 @@ public final class DebugLog {
 
         try {
             Files.createDirectories(file.getParent());
-            Files.write(file, lines, StandardCharsets.UTF_8,
-                StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+            Files.write(file, lines, StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
             return true;
         } catch (IOException e) {
             LOGGER.error("[debug] could not write {}: {}", file, e.toString());

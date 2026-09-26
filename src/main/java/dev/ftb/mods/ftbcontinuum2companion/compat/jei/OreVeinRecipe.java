@@ -1,5 +1,9 @@
 package dev.ftb.mods.ftbcontinuum2companion.compat.jei;
 
+import dev.ftb.mods.ftbcontinuum2companion.worldgen.DimensionMarker;
+import dev.ftb.mods.ftbcontinuum2companion.worldgen.DimensionMarkers;
+import dev.ftb.mods.ftbcontinuum2companion.worldgen.orevein.OreVeinDefinition;
+import dev.ftb.mods.ftbcontinuum2companion.worldgen.orevein.VeinTarget;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -7,12 +11,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-
-import dev.ftb.mods.ftbcontinuum2companion.worldgen.DimensionMarker;
-import dev.ftb.mods.ftbcontinuum2companion.worldgen.DimensionMarkers;
-import dev.ftb.mods.ftbcontinuum2companion.worldgen.orevein.OreVeinDefinition;
-import dev.ftb.mods.ftbcontinuum2companion.worldgen.orevein.VeinTarget;
-
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
@@ -21,12 +19,11 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 
 public record OreVeinRecipe(
-    ResourceLocation id,
-    OreVeinDefinition definition,
-    List<VeinTarget> targets,
-    int totalWeight,
-    List<DimensionMarker> dimensionMarkers
-) {
+        ResourceLocation id,
+        OreVeinDefinition definition,
+        List<VeinTarget> targets,
+        int totalWeight,
+        List<DimensionMarker> dimensionMarkers) {
     private static final String DEEPSLATE_PREFIX = "deepslate_";
     private static final String ORE_SUFFIX = "_ore";
 
@@ -41,7 +38,8 @@ public record OreVeinRecipe(
             targets.add(new VeinTarget(entry.getKey(), entry.getValue()));
             total += entry.getValue();
         }
-        return new OreVeinRecipe(id, definition, List.copyOf(targets), total, DimensionMarkers.sorted(definition.dimensionFilter()));
+        return new OreVeinRecipe(
+                id, definition, List.copyOf(targets), total, DimensionMarkers.sorted(definition.dimensionFilter()));
     }
 
     public String nameKey() {
@@ -49,7 +47,9 @@ public record OreVeinRecipe(
     }
 
     public int lowestTier() {
-        return dimensionMarkers.isEmpty() ? DimensionMarker.MAX_TIER : dimensionMarkers.getFirst().tier();
+        return dimensionMarkers.isEmpty()
+                ? DimensionMarker.MAX_TIER
+                : dimensionMarkers.getFirst().tier();
     }
 
     public List<ItemStack> containedOresAndBlocks() {

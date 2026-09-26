@@ -50,7 +50,7 @@ public class AdminSuperCoilMenu extends AbstractContainerMenu {
     @Override
     public boolean stillValid(Player player) {
         return player.hasPermissions(2)
-            && player.level().getBlockEntity(pos) instanceof AdminSuperCoilBlockEntity
-            && player.canInteractWithBlock(pos, 4.0);
+                && player.level().getBlockEntity(pos) instanceof AdminSuperCoilBlockEntity
+                && player.canInteractWithBlock(pos, 4.0);
     }
 }

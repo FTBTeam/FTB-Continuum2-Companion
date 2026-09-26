@@ -8,15 +8,11 @@ import dev.ftb.mods.ftbcontinuum2companion.timevault.VaultRules;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.Era;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.ItemEraResolver;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.TimeVaultEras;
-
+import io.netty.buffer.ByteBuf;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-
 import javax.annotation.Nullable;
-
-import io.netty.buffer.ByteBuf;
-
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
@@ -41,41 +37,62 @@ public class TimeVaultMenu extends AbstractContainerMenu {
     private static final int PLAYER_INV_SLOTS = 36;
     private static final int MAX_SYNCED_ERAS = 64;
     private static final StreamCodec<ByteBuf, List<EraSummary>> ERA_TABLE_STREAM_CODEC =
-        EraSummary.STREAM_CODEC.apply(ByteBufCodecs.list(MAX_SYNCED_ERAS));
+            EraSummary.STREAM_CODEC.apply(ByteBufCodecs.list(MAX_SYNCED_ERAS));
 
     private final TimeVaultTier tier;
     private int scrollRow;
     private final Component teamName;
+
     @Nullable
     private final String vaultEraId;
+
     private final List<Era> eraTable;
     private final Container container;
+
     @Nullable
     private final TimeVaultViewContainer serverView;
+
     private final ContainerLevelAccess access;
 
     public TimeVaultMenu(int containerId, Inventory playerInventory, RegistryFriendlyByteBuf buf) {
-        this(containerId, playerInventory,
-            TimeVaultTier.byNumber(buf.readVarInt()),
-            ComponentSerialization.TRUSTED_STREAM_CODEC.decode(buf),
-            readEraId(buf),
-            readEraTable(buf),
-            null, ContainerLevelAccess.NULL);
+        this(
+                containerId,
+                playerInventory,
+                TimeVaultTier.byNumber(buf.readVarInt()),
+                ComponentSerialization.TRUSTED_STREAM_CODEC.decode(buf),
+                readEraId(buf),
+                readEraTable(buf),
+                null,
+                ContainerLevelAccess.NULL);
     }
 
-    public static TimeVaultMenu server(int containerId, Inventory playerInventory, MinecraftServer server,
-                                       UUID teamId, TimeVaultTier tier, Component teamName,
-                                       @Nullable String vaultEraId, ContainerLevelAccess access) {
-        return new TimeVaultMenu(containerId, playerInventory, tier, teamName, vaultEraId, TimeVaultEras.all(),
-            new TimeVaultViewContainer(server, teamId, tier.capacity(), vaultEraId), access);
+    public static TimeVaultMenu server(
+            int containerId,
+            Inventory playerInventory,
+            MinecraftServer server,
+            UUID teamId,
+            TimeVaultTier tier,
+            Component teamName,
+            @Nullable String vaultEraId,
+            ContainerLevelAccess access) {
+        return new TimeVaultMenu(
+                containerId,
+                playerInventory,
+                tier,
+                teamName,
+                vaultEraId,
+                TimeVaultEras.all(),
+                new TimeVaultViewContainer(server, teamId, tier.capacity(), vaultEraId),
+                access);
     }
 
-    public static void writeOpenPayload(RegistryFriendlyByteBuf buf, TimeVaultTier tier, Component teamName,
-                                        @Nullable String vaultEraId) {
+    public static void writeOpenPayload(
+            RegistryFriendlyByteBuf buf, TimeVaultTier tier, Component teamName, @Nullable String vaultEraId) {
         buf.writeVarInt(tier.number());
         ComponentSerialization.TRUSTED_STREAM_CODEC.encode(buf, teamName);
         buf.writeUtf(vaultEraId == null ? "" : vaultEraId);
-        ERA_TABLE_STREAM_CODEC.encode(buf, TimeVaultEras.all().stream().map(EraSummary::of).toList());
+        ERA_TABLE_STREAM_CODEC.encode(
+                buf, TimeVaultEras.all().stream().map(EraSummary::of).toList());
     }
 
     @Nullable
@@ -85,12 +102,20 @@ public class TimeVaultMenu extends AbstractContainerMenu {
     }
 
     private static List<Era> readEraTable(RegistryFriendlyByteBuf buf) {
-        return ERA_TABLE_STREAM_CODEC.decode(buf).stream().map(EraSummary::toEra).toList();
+        return ERA_TABLE_STREAM_CODEC.decode(buf).stream()
+                .map(EraSummary::toEra)
+                .toList();
     }
 
-    private TimeVaultMenu(int containerId, Inventory playerInventory, TimeVaultTier tier, Component teamName,
-                          @Nullable String vaultEraId, List<Era> eraTable,
-                          @Nullable TimeVaultViewContainer serverView, ContainerLevelAccess access) {
+    private TimeVaultMenu(
+            int containerId,
+            Inventory playerInventory,
+            TimeVaultTier tier,
+            Component teamName,
+            @Nullable String vaultEraId,
+            List<Era> eraTable,
+            @Nullable TimeVaultViewContainer serverView,
+            ContainerLevelAccess access) {
         super(TimeVault.TIME_VAULT_MENU.get(), containerId);
         this.tier = tier;
         this.teamName = teamName;
@@ -213,8 +238,7 @@ public class TimeVaultMenu extends AbstractContainerMenu {
         if (isUnanchored()) {
             return true;
         }
-        return index >= 0 && index < tier.capacity()
-            && container.getItem(index).is(TimeVault.TEMPORAL_ANOMALY.get());
+        return index >= 0 && index < tier.capacity() && container.getItem(index).is(TimeVault.TEMPORAL_ANOMALY.get());
     }
 
     @Override
@@ -271,13 +295,13 @@ public class TimeVaultMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return access.evaluate((level, pos) ->
-                level == player.level()
-                    && level.isLoaded(pos)
-                    && level.getBlockState(pos).getBlock() instanceof TimeVaultBlock vault
-                    && vault.tier() == tier
-                    && player.canInteractWithBlock(pos, 4.0),
-            true);
+        return access.evaluate(
+                (level, pos) -> level == player.level()
+                        && level.isLoaded(pos)
+                        && level.getBlockState(pos).getBlock() instanceof TimeVaultBlock vault
+                        && vault.tier() == tier
+                        && player.canInteractWithBlock(pos, 4.0),
+                true);
     }
 
     @Override
@@ -285,8 +309,7 @@ public class TimeVaultMenu extends AbstractContainerMenu {
         super.removed(player);
         if (serverView != null) {
             serverView.push();
-            access.execute((level, pos) ->
-                TimeVaultBlock.playVaultSound(level, pos, TimeVaultSounds.CLOSE.get()));
+            access.execute((level, pos) -> TimeVaultBlock.playVaultSound(level, pos, TimeVaultSounds.CLOSE.get()));
         }
     }
 
@@ -297,8 +320,7 @@ public class TimeVaultMenu extends AbstractContainerMenu {
 
         @Override
         public boolean mayPickup(Player player) {
-            return !isVaultSlotLocked(getContainerSlot())
-                && !getItem().is(TimeVault.TEMPORAL_ANOMALY.get());
+            return !isVaultSlotLocked(getContainerSlot()) && !getItem().is(TimeVault.TEMPORAL_ANOMALY.get());
         }
 
         @Override

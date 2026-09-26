@@ -1,15 +1,11 @@
 package dev.ftb.mods.ftbcontinuum2companion.mixin.compat.irregularimplements;
 
 import dev.aaronhowser.mods.irregular_implements.block_entity.SpectreCoilBlockEntity;
-
 import dev.ftb.mods.ftbcontinuum2companion.CompanionConfig;
 import dev.ftb.mods.ftbcontinuum2companion.compat.EraChecks;
-
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.entity.BlockEntity;
-
 import net.neoforged.neoforge.energy.IEnergyStorage;
-
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;

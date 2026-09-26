@@ -1,22 +1,19 @@
 package dev.ftb.mods.ftbcontinuum2companion.compat.jei;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
-import java.util.Optional;
-
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.JsonOps;
-
 import dev.ftb.mods.ftbcontinuum2companion.CompanionConfig;
 import dev.ftb.mods.ftbcontinuum2companion.CompanionRegistries;
 import dev.ftb.mods.ftbcontinuum2companion.worldgen.DimensionMarker;
 import dev.ftb.mods.ftbcontinuum2companion.worldgen.orevein.IndicatorDefinition;
 import dev.ftb.mods.ftbcontinuum2companion.worldgen.orevein.OreVeinDefinition;
 import dev.ftb.mods.ftbcontinuum2companion.worldgen.orevein.VeinTarget;
-
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
@@ -28,7 +25,6 @@ import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
-
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -45,7 +41,8 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.placement.HeightRangePlacement;
 
 public final class OreVeinCategory implements IRecipeCategory<OreVeinRecipe> {
-    public static final RecipeType<OreVeinRecipe> TYPE = RecipeType.create(CompanionRegistries.NAMESPACE, "ore_vein_diagram", OreVeinRecipe.class);
+    public static final RecipeType<OreVeinRecipe> TYPE =
+            RecipeType.create(CompanionRegistries.NAMESPACE, "ore_vein_diagram", OreVeinRecipe.class);
 
     private static final int WIDTH = 176;
     private static final int HEIGHT = 120;
@@ -114,10 +111,10 @@ public final class OreVeinCategory implements IRecipeCategory<OreVeinRecipe> {
             float share = recipe.totalWeight() > 0 ? 100.0F * target.weight() / recipe.totalWeight() : 0.0F;
             String chance = String.format(Locale.ROOT, "%.0f%%", share);
             builder.addOutputSlot(startX + i * SLOT + 1, ORES_Y + 1)
-                .setStandardSlotBackground()
-                .addItemStack(new ItemStack(target.block()))
-                .addRichTooltipCallback((view, tooltip) -> tooltip.add(
-                    Component.translatable("continuum2.jei.ore_vein_diagram.chance", chance)));
+                    .setStandardSlotBackground()
+                    .addItemStack(new ItemStack(target.block()))
+                    .addRichTooltipCallback((view, tooltip) ->
+                            tooltip.add(Component.translatable("continuum2.jei.ore_vein_diagram.chance", chance)));
         }
         builder.addInvisibleIngredients(RecipeIngredientRole.OUTPUT).addItemStacks(recipe.containedOresAndBlocks());
 
@@ -129,9 +126,11 @@ public final class OreVeinCategory implements IRecipeCategory<OreVeinRecipe> {
             DimensionMarker marker = markers.get(i);
             int row = i / markersPerRow;
             int column = i - row * markersPerRow;
-            IRecipeSlotBuilder slot = builder.addSlot(RecipeIngredientRole.CATALYST,
-                    markersX + column * (MARKER + MARKER_GAP), centred(DIMENSIONS_Y, MARKER) + row * SLOT)
-                .addItemStack(marker.icon());
+            IRecipeSlotBuilder slot = builder.addSlot(
+                            RecipeIngredientRole.CATALYST,
+                            markersX + column * (MARKER + MARKER_GAP),
+                            centred(DIMENSIONS_Y, MARKER) + row * SLOT)
+                    .addItemStack(marker.icon());
             if (showTier) {
                 slot.setOverlay(tierOverlay.of(marker.tier()), 0, 0);
             }
@@ -140,13 +139,14 @@ public final class OreVeinCategory implements IRecipeCategory<OreVeinRecipe> {
         List<IndicatorDefinition> indicators = recipe.definition().indicators();
         if (!indicators.isEmpty()) {
             int slotX = MARGIN + labelWidth("continuum2.jei.ore_vein_diagram.indicator") + LABEL_GAP;
-            IRecipeSlotBuilder slot = builder.addInputSlot(slotX, centred(INDICATOR_Y, SLOT))
-                .setStandardSlotBackground();
+            IRecipeSlotBuilder slot =
+                    builder.addInputSlot(slotX, centred(INDICATOR_Y, SLOT)).setStandardSlotBackground();
             for (IndicatorDefinition indicator : indicators) {
                 slot.addItemStack(new ItemStack(indicator.block()));
             }
-            slot.addRichTooltipCallback((view, tooltip) -> tooltip.add(
-                Component.translatable("continuum2.jei.ore_vein_diagram.indicator_tooltip").withStyle(ChatFormatting.GRAY)));
+            slot.addRichTooltipCallback((view, tooltip) ->
+                    tooltip.add(Component.translatable("continuum2.jei.ore_vein_diagram.indicator_tooltip")
+                            .withStyle(ChatFormatting.GRAY)));
         }
     }
 
@@ -155,24 +155,59 @@ public final class OreVeinCategory implements IRecipeCategory<OreVeinRecipe> {
         OreVeinDefinition definition = recipe.definition();
         int width = WIDTH - 2 * MARGIN;
         text(builder, NAME_Y, width, veinName(recipe).copy().withStyle(ChatFormatting.BOLD), null);
-        text(builder, RANGE_Y, width, Component.translatable("continuum2.jei.ore_vein_diagram.spawn_range", spawnRange(definition.heightRange())), null);
-        text(builder, WEIGHT_Y, width, Component.translatable("continuum2.jei.ore_vein_diagram.weight", definition.weight()), null);
+        text(
+                builder,
+                RANGE_Y,
+                width,
+                Component.translatable(
+                        "continuum2.jei.ore_vein_diagram.spawn_range", spawnRange(definition.heightRange())),
+                null);
+        text(
+                builder,
+                WEIGHT_Y,
+                width,
+                Component.translatable("continuum2.jei.ore_vein_diagram.weight", definition.weight()),
+                null);
         MutableComponent dimensions = Component.translatable("continuum2.jei.ore_vein_diagram.dimensions");
         if (recipe.dimensionMarkers().isEmpty()) {
             dimensions.append(" ").append(Component.translatable("continuum2.jei.ore_vein_diagram.any"));
         }
         text(builder, DIMENSIONS_Y, width, dimensions, null);
-        text(builder, BIOMES_Y, width,
-            Component.translatable("continuum2.jei.ore_vein_diagram.biomes", biomes(definition.biomes())), biomeList(definition.biomes()));
-        text(builder, LAYER_Y, width, Component.translatable("continuum2.jei.ore_vein_diagram.layer",
-            Component.translatable("continuum2.jei.ore_vein_diagram.layer." + definition.layer().getSerializedName())), null);
-        text(builder, SIZE_Y, width, Component.translatable("continuum2.jei.ore_vein_diagram.size",
-                definition.clusterSize().getMinValue() + " - " + definition.clusterSize().getMaxValue())
-            .append("   ")
-            .append(Component.translatable("continuum2.jei.ore_vein_diagram.density",
-                String.format(Locale.ROOT, "%.0f%%", definition.density() * 100.0F))), null);
+        text(
+                builder,
+                BIOMES_Y,
+                width,
+                Component.translatable("continuum2.jei.ore_vein_diagram.biomes", biomes(definition.biomes())),
+                biomeList(definition.biomes()));
+        text(
+                builder,
+                LAYER_Y,
+                width,
+                Component.translatable(
+                        "continuum2.jei.ore_vein_diagram.layer",
+                        Component.translatable("continuum2.jei.ore_vein_diagram.layer."
+                                + definition.layer().getSerializedName())),
+                null);
+        text(
+                builder,
+                SIZE_Y,
+                width,
+                Component.translatable(
+                                "continuum2.jei.ore_vein_diagram.size",
+                                definition.clusterSize().getMinValue() + " - "
+                                        + definition.clusterSize().getMaxValue())
+                        .append("   ")
+                        .append(Component.translatable(
+                                "continuum2.jei.ore_vein_diagram.density",
+                                String.format(Locale.ROOT, "%.0f%%", definition.density() * 100.0F))),
+                null);
         if (!definition.indicators().isEmpty()) {
-            text(builder, INDICATOR_Y, width, Component.translatable("continuum2.jei.ore_vein_diagram.indicator"), null);
+            text(
+                    builder,
+                    INDICATOR_Y,
+                    width,
+                    Component.translatable("continuum2.jei.ore_vein_diagram.indicator"),
+                    null);
         }
     }
 
@@ -186,9 +221,9 @@ public final class OreVeinCategory implements IRecipeCategory<OreVeinRecipe> {
 
     private static void text(IRecipeExtrasBuilder builder, int y, int width, Component text, List<Component> tooltip) {
         ITextWidget widget = builder.addText(text, width, LINE)
-            .setPosition(MARGIN, y)
-            .setTextAlignment(HorizontalAlignment.LEFT)
-            .setColor(TEXT_COLOR);
+                .setPosition(MARGIN, y)
+                .setTextAlignment(HorizontalAlignment.LEFT)
+                .setColor(TEXT_COLOR);
         if (tooltip != null && !tooltip.isEmpty()) {
             widget.setTooltip(tooltip);
         }
@@ -207,7 +242,8 @@ public final class OreVeinCategory implements IRecipeCategory<OreVeinRecipe> {
         Optional<TagKey<Biome>> tag = unwrapped.left();
         if (tag.isPresent()) {
             ResourceLocation id = tag.get().location();
-            String langKey = "tag.worldgen.biome." + id.getNamespace() + "." + id.getPath().replace('/', '.');
+            String langKey = "tag.worldgen.biome." + id.getNamespace() + "."
+                    + id.getPath().replace('/', '.');
             return I18n.exists(langKey) ? Component.translatable(langKey) : Component.literal("#" + id);
         }
         if (biomes.size() == 0) {
@@ -221,14 +257,19 @@ public final class OreVeinCategory implements IRecipeCategory<OreVeinRecipe> {
         for (Holder<Biome> holder : biomes) {
             holder.unwrapKey().ifPresent(key -> {
                 ResourceLocation id = key.location();
-                out.add(Component.translatable("biome." + id.getNamespace() + "." + id.getPath()).withStyle(ChatFormatting.GRAY));
+                out.add(Component.translatable("biome." + id.getNamespace() + "." + id.getPath())
+                        .withStyle(ChatFormatting.GRAY));
             });
         }
         return out;
     }
 
     private static String spawnRange(HeightRangePlacement placement) {
-        JsonElement json = HeightRangePlacement.CODEC.codec().encodeStart(JsonOps.INSTANCE, placement).result().orElse(null);
+        JsonElement json = HeightRangePlacement.CODEC
+                .codec()
+                .encodeStart(JsonOps.INSTANCE, placement)
+                .result()
+                .orElse(null);
         if (json == null || !json.isJsonObject()) {
             return "?";
         }
@@ -294,7 +335,11 @@ public final class OreVeinCategory implements IRecipeCategory<OreVeinRecipe> {
                 public void draw(GuiGraphics graphics, int x, int y) {
                     var font = Minecraft.getInstance().font;
                     graphics.pose().pushPose();
-                    graphics.pose().translate(x + MARKER - font.width(label) * SCALE, y + MARKER - font.lineHeight * SCALE, 200.0F);
+                    graphics.pose()
+                            .translate(
+                                    x + MARKER - font.width(label) * SCALE,
+                                    y + MARKER - font.lineHeight * SCALE,
+                                    200.0F);
                     graphics.pose().scale(SCALE, SCALE, 1.0F);
                     graphics.drawString(font, label, 0, 0, 0xFFFFFF, true);
                     graphics.pose().popPose();

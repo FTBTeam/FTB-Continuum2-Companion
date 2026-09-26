@@ -1,7 +1,6 @@
 package dev.ftb.mods.ftbcontinuum2companion.worldgen;
 
 import java.util.function.Supplier;
-
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -17,7 +16,8 @@ public final class DimensionMarker {
 
     public DimensionMarker(int tier, Supplier<? extends ItemLike> icon, Component name) {
         if (tier < 0 || tier > MAX_TIER) {
-            throw new IllegalArgumentException("Dimension marker tier must be between 0 and " + MAX_TIER + ", got " + tier);
+            throw new IllegalArgumentException(
+                    "Dimension marker tier must be between 0 and " + MAX_TIER + ", got " + tier);
         }
         this.tier = tier;
         this.icon = icon;

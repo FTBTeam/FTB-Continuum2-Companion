@@ -1,5 +1,12 @@
 package dev.ftb.mods.ftbcontinuum2companion.command;
 
+import com.google.gson.JsonElement;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.serialization.JsonOps;
+import dev.ftb.mods.ftbcontinuum2companion.worldgen.orevein.OreVeinDefinition;
+import dev.ftb.mods.ftbcontinuum2companion.worldgen.orevein.OreVeins;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -8,39 +15,29 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
-
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.google.gson.JsonElement;
-import com.mojang.serialization.JsonOps;
-import com.mojang.brigadier.arguments.StringArgumentType;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-
-import dev.ftb.mods.ftbcontinuum2companion.worldgen.orevein.OreVeinDefinition;
-import dev.ftb.mods.ftbcontinuum2companion.worldgen.orevein.OreVeins;
-
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
-import net.minecraft.resources.RegistryOps;
-import java.util.regex.Pattern;
-import java.util.regex.Matcher;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.levelgen.GenerationStep;
-import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.levelgen.GenerationStep;
+import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 
 final class WorldgenCommands {
     private static final int DEFAULT_RADIUS = 8;
@@ -48,35 +45,34 @@ final class WorldgenCommands {
     private static final int CHAT_SAMPLE = 12;
     private static final String FILE_NAME = "continuum2_worldgen_scan.tsv";
 
-    private WorldgenCommands() {
-    }
+    private WorldgenCommands() {}
 
     static LiteralArgumentBuilder<CommandSourceStack> build() {
         return Commands.literal("worldgen")
-            .then(Commands.literal("scan")
-                .executes(ctx -> scan(ctx.getSource(), DEFAULT_RADIUS))
-                .then(Commands.argument("chunk_radius", IntegerArgumentType.integer(0, MAX_RADIUS))
-                    .executes(ctx -> scan(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "chunk_radius")))))
-            .then(Commands.literal("cells")
-                .then(Commands.argument("chunk_radius", IntegerArgumentType.integer(0, MAX_RADIUS))
-                    .executes(ctx -> cells(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "chunk_radius")))))
-            .then(Commands.literal("audit")
-                .executes(ctx -> audit(ctx.getSource(), 0))
-                .then(Commands.literal("reset").executes(ctx -> audit(ctx.getSource(), 1)))
-                .then(Commands.literal("off").executes(ctx -> audit(ctx.getSource(), 2))))
-            .then(Commands.literal("features")
-                .executes(ctx -> features(ctx.getSource(), ""))
-                .then(Commands.argument("filter", StringArgumentType.greedyString())
-                    .executes(ctx -> features(ctx.getSource(), StringArgumentType.getString(ctx, "filter")))));
+                .then(Commands.literal("scan")
+                        .executes(ctx -> scan(ctx.getSource(), DEFAULT_RADIUS))
+                        .then(Commands.argument("chunk_radius", IntegerArgumentType.integer(0, MAX_RADIUS))
+                                .executes(ctx ->
+                                        scan(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "chunk_radius")))))
+                .then(Commands.literal("cells")
+                        .then(Commands.argument("chunk_radius", IntegerArgumentType.integer(0, MAX_RADIUS))
+                                .executes(ctx ->
+                                        cells(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "chunk_radius")))))
+                .then(Commands.literal("audit")
+                        .executes(ctx -> audit(ctx.getSource(), 0))
+                        .then(Commands.literal("reset").executes(ctx -> audit(ctx.getSource(), 1)))
+                        .then(Commands.literal("off").executes(ctx -> audit(ctx.getSource(), 2))))
+                .then(Commands.literal("features")
+                        .executes(ctx -> features(ctx.getSource(), ""))
+                        .then(Commands.argument("filter", StringArgumentType.greedyString())
+                                .executes(ctx ->
+                                        features(ctx.getSource(), StringArgumentType.getString(ctx, "filter")))));
     }
-
-
-
 
     private static int cells(CommandSourceStack source, int radius) {
         ServerLevel level = source.getLevel();
-        net.minecraft.world.level.ChunkPos origin = new net.minecraft.world.level.ChunkPos(
-            BlockPos.containing(source.getPosition()));
+        net.minecraft.world.level.ChunkPos origin =
+                new net.minecraft.world.level.ChunkPos(BlockPos.containing(source.getPosition()));
         int grid = dev.ftb.mods.ftbcontinuum2companion.CompanionConfig.oreVeinGridSize();
         java.util.Map<String, Integer> tally = new java.util.TreeMap<>();
         int n = 0;
@@ -88,8 +84,8 @@ final class WorldgenCommands {
                 if (Math.floorMod(cz, grid) != 0) {
                     continue;
                 }
-                String row = dev.ftb.mods.ftbcontinuum2companion.worldgen.orevein.OreVeinFeature
-                    .debugCell(level, cx, cz);
+                String row =
+                        dev.ftb.mods.ftbcontinuum2companion.worldgen.orevein.OreVeinFeature.debugCell(level, cx, cz);
                 n++;
                 source.sendSuccess(() -> Component.literal("  " + row), false);
                 String[] bits = row.split("\s+");
@@ -117,26 +113,28 @@ final class WorldgenCommands {
             return 1;
         }
         if (!dev.ftb.mods.ftbcontinuum2companion.worldgen.orevein.OreVeinFeature.auditing()) {
-            source.sendSuccess(() -> Component.literal(
-                "audit is off; run '/continuum2 worldgen audit reset' first, then generate chunks"), false);
+            source.sendSuccess(
+                    () -> Component.literal(
+                            "audit is off; run '/continuum2 worldgen audit reset' first, then generate chunks"),
+                    false);
             return 0;
         }
         java.util.Map<String, Long> snap =
-            dev.ftb.mods.ftbcontinuum2companion.worldgen.orevein.OreVeinFeature.auditSnapshot();
+                dev.ftb.mods.ftbcontinuum2companion.worldgen.orevein.OreVeinFeature.auditSnapshot();
         java.util.Map<String, long[]> rolled = new java.util.TreeMap<>();
         for (java.util.Map.Entry<String, Long> e : snap.entrySet()) {
             String[] parts = e.getKey().split("	");
             String rowKey = parts[0] + "	" + parts[1];
             int y = Integer.parseInt(parts[2].substring(2));
-            long[] row = rolled.computeIfAbsent(rowKey, k -> new long[]{0, Integer.MAX_VALUE, Integer.MIN_VALUE});
+            long[] row = rolled.computeIfAbsent(rowKey, k -> new long[] {0, Integer.MAX_VALUE, Integer.MIN_VALUE});
             row[0] += e.getValue();
             row[1] = Math.min(row[1], y);
             row[2] = Math.max(row[2], y);
         }
         source.sendSuccess(() -> Component.literal("ore vein placements (vein / block / count / minY / maxY):"), false);
         for (java.util.Map.Entry<String, long[]> e : rolled.entrySet()) {
-            String line = "  " + e.getKey().replace("	", "  ") + "  " + e.getValue()[0]
-                + "  " + e.getValue()[1] + "  " + e.getValue()[2];
+            String line = "  " + e.getKey().replace("	", "  ") + "  " + e.getValue()[0] + "  " + e.getValue()[1] + "  "
+                    + e.getValue()[2];
             source.sendSuccess(() -> Component.literal(line), false);
         }
         int n = rolled.size();
@@ -147,10 +145,11 @@ final class WorldgenCommands {
     private static void describeInline(CommandSourceStack source, ServerLevel level, Holder<PlacedFeature> holder) {
         try {
             RegistryOps<JsonElement> ops = level.registryAccess().createSerializationContext(JsonOps.INSTANCE);
-            JsonElement json = PlacedFeature.DIRECT_CODEC.encodeStart(ops, holder.value())
-                .resultOrPartial(err -> source.sendSuccess(
-                    () -> Component.literal("      encode failed: " + err), false))
-                .orElse(null);
+            JsonElement json = PlacedFeature.DIRECT_CODEC
+                    .encodeStart(ops, holder.value())
+                    .resultOrPartial(
+                            err -> source.sendSuccess(() -> Component.literal("      encode failed: " + err), false))
+                    .orElse(null);
             if (json == null) {
                 return;
             }
@@ -177,10 +176,15 @@ final class WorldgenCommands {
         BlockPos pos = BlockPos.containing(source.getPosition());
         Holder<Biome> biome = level.getBiome(pos);
         String biomeId = biome.unwrapKey().map(k -> k.location().toString()).orElse("?");
-        source.sendSuccess(() -> Component.translatable("commands.continuum2.worldgen.features_header",
-            biomeId, level.dimension().location().toString()), false);
+        source.sendSuccess(
+                () -> Component.translatable(
+                        "commands.continuum2.worldgen.features_header",
+                        biomeId,
+                        level.dimension().location().toString()),
+                false);
 
-        List<HolderSet<PlacedFeature>> steps = biome.value().getGenerationSettings().features();
+        List<HolderSet<PlacedFeature>> steps =
+                biome.value().getGenerationSettings().features();
         GenerationStep.Decoration[] names = GenerationStep.Decoration.values();
         int shown = 0;
         for (int i = 0; i < steps.size(); i++) {
@@ -191,8 +195,8 @@ final class WorldgenCommands {
                     continue;
                 }
                 shown++;
-                source.sendSuccess(() -> Component.translatable("commands.continuum2.worldgen.feature_entry",
-                    step, id), false);
+                source.sendSuccess(
+                        () -> Component.translatable("commands.continuum2.worldgen.feature_entry", step, id), false);
                 if (!holder.unwrapKey().isPresent()) {
                     describeInline(source, level, holder);
                 }
@@ -225,12 +229,14 @@ final class WorldgenCommands {
             for (Block block : blocksOf(definition)) {
                 for (String variant : variantsOf(block)) {
                     expected.computeIfAbsent(variant, k -> new LinkedHashSet<>())
-                        .add(entry.getKey().location().getPath());
+                            .add(entry.getKey().location().getPath());
                 }
             }
         }
         if (expected.isEmpty()) {
-            source.sendFailure(Component.translatable("commands.continuum2.worldgen.no_veins", dimension.location().toString()));
+            source.sendFailure(Component.translatable(
+                    "commands.continuum2.worldgen.no_veins",
+                    dimension.location().toString()));
             return 0;
         }
 
@@ -241,8 +247,12 @@ final class WorldgenCommands {
 
         ChunkPos origin = new ChunkPos(BlockPos.containing(source.getPosition()));
         int side = radius * 2 + 1;
-        source.sendSuccess(() -> Component.translatable("commands.continuum2.worldgen.scanning",
-            side * side, dimension.location().toString()), false);
+        source.sendSuccess(
+                () -> Component.translatable(
+                        "commands.continuum2.worldgen.scanning",
+                        side * side,
+                        dimension.location().toString()),
+                false);
 
         Map<String, Counts> found = new TreeMap<>();
         Map<Integer, Map<String, Long>> strata = new TreeMap<>();
@@ -279,7 +289,8 @@ final class WorldgenCommands {
                 }
                 if (!found.isEmpty()) {
                     Holder<Biome> biome = level.getBiome(pos.getMiddleBlockPosition(64));
-                    String biomeId = biome.unwrapKey().map(k -> k.location().toString()).orElse("?");
+                    String biomeId =
+                            biome.unwrapKey().map(k -> k.location().toString()).orElse("?");
                     for (Counts c : found.values()) {
                         if (c.chunks.contains(pos)) {
                             c.biomes.add(biomeId);
@@ -297,8 +308,14 @@ final class WorldgenCommands {
         }
 
         int chunksScanned = scanned;
-        source.sendSuccess(() -> Component.translatable("commands.continuum2.worldgen.summary",
-            chunksScanned, found.size(), expected.size(), missing.size()), false);
+        source.sendSuccess(
+                () -> Component.translatable(
+                        "commands.continuum2.worldgen.summary",
+                        chunksScanned,
+                        found.size(),
+                        expected.size(),
+                        missing.size()),
+                false);
 
         List<Map.Entry<String, Counts>> ordered = new ArrayList<>(found.entrySet());
         ordered.sort(Comparator.<Map.Entry<String, Counts>>comparingLong(e -> -e.getValue().blocks));
@@ -310,23 +327,32 @@ final class WorldgenCommands {
                 break;
             }
             Counts c = entry.getValue();
-            source.sendSuccess(() -> Component.translatable("commands.continuum2.worldgen.entry",
-                entry.getKey(), c.blocks, c.chunks.size(), c.minY, c.maxY), false);
+            source.sendSuccess(
+                    () -> Component.translatable(
+                            "commands.continuum2.worldgen.entry",
+                            entry.getKey(),
+                            c.blocks,
+                            c.chunks.size(),
+                            c.minY,
+                            c.maxY),
+                    false);
         }
         for (String blockId : missing) {
-            source.sendSuccess(() -> Component.translatable("commands.continuum2.worldgen.missing",
-                blockId, String.join(", ", expected.get(blockId))), false);
+            source.sendSuccess(
+                    () -> Component.translatable(
+                            "commands.continuum2.worldgen.missing", blockId, String.join(", ", expected.get(blockId))),
+                    false);
         }
 
         for (Map.Entry<Integer, Map<String, Long>> band : strata.entrySet()) {
             String top = band.getValue().entrySet().stream()
-                .sorted(Map.Entry.<String, Long>comparingByValue().reversed())
-                .limit(2)
-                .map(e -> e.getKey() + " " + e.getValue())
-                .reduce((a, b) -> a + ", " + b)
-                .orElse("empty");
-            source.sendSuccess(() -> Component.translatable("commands.continuum2.worldgen.strata",
-                band.getKey(), top), false);
+                    .sorted(Map.Entry.<String, Long>comparingByValue().reversed())
+                    .limit(2)
+                    .map(e -> e.getKey() + " " + e.getValue())
+                    .reduce((a, b) -> a + ", " + b)
+                    .orElse("empty");
+            source.sendSuccess(
+                    () -> Component.translatable("commands.continuum2.worldgen.strata", band.getKey(), top), false);
         }
 
         Path file = source.getServer().getServerDirectory().resolve(FILE_NAME);
@@ -337,16 +363,21 @@ final class WorldgenCommands {
             int rows = 0;
             for (Map.Entry<String, Counts> entry : ordered) {
                 Counts c = entry.getValue();
-                out.write(String.join("\t", entry.getKey(),
-                    String.join(",", expected.getOrDefault(entry.getKey(), Set.of())),
-                    Long.toString(c.blocks), Integer.toString(c.chunks.size()),
-                    Integer.toString(c.minY), Integer.toString(c.maxY),
-                    String.join(",", c.biomes)) + "\n");
+                out.write(String.join(
+                                "\t",
+                                entry.getKey(),
+                                String.join(",", expected.getOrDefault(entry.getKey(), Set.of())),
+                                Long.toString(c.blocks),
+                                Integer.toString(c.chunks.size()),
+                                Integer.toString(c.minY),
+                                Integer.toString(c.maxY),
+                                String.join(",", c.biomes))
+                        + "\n");
                 rows++;
             }
             for (String blockId : missing) {
-                out.write(String.join("\t", blockId,
-                    String.join(",", expected.get(blockId)), "0", "0", "", "", "") + "\n");
+                out.write(String.join("\t", blockId, String.join(",", expected.get(blockId)), "0", "0", "", "", "")
+                        + "\n");
                 rows++;
             }
             return rows;
@@ -388,8 +419,8 @@ final class WorldgenCommands {
         out.add(base.toString());
         String path = base.getPath();
         ResourceLocation other = path.startsWith("deepslate_")
-            ? base.withPath(path.substring("deepslate_".length()))
-            : base.withPath("deepslate_" + path);
+                ? base.withPath(path.substring("deepslate_".length()))
+                : base.withPath("deepslate_" + path);
         if (BuiltInRegistries.BLOCK.containsKey(other)) {
             out.add(other.toString());
         }

@@ -1,24 +1,19 @@
 package dev.ftb.mods.ftbcontinuum2companion.shells;
 
-import java.util.UUID;
-
-import javax.annotation.Nullable;
-
 import dev.ftb.mods.ftbteams.api.FTBTeamsAPI;
 import dev.ftb.mods.ftbteams.api.Team;
 import dev.ftb.mods.ftbteams.api.event.PlayerLeftPartyTeamEvent;
 import dev.ftb.mods.ftbteams.api.event.TeamEvent;
-
+import java.util.UUID;
+import javax.annotation.Nullable;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerPlayer;
-
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -30,8 +25,7 @@ public final class TeamShellPurge {
 
     private static boolean basesLoaded;
 
-    private TeamShellPurge() {
-    }
+    private TeamShellPurge() {}
 
     public static void init() {
         basesLoaded = ModList.get().isLoaded("ftbteambases");
@@ -43,18 +37,25 @@ public final class TeamShellPurge {
         Team team = event.getTeam();
         UUID playerId = event.getPlayerId();
         ServerPlayer player = event.getPlayer();
-        LOGGER.info("[shells] player {} left party team {} (deleted={}, online={})",
-            playerId, team == null ? null : team.getId(), event.getTeamDeleted(), player != null);
+        LOGGER.info(
+                "[shells] player {} left party team {} (deleted={}, online={})",
+                playerId,
+                team == null ? null : team.getId(),
+                event.getTeamDeleted(),
+                player != null);
         MinecraftServer server = player != null ? player.getServer() : teamServer();
         if (server == null) {
-            LOGGER.warn("[shells] {} left team {} but no server was available; their shells were left in place",
-                playerId, team == null ? null : team.getId());
+            LOGGER.warn(
+                    "[shells] {} left team {} but no server was available; their shells were left in place",
+                    playerId,
+                    team == null ? null : team.getId());
             return;
         }
 
         if (player == null) {
             ShellPurgeQueue.get(server).enqueue(playerId);
-            LOGGER.info("[shells] {} left their team while offline; queued a shell wipe for their next login", playerId);
+            LOGGER.info(
+                    "[shells] {} left their team while offline; queued a shell wipe for their next login", playerId);
             return;
         }
 
@@ -97,22 +98,23 @@ public final class TeamShellPurge {
     }
 
     private static void purgeAll(MinecraftServer server, ServerPlayer player, String reason) {
-        CommandSourceStack source = server.createCommandSourceStack()
-            .withPermission(4)
-            .withSuppressedOutput();
+        CommandSourceStack source =
+                server.createCommandSourceStack().withPermission(4).withSuppressedOutput();
 
         int purged;
         try {
-            purged = server.getCommands().getDispatcher()
-                .execute("neosync purge " + player.getScoreboardName(), source);
+            purged =
+                    server.getCommands().getDispatcher().execute("neosync purge " + player.getScoreboardName(), source);
         } catch (Exception e) {
-            LOGGER.error("[shells] failed to wipe {}'s shells after {}: {}", player.getScoreboardName(), reason,
-                e.toString());
+            LOGGER.error(
+                    "[shells] failed to wipe {}'s shells after {}: {}",
+                    player.getScoreboardName(),
+                    reason,
+                    e.toString());
             return;
         }
 
-        LOGGER.info("[shells] wiped {} shell(s) belonging to {} after {}", purged, player.getScoreboardName(),
-            reason);
+        LOGGER.info("[shells] wiped {} shell(s) belonging to {} after {}", purged, player.getScoreboardName(), reason);
     }
 
     private static void clearEraTravelData(ServerPlayer player) {
@@ -131,6 +133,8 @@ public final class TeamShellPurge {
 
     @Nullable
     private static MinecraftServer teamServer() {
-        return FTBTeamsAPI.api().isManagerLoaded() ? FTBTeamsAPI.api().getManager().getServer() : null;
+        return FTBTeamsAPI.api().isManagerLoaded()
+                ? FTBTeamsAPI.api().getManager().getServer()
+                : null;
     }
 }

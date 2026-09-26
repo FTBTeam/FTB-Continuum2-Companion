@@ -1,7 +1,6 @@
 package dev.ftb.mods.ftbcontinuum2companion.worldgen.orevein;
 
 import com.mojang.serialization.Codec;
-
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.block.Blocks;

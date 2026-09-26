@@ -1,15 +1,12 @@
 package dev.ftb.mods.ftbcontinuum2companion.worldgen.orevein;
 
+import com.mojang.serialization.Codec;
+import dev.ftb.mods.ftbcontinuum2companion.CompanionConfig;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
-
-import com.mojang.serialization.Codec;
-
-import dev.ftb.mods.ftbcontinuum2companion.CompanionConfig;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
@@ -57,6 +54,7 @@ public final class OreVeinFeature extends Feature<NoneFeatureConfiguration> {
         PLACEMENT_AUDIT.forEach((k, v) -> out.put(k, v.sum()));
         return out;
     }
+
     private static volatile OreVeinCache cache = new OreVeinCache(256);
 
     public OreVeinFeature(Codec<NoneFeatureConfiguration> codec) {
@@ -68,7 +66,6 @@ public final class OreVeinFeature extends Feature<NoneFeatureConfiguration> {
         CONTEXTS.clear();
         stopAudit();
     }
-
 
     public static String debugCell(net.minecraft.server.level.ServerLevel level, int cx, int cz) {
         ResourceKey<Level> dimension = level.dimension();
@@ -88,7 +85,9 @@ public final class OreVeinFeature extends Feature<NoneFeatureConfiguration> {
             center = center.offset(random.nextInt(-offset, offset + 1), 0, random.nextInt(-offset, offset + 1));
         }
         Holder<Biome> biome = level.getUncachedNoiseBiome(
-            QuartPos.fromBlock(center.getX()), QuartPos.fromBlock(center.getY()), QuartPos.fromBlock(center.getZ()));
+                QuartPos.fromBlock(center.getX()),
+                QuartPos.fromBlock(center.getY()),
+                QuartPos.fromBlock(center.getZ()));
         String biomeName = biome.unwrapKey().map(k -> k.location().toString()).orElse("?");
         int total = 0;
         StringBuilder eligible = new StringBuilder();
@@ -116,7 +115,8 @@ public final class OreVeinFeature extends Feature<NoneFeatureConfiguration> {
                 break;
             }
         }
-        return center.getX() + "," + center.getZ() + "  " + biomeName + "  eligible=[" + eligible + "]  chose=" + chosen;
+        return center.getX() + "," + center.getZ() + "  " + biomeName + "  eligible=[" + eligible + "]  chose="
+                + chosen;
     }
 
     @Override
@@ -130,7 +130,8 @@ public final class OreVeinFeature extends Feature<NoneFeatureConfiguration> {
             OreVeinDefinition definition = entry.getValue();
             if (definition.canGenerate() && definition.isForDimension(dimension)) {
                 candidates.add(entry);
-                maxRadius = Math.max(maxRadius, definition.generator().horizontalRadius(definition) + definition.indicatorRadius());
+                maxRadius = Math.max(
+                        maxRadius, definition.generator().horizontalRadius(definition) + definition.indicatorRadius());
             }
         }
         if (candidates.isEmpty()) {
@@ -140,8 +141,9 @@ public final class OreVeinFeature extends Feature<NoneFeatureConfiguration> {
         int offset = CompanionConfig.oreVeinRandomOffset();
         int search = Mth.ceil((maxRadius + offset) / 16.0) + 1;
         ChunkPos chunk = new ChunkPos(ctx.origin());
-        VeinContext context = CONTEXTS.computeIfAbsent(dimension,
-            key -> VeinContext.create(level.getSeed(), level.getMinBuildHeight(), level.getMaxBuildHeight()));
+        VeinContext context = CONTEXTS.computeIfAbsent(
+                dimension,
+                key -> VeinContext.create(level.getSeed(), level.getMinBuildHeight(), level.getMaxBuildHeight()));
         boolean placed = false;
         for (int cx = chunk.x - search; cx <= chunk.x + search; cx++) {
             if (Math.floorMod(cx, grid) != 0) {
@@ -153,8 +155,8 @@ public final class OreVeinFeature extends Feature<NoneFeatureConfiguration> {
                 }
                 ChunkPos anchor = new ChunkPos(cx, cz);
                 OreVeinCache.CellKey key = new OreVeinCache.CellKey(dimension, cx, cz);
-                Optional<GeneratedVein> vein = cache.get(key,
-                    () -> generateCell(level, ctx.chunkGenerator(), context, candidates, anchor, offset));
+                Optional<GeneratedVein> vein = cache.get(
+                        key, () -> generateCell(level, ctx.chunkGenerator(), context, candidates, anchor, offset));
                 if (vein.isPresent()) {
                     placed |= placeVein(level, chunk, vein.get());
                 }
@@ -163,16 +165,22 @@ public final class OreVeinFeature extends Feature<NoneFeatureConfiguration> {
         return placed;
     }
 
-    private static Optional<GeneratedVein> generateCell(WorldGenLevel level, ChunkGenerator generator, VeinContext context,
-                                                        List<Map.Entry<ResourceKey<OreVeinDefinition>, OreVeinDefinition>> candidates,
-                                                        ChunkPos anchor, int offset) {
+    private static Optional<GeneratedVein> generateCell(
+            WorldGenLevel level,
+            ChunkGenerator generator,
+            VeinContext context,
+            List<Map.Entry<ResourceKey<OreVeinDefinition>, OreVeinDefinition>> candidates,
+            ChunkPos anchor,
+            int offset) {
         RandomSource random = new XoroshiroRandomSource(context.seed() ^ anchor.toLong());
         BlockPos center = anchor.getMiddleBlockPosition(64);
         if (offset > 0) {
             center = center.offset(random.nextInt(-offset, offset + 1), 0, random.nextInt(-offset, offset + 1));
         }
         Holder<Biome> biome = level.getUncachedNoiseBiome(
-            QuartPos.fromBlock(center.getX()), QuartPos.fromBlock(center.getY()), QuartPos.fromBlock(center.getZ()));
+                QuartPos.fromBlock(center.getX()),
+                QuartPos.fromBlock(center.getY()),
+                QuartPos.fromBlock(center.getZ()));
         int total = 0;
         for (Map.Entry<ResourceKey<OreVeinDefinition>, OreVeinDefinition> entry : candidates) {
             if (entry.getValue().isForBiome(biome)) {
@@ -198,9 +206,10 @@ public final class OreVeinFeature extends Feature<NoneFeatureConfiguration> {
             return Optional.empty();
         }
         OreVeinDefinition definition = chosen.getValue();
-        Optional<BlockPos> origin = definition.heightRange()
-            .getPositions(new PlacementContext(level, generator, Optional.empty()), random, center)
-            .findFirst();
+        Optional<BlockPos> origin = definition
+                .heightRange()
+                .getPositions(new PlacementContext(level, generator, Optional.empty()), random, center)
+                .findFirst();
         if (origin.isEmpty()) {
             return Optional.empty();
         }
@@ -217,7 +226,8 @@ public final class OreVeinFeature extends Feature<NoneFeatureConfiguration> {
 
     private boolean placeVein(WorldGenLevel level, ChunkPos chunk, GeneratedVein vein) {
         OreVeinDefinition definition = vein.definition();
-        RandomSource random = new XoroshiroRandomSource(level.getSeed() ^ chunk.toLong() ^ vein.center().asLong());
+        RandomSource random = new XoroshiroRandomSource(
+                level.getSeed() ^ chunk.toLong() ^ vein.center().asLong());
         boolean placed = false;
         for (GeneratedVein.OrePlacement placement : vein.blocksIn(chunk)) {
             BlockPos pos = placement.pos();
@@ -232,10 +242,14 @@ public final class OreVeinFeature extends Feature<NoneFeatureConfiguration> {
             BlockState result = VeinTarget.stateFor(placement.block(), current);
             level.setBlock(pos, result, 2);
             if (auditing) {
-                PLACEMENT_AUDIT.computeIfAbsent(
-                    vein.id() + "	" + net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(result.getBlock())
-                        + "	y=" + pos.getY(),
-                    k -> new java.util.concurrent.atomic.LongAdder()).increment();
+                PLACEMENT_AUDIT
+                        .computeIfAbsent(
+                                vein.id() + "	"
+                                        + net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(
+                                                result.getBlock())
+                                        + "	y=" + pos.getY(),
+                                k -> new java.util.concurrent.atomic.LongAdder())
+                        .increment();
             }
             placed = true;
         }
@@ -249,11 +263,12 @@ public final class OreVeinFeature extends Feature<NoneFeatureConfiguration> {
 
     private static boolean placeIndicator(WorldGenLevel level, GeneratedVein.IndicatorPlacement placement) {
         BlockPos column = placement.column();
-        BlockPos target = switch (placement.indicator().placement()) {
-            case SURFACE -> findSurfaceTarget(level, column);
-            case ABOVE -> findAir(level, column, 1);
-            case BELOW -> findAir(level, column, -1);
-        };
+        BlockPos target =
+                switch (placement.indicator().placement()) {
+                    case SURFACE -> findSurfaceTarget(level, column);
+                    case ABOVE -> findAir(level, column, 1);
+                    case BELOW -> findAir(level, column, -1);
+                };
         if (target == null || level.isOutsideBuildHeight(target)) {
             return false;
         }
@@ -269,7 +284,8 @@ public final class OreVeinFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     private static BlockPos findSurfaceTarget(WorldGenLevel level, BlockPos column) {
-        BlockPos groundTarget = column.atY(level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, column.getX(), column.getZ()));
+        BlockPos groundTarget =
+                column.atY(level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, column.getX(), column.getZ()));
         if (level.getBlockState(groundTarget).isAir()) {
             return groundTarget;
         }
@@ -281,7 +297,8 @@ public final class OreVeinFeature extends Feature<NoneFeatureConfiguration> {
         int limit = step > 0 ? level.getMaxBuildHeight() - start.getY() : start.getY() - level.getMinBuildHeight();
         for (int i = 0; i < limit; i++) {
             BlockPos support = step > 0 ? cursor.below() : cursor.above();
-            if (level.getBlockState(cursor).isAir() && level.getBlockState(support).isSolid()) {
+            if (level.getBlockState(cursor).isAir()
+                    && level.getBlockState(support).isSolid()) {
                 return cursor.immutable();
             }
             cursor.move(0, step, 0);

@@ -3,10 +3,8 @@ package dev.ftb.mods.ftbcontinuum2companion.verifier;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.mojang.serialization.JsonOps;
-
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.Era;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.TimeVaultEras;
-
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -16,7 +14,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
-
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -27,7 +24,6 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.profiling.ProfilerFiller;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -47,20 +43,24 @@ public final class VerifierSeeds extends SimpleJsonResourceReloadListener {
     protected void apply(Map<ResourceLocation, JsonElement> files, ResourceManager manager, ProfilerFiller profiler) {
         Map<String, SeedSet> parsed = new LinkedHashMap<>();
         files.entrySet().stream()
-            .sorted(Map.Entry.comparingByKey(Comparator.comparing(ResourceLocation::toString)))
-            .forEach(entry -> SeedSet.CODEC.parse(JsonOps.INSTANCE, entry.getValue())
-                .resultOrPartial(error -> LOGGER.error("[verifier] could not parse seed set {}: {}", entry.getKey(), error))
-                .ifPresent(set -> {
-                    SeedSet previous = parsed.get(set.era());
-                    if (previous == null) {
-                        parsed.put(set.era(), set);
-                    } else {
-                        parsed.put(set.era(), previous.mergedWith(set));
-                        LOGGER.info("[verifier] {} adds to era {}, which another file already declares; "
-                            + "the sets are merged, so a seed only one of them names still counts",
-                            entry.getKey(), set.era());
-                    }
-                }));
+                .sorted(Map.Entry.comparingByKey(Comparator.comparing(ResourceLocation::toString)))
+                .forEach(entry -> SeedSet.CODEC
+                        .parse(JsonOps.INSTANCE, entry.getValue())
+                        .resultOrPartial(error ->
+                                LOGGER.error("[verifier] could not parse seed set {}: {}", entry.getKey(), error))
+                        .ifPresent(set -> {
+                            SeedSet previous = parsed.get(set.era());
+                            if (previous == null) {
+                                parsed.put(set.era(), set);
+                            } else {
+                                parsed.put(set.era(), previous.mergedWith(set));
+                                LOGGER.info(
+                                        "[verifier] {} adds to era {}, which another file already declares; "
+                                                + "the sets are merged, so a seed only one of them names still counts",
+                                        entry.getKey(),
+                                        set.era());
+                            }
+                        }));
         byEra = Map.copyOf(parsed);
         LOGGER.info("[verifier] loaded {} seed sets: {}", byEra.size(), byEra.keySet());
     }
@@ -151,8 +151,12 @@ public final class VerifierSeeds extends SimpleJsonResourceReloadListener {
         }
     }
 
-    private static <T> void forEachInTag(Registry<T> registry, ResourceKey<Registry<T>> registryKey,
-                                         ResourceLocation tag, Function<T, Node> nodeOf, Set<Node> into) {
+    private static <T> void forEachInTag(
+            Registry<T> registry,
+            ResourceKey<Registry<T>> registryKey,
+            ResourceLocation tag,
+            Function<T, Node> nodeOf,
+            Set<Node> into) {
         registry.getTag(TagKey.create(registryKey, tag)).ifPresent(holders -> {
             for (Holder<T> holder : holders) {
                 into.add(nodeOf.apply(holder.value()));

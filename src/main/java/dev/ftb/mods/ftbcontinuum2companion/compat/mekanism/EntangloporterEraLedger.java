@@ -5,9 +5,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
-
 import mekanism.common.lib.frequency.Frequency;
-
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -20,12 +18,11 @@ public final class EntangloporterEraLedger extends SavedData {
     public static final String NAME = "continuum2_entangloporter_eras";
 
     private static final SavedData.Factory<EntangloporterEraLedger> FACTORY =
-        new SavedData.Factory<>(EntangloporterEraLedger::new, EntangloporterEraLedger::load, null);
+            new SavedData.Factory<>(EntangloporterEraLedger::new, EntangloporterEraLedger::load, null);
 
     private final Map<String, Set<String>> erasByFrequency = new HashMap<>();
 
-    private EntangloporterEraLedger() {
-    }
+    private EntangloporterEraLedger() {}
 
     public static EntangloporterEraLedger get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(FACTORY, NAME);

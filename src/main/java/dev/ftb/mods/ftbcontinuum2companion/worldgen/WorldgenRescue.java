@@ -2,9 +2,7 @@ package dev.ftb.mods.ftbcontinuum2companion.worldgen;
 
 import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
-
 import javax.annotation.Nullable;
-
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
@@ -13,7 +11,6 @@ import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -22,8 +19,7 @@ public final class WorldgenRescue {
 
     private static final AtomicLong LIGHT_ISSUES = new AtomicLong();
 
-    private WorldgenRescue() {
-    }
+    private WorldgenRescue() {}
 
     public static void logLightDataIssue(String kind) {
         logLightDataIssue(kind, null);
@@ -47,7 +43,9 @@ public final class WorldgenRescue {
             return (T) new ConfiguredFeature<>(Feature.NO_OP, NoneFeatureConfiguration.INSTANCE);
         }
         if (registryKey.equals(Registries.PLACED_FEATURE)) {
-            return (T) new PlacedFeature(Holder.direct(new ConfiguredFeature<>(Feature.NO_OP, NoneFeatureConfiguration.INSTANCE)), List.of());
+            return (T) new PlacedFeature(
+                    Holder.direct(new ConfiguredFeature<>(Feature.NO_OP, NoneFeatureConfiguration.INSTANCE)),
+                    List.of());
         }
         return null;
     }

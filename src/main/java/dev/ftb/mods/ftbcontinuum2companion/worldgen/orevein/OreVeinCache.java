@@ -4,13 +4,11 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
-
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 
 public final class OreVeinCache {
-    public record CellKey(ResourceKey<Level> dimension, int cellX, int cellZ) {
-    }
+    public record CellKey(ResourceKey<Level> dimension, int cellX, int cellZ) {}
 
     private final Map<CellKey, Optional<GeneratedVein>> cells;
 

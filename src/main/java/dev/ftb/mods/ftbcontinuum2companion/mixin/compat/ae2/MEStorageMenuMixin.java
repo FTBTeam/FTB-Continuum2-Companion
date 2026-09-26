@@ -4,15 +4,11 @@ import appeng.api.stacks.AEKey;
 import appeng.api.stacks.KeyCounter;
 import appeng.api.storage.MEStorage;
 import appeng.menu.me.common.MEStorageMenu;
-
 import dev.ftb.mods.ftbcontinuum2companion.compat.ae2.AeEraGate;
 import dev.ftb.mods.ftbcontinuum2companion.compat.ae2.EraFilteredMEStorage;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.Era;
-
 import javax.annotation.Nullable;
-
 import net.minecraft.world.entity.player.Player;
-
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Mutable;
@@ -59,9 +55,13 @@ public abstract class MEStorageMenuMixin {
         }
     }
 
-    @Redirect(method = "broadcastChanges",
-        at = @At(value = "INVOKE",
-            target = "Lappeng/api/storage/MEStorage;getAvailableStacks()Lappeng/api/stacks/KeyCounter;"))
+    @Redirect(
+            method = "broadcastChanges",
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target =
+                                    "Lappeng/api/storage/MEStorage;getAvailableStacks()Lappeng/api/stacks/KeyCounter;"))
     private KeyCounter continuum2$filterAvailableStacks(MEStorage storage) {
         if (storage instanceof EraFilteredMEStorage) {
             return storage.getAvailableStacks();
@@ -72,7 +72,8 @@ public abstract class MEStorageMenuMixin {
         }
         if (!continuum2$reportedUnwrapped) {
             continuum2$reportedUnwrapped = true;
-            AeEraGate.reportUnwrappedMenu(getClass().getName(), storage.getClass().getName(), era);
+            AeEraGate.reportUnwrappedMenu(
+                    getClass().getName(), storage.getClass().getName(), era);
         }
         KeyCounter filtered = new KeyCounter();
         new EraFilteredMEStorage(storage, era).getAvailableStacks(filtered);

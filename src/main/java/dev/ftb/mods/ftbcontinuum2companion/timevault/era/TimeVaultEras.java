@@ -3,7 +3,6 @@ package dev.ftb.mods.ftbcontinuum2companion.timevault.era;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.mojang.serialization.JsonOps;
-
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -12,9 +11,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
-
 import javax.annotation.Nullable;
-
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -23,7 +20,6 @@ import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.dimension.DimensionType;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -47,10 +43,12 @@ public final class TimeVaultEras extends SimpleJsonResourceReloadListener {
     protected void apply(Map<ResourceLocation, JsonElement> files, ResourceManager manager, ProfilerFiller profiler) {
         Map<String, Era> byId = new LinkedHashMap<>();
         files.entrySet().stream()
-            .sorted(Map.Entry.comparingByKey(Comparator.comparing(ResourceLocation::toString)))
-            .forEach(entry -> Era.CODEC.parse(JsonOps.INSTANCE, entry.getValue())
-                .resultOrPartial(error -> LOGGER.error("[timevault] could not parse era {}: {}", entry.getKey(), error))
-                .ifPresent(era -> byId.put(era.id(), era)));
+                .sorted(Map.Entry.comparingByKey(Comparator.comparing(ResourceLocation::toString)))
+                .forEach(entry -> Era.CODEC
+                        .parse(JsonOps.INSTANCE, entry.getValue())
+                        .resultOrPartial(
+                                error -> LOGGER.error("[timevault] could not parse era {}: {}", entry.getKey(), error))
+                        .ifPresent(era -> byId.put(era.id(), era)));
 
         List<Era> parsed = new ArrayList<>(byId.values());
         parsed.sort(Comparator.comparingInt(Era::order));
@@ -58,7 +56,10 @@ public final class TimeVaultEras extends SimpleJsonResourceReloadListener {
         erasById = Map.copyOf(byId);
         eraByDimension.clear();
         generation.incrementAndGet();
-        LOGGER.info("[timevault] loaded {} eras: {}", eras.size(), eras.stream().map(Era::id).toList());
+        LOGGER.info(
+                "[timevault] loaded {} eras: {}",
+                eras.size(),
+                eras.stream().map(Era::id).toList());
     }
 
     public static List<Era> all() {
@@ -78,9 +79,10 @@ public final class TimeVaultEras extends SimpleJsonResourceReloadListener {
 
     public static Optional<Era> eraFor(Level level) {
         ResourceLocation dimension = level.dimension().location();
-        ResourceLocation dimensionType = level.dimensionTypeRegistration().unwrapKey()
-            .map(ResourceKey::location)
-            .orElse(null);
+        ResourceLocation dimensionType = level.dimensionTypeRegistration()
+                .unwrapKey()
+                .map(ResourceKey::location)
+                .orElse(null);
         return eraFor(dimension, dimensionType);
     }
 
@@ -117,8 +119,10 @@ public final class TimeVaultEras extends SimpleJsonResourceReloadListener {
     }
 
     public static ResourceKey<DimensionType> dimensionTypeKey(Level level) {
-        return level.dimensionTypeRegistration().unwrapKey()
-            .orElse(ResourceKey.create(Registries.DIMENSION_TYPE, ResourceLocation.withDefaultNamespace("overworld")));
+        return level.dimensionTypeRegistration()
+                .unwrapKey()
+                .orElse(ResourceKey.create(
+                        Registries.DIMENSION_TYPE, ResourceLocation.withDefaultNamespace("overworld")));
     }
 
     public static boolean visibleIn(@Nullable Era itemEra, @Nullable Era vaultEra) {

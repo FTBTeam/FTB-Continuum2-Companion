@@ -4,10 +4,8 @@ import dev.ftb.mods.ftbcontinuum2companion.CompanionRegistries;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.TimeVaultTier;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.Era;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.menu.TimeVaultMenu;
-
 import java.util.EnumMap;
 import java.util.Map;
-
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
@@ -19,8 +17,10 @@ public class TimeVaultScreen extends AbstractContainerScreen<TimeVaultMenu> {
 
     static {
         for (TimeVaultTier tier : TimeVaultTier.values()) {
-            TEXTURES.put(tier, ResourceLocation.fromNamespaceAndPath(CompanionRegistries.NAMESPACE,
-                "textures/gui/time_vault_" + tier.number() + ".png"));
+            TEXTURES.put(
+                    tier,
+                    ResourceLocation.fromNamespaceAndPath(
+                            CompanionRegistries.NAMESPACE, "textures/gui/time_vault_" + tier.number() + ".png"));
         }
     }
 
@@ -76,7 +76,8 @@ public class TimeVaultScreen extends AbstractContainerScreen<TimeVaultMenu> {
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-        graphics.blit(TEXTURES.get(menu.tier()), leftPos, topPos, 0, 0, imageWidth, imageHeight, imageWidth, imageHeight);
+        graphics.blit(
+                TEXTURES.get(menu.tier()), leftPos, topPos, 0, 0, imageWidth, imageHeight, imageWidth, imageHeight);
         if (menu.isScrollable()) {
             renderScrollbar(graphics);
         }
@@ -154,8 +155,9 @@ public class TimeVaultScreen extends AbstractContainerScreen<TimeVaultMenu> {
         graphics.drawString(font, team, imageWidth - 8 - font.width(team), titleLabelY, ACCENT_COLOR, false);
 
         graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, LABEL_COLOR, false);
-        String era = fitRight(Component.translatable(menu.eraDisplayKey()).getString(),
-            inventoryLabelX + font.width(playerInventoryTitle));
+        String era = fitRight(
+                Component.translatable(menu.eraDisplayKey()).getString(),
+                inventoryLabelX + font.width(playerInventoryTitle));
         int eraColor = menu.isUnanchored() ? LABEL_COLOR : menu.eraColor();
         graphics.drawString(font, era, imageWidth - 8 - font.width(era), inventoryLabelY, eraColor, false);
     }

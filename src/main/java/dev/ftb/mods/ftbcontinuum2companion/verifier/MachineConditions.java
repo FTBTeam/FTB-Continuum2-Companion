@@ -1,19 +1,16 @@
 package dev.ftb.mods.ftbcontinuum2companion.verifier;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
-
 import aztech.modern_industrialization.machines.recipe.MachineRecipe;
 import aztech.modern_industrialization.machines.recipe.condition.MachineProcessCondition;
 import aztech.modern_industrialization.machines.recipe.condition.MachineProcessConditions;
-
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.Recipe;
 
 public final class MachineConditions {
-    private MachineConditions() {
-    }
+    private MachineConditions() {}
 
     public static boolean isMachineRecipe(Recipe<?> recipe) {
         return recipe instanceof MachineRecipe;

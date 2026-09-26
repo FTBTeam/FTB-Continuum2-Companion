@@ -1,11 +1,5 @@
 package dev.ftb.mods.ftbcontinuum2companion.compat.modernindustrialization;
 
-import java.util.Comparator;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
 import aztech.modern_industrialization.compat.rei.machines.ReiMachineRecipes;
 import aztech.modern_industrialization.machines.blockentities.multiblocks.ElectricCraftingMultiblockBlockEntity;
 import aztech.modern_industrialization.machines.blockentities.multiblocks.SteamCraftingMultiblockBlockEntity;
@@ -20,7 +14,11 @@ import aztech.modern_industrialization.machines.multiblocks.HatchTypes;
 import aztech.modern_industrialization.machines.multiblocks.ShapeTemplate;
 import aztech.modern_industrialization.machines.multiblocks.SimpleMember;
 import aztech.modern_industrialization.machines.recipe.MachineRecipeType;
-
+import java.util.Comparator;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import net.minecraft.resources.ResourceLocation;
 
 public final class ContinuumMultiblocks {
@@ -60,44 +58,79 @@ public final class ContinuumMultiblocks {
         {"XXXXX", "XXXXX", "XX#XX", "XXXXX", "XXXXX"},
     };
 
-    private ContinuumMultiblocks() {
-    }
+    private ContinuumMultiblocks() {}
 
     public static void registerRecipeTypes() {
-        EFAB_MK1 = MIMachineRecipeTypes.create("efab_mk1").withItemInputs().withItemOutputs().withFluidInputs().withFluidOutputs();
-        EFAB_MK2 = MIMachineRecipeTypes.create("efab_mk2").withItemInputs().withItemOutputs().withFluidInputs().withFluidOutputs();
-        EFAB_MK3 = MIMachineRecipeTypes.create("efab_mk3").withItemInputs().withItemOutputs().withFluidInputs().withFluidOutputs();
+        EFAB_MK1 = MIMachineRecipeTypes.create("efab_mk1")
+                .withItemInputs()
+                .withItemOutputs()
+                .withFluidInputs()
+                .withFluidOutputs();
+        EFAB_MK2 = MIMachineRecipeTypes.create("efab_mk2")
+                .withItemInputs()
+                .withItemOutputs()
+                .withFluidInputs()
+                .withFluidOutputs();
+        EFAB_MK3 = MIMachineRecipeTypes.create("efab_mk3")
+                .withItemInputs()
+                .withItemOutputs()
+                .withFluidInputs()
+                .withFluidOutputs();
     }
 
     public static void registerMachines() {
-        Set<HatchType> hatches = new LinkedHashSet<>(List.of(HatchTypes.ITEM_INPUT, HatchTypes.ITEM_OUTPUT,
-            HatchTypes.FLUID_INPUT, HatchTypes.FLUID_OUTPUT, HatchTypes.ENERGY_INPUT));
+        Set<HatchType> hatches = new LinkedHashSet<>(List.of(
+                HatchTypes.ITEM_INPUT,
+                HatchTypes.ITEM_OUTPUT,
+                HatchTypes.FLUID_INPUT,
+                HatchTypes.FLUID_OUTPUT,
+                HatchTypes.ENERGY_INPUT));
         HatchTypes.values().stream()
-            .filter(type -> MIEI.equals(type.id().getNamespace()))
-            .sorted(Comparator.comparing(type -> type.id().toString()))
-            .forEach(hatches::add);
+                .filter(type -> MIEI.equals(type.id().getNamespace()))
+                .sorted(Comparator.comparing(type -> type.id().toString()))
+                .forEach(hatches::add);
 
-        ShapeTemplate mk1 = shape("bronze", MK1, hatches, Map.of(
-            'X', "modern_industrialization:bronze_machine_casing",
-            'P', "modern_industrialization:bronze_machine_casing_pipe"));
-        ShapeTemplate mk2 = shape("heatproof_machine_casing", MK2, hatches, Map.of(
-            'X', "modern_industrialization:heatproof_machine_casing",
-            'P', "modern_industrialization:steel_machine_casing_pipe"));
-        ShapeTemplate mk3 = shape("nuclear_casing", MK3, hatches, Map.of(
-            'X', "modern_industrialization:nuclear_casing",
-            'P', "modern_industrialization:nuclear_alloy_machine_casing_pipe",
-            'C', "chisel:factory/circuit"));
+        ShapeTemplate mk1 = shape(
+                "bronze",
+                MK1,
+                hatches,
+                Map.of(
+                        'X', "modern_industrialization:bronze_machine_casing",
+                        'P', "modern_industrialization:bronze_machine_casing_pipe"));
+        ShapeTemplate mk2 = shape(
+                "heatproof_machine_casing",
+                MK2,
+                hatches,
+                Map.of(
+                        'X', "modern_industrialization:heatproof_machine_casing",
+                        'P', "modern_industrialization:steel_machine_casing_pipe"));
+        ShapeTemplate mk3 = shape(
+                "nuclear_casing",
+                MK3,
+                hatches,
+                Map.of(
+                        'X', "modern_industrialization:nuclear_casing",
+                        'P', "modern_industrialization:nuclear_alloy_machine_casing_pipe",
+                        'C', "chisel:factory/circuit"));
 
-        MachineRegistrationHelper.registerMachine("Entangled Fabricator Mk I", "efab_mk1",
-            bep -> new SteamCraftingMultiblockBlockEntity(bep, "efab_mk1", mk1, EFAB_MK1, List.of()));
-        MachineRegistrationHelper.registerMachine("Entangled Fabricator Mk II", "efab_mk2",
-            bep -> new ElectricCraftingMultiblockBlockEntity(bep, "efab_mk2", mk2, EFAB_MK2));
-        MachineRegistrationHelper.registerMachine("Entangled Fabricator Mk III", "efab_mk3",
-            bep -> new ElectricCraftingMultiblockBlockEntity(bep, "efab_mk3", mk3, EFAB_MK3));
+        MachineRegistrationHelper.registerMachine(
+                "Entangled Fabricator Mk I",
+                "efab_mk1",
+                bep -> new SteamCraftingMultiblockBlockEntity(bep, "efab_mk1", mk1, EFAB_MK1, List.of()));
+        MachineRegistrationHelper.registerMachine(
+                "Entangled Fabricator Mk II",
+                "efab_mk2",
+                bep -> new ElectricCraftingMultiblockBlockEntity(bep, "efab_mk2", mk2, EFAB_MK2));
+        MachineRegistrationHelper.registerMachine(
+                "Entangled Fabricator Mk III",
+                "efab_mk3",
+                bep -> new ElectricCraftingMultiblockBlockEntity(bep, "efab_mk3", mk3, EFAB_MK3));
 
         MachineRegistrationHelper.addMachineModel("efab_mk1", "efab", MachineCasings.get("bronze"), true, false, false);
-        MachineRegistrationHelper.addMachineModel("efab_mk2", "efab", MachineCasings.get("heatproof_machine_casing"), true, false, false);
-        MachineRegistrationHelper.addMachineModel("efab_mk3", "efab", MachineCasings.get("nuclear_casing"), true, false, false);
+        MachineRegistrationHelper.addMachineModel(
+                "efab_mk2", "efab", MachineCasings.get("heatproof_machine_casing"), true, false, false);
+        MachineRegistrationHelper.addMachineModel(
+                "efab_mk3", "efab", MachineCasings.get("nuclear_casing"), true, false, false);
 
         ReiMachineRecipes.registerMultiblockShape("efab_mk1", mk1);
         ReiMachineRecipes.registerMultiblockShape("efab_mk2", mk2);
@@ -112,14 +145,18 @@ public final class ContinuumMultiblocks {
         int rows = slots > 6 ? 3 : 2;
         int cols = (slots + rows - 1) / rows;
         new MultiblockMachines.Rei(english, id, type, new ProgressBar.Params(88, 35, "arrow"))
-            .items(inputs -> inputs.addSlots(20, 17, cols, rows), outputs -> outputs.addSlots(116, 17, cols, rows))
-            .fluids(inputs -> inputs.addSlots(20, 17 + rows * 18 + 4, 2, 1), outputs -> outputs.addSlots(116, 17 + rows * 18 + 4, 2, 1))
-            .steam(steam)
-            .register();
+                .items(inputs -> inputs.addSlots(20, 17, cols, rows), outputs -> outputs.addSlots(116, 17, cols, rows))
+                .fluids(
+                        inputs -> inputs.addSlots(20, 17 + rows * 18 + 4, 2, 1),
+                        outputs -> outputs.addSlots(116, 17 + rows * 18 + 4, 2, 1))
+                .steam(steam)
+                .register();
     }
 
-    private static ShapeTemplate shape(String casingModel, String[][] layers, Set<HatchType> hatches, Map<Character, String> keys) {
-        ShapeTemplate.LayeredBuilder builder = new ShapeTemplate.LayeredBuilder(MachineCasings.get(casingModel), layers);
+    private static ShapeTemplate shape(
+            String casingModel, String[][] layers, Set<HatchType> hatches, Map<Character, String> keys) {
+        ShapeTemplate.LayeredBuilder builder =
+                new ShapeTemplate.LayeredBuilder(MachineCasings.get(casingModel), layers);
         HatchFlags flags = new HatchFlags(hatches);
         for (Map.Entry<Character, String> key : keys.entrySet()) {
             SimpleMember member = SimpleMember.forBlockId(ResourceLocation.parse(key.getValue()));

@@ -5,43 +5,39 @@ import appeng.api.networking.security.IActionHost;
 import appeng.api.networking.security.IActionSource;
 import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.AEKey;
-
 import dev.ftb.mods.ftbcontinuum2companion.CompanionConfig;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.TimeVault;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.ContainerItems;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.Era;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.ItemEraResolver;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.TimeVaultEras;
-
-import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
-
 import javax.annotation.Nullable;
-
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public final class AeEraGate {
-    private record CacheState(int generation, @Nullable String fallback, ConcurrentHashMap<Item, Optional<Era>> items) {
-    }
+    private record CacheState(
+            int generation, @Nullable String fallback, ConcurrentHashMap<Item, Optional<Era>> items) {}
 
     private static final Logger LOGGER = LoggerFactory.getLogger(AeEraGate.class);
 
     private static volatile CacheState cache = new CacheState(-1, null, new ConcurrentHashMap<>());
 
-    private AeEraGate() {
-    }
+    private AeEraGate() {}
 
     public static void reportUnwrappedMenu(String menuClass, String storageClass, Era era) {
-        LOGGER.info("[ae2] {} reached broadcastChanges holding an unwrapped {}; filtering for era {} at the call site",
-            menuClass, storageClass, era.id());
+        LOGGER.info(
+                "[ae2] {} reached broadcastChanges holding an unwrapped {}; filtering for era {} at the call site",
+                menuClass,
+                storageClass,
+                era.id());
     }
 
     public static boolean enabled() {
@@ -92,8 +88,7 @@ public final class AeEraGate {
             state = new CacheState(generation, fallback, new ConcurrentHashMap<>());
             cache = state;
         }
-        return state.items().computeIfAbsent(key.getItem(),
-            item -> ItemEraResolver.resolve(new ItemStack(item)));
+        return state.items().computeIfAbsent(key.getItem(), item -> ItemEraResolver.resolve(new ItemStack(item)));
     }
 
     public static boolean isLocked(AEKey key, @Nullable Era actorEra) {
@@ -101,7 +96,7 @@ public final class AeEraGate {
             return false;
         }
         if (ItemEraResolver.isForbidden(itemKey.getReadOnlyStack())
-            || ContainerItems.holdsItems(itemKey.getReadOnlyStack())) {
+                || ContainerItems.holdsItems(itemKey.getReadOnlyStack())) {
             return true;
         }
         return !TimeVaultEras.visibleIn(itemEra(itemKey).orElse(null), actorEra);

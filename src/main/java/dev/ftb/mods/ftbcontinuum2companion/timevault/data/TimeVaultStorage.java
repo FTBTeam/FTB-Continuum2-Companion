@@ -2,7 +2,6 @@ package dev.ftb.mods.ftbcontinuum2companion.timevault.data;
 
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.ItemEraResolver;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.TimeVaultEras;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -10,9 +9,7 @@ import java.nio.file.StandardCopyOption;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
-
 import javax.annotation.Nullable;
-
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -21,10 +18,8 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.storage.LevelResource;
-
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -37,7 +32,7 @@ public final class TimeVaultStorage extends SavedData {
     private static boolean sealedLogged;
 
     private static final SavedData.Factory<TimeVaultStorage> FACTORY =
-        new SavedData.Factory<>(() -> new TimeVaultStorage(false), TimeVaultStorage::load, null);
+            new SavedData.Factory<>(() -> new TimeVaultStorage(false), TimeVaultStorage::load, null);
 
     private final boolean sealed;
     private final Map<UUID, TimeVaultPool> pools = new HashMap<>();
@@ -59,7 +54,9 @@ public final class TimeVaultStorage extends SavedData {
         if (Files.exists(file)) {
             if (!sealedLogged) {
                 sealedLogged = true;
-                LOGGER.error("[timevault] {} exists but failed to load; all time vaults are SEALED and nothing will be written over it. Fix or restore the file and restart", file);
+                LOGGER.error(
+                        "[timevault] {} exists but failed to load; all time vaults are SEALED and nothing will be written over it. Fix or restore the file and restart",
+                        file);
             }
             return SEALED;
         }
@@ -80,7 +77,7 @@ public final class TimeVaultStorage extends SavedData {
         boolean changed = false;
         for (TimeVaultPool pool : pools.values()) {
             changed |= pool.reconcileEras(
-                (recorded, stack) -> TimeVaultEras.minEra(recorded, ItemEraResolver.resolveId(stack)));
+                    (recorded, stack) -> TimeVaultEras.minEra(recorded, ItemEraResolver.resolveId(stack)));
         }
         if (changed) {
             LOGGER.info("[timevault] reconciled recorded item eras against era generation {}", generation);
@@ -182,7 +179,11 @@ public final class TimeVaultStorage extends SavedData {
                 storage.pools.put(entry.getUUID("Team"), TimeVaultPool.load(entry.getCompound("Pool"), provider));
             } catch (Exception e) {
                 storage.unreadable.add(entry.copy());
-                LOGGER.error("[timevault] keeping unreadable pool entry {} of {} as raw data; it is written back untouched until it parses again", i, list.size(), e);
+                LOGGER.error(
+                        "[timevault] keeping unreadable pool entry {} of {} as raw data; it is written back untouched until it parses again",
+                        i,
+                        list.size(),
+                        e);
             }
         }
         return storage;

@@ -8,21 +8,18 @@ import dev.ftb.mods.ftbcontinuum2companion.compat.ImmersiveMultiblockGate;
 import dev.ftb.mods.ftbcontinuum2companion.compat.TempadEraLock;
 import dev.ftb.mods.ftbcontinuum2companion.compat.ae2.AeCellItems;
 import dev.ftb.mods.ftbcontinuum2companion.compat.modernindustrialization.ContinuumTierContent;
-import dev.ftb.mods.ftbcontinuum2companion.worldgen.NetherOres;
 import dev.ftb.mods.ftbcontinuum2companion.compat.modernindustrialization.MiWrenchTool;
+import dev.ftb.mods.ftbcontinuum2companion.firepit.FirepitRegistries;
 import dev.ftb.mods.ftbcontinuum2companion.shells.TeamShellPurge;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.TimeVault;
 import dev.ftb.mods.ftbcontinuum2companion.travel.CrossEraTravelGuard;
 import dev.ftb.mods.ftbcontinuum2companion.verifier.RecipeGraphCache;
 import dev.ftb.mods.ftbcontinuum2companion.worldgen.BiolithDimensions;
-import dev.ftb.mods.ftbcontinuum2companion.worldgen.GameRuleDefaults;
 import dev.ftb.mods.ftbcontinuum2companion.worldgen.CompanionWorldgen;
 import dev.ftb.mods.ftbcontinuum2companion.worldgen.DimensionMarkers;
 import dev.ftb.mods.ftbcontinuum2companion.worldgen.FluidSettleQueue;
-import dev.ftb.mods.ftbcontinuum2companion.firepit.FirepitRegistries;
-
-import net.minecraft.resources.ResourceLocation;
-
+import dev.ftb.mods.ftbcontinuum2companion.worldgen.GameRuleDefaults;
+import dev.ftb.mods.ftbcontinuum2companion.worldgen.NetherOres;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;

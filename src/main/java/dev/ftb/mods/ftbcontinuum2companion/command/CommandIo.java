@@ -1,14 +1,12 @@
 package dev.ftb.mods.ftbcontinuum2companion.command;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Optional;
-
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -16,8 +14,7 @@ import net.minecraft.world.item.ItemStack;
 final class CommandIo {
     static final String WRITE_FAILED_KEY = "commands.continuum2.io.write_failed";
 
-    private CommandIo() {
-    }
+    private CommandIo() {}
 
     interface TsvBody {
         int write(BufferedWriter out) throws IOException;

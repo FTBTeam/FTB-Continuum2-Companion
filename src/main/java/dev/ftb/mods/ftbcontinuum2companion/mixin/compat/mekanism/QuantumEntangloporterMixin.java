@@ -1,10 +1,8 @@
 package dev.ftb.mods.ftbcontinuum2companion.mixin.compat.mekanism;
 
 import dev.ftb.mods.ftbcontinuum2companion.compat.mekanism.EraSpanningFrequency;
-
 import mekanism.common.content.entangloporter.InventoryFrequency;
 import mekanism.common.tile.TileEntityQuantumEntangloporter;
-
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;

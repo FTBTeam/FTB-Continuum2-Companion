@@ -1,12 +1,9 @@
 package dev.ftb.mods.ftbcontinuum2companion.mixin.compat.excessiveutilities;
 
 import dev.aaronhowser.mods.excessive_utilities.block_entity.WirelessFeTransmitterBlockEntity;
-
 import dev.ftb.mods.ftbcontinuum2companion.CompanionConfig;
 import dev.ftb.mods.ftbcontinuum2companion.compat.EraChecks;
-
 import net.minecraft.server.level.ServerLevel;
-
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;

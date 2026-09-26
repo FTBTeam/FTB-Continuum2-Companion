@@ -7,17 +7,13 @@ import dev.ftb.mods.ftbcontinuum2companion.timevault.data.TimeVaultStorage;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.Era;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.ItemEraResolver;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.TimeVaultEras;
-
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
-
 import javax.annotation.Nullable;
-
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
-
 import net.neoforged.neoforge.items.IItemHandler;
 
 public class TimeVaultItemHandler implements IItemHandler {
@@ -79,8 +75,12 @@ public class TimeVaultItemHandler implements IItemHandler {
     public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
         TimeVaultPool pool = pool();
         Optional<Era> vault = vaultEra();
-        if (pool == null || vault.isEmpty() || slot < 0 || slot >= capacity()
-            || stack.isEmpty() || !accepts(stack, vault)) {
+        if (pool == null
+                || vault.isEmpty()
+                || slot < 0
+                || slot >= capacity()
+                || stack.isEmpty()
+                || !accepts(stack, vault)) {
             return stack;
         }
         if (VaultRules.hidden(pool, slot, vault)) {
@@ -136,8 +136,8 @@ public class TimeVaultItemHandler implements IItemHandler {
         ItemStack result = existing.copyWithCount(taken);
         if (!simulate) {
             ItemStack remainder = existing.getCount() - taken <= 0
-                ? ItemStack.EMPTY
-                : existing.copyWithCount(existing.getCount() - taken);
+                    ? ItemStack.EMPTY
+                    : existing.copyWithCount(existing.getCount() - taken);
             if (!pool.setStack(slot, remainder, remainder.isEmpty() ? null : pool.originEra(slot))) {
                 return ItemStack.EMPTY;
             }
@@ -155,8 +155,12 @@ public class TimeVaultItemHandler implements IItemHandler {
     public boolean isItemValid(int slot, ItemStack stack) {
         TimeVaultPool pool = pool();
         Optional<Era> vault = vaultEra();
-        return pool != null && vault.isPresent() && slot >= 0 && slot < capacity()
-            && !VaultRules.hidden(pool, slot, vault) && accepts(stack, vault);
+        return pool != null
+                && vault.isPresent()
+                && slot >= 0
+                && slot < capacity()
+                && !VaultRules.hidden(pool, slot, vault)
+                && accepts(stack, vault);
     }
 
     public int analogSignal() {

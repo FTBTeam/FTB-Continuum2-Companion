@@ -1,19 +1,16 @@
 package dev.ftb.mods.ftbcontinuum2companion.worldgen.orevein.generator;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-
 import dev.ftb.mods.ftbcontinuum2companion.worldgen.orevein.OreVeinDefinition;
 import dev.ftb.mods.ftbcontinuum2companion.worldgen.orevein.VeinContext;
 import dev.ftb.mods.ftbcontinuum2companion.worldgen.orevein.VeinGenerator;
 import dev.ftb.mods.ftbcontinuum2companion.worldgen.orevein.VeinTarget;
-
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -21,16 +18,22 @@ import net.minecraft.world.level.block.Block;
 
 public record LayerGenerator(List<List<Layer>> layerPatterns) implements VeinGenerator {
     public static final MapCodec<LayerGenerator> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-        Layer.CODEC.listOf().listOf().fieldOf("layer_patterns").forGetter(LayerGenerator::layerPatterns)
-    ).apply(instance, LayerGenerator::new));
+                    Layer.CODEC.listOf().listOf().fieldOf("layer_patterns").forGetter(LayerGenerator::layerPatterns))
+            .apply(instance, LayerGenerator::new));
 
     public record Layer(List<VeinTarget> targets, int minSize, int maxSize, int weight) {
         public static final Codec<Layer> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            VeinTarget.SINGLE_OR_LIST_CODEC.fieldOf("targets").forGetter(Layer::targets),
-            Codec.intRange(0, Integer.MAX_VALUE).optionalFieldOf("min_size", 1).forGetter(Layer::minSize),
-            Codec.intRange(0, Integer.MAX_VALUE).optionalFieldOf("max_size", 1).forGetter(Layer::maxSize),
-            Codec.intRange(0, Integer.MAX_VALUE).optionalFieldOf("weight", 1).forGetter(Layer::weight)
-        ).apply(instance, Layer::new));
+                        VeinTarget.SINGLE_OR_LIST_CODEC.fieldOf("targets").forGetter(Layer::targets),
+                        Codec.intRange(0, Integer.MAX_VALUE)
+                                .optionalFieldOf("min_size", 1)
+                                .forGetter(Layer::minSize),
+                        Codec.intRange(0, Integer.MAX_VALUE)
+                                .optionalFieldOf("max_size", 1)
+                                .forGetter(Layer::maxSize),
+                        Codec.intRange(0, Integer.MAX_VALUE)
+                                .optionalFieldOf("weight", 1)
+                                .forGetter(Layer::weight))
+                .apply(instance, Layer::new));
 
         int rollThickness(RandomSource random) {
             int span = Math.max(0, maxSize - minSize);
@@ -62,7 +65,8 @@ public record LayerGenerator(List<List<Layer>> layerPatterns) implements VeinGen
     }
 
     @Override
-    public Map<BlockPos, Block> generate(VeinContext context, RandomSource random, OreVeinDefinition definition, BlockPos origin) {
+    public Map<BlockPos, Block> generate(
+            VeinContext context, RandomSource random, OreVeinDefinition definition, BlockPos origin) {
         Map<BlockPos, Block> out = new HashMap<>();
         if (layerPatterns.isEmpty()) {
             return out;
@@ -126,7 +130,9 @@ public record LayerGenerator(List<List<Layer>> layerPatterns) implements VeinGen
                     }
                     VeinTarget target = VeinTarget.pick(resolved.get(along).targets(), random);
                     if (target != null) {
-                        out.put(new BlockPos(origin.getX() - radius + dx, y, origin.getZ() - radius + dz), target.block());
+                        out.put(
+                                new BlockPos(origin.getX() - radius + dx, y, origin.getZ() - radius + dz),
+                                target.block());
                     }
                 }
             }

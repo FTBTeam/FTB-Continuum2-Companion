@@ -1,32 +1,35 @@
 package dev.ftb.mods.ftbcontinuum2companion.worldgen.orevein.generator;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-
 import dev.ftb.mods.ftbcontinuum2companion.worldgen.orevein.OreVeinDefinition;
 import dev.ftb.mods.ftbcontinuum2companion.worldgen.orevein.VeinContext;
 import dev.ftb.mods.ftbcontinuum2companion.worldgen.orevein.VeinGenerator;
 import dev.ftb.mods.ftbcontinuum2companion.worldgen.orevein.VeinTarget;
-
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 
-public record ClassicGenerator(CuboidGenerator.Band primary, CuboidGenerator.Band secondary, CuboidGenerator.Band between, CuboidGenerator.Band sporadic, int yRadius) implements VeinGenerator {
+public record ClassicGenerator(
+        CuboidGenerator.Band primary,
+        CuboidGenerator.Band secondary,
+        CuboidGenerator.Band between,
+        CuboidGenerator.Band sporadic,
+        int yRadius)
+        implements VeinGenerator {
     public static final MapCodec<ClassicGenerator> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-        CuboidGenerator.Band.CODEC.fieldOf("primary").forGetter(ClassicGenerator::primary),
-        CuboidGenerator.Band.CODEC.fieldOf("secondary").forGetter(ClassicGenerator::secondary),
-        CuboidGenerator.Band.CODEC.fieldOf("between").forGetter(ClassicGenerator::between),
-        CuboidGenerator.Band.CODEC.fieldOf("sporadic").forGetter(ClassicGenerator::sporadic),
-        Codec.INT.optionalFieldOf("y_radius", -1).forGetter(ClassicGenerator::yRadius)
-    ).apply(instance, ClassicGenerator::new));
+                    CuboidGenerator.Band.CODEC.fieldOf("primary").forGetter(ClassicGenerator::primary),
+                    CuboidGenerator.Band.CODEC.fieldOf("secondary").forGetter(ClassicGenerator::secondary),
+                    CuboidGenerator.Band.CODEC.fieldOf("between").forGetter(ClassicGenerator::between),
+                    CuboidGenerator.Band.CODEC.fieldOf("sporadic").forGetter(ClassicGenerator::sporadic),
+                    Codec.INT.optionalFieldOf("y_radius", -1).forGetter(ClassicGenerator::yRadius))
+            .apply(instance, ClassicGenerator::new));
 
     @Override
     public MapCodec<? extends VeinGenerator> codec() {
@@ -48,7 +51,8 @@ public record ClassicGenerator(CuboidGenerator.Band primary, CuboidGenerator.Ban
     }
 
     @Override
-    public Map<BlockPos, Block> generate(VeinContext context, RandomSource random, OreVeinDefinition definition, BlockPos origin) {
+    public Map<BlockPos, Block> generate(
+            VeinContext context, RandomSource random, OreVeinDefinition definition, BlockPos origin) {
         Map<BlockPos, Block> out = new HashMap<>();
         int radius = Math.max(1, definition.clusterSize().sample(random) / 2);
         int ySize = yRadius > 0 ? yRadius : Math.max(1, radius / 2);
@@ -73,11 +77,15 @@ public record ClassicGenerator(CuboidGenerator.Band primary, CuboidGenerator.Ban
                         continue;
                     }
                     BlockPos pos = new BlockPos(origin.getX() + dx, y, origin.getZ() + dz);
-                    if (layer >= startBetween && layer < startBetween + betweenLayers && random.nextFloat() <= definition.density() / 2.0F) {
+                    if (layer >= startBetween
+                            && layer < startBetween + betweenLayers
+                            && random.nextFloat() <= definition.density() / 2.0F) {
                         place(out, pos, between, random);
                         continue;
                     }
-                    if (layer >= startPrimary && layer < startPrimary + primaryLayers && random.nextFloat() <= definition.density()) {
+                    if (layer >= startPrimary
+                            && layer < startPrimary + primaryLayers
+                            && random.nextFloat() <= definition.density()) {
                         place(out, pos, primary, random);
                         continue;
                     }

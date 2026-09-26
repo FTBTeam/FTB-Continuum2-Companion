@@ -5,18 +5,14 @@ import dev.ftb.mods.ftbcontinuum2companion.timevault.era.ContainerItems;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.Era;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.ItemEraResolver;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.TimeVaultEras;
-
 import java.util.Optional;
-
 import javax.annotation.Nullable;
-
 import net.minecraft.world.item.ItemStack;
 
 public final class VaultRules {
     public static final int SLOT_LIMIT = 64;
 
-    private VaultRules() {
-    }
+    private VaultRules() {}
 
     public static boolean accepts(ItemStack stack, @Nullable Era itemEra, @Nullable Era vaultEra) {
         if (stack.isEmpty() || vaultEra == null) {

@@ -3,7 +3,6 @@ package dev.ftb.mods.ftbcontinuum2companion.verifier;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.mojang.serialization.JsonOps;
-
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -13,16 +12,14 @@ import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
-
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.item.Item;
 import net.minecraft.util.profiling.ProfilerFiller;
-
+import net.minecraft.world.item.Item;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -57,31 +54,34 @@ public final class VerifierIgnores extends SimpleJsonResourceReloadListener {
         Set<ResourceLocation> parsedExpected = new HashSet<>();
 
         files.entrySet().stream()
-            .sorted(Map.Entry.comparingByKey(Comparator.comparing(ResourceLocation::toString)))
-            .forEach(entry -> IgnoreSet.CODEC.parse(JsonOps.INSTANCE, entry.getValue())
-                .resultOrPartial(error -> LOGGER.error("[verifier] could not parse ignore set {}: {}",
-                    entry.getKey(), error))
-                .ifPresent(set -> {
-                    parsedNamespaces.addAll(set.namespaces());
-                    parsedItems.addAll(set.items());
-                    parsedRecipeTypes.addAll(set.recipeTypes());
-                    parsedExpected.addAll(set.expectedUnreadableTypes());
-                    for (ResourceLocation tag : set.itemTags()) {
-                        parsedTags.add(TagKey.create(Registries.ITEM, tag));
-                    }
-                    for (String regex : set.pathPatterns()) {
-                        compile(entry.getKey(), regex).ifPresent(parsedPatterns::add);
-                    }
-                    for (String regex : set.recipeIdPatterns()) {
-                        compile(entry.getKey(), regex).ifPresent(parsedRecipeIds::add);
-                    }
-                    set.namespacePatterns().forEach((ns, regexes) -> {
-                        for (String regex : regexes) {
-                            compile(entry.getKey(), regex).ifPresent(
-                                p -> parsedNsPatterns.computeIfAbsent(ns, k -> new ArrayList<>()).add(p));
-                        }
-                    });
-                }));
+                .sorted(Map.Entry.comparingByKey(Comparator.comparing(ResourceLocation::toString)))
+                .forEach(entry -> IgnoreSet.CODEC
+                        .parse(JsonOps.INSTANCE, entry.getValue())
+                        .resultOrPartial(error ->
+                                LOGGER.error("[verifier] could not parse ignore set {}: {}", entry.getKey(), error))
+                        .ifPresent(set -> {
+                            parsedNamespaces.addAll(set.namespaces());
+                            parsedItems.addAll(set.items());
+                            parsedRecipeTypes.addAll(set.recipeTypes());
+                            parsedExpected.addAll(set.expectedUnreadableTypes());
+                            for (ResourceLocation tag : set.itemTags()) {
+                                parsedTags.add(TagKey.create(Registries.ITEM, tag));
+                            }
+                            for (String regex : set.pathPatterns()) {
+                                compile(entry.getKey(), regex).ifPresent(parsedPatterns::add);
+                            }
+                            for (String regex : set.recipeIdPatterns()) {
+                                compile(entry.getKey(), regex).ifPresent(parsedRecipeIds::add);
+                            }
+                            set.namespacePatterns().forEach((ns, regexes) -> {
+                                for (String regex : regexes) {
+                                    compile(entry.getKey(), regex)
+                                            .ifPresent(p -> parsedNsPatterns
+                                                    .computeIfAbsent(ns, k -> new ArrayList<>())
+                                                    .add(p));
+                                }
+                            });
+                        }));
 
         namespaces = Set.copyOf(parsedNamespaces);
         items = Set.copyOf(parsedItems);
@@ -91,9 +91,14 @@ public final class VerifierIgnores extends SimpleJsonResourceReloadListener {
         recipeTypes = Set.copyOf(parsedRecipeTypes);
         recipeIdPatterns = List.copyOf(parsedRecipeIds);
         expectedUnreadableTypes = Set.copyOf(parsedExpected);
-        LOGGER.info("[verifier] loaded ignore rules: {} namespaces, {} items, {} tags, {} path patterns, {} scoped patterns, {} recipe types",
-            namespaces.size(), items.size(), itemTags.size(), pathPatterns.size(), namespacePatterns.size(),
-            recipeTypes.size() + recipeIdPatterns.size());
+        LOGGER.info(
+                "[verifier] loaded ignore rules: {} namespaces, {} items, {} tags, {} path patterns, {} scoped patterns, {} recipe types",
+                namespaces.size(),
+                items.size(),
+                itemTags.size(),
+                pathPatterns.size(),
+                namespacePatterns.size(),
+                recipeTypes.size() + recipeIdPatterns.size());
     }
 
     public static boolean ignored(Node node) {

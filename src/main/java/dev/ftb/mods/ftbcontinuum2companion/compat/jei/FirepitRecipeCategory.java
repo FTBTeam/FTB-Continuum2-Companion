@@ -1,6 +1,5 @@
 package dev.ftb.mods.ftbcontinuum2companion.compat.jei;
 
-import dev.ftb.mods.ftbcontinuum2companion.CompanionConfig;
 import dev.ftb.mods.ftbcontinuum2companion.firepit.FirepitRecipe;
 import dev.ftb.mods.ftbcontinuum2companion.firepit.FirepitRegistries;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
@@ -9,7 +8,6 @@ import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.category.IRecipeCategory;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -56,7 +54,10 @@ public final class FirepitRecipeCategory implements IRecipeCategory<RecipeHolder
     }
 
     @Override
-    public void draw(RecipeHolder<FirepitRecipe> holder, mezz.jei.api.gui.ingredient.IRecipeSlotsView slots,
-                     GuiGraphics graphics, double mouseX, double mouseY) {
-    }
+    public void draw(
+            RecipeHolder<FirepitRecipe> holder,
+            mezz.jei.api.gui.ingredient.IRecipeSlotsView slots,
+            GuiGraphics graphics,
+            double mouseX,
+            double mouseY) {}
 }

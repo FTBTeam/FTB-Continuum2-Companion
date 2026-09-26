@@ -2,9 +2,7 @@ package dev.ftb.mods.ftbcontinuum2companion.mixin.compat.modernindustrialization
 
 import aztech.modern_industrialization.materials.MaterialBuilder;
 import aztech.modern_industrialization.materials.MaterialRegistry;
-
 import dev.ftb.mods.ftbcontinuum2companion.compat.modernindustrialization.ContinuumMaterials;
-
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;

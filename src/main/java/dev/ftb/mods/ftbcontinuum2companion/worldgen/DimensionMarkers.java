@@ -1,18 +1,15 @@
 package dev.ftb.mods.ftbcontinuum2companion.worldgen;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import dev.ftb.mods.ftbcontinuum2companion.CompanionRegistries;
+import dev.ftb.mods.ftbcontinuum2companion.JsonConfigLoader;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
-
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-
-import dev.ftb.mods.ftbcontinuum2companion.CompanionRegistries;
-import dev.ftb.mods.ftbcontinuum2companion.JsonConfigLoader;
-
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -21,9 +18,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
-
 import net.neoforged.neoforge.registries.DeferredItem;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -31,17 +26,18 @@ public final class DimensionMarkers {
     private static final Logger LOGGER = LoggerFactory.getLogger(DimensionMarkers.class);
     private static final String CONFIG_FILE = "continuum2-dimension-markers.json";
 
-    public static final DeferredItem<Item> PREHISTORIC_MARKER = CompanionRegistries.ITEMS.registerSimpleItem("prehistoric_marker");
-    public static final DeferredItem<Item> MODERN_MARKER = CompanionRegistries.ITEMS.registerSimpleItem("modern_marker");
-    public static final DeferredItem<Item> FUTURE_HUB_MARKER = CompanionRegistries.ITEMS.registerSimpleItem("future_hub_marker");
+    public static final DeferredItem<Item> PREHISTORIC_MARKER =
+            CompanionRegistries.ITEMS.registerSimpleItem("prehistoric_marker");
+    public static final DeferredItem<Item> MODERN_MARKER =
+            CompanionRegistries.ITEMS.registerSimpleItem("modern_marker");
+    public static final DeferredItem<Item> FUTURE_HUB_MARKER =
+            CompanionRegistries.ITEMS.registerSimpleItem("future_hub_marker");
 
     private static Map<ResourceLocation, DimensionMarker> markers;
 
-    private DimensionMarkers() {
-    }
+    private DimensionMarkers() {}
 
-    public static void init() {
-    }
+    public static void init() {}
 
     public static DimensionMarker get(ResourceKey<Level> dimension) {
         return get(dimension.location());
@@ -57,13 +53,14 @@ public final class DimensionMarkers {
 
     public static List<DimensionMarker> sorted(List<ResourceKey<Level>> dimensions) {
         return dimensions.stream()
-            .map(DimensionMarkers::get)
-            .sorted(Comparator.comparingInt(DimensionMarker::tier))
-            .toList();
+                .map(DimensionMarkers::get)
+                .sorted(Comparator.comparingInt(DimensionMarker::tier))
+                .toList();
     }
 
     public static Component dimensionName(ResourceLocation dimension) {
-        return Component.translatableWithFallback(dimension.toLanguageKey(Level.TRANSLATION_PREFIX), dimension.toString());
+        return Component.translatableWithFallback(
+                dimension.toLanguageKey(Level.TRANSLATION_PREFIX), dimension.toString());
     }
 
     private static synchronized Map<ResourceLocation, DimensionMarker> all() {
@@ -75,7 +72,8 @@ public final class DimensionMarkers {
 
     private static Map<ResourceLocation, DimensionMarker> load() {
         Map<ResourceLocation, DimensionMarker> out = new LinkedHashMap<>();
-        JsonArray entries = JsonConfigLoader.loadOrCreate(LOGGER, "[markers]", CONFIG_FILE, DimensionMarkers::defaults, JsonArray.class);
+        JsonArray entries = JsonConfigLoader.loadOrCreate(
+                LOGGER, "[markers]", CONFIG_FILE, DimensionMarkers::defaults, JsonArray.class);
         if (entries == null) {
             entries = defaults();
         }
@@ -84,24 +82,31 @@ public final class DimensionMarkers {
                 continue;
             }
             JsonObject entry = element.getAsJsonObject();
-            ResourceLocation dimension = ResourceLocation.tryParse(entry.has("dimension") ? entry.get("dimension").getAsString() : "");
+            ResourceLocation dimension = ResourceLocation.tryParse(
+                    entry.has("dimension") ? entry.get("dimension").getAsString() : "");
             if (dimension == null) {
                 LOGGER.warn("[markers] skipping dimension marker with no dimension: {}", entry);
                 continue;
             }
             int tier = entry.has("tier") ? entry.get("tier").getAsInt() : 0;
-            ResourceLocation iconId = ResourceLocation.tryParse(entry.has("icon") ? entry.get("icon").getAsString() : "minecraft:barrier");
+            ResourceLocation iconId = ResourceLocation.tryParse(
+                    entry.has("icon") ? entry.get("icon").getAsString() : "minecraft:barrier");
             Supplier<ItemLike> icon = () -> {
-                Item item = iconId == null ? null : BuiltInRegistries.ITEM.getOptional(iconId).orElse(null);
+                Item item = iconId == null
+                        ? null
+                        : BuiltInRegistries.ITEM.getOptional(iconId).orElse(null);
                 if (item == null) {
                     LOGGER.warn("[markers] icon item {} for {} is not registered, using a barrier", iconId, dimension);
                     return Items.BARRIER;
                 }
                 return item;
             };
-            Component name = entry.has("name") ? Component.literal(entry.get("name").getAsString()) : dimensionName(dimension);
+            Component name =
+                    entry.has("name") ? Component.literal(entry.get("name").getAsString()) : dimensionName(dimension);
             try {
-                out.put(dimension, new DimensionMarker(Math.max(0, Math.min(DimensionMarker.MAX_TIER, tier)), icon, name));
+                out.put(
+                        dimension,
+                        new DimensionMarker(Math.max(0, Math.min(DimensionMarker.MAX_TIER, tier)), icon, name));
             } catch (RuntimeException e) {
                 LOGGER.warn("[markers] skipping invalid dimension marker entry: {}", entry, e);
             }

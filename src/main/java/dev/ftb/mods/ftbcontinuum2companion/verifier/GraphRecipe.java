@@ -2,7 +2,6 @@ package dev.ftb.mods.ftbcontinuum2companion.verifier;
 
 import java.util.List;
 import java.util.Set;
-
 import net.minecraft.resources.ResourceLocation;
 
 public record GraphRecipe(ResourceLocation id, ResourceLocation type, List<Set<Node>> inputs, Set<Node> outputs) {

@@ -43,10 +43,23 @@ public class VolcanoPiece extends StructurePiece {
     private final BlockStateProvider vent;
     private final BlockStateProvider lava;
 
-    public VolcanoPiece(int centerX, int centerZ, int surfaceY, int baseRadius, int coneHeight, int sphereRadius,
-                        int sphereDepth, long shapeSeed, BlockStateProvider cone, BlockStateProvider ash,
-                        BlockStateProvider vent, BlockStateProvider lava) {
-        super(CompanionWorldgen.VOLCANO_PIECE.get(), 0, makeBox(centerX, centerZ, surfaceY, baseRadius, coneHeight, sphereRadius, sphereDepth));
+    public VolcanoPiece(
+            int centerX,
+            int centerZ,
+            int surfaceY,
+            int baseRadius,
+            int coneHeight,
+            int sphereRadius,
+            int sphereDepth,
+            long shapeSeed,
+            BlockStateProvider cone,
+            BlockStateProvider ash,
+            BlockStateProvider vent,
+            BlockStateProvider lava) {
+        super(
+                CompanionWorldgen.VOLCANO_PIECE.get(),
+                0,
+                makeBox(centerX, centerZ, surfaceY, baseRadius, coneHeight, sphereRadius, sphereDepth));
         this.centerX = centerX;
         this.centerZ = centerZ;
         this.surfaceY = surfaceY;
@@ -89,10 +102,16 @@ public class VolcanoPiece extends StructurePiece {
         return groundRadius(radius) + skirtWidth(radius);
     }
 
-    private static BoundingBox makeBox(int cx, int cz, int surfaceY, int radius, int height, int sphereRadius, int sphereDepth) {
+    private static BoundingBox makeBox(
+            int cx, int cz, int surfaceY, int radius, int height, int sphereRadius, int sphereDepth) {
         int outer = placementOuter(radius) + 1;
-        return new BoundingBox(cx - outer, surfaceY - sphereDepth - sphereRadius - 4, cz - outer,
-            cx + outer, surfaceY + height + 8, cz + outer);
+        return new BoundingBox(
+                cx - outer,
+                surfaceY - sphereDepth - sphereRadius - 4,
+                cz - outer,
+                cx + outer,
+                surfaceY + height + 8,
+                cz + outer);
     }
 
     private static Tag encode(BlockStateProvider provider) {
@@ -144,8 +163,14 @@ public class VolcanoPiece extends StructurePiece {
     }
 
     @Override
-    public void postProcess(WorldGenLevel level, StructureManager structureManager, ChunkGenerator generator,
-                            RandomSource random, BoundingBox box, ChunkPos chunkPos, BlockPos pivot) {
+    public void postProcess(
+            WorldGenLevel level,
+            StructureManager structureManager,
+            ChunkGenerator generator,
+            RandomSource random,
+            BoundingBox box,
+            ChunkPos chunkPos,
+            BlockPos pivot) {
         int craterRadius = craterRadius();
         int rimY = surfaceY + coneHeight;
         int craterFloorY = rimY - 3;
@@ -172,7 +197,9 @@ public class VolcanoPiece extends StructurePiece {
                     }
                     if (d <= craterRadius) {
                         clearCraterAbove(level, box, x, z, craterFloorY, rimY, pos);
-                        for (int y = Math.max(craterFloorY - 2, box.minY()); y <= Math.min(craterFloorY, box.maxY()); y++) {
+                        for (int y = Math.max(craterFloorY - 2, box.minY());
+                                y <= Math.min(craterFloorY, box.maxY());
+                                y++) {
                             pos.set(x, y, z);
                             level.setBlock(pos, lava.getState(random, pos), 2);
                         }
@@ -215,8 +242,14 @@ public class VolcanoPiece extends StructurePiece {
         placeConduit(level, random, box, sphereY, craterFloorY, pos);
     }
 
-    private void placeLavaFlows(WorldGenLevel level, RandomSource random, BoundingBox box,
-                                int craterRadius, int craterFloorY, int rimY, BlockPos.MutableBlockPos pos) {
+    private void placeLavaFlows(
+            WorldGenLevel level,
+            RandomSource random,
+            BoundingBox box,
+            int craterRadius,
+            int craterFloorY,
+            int rimY,
+            BlockPos.MutableBlockPos pos) {
         int flows = 2 + baseRadius / 16;
         double maxD = baseRadius * FLARE * 0.95;
         for (int i = 0; i < flows; i++) {
@@ -237,8 +270,17 @@ public class VolcanoPiece extends StructurePiece {
         }
     }
 
-    private void placeFlowColumn(WorldGenLevel level, RandomSource random, BoundingBox box, int x, int z,
-                                 double d, int craterRadius, int craterFloorY, int rimY, BlockPos.MutableBlockPos pos) {
+    private void placeFlowColumn(
+            WorldGenLevel level,
+            RandomSource random,
+            BoundingBox box,
+            int x,
+            int z,
+            double d,
+            int craterRadius,
+            int craterFloorY,
+            int rimY,
+            BlockPos.MutableBlockPos pos) {
         if (x < box.minX() || x > box.maxX() || z < box.minZ() || z > box.maxZ()) {
             return;
         }
@@ -268,8 +310,14 @@ public class VolcanoPiece extends StructurePiece {
         }
     }
 
-    private void clearCraterAbove(WorldGenLevel level, BoundingBox box, int x, int z,
-                                  int craterFloorY, int rimY, BlockPos.MutableBlockPos pos) {
+    private void clearCraterAbove(
+            WorldGenLevel level,
+            BoundingBox box,
+            int x,
+            int z,
+            int craterFloorY,
+            int rimY,
+            BlockPos.MutableBlockPos pos) {
         for (int y = craterFloorY + 1; y <= Math.min(rimY + 2, box.maxY()); y++) {
             pos.set(x, y, z);
             if (!level.getBlockState(pos).isAir()) {
@@ -278,15 +326,22 @@ public class VolcanoPiece extends StructurePiece {
         }
     }
 
-    private void placeLavaSphere(WorldGenLevel level, RandomSource random, BoundingBox box, int sphereY, BlockPos.MutableBlockPos pos) {
-        for (int x = Math.max(box.minX(), centerX - sphereRadius - 2); x <= Math.min(box.maxX(), centerX + sphereRadius + 2); x++) {
-            for (int z = Math.max(box.minZ(), centerZ - sphereRadius - 2); z <= Math.min(box.maxZ(), centerZ + sphereRadius + 2); z++) {
+    private void placeLavaSphere(
+            WorldGenLevel level, RandomSource random, BoundingBox box, int sphereY, BlockPos.MutableBlockPos pos) {
+        for (int x = Math.max(box.minX(), centerX - sphereRadius - 2);
+                x <= Math.min(box.maxX(), centerX + sphereRadius + 2);
+                x++) {
+            for (int z = Math.max(box.minZ(), centerZ - sphereRadius - 2);
+                    z <= Math.min(box.maxZ(), centerZ + sphereRadius + 2);
+                    z++) {
                 for (int dy = -sphereRadius - 2; dy <= sphereRadius + 2; dy++) {
                     int y = sphereY + dy;
                     if (y <= level.getMinBuildHeight() + 3 || y < box.minY() || y > box.maxY()) {
                         continue;
                     }
-                    double dist = Math.sqrt((double) (x - centerX) * (x - centerX) + (double) dy * dy + (double) (z - centerZ) * (z - centerZ));
+                    double dist = Math.sqrt((double) (x - centerX) * (x - centerX)
+                            + (double) dy * dy
+                            + (double) (z - centerZ) * (z - centerZ));
                     if (dist > sphereRadius + 1.5) {
                         continue;
                     }
@@ -294,13 +349,20 @@ public class VolcanoPiece extends StructurePiece {
                     if (level.getBlockState(pos).is(Blocks.BEDROCK)) {
                         continue;
                     }
-                    level.setBlock(pos, dist <= sphereRadius ? lava.getState(random, pos) : cone.getState(random, pos), 2);
+                    level.setBlock(
+                            pos, dist <= sphereRadius ? lava.getState(random, pos) : cone.getState(random, pos), 2);
                 }
             }
         }
     }
 
-    private void placeConduit(WorldGenLevel level, RandomSource random, BoundingBox box, int sphereY, int craterFloorY, BlockPos.MutableBlockPos pos) {
+    private void placeConduit(
+            WorldGenLevel level,
+            RandomSource random,
+            BoundingBox box,
+            int sphereY,
+            int craterFloorY,
+            BlockPos.MutableBlockPos pos) {
         for (int x = Math.max(box.minX(), centerX - 1); x <= Math.min(box.maxX(), centerX + 1); x++) {
             for (int z = Math.max(box.minZ(), centerZ - 1); z <= Math.min(box.maxZ(), centerZ + 1); z++) {
                 for (int y = Math.max(sphereY, box.minY()); y < Math.min(craterFloorY - 2, box.maxY()); y++) {

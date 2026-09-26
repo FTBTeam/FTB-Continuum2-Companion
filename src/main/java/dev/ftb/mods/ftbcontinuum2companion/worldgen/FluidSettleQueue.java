@@ -1,17 +1,13 @@
 package dev.ftb.mods.ftbcontinuum2companion.worldgen;
 
-import java.util.ArrayDeque;
-
 import dev.ftb.mods.ftbcontinuum2companion.CompanionConfig;
-
+import java.util.ArrayDeque;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.material.FluidState;
-
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -21,11 +17,9 @@ public final class FluidSettleQueue {
     private static final ArrayDeque<Pending> QUEUE = new ArrayDeque<>();
     private static boolean warnedFull;
 
-    private record Pending(ServerLevel level, BlockPos pos) {
-    }
+    private record Pending(ServerLevel level, BlockPos pos) {}
 
-    private FluidSettleQueue() {
-    }
+    private FluidSettleQueue() {}
 
     public static void init() {
         NeoForge.EVENT_BUS.addListener(FluidSettleQueue::onServerTick);
@@ -39,8 +33,10 @@ public final class FluidSettleQueue {
         if (QUEUE.size() >= CompanionConfig.chunkFluidQueueLimit()) {
             if (!warnedFull) {
                 warnedFull = true;
-                LOGGER.warn("[worldgen] fluid settle queue reached its limit of {}; further fluid is settled inline, "
-                    + "so chunk generation may stall rather than fall behind", CompanionConfig.chunkFluidQueueLimit());
+                LOGGER.warn(
+                        "[worldgen] fluid settle queue reached its limit of {}; further fluid is settled inline, "
+                                + "so chunk generation may stall rather than fall behind",
+                        CompanionConfig.chunkFluidQueueLimit());
             }
             return false;
         }

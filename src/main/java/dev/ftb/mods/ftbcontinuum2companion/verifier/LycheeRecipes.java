@@ -8,16 +8,13 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
-
 import javax.annotation.Nullable;
-
 import net.minecraft.advancements.critereon.BlockPredicate;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.block.Block;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -29,8 +26,7 @@ public final class LycheeRecipes {
     private static final Field ABSENT = absentMarker();
     private static final AtomicBoolean REPORTED = new AtomicBoolean();
 
-    private LycheeRecipes() {
-    }
+    private LycheeRecipes() {}
 
     public static boolean isLychee(Recipe<?> recipe) {
         return recipe.getClass().getName().startsWith(PACKAGE);
@@ -64,7 +60,7 @@ public final class LycheeRecipes {
         if (block instanceof BlockPredicate predicate) {
             addBlocks(predicate, out);
         }
-        for (String nested : new String[] { "actions", "children", "entries" }) {
+        for (String nested : new String[] {"actions", "children", "entries"}) {
             Object value = read(action, nested);
             if (value instanceof Collection<?> list) {
                 for (Object child : list) {
@@ -128,8 +124,10 @@ public final class LycheeRecipes {
 
     private static void report(Throwable e) {
         if (REPORTED.compareAndSet(false, true)) {
-            LOGGER.warn("[verifier] could not read a Lychee recipe's post actions; "
-                + "its results stay invisible to the graph", e);
+            LOGGER.warn(
+                    "[verifier] could not read a Lychee recipe's post actions; "
+                            + "its results stay invisible to the graph",
+                    e);
         }
     }
 }

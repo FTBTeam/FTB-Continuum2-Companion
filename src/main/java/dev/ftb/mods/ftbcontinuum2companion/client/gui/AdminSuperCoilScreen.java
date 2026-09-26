@@ -1,14 +1,12 @@
 package dev.ftb.mods.ftbcontinuum2companion.client.gui;
 
 import dev.ftb.mods.ftbcontinuum2companion.admin.AdminSuperCoilMenu;
-
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
-
 import org.lwjgl.glfw.GLFW;
 
 public class AdminSuperCoilScreen extends AbstractContainerScreen<AdminSuperCoilMenu> {
@@ -36,8 +34,8 @@ public class AdminSuperCoilScreen extends AbstractContainerScreen<AdminSuperCoil
         rateBox.setValue(String.valueOf(menu.getRate()));
         addRenderableWidget(rateBox);
         addRenderableWidget(Button.builder(Component.translatable("continuum2.admin_super_coil.set"), button -> apply())
-            .bounds(leftPos + 122, topPos + 34, 42, 18)
-            .build());
+                .bounds(leftPos + 122, topPos + 34, 42, 18)
+                .build());
         setInitialFocus(rateBox);
     }
 

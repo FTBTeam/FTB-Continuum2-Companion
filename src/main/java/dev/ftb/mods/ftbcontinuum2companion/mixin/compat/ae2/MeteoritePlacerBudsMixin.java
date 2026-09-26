@@ -1,12 +1,9 @@
 package dev.ftb.mods.ftbcontinuum2companion.mixin.compat.ae2;
 
-import java.util.List;
-
 import appeng.core.definitions.AEBlocks;
 import appeng.worldgen.meteorite.MeteoritePlacer;
-
+import java.util.List;
 import net.minecraft.world.level.block.state.BlockState;
-
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;

@@ -6,12 +6,9 @@ import dev.ftb.mods.ftbcontinuum2companion.timevault.data.TimeVaultStorage;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.Era;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.ItemEraResolver;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.TimeVaultEras;
-
 import java.util.Optional;
 import java.util.UUID;
-
 import javax.annotation.Nullable;
-
 import net.minecraft.core.NonNullList;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.Container;
@@ -23,8 +20,10 @@ public class TimeVaultViewContainer implements Container {
     private final MinecraftServer server;
     private final UUID teamId;
     private final int capacity;
+
     @Nullable
     private final String vaultEraId;
+
     private final NonNullList<ItemStack> view;
     private final NonNullList<ItemStack> snapshot;
     private final boolean[] lockedAtPull;
@@ -61,7 +60,8 @@ public class TimeVaultViewContainer implements Container {
                 continue;
             }
             lockedAtPull[i] = isHidden(pool, i);
-            ItemStack shown = lockedAtPull[i] ? lockedDisplay(pool, i) : pool.getStack(i).copy();
+            ItemStack shown =
+                    lockedAtPull[i] ? lockedDisplay(pool, i) : pool.getStack(i).copy();
             view.set(i, shown);
             snapshot.set(i, shown.copy());
         }
@@ -86,7 +86,8 @@ public class TimeVaultViewContainer implements Container {
                 stale = true;
                 continue;
             }
-            String era = ItemStack.isSameItemSameComponents(pool.getStack(i), current) ? pool.originEra(i) : eraFor(current);
+            String era =
+                    ItemStack.isSameItemSameComponents(pool.getStack(i), current) ? pool.originEra(i) : eraFor(current);
             if (pool.setStack(i, current.copy(), era)) {
                 snapshot.set(i, current.copy());
                 changed = true;
@@ -172,6 +173,5 @@ public class TimeVaultViewContainer implements Container {
     }
 
     @Override
-    public void clearContent() {
-    }
+    public void clearContent() {}
 }
