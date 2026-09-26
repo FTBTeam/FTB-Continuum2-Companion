@@ -133,5 +133,7 @@
   "jei.continuum2.firepit.info.sizes": "Outer sizes: 3x3x3, 5x5x5, 7x7x7, 9x9x9",
   "subtitles.continuum2.time_vault.close": "Time Vault closes",
   "subtitles.continuum2.time_vault.denied": "Time Vault refuses",
-  "subtitles.continuum2.time_vault.open": "Time Vault opens"
+  "subtitles.continuum2.time_vault.open": "Time Vault opens",
+  "continuum2.quest.reward_parked": "%s belongs to the %s. It waits in the Time Vault until you stand there.",
+  "continuum2.quest.reward_no_vault": "%s belongs to the %s, and your team has no vault to hold it. Take it, but it is out of its time."
 }

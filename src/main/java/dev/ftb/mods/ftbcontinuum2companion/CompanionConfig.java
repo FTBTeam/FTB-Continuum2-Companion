@@ -16,6 +16,7 @@ public final class CompanionConfig {
     private static final ModConfigSpec.ConfigValue<String> UNTAGGED_ITEM_ERA;
     private static final ModConfigSpec.BooleanValue BLOCK_CONTAINER_ITEMS;
     private static final ModConfigSpec.BooleanValue AE2_ERA_GATE;
+    private static final ModConfigSpec.BooleanValue QUEST_REWARD_ERA_GATE;
     private static final ModConfigSpec.BooleanValue MEKANISM_ERA_GATE;
     private static final ModConfigSpec.BooleanValue INTEGRATED_DYNAMICS_ERA_GATE;
     private static final ModConfigSpec.BooleanValue MODULAR_ROUTERS_ERA_GATE;
@@ -187,6 +188,11 @@ public final class CompanionConfig {
             .comment("Apply the Time Vault era model to AE2 ME networks. In an earlier era, later-era items reachable through a cross-dimensional network (quantum bridge, wireless terminal) show as aggregated Temporal Anomaly entries in terminals and refuse insertion and extraction",
                 "The check is on the era of whoever or whatever performs the insert or extract, not on where the item ends up: it does not follow an item to a storage bus, P2P tunnel or pattern provider sitting in another era. Item P2P tunnels and pattern-provider pushes bypass the check entirely, since neither goes through NetworkStorage. Not reachable today because the quantum ring and quantum link are Future-tagged, so a cross-era link never forms")
             .define("ae2_era_gate", true);
+        QUEST_REWARD_ERA_GATE = server
+            .comment("Hold a quest reward that belongs to a later era instead of handing it over. FTB Quests marks a reward claimed before it gives it, so refusing the item outright would lose it; the stack goes into the team's Time Vault pool recorded at its own era instead, where it stays invisible until the team reaches that era",
+                "This covers fixed item rewards, random reward tables, loot rewards and the all-table reward, because all of those roll their table and then claim an item reward, and it covers both the manual claim and the automated claim into a block",
+                "With no team or no vault pool to hold it, the item is handed over as it is and the player is told; losing it would be worse than an early item")
+            .define("quest_reward_era_gate", true);
         MEKANISM_ERA_GATE = server
             .comment("Confine a Quantum Entangloporter frequency to a single era. The frequency is one shared buffer for items, fluids, chemicals, energy and heat, with no record of which machine contributed what, so there is no way to filter it per item the way the AE2 gate does",
                 "While active Entangloporters on a frequency sit in more than one era, every Entangloporter on it reports no frequency: all five capability holders hand out empty lists and the auto-eject is skipped, so nothing moves in either direction. Bring them back into one era and the frequency works again",
@@ -381,6 +387,10 @@ public final class CompanionConfig {
 
     public static boolean blockContainerItems() {
         return enabledOrUnloaded(SERVER_SPEC, BLOCK_CONTAINER_ITEMS);
+    }
+
+    public static boolean questRewardEraGate() {
+        return enabledOrUnloaded(SERVER_SPEC, QUEST_REWARD_ERA_GATE);
     }
 
     public static boolean ae2EraGate() {
