@@ -56,7 +56,12 @@ public final class AeEraGate {
         if (era == null) {
             return true;
         }
-        return TimeVaultEras.all().stream().noneMatch(other -> other.order() > era.order());
+        for (Era other : TimeVaultEras.all()) {
+            if (other.order() > era.order()) {
+                return false;
+            }
+        }
+        return true;
     }
 
     @Nullable

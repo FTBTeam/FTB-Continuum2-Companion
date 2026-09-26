@@ -1,47 +1,47 @@
 {
-  "reason": "Mekanism MoreMachine processing. Its recipe types are in the mekmm namespace, not mekanism: the earlier keys here named mekanism:stamping, mekanism:planting and four more, which no jar registers, so all six types ran ungated and 276 recipes were free in every era. Each type takes its CNC or station single plus the four factory tiers.",
+  "reason": "Mekanism: MoreMachine registers its recipe types in the mekanism namespace, so they read as Mekanism's and were left out of mekanism.json. Each one is a standalone machine plus its four factory tiers, and any of them is enough because they differ in throughput rather than in what they can make.",
   "machines": {
-    "mekmm:stamper": [
+    "mekanism:stamping": [
       "mekmm:cnc_stamper",
       "mekmm:basic_stamping_factory",
       "mekmm:advanced_stamping_factory",
       "mekmm:elite_stamping_factory",
       "mekmm:ultimate_stamping_factory"
     ],
-    "mekmm:pressing": [
-      "mekmm:presser",
-      "mekmm:basic_pressing_factory",
-      "mekmm:advanced_pressing_factory",
-      "mekmm:elite_pressing_factory",
-      "mekmm:ultimate_pressing_factory"
-    ],
-    "mekmm:rolling_mill": [
-      "mekmm:cnc_rolling_mill",
-      "mekmm:basic_rolling_mill_factory",
-      "mekmm:advanced_rolling_mill_factory",
-      "mekmm:elite_rolling_mill_factory",
-      "mekmm:ultimate_rolling_mill_factory"
-    ],
-    "mekmm:lathe": [
-      "mekmm:cnc_lathe",
-      "mekmm:basic_lathing_factory",
-      "mekmm:advanced_lathing_factory",
-      "mekmm:elite_lathing_factory",
-      "mekmm:ultimate_lathing_factory"
-    ],
-    "mekmm:planting": [
+    "mekanism:planting": [
       "mekmm:planting_station",
       "mekmm:basic_planting_factory",
       "mekmm:advanced_planting_factory",
       "mekmm:elite_planting_factory",
       "mekmm:ultimate_planting_factory"
     ],
-    "mekmm:recycler": [
+    "mekanism:rolling_mill": [
+      "mekmm:cnc_rolling_mill",
+      "mekmm:basic_rolling_mill_factory",
+      "mekmm:advanced_rolling_mill_factory",
+      "mekmm:elite_rolling_mill_factory",
+      "mekmm:ultimate_rolling_mill_factory"
+    ],
+    "mekanism:pressing": [
+      "mekmm:presser",
+      "mekmm:basic_pressing_factory",
+      "mekmm:advanced_pressing_factory",
+      "mekmm:elite_pressing_factory",
+      "mekmm:ultimate_pressing_factory"
+    ],
+    "mekanism:recycling": [
       "mekmm:recycler",
       "mekmm:basic_recycling_factory",
       "mekmm:advanced_recycling_factory",
       "mekmm:elite_recycling_factory",
       "mekmm:ultimate_recycling_factory"
+    ],
+    "mekanism:lathing": [
+      "mekmm:cnc_lathe",
+      "mekmm:basic_lathing_factory",
+      "mekmm:advanced_lathing_factory",
+      "mekmm:elite_lathing_factory",
+      "mekmm:ultimate_lathing_factory"
     ]
   }
 }

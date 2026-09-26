@@ -1,6 +1,7 @@
 package dev.ftb.mods.ftbcontinuum2companion.timevault;
 
 import dev.ftb.mods.ftbcontinuum2companion.timevault.capability.TimeVaultItemHandler;
+import dev.ftb.mods.ftbcontinuum2companion.timevault.data.TeamLookup;
 
 import java.util.Objects;
 import java.util.UUID;
@@ -15,12 +16,12 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class TimeVaultBlockEntity extends BlockEntity {
-    private static final String OWNER_TAG = "OwnerTeam";
+    private static final String PLACER_TAG = "Placer";
 
     private static final int COMPARATOR_POLL_TICKS = 20;
 
     @Nullable
-    private UUID ownerTeam;
+    private UUID placer;
     @Nullable
     private TimeVaultItemHandler handler;
     private int lastAnalogSignal = -1;
@@ -35,14 +36,19 @@ public class TimeVaultBlockEntity extends BlockEntity {
 
     @Nullable
     public UUID ownerTeam() {
-        return ownerTeam;
+        return placer == null ? null : TeamLookup.poolKeyFor(placer).orElse(null);
     }
 
-    public void setOwnerTeam(@Nullable UUID ownerTeam) {
-        if (Objects.equals(this.ownerTeam, ownerTeam)) {
+    @Nullable
+    public UUID placer() {
+        return placer;
+    }
+
+    public void setPlacer(@Nullable UUID placer) {
+        if (Objects.equals(this.placer, placer)) {
             return;
         }
-        this.ownerTeam = ownerTeam;
+        this.placer = placer;
         setChanged();
         if (level != null) {
             level.invalidateCapabilities(worldPosition);
@@ -67,7 +73,7 @@ public class TimeVaultBlockEntity extends BlockEntity {
 
     @Nullable
     public TimeVaultItemHandler itemHandler() {
-        if (!tier().allowsAutomation() || ownerTeam == null || level == null || level.isClientSide) {
+        if (!tier().allowsAutomation() || ownerTeam() == null || level == null || level.isClientSide) {
             return null;
         }
         if (handler == null) {
@@ -79,14 +85,14 @@ public class TimeVaultBlockEntity extends BlockEntity {
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        ownerTeam = tag.hasUUID(OWNER_TAG) ? tag.getUUID(OWNER_TAG) : null;
+        placer = tag.hasUUID(PLACER_TAG) ? tag.getUUID(PLACER_TAG) : null;
     }
 
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        if (ownerTeam != null) {
-            tag.putUUID(OWNER_TAG, ownerTeam);
+        if (placer != null) {
+            tag.putUUID(PLACER_TAG, placer);
         }
     }
 }

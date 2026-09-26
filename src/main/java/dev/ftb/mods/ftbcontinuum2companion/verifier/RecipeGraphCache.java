@@ -5,7 +5,7 @@ import javax.annotation.Nullable;
 import net.minecraft.server.MinecraftServer;
 
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.TagsUpdatedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
 public final class RecipeGraphCache {
@@ -16,7 +16,11 @@ public final class RecipeGraphCache {
     }
 
     public static void init() {
-        NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent event) -> cached = null);
+        NeoForge.EVENT_BUS.addListener((TagsUpdatedEvent event) -> {
+            if (event.getUpdateCause() == TagsUpdatedEvent.UpdateCause.SERVER_DATA_LOAD) {
+                cached = null;
+            }
+        });
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> cached = null);
     }
 

@@ -9,6 +9,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.material.FluidState;
 
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 import org.slf4j.Logger;
@@ -28,6 +29,10 @@ public final class FluidSettleQueue {
 
     public static void init() {
         NeoForge.EVENT_BUS.addListener(FluidSettleQueue::onServerTick);
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> {
+            QUEUE.clear();
+            warnedFull = false;
+        });
     }
 
     public static boolean defer(ServerLevel level, BlockPos pos) {
@@ -61,6 +66,7 @@ public final class FluidSettleQueue {
             ServerLevel level = pending.level();
             BlockPos pos = pending.pos();
             if (!level.isLoaded(pos)) {
+                QUEUE.add(pending);
                 continue;
             }
             FluidState state = level.getFluidState(pos);

@@ -8,6 +8,7 @@ import dev.ftb.mods.ftbcontinuum2companion.timevault.era.Era;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.ItemEraResolver;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.TimeVaultEras;
 
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -90,6 +91,9 @@ public class TimeVaultItemHandler implements IItemHandler {
         int limit = Math.min(getSlotLimit(slot), stack.getMaxStackSize());
         if (!existing.isEmpty()) {
             if (!ItemStack.isSameItemSameComponents(existing, stack)) {
+                return stack;
+            }
+            if (!Objects.equals(pool.originEra(slot), ItemEraResolver.resolveId(stack))) {
                 return stack;
             }
             limit -= existing.getCount();
@@ -184,7 +188,7 @@ public class TimeVaultItemHandler implements IItemHandler {
     private void markDirty() {
         MinecraftServer server = server();
         if (server != null) {
-            TimeVaultStorage.get(server).markChangedAndFlush(server);
+            TimeVaultStorage.get(server).markChanged(server);
         }
     }
 }

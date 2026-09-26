@@ -1,5 +1,5 @@
 {
-  "reason": "Applied Energistics machine and tool processing. ae2:transform needs no machine (items thrown in water or caught in an explosion) and is deliberately absent, as are the cell upgrade, cell disassembly, matter cannon, crafting unit and facade types, which are all grid or GUI operations.",
+  "reason": "Applied Energistics machine and tool processing. ae2:transform needs no machine (items thrown in water or caught in an explosion) and is deliberately absent, as are the cell upgrade, cell disassembly, matter cannon, crafting unit and facade types, which are all grid or GUI operations. ae2:quartz_cutting is not a registered recipe type, so it cannot be gated; ae2 registers charger, crafting_unit_transform, entropy, inscriber, matter_cannon, storage_cell_disassembly and transform.",
   "machines": {
     "ae2:charger": [
       "ae2:charger"
@@ -9,10 +9,6 @@
     ],
     "ae2:entropy": [
       "ae2:entropy_manipulator"
-    ],
-    "ae2:quartz_cutting": [
-      "ae2:certus_quartz_cutting_knife",
-      "ae2:nether_quartz_cutting_knife"
     ]
   }
 }

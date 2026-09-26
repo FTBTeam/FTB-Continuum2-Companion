@@ -93,7 +93,7 @@ public class TimeVaultBlock extends BaseEntityBlock {
         super.setPlacedBy(level, pos, state, placer, stack);
         if (!level.isClientSide && placer instanceof ServerPlayer serverPlayer
             && level.getBlockEntity(pos) instanceof TimeVaultBlockEntity vault) {
-            TeamLookup.poolKey(serverPlayer).ifPresent(vault::setOwnerTeam);
+            vault.setPlacer(serverPlayer.getUUID());
         }
     }
 

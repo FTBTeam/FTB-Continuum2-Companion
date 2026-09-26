@@ -4,16 +4,21 @@ import dev.ftb.mods.ftbcontinuum2companion.CompanionConfig;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Predicate;
 
+import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -36,6 +41,8 @@ public final class ContainerItems {
         "Items", "items", "Inventory", "inventory", "inv", "Contents", "contents", "ContainerItems", "handler");
 
     private static final int MAX_DEPTH = 4;
+
+    private static final Set<String> FOREIGN_ITEM_COMPONENTS = Set.of("mekanism:items");
 
     private static final Map<Item, Boolean> TYPE_CACHE = new ConcurrentHashMap<>();
 
@@ -102,7 +109,45 @@ public final class ContainerItems {
         if (hasNestedItems(stack.get(DataComponents.BLOCK_ENTITY_DATA))) {
             return "block_entity_data";
         }
-        return hasNestedItems(stack.get(DataComponents.CUSTOM_DATA)) ? "custom_data" : null;
+        if (hasNestedItems(stack.get(DataComponents.CUSTOM_DATA))) {
+            return "custom_data";
+        }
+        return foreignComponentReason(stack);
+    }
+
+    @Nullable
+    private static String foreignComponentReason(ItemStack stack) {
+        DataComponentPatch patch = stack.getComponentsPatch();
+        if (patch.isEmpty() || !hasForeignComponent(patch)) {
+            return null;
+        }
+        Tag encoded = DataComponentPatch.CODEC.encodeStart(NbtOps.INSTANCE, patch).result().orElse(null);
+        if (!(encoded instanceof CompoundTag all)) {
+            return null;
+        }
+        for (String id : FOREIGN_ITEM_COMPONENTS) {
+            Tag part = all.get(id);
+            if (part instanceof ListTag list && !list.isEmpty()) {
+                return "component:" + id;
+            }
+            if (part instanceof CompoundTag compound && scan(compound, 0)) {
+                return "component:" + id;
+            }
+        }
+        return null;
+    }
+
+    private static boolean hasForeignComponent(DataComponentPatch patch) {
+        for (Map.Entry<DataComponentType<?>, Optional<?>> entry : patch.entrySet()) {
+            if (entry.getValue().isEmpty()) {
+                continue;
+            }
+            ResourceLocation id = BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(entry.getKey());
+            if (id != null && FOREIGN_ITEM_COMPONENTS.contains(id.toString())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public static String reason(ItemStack stack) {
@@ -120,7 +165,7 @@ public final class ContainerItems {
     }
 
     private static boolean hasNestedItems(CustomData data) {
-        return data != null && scan(data.copyTag(), 0);
+        return data != null && scan(data.getUnsafe(), 0);
     }
 
     private static boolean scan(CompoundTag tag, int depth) {

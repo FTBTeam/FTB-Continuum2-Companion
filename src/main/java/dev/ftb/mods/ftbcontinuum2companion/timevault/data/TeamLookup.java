@@ -22,4 +22,11 @@ public final class TeamLookup {
     public static Optional<UUID> poolKey(ServerPlayer player) {
         return teamFor(player).map(Team::getId);
     }
+
+    public static Optional<UUID> poolKeyFor(UUID playerId) {
+        if (!FTBTeamsAPI.api().isManagerLoaded()) {
+            return Optional.empty();
+        }
+        return FTBTeamsAPI.api().getManager().getTeamForPlayerID(playerId).map(Team::getId);
+    }
 }

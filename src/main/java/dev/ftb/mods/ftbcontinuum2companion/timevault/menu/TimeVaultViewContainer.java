@@ -73,12 +73,17 @@ public class TimeVaultViewContainer implements Container {
             return;
         }
         boolean changed = false;
+        boolean stale = false;
         for (int i = 0; i < capacity; i++) {
             if (lockedAtPull[i]) {
                 continue;
             }
             ItemStack current = view.get(i);
             if (ItemStack.matches(current, snapshot.get(i))) {
+                continue;
+            }
+            if (!ItemStack.matches(pool.getStack(i), snapshot.get(i))) {
+                stale = true;
                 continue;
             }
             String era = ItemStack.isSameItemSameComponents(pool.getStack(i), current) ? pool.originEra(i) : eraFor(current);
@@ -88,7 +93,10 @@ public class TimeVaultViewContainer implements Container {
             }
         }
         if (changed) {
-            TimeVaultStorage.get(server).markChangedAndFlush(server);
+            TimeVaultStorage.get(server).markChanged(server);
+        }
+        if (stale) {
+            pull();
         }
     }
 

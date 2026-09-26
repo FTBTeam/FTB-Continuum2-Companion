@@ -1,8 +1,0 @@
-{
-  "reason": "Advanced AE reaction chamber. Its 20 recipes make certus, fluix and the singularity, so an ungated type hands the Prehistoric the whole AE2 crystal chain.",
-  "machines": {
-    "advanced_ae:reaction": [
-      "advanced_ae:reaction_chamber"
-    ]
-  }
-}

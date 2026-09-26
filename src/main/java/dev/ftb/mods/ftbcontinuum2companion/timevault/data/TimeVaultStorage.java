@@ -32,7 +32,6 @@ public final class TimeVaultStorage extends SavedData {
     public static final String NAME = "continuum2_time_vaults";
 
     private static final Logger LOGGER = LoggerFactory.getLogger(TimeVaultStorage.class);
-    private static final long FLUSH_INTERVAL_MS = 1000L;
 
     private static final TimeVaultStorage SEALED = new TimeVaultStorage(true);
     private static boolean sealedLogged;
@@ -42,7 +41,7 @@ public final class TimeVaultStorage extends SavedData {
 
     private final boolean sealed;
     private final Map<UUID, TimeVaultPool> pools = new HashMap<>();
-    private long lastFlushMs;
+    private final ListTag unreadable = new ListTag();
     private boolean backedUp;
     private int reconciledGeneration;
 
@@ -85,7 +84,7 @@ public final class TimeVaultStorage extends SavedData {
         }
         if (changed) {
             LOGGER.info("[timevault] reconciled recorded item eras against era generation {}", generation);
-            markChangedAndFlush(server);
+            markChanged(server);
         }
     }
 
@@ -110,21 +109,17 @@ public final class TimeVaultStorage extends SavedData {
         return sealed ? null : pools.get(teamId);
     }
 
-    public void markChangedAndFlush(MinecraftServer server) {
+    public void markChanged(MinecraftServer server) {
         if (sealed) {
             return;
         }
         setDirty();
-        if (System.currentTimeMillis() - lastFlushMs >= FLUSH_INTERVAL_MS) {
-            flush(server);
-        }
     }
 
     public void flush(MinecraftServer server) {
         if (sealed || !isDirty()) {
             return;
         }
-        lastFlushMs = System.currentTimeMillis();
         Path file = dataFile(server);
         if (!backedUp) {
             backedUp = true;
@@ -173,6 +168,7 @@ public final class TimeVaultStorage extends SavedData {
             entry.put("Pool", pool.save(provider));
             list.add(entry);
         });
+        list.addAll(unreadable);
         tag.put("Pools", list);
         return tag;
     }
@@ -185,7 +181,8 @@ public final class TimeVaultStorage extends SavedData {
             try {
                 storage.pools.put(entry.getUUID("Team"), TimeVaultPool.load(entry.getCompound("Pool"), provider));
             } catch (Exception e) {
-                LOGGER.error("[timevault] skipping unreadable pool entry {} of {}; its raw data stays in the file until it parses again", i, list.size(), e);
+                storage.unreadable.add(entry.copy());
+                LOGGER.error("[timevault] keeping unreadable pool entry {} of {} as raw data; it is written back untouched until it parses again", i, list.size(), e);
             }
         }
         return storage;

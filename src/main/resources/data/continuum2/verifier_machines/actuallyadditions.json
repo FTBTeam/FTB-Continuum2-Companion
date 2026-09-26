@@ -1,5 +1,5 @@
 {
-  "reason": "Actually Additions machine processing. The atomic reconstructor drives the lens recipes and the crusher drives the dusts. The Empowerer type is actuallyadditions:empowering; the key here said empower, which no jar registers, so its thirteen recipes ran free. It needs the four display stands as well as the centre block.",
+  "reason": "Actually Additions machine processing. The atomic reconstructor drives the lens recipes and the crusher drives the dusts.",
   "machines": {
     "actuallyadditions:color_change": [
       "actuallyadditions:atomic_reconstructor"
@@ -8,18 +8,17 @@
       "actuallyadditions:crusher",
       "actuallyadditions:crusher_double"
     ],
-    "actuallyadditions:empowering": [
-      "actuallyadditions:empowerer",
-      "actuallyadditions:display_stand"
-    ],
-    "actuallyadditions:fermenting": [
-      "actuallyadditions:fermenting_barrel"
-    ],
     "actuallyadditions:laser": [
       "actuallyadditions:atomic_reconstructor"
     ],
     "actuallyadditions:mining_lens": [
       "actuallyadditions:atomic_reconstructor"
+    ],
+    "actuallyadditions:empower": [
+      "actuallyadditions:empowerer"
+    ],
+    "actuallyadditions:fermenting": [
+      "actuallyadditions:fermenting_barrel"
     ],
     "actuallyadditions:pressing": [
       "actuallyadditions:canola_press"

@@ -51,10 +51,14 @@ public final class VerifierSeeds extends SimpleJsonResourceReloadListener {
             .forEach(entry -> SeedSet.CODEC.parse(JsonOps.INSTANCE, entry.getValue())
                 .resultOrPartial(error -> LOGGER.error("[verifier] could not parse seed set {}: {}", entry.getKey(), error))
                 .ifPresent(set -> {
-                    SeedSet previous = parsed.put(set.era(), set);
-                    if (previous != null) {
-                        LOGGER.warn("[verifier] {} declares era {}, overriding an earlier seed set for it; "
-                            + "later namespaces win, so this file is the one that counts", entry.getKey(), set.era());
+                    SeedSet previous = parsed.get(set.era());
+                    if (previous == null) {
+                        parsed.put(set.era(), set);
+                    } else {
+                        parsed.put(set.era(), previous.mergedWith(set));
+                        LOGGER.info("[verifier] {} adds to era {}, which another file already declares; "
+                            + "the sets are merged, so a seed only one of them names still counts",
+                            entry.getKey(), set.era());
                     }
                 }));
         byEra = Map.copyOf(parsed);
@@ -97,12 +101,12 @@ public final class VerifierSeeds extends SimpleJsonResourceReloadListener {
 
         Set<Node> seeds = new LinkedHashSet<>();
         for (SeedSet set : applicable) {
-            expand(set, peaceful, seeds);
-        }
-        for (SeedSet set : applicable) {
+            Set<Node> contributed = new LinkedHashSet<>();
+            expand(set, peaceful, contributed);
             for (ResourceLocation id : set.excludedItems()) {
-                seeds.remove(Node.item(id));
+                contributed.remove(Node.item(id));
             }
+            seeds.addAll(contributed);
         }
         return seeds;
     }

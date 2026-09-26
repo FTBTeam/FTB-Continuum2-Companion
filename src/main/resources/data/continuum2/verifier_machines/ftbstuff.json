@@ -1,15 +1,6 @@
 {
-  "reason": "FTB Stuff processing. Hammering needs a hammer of some tier in hand; the dripper, fusing machine and wooden basin are blocks. Only the hammer was gated, so the jar, dripper, sluice, fusing machine, basin, supercooler and crook types ran free.",
+  "reason": "FTB Stuff processing. Hammering needs a hammer of some tier in hand; the dripper, fusing machine and wooden basin are blocks.",
   "machines": {
-    "ftbstuff:crook": [
-      "ftbstuff:stone_crook"
-    ],
-    "ftbstuff:dripper": [
-      "ftbstuff:dripper"
-    ],
-    "ftbstuff:fusing_machine": [
-      "ftbstuff:fusing_machine"
-    ],
     "ftbstuff:hammer": [
       "ftbstuff:diamond_auto_hammer",
       "ftbstuff:diamond_hammer",
@@ -20,33 +11,6 @@
       "ftbstuff:netherite_auto_hammer",
       "ftbstuff:netherite_hammer",
       "ftbstuff:stone_hammer"
-    ],
-    "ftbstuff:jar": [
-      "ftbstuff:jar",
-      "ftbstuff:tempered_jar"
-    ],
-    "ftbstuff:sluice": [
-      "ftbstuff:oak_sluice",
-      "ftbstuff:birch_sluice",
-      "ftbstuff:spruce_sluice",
-      "ftbstuff:jungle_sluice",
-      "ftbstuff:acacia_sluice",
-      "ftbstuff:dark_oak_sluice",
-      "ftbstuff:mangrove_sluice",
-      "ftbstuff:cherry_sluice",
-      "ftbstuff:pale_oak_sluice",
-      "ftbstuff:bamboo_sluice",
-      "ftbstuff:crimson_sluice",
-      "ftbstuff:warped_sluice",
-      "ftbstuff:iron_sluice",
-      "ftbstuff:diamond_sluice",
-      "ftbstuff:netherite_sluice"
-    ],
-    "ftbstuff:supercooler": [
-      "ftbstuff:super_cooler"
-    ],
-    "ftbstuff:wooden_basin": [
-      "ftbstuff:wooden_basin"
     ]
   }
 }

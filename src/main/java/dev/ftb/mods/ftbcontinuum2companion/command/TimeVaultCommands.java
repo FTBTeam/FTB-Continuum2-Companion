@@ -190,7 +190,7 @@ final class TimeVaultCommands {
             moved++;
         }
         if (moved > 0) {
-            TimeVaultStorage.get(server).markChangedAndFlush(server);
+            TimeVaultStorage.get(server).markChanged(server);
         }
 
         int finalMoved = moved;
@@ -223,7 +223,7 @@ final class TimeVaultCommands {
             }
         }
         if (changed > 0) {
-            TimeVaultStorage.get(server).markChangedAndFlush(server);
+            TimeVaultStorage.get(server).markChanged(server);
         }
 
         int finalChanged = changed;

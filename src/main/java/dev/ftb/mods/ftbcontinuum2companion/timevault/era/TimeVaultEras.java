@@ -10,6 +10,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import javax.annotation.Nullable;
@@ -34,6 +35,8 @@ public final class TimeVaultEras extends SimpleJsonResourceReloadListener {
     private static final Gson GSON = new Gson();
 
     private static volatile List<Era> eras = List.of();
+    private static volatile Map<String, Era> erasById = Map.of();
+    private static final Map<String, Optional<Era>> eraByDimension = new ConcurrentHashMap<>();
     private static final AtomicInteger generation = new AtomicInteger();
 
     public TimeVaultEras() {
@@ -52,6 +55,8 @@ public final class TimeVaultEras extends SimpleJsonResourceReloadListener {
         List<Era> parsed = new ArrayList<>(byId.values());
         parsed.sort(Comparator.comparingInt(Era::order));
         eras = List.copyOf(parsed);
+        erasById = Map.copyOf(byId);
+        eraByDimension.clear();
         generation.incrementAndGet();
         LOGGER.info("[timevault] loaded {} eras: {}", eras.size(), eras.stream().map(Era::id).toList());
     }
@@ -68,7 +73,7 @@ public final class TimeVaultEras extends SimpleJsonResourceReloadListener {
         if (id == null) {
             return Optional.empty();
         }
-        return eras.stream().filter(era -> era.id().equals(id)).findFirst();
+        return Optional.ofNullable(erasById.get(id));
     }
 
     public static Optional<Era> eraFor(Level level) {
@@ -80,21 +85,30 @@ public final class TimeVaultEras extends SimpleJsonResourceReloadListener {
     }
 
     public static Optional<Era> eraFor(ResourceLocation dimension, @Nullable ResourceLocation dimensionType) {
-        List<Era> candidates = eras.stream().filter(era -> !era.isExcluded(dimension)).toList();
+        String key = dimensionType == null ? dimension.toString() : dimension + "|" + dimensionType;
+        Optional<Era> cached = eraByDimension.get(key);
+        if (cached != null) {
+            return cached;
+        }
+        Optional<Era> resolved = resolveEra(dimension, dimensionType);
+        eraByDimension.put(key, resolved);
+        return resolved;
+    }
 
-        for (Era era : candidates) {
-            if (era.matchesExactly(dimension)) {
+    private static Optional<Era> resolveEra(ResourceLocation dimension, @Nullable ResourceLocation dimensionType) {
+        for (Era era : eras) {
+            if (!era.isExcluded(dimension) && era.matchesExactly(dimension)) {
                 return Optional.of(era);
             }
         }
-        for (Era era : candidates) {
-            if (era.matchesPattern(dimension)) {
+        for (Era era : eras) {
+            if (!era.isExcluded(dimension) && era.matchesPattern(dimension)) {
                 return Optional.of(era);
             }
         }
         if (dimensionType != null) {
-            for (Era era : candidates) {
-                if (era.matchesType(dimensionType)) {
+            for (Era era : eras) {
+                if (!era.isExcluded(dimension) && era.matchesType(dimensionType)) {
                     return Optional.of(era);
                 }
             }

@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -91,7 +92,10 @@ public final class RecipeGraph {
     private static final Set<String> MULTI_OUTPUT_NAMESPACES = Set.of("modern_industrialization");
     private static final String VANILLA_NAMESPACE = "minecraft";
 
+    private static final Map<ResourceLocation, Integer> COMPONENT_COLLAPSED = new LinkedHashMap<>();
+
     public static RecipeGraph build(MinecraftServer server) {
+        COMPONENT_COLLAPSED.clear();
         HolderLookup.Provider registries = server.registryAccess();
         List<GraphRecipe> parsed = new ArrayList<>();
         Map<String, Integer> unreadable = new TreeMap<>();
@@ -219,6 +223,16 @@ public final class RecipeGraph {
                 LOGGER.warn("[verifier]   {}", note);
             }
         }
+        if (!COMPONENT_COLLAPSED.isEmpty()) {
+            int total = COMPONENT_COLLAPSED.values().stream().mapToInt(Integer::intValue).sum();
+            LOGGER.warn("[verifier] {} ingredient(s) across {} recipe type(s) require a specific data"
+                + " component, which a node does not carry; those inputs read as satisfied once any"
+                + " variant of the item is reachable, so reachability for those chains is overstated:",
+                total, COMPONENT_COLLAPSED.size());
+            for (Map.Entry<ResourceLocation, Integer> entry : COMPONENT_COLLAPSED.entrySet()) {
+                LOGGER.warn("[verifier]   {}× {}", entry.getValue(), entry.getKey());
+            }
+        }
         List<ResourceLocation> unusedGates = VerifierMachines.configuredButUnused();
         if (!unusedGates.isEmpty()) {
             List<String> notes = new ArrayList<>();
@@ -312,6 +326,12 @@ public final class RecipeGraph {
         try {
             for (Ingredient ingredient : recipe.getIngredients()) {
                 if (!ingredient.isEmpty()) {
+                    if (componentStrict(ingredient)) {
+                        ResourceLocation type = BuiltInRegistries.RECIPE_TYPE.getKey(recipe.getType());
+                        if (type != null) {
+                            COMPONENT_COLLAPSED.merge(type, 1, Integer::sum);
+                        }
+                    }
                     inputs.add(nodesOf(ingredient));
                 }
             }
@@ -368,6 +388,19 @@ public final class RecipeGraph {
         } else if (outputs != null) {
             outputs.addAll(nodes);
         }
+    }
+
+    private static boolean componentStrict(Ingredient ingredient) {
+        try {
+            for (ItemStack stack : ingredient.getItems()) {
+                if (!stack.isEmpty() && !stack.getComponentsPatch().isEmpty()) {
+                    return true;
+                }
+            }
+        } catch (Exception | LinkageError e) {
+            return false;
+        }
+        return false;
     }
 
     private static Set<Node> nodesOf(Ingredient ingredient) {

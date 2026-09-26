@@ -17,7 +17,6 @@ public final class CompanionConfig {
     private static final ModConfigSpec.BooleanValue BLOCK_CONTAINER_ITEMS;
     private static final ModConfigSpec.BooleanValue AE2_ERA_GATE;
     private static final ModConfigSpec.BooleanValue MEKANISM_ERA_GATE;
-    private static final ModConfigSpec.BooleanValue RFTOOLS_STORAGE_ERA_GATE;
     private static final ModConfigSpec.BooleanValue INTEGRATED_DYNAMICS_ERA_GATE;
     private static final ModConfigSpec.BooleanValue MODULAR_ROUTERS_ERA_GATE;
     private static final ModConfigSpec.BooleanValue XNET_ERA_GATE;
@@ -110,7 +109,7 @@ public final class CompanionConfig {
             .comment("How many deferred fluid positions are settled per server tick")
             .defineInRange("chunk_fluid_drain_per_tick", 512, 16, 20000);
         CHUNK_FLUID_QUEUE_LIMIT = common
-            .comment("Maximum deferred fluid positions held at once. Past this the budget is ignored and fluid settles inline again, so generation stalls instead of the backlog growing without bound. Nothing is ever discarded")
+            .comment("Maximum deferred fluid positions held at once. Past this the budget is ignored and fluid settles inline again, so generation stalls instead of the backlog growing without bound. A deferred position whose chunk unloads is retried rather than discarded, and the whole queue is cleared when the server stops")
             .defineInRange("chunk_fluid_queue_limit", 200000, 1000, 5000000);
         PREVENT_LOSTCITIES_LIT_CHUNK_WRITES = common
             .comment("Prevent Lost Cities from writing blocks into already-lit neighbor chunks (border vines and cross-chunk shape updates), the root cause of its light corruption")
@@ -185,18 +184,14 @@ public final class CompanionConfig {
                 "Detection is by capability and contents, not by name: an item is a container if it hands out an item handler, is a shulker box, or carries items in its components. Anything that slips through goes in the #ftb:vault_forbidden item tag, which applies whatever this is set to")
             .define("block_container_items", true);
         AE2_ERA_GATE = server
-            .comment("Apply the Time Vault era model to AE2 ME networks. In an earlier era, later-era items reachable through a cross-dimensional network (quantum bridge, wireless terminal) show as aggregated Temporal Anomaly entries in terminals and refuse both insertion and extraction, for players and automation alike")
+            .comment("Apply the Time Vault era model to AE2 ME networks. In an earlier era, later-era items reachable through a cross-dimensional network (quantum bridge, wireless terminal) show as aggregated Temporal Anomaly entries in terminals and refuse insertion and extraction",
+                "The check is on the era of whoever or whatever performs the insert or extract, not on where the item ends up: it does not follow an item to a storage bus, P2P tunnel or pattern provider sitting in another era. Item P2P tunnels and pattern-provider pushes bypass the check entirely, since neither goes through NetworkStorage. Not reachable today because the quantum ring and quantum link are Future-tagged, so a cross-era link never forms")
             .define("ae2_era_gate", true);
         MEKANISM_ERA_GATE = server
             .comment("Confine a Quantum Entangloporter frequency to a single era. The frequency is one shared buffer for items, fluids, chemicals, energy and heat, with no record of which machine contributed what, so there is no way to filter it per item the way the AE2 gate does",
                 "While active Entangloporters on a frequency sit in more than one era, every Entangloporter on it reports no frequency: all five capability holders hand out empty lists and the auto-eject is skipped, so nothing moves in either direction. Bring them back into one era and the frequency works again",
                 "Dimensions that no era claims count as their own era, so a frequency reaching into an unclassified dimension also stops")
             .define("mekanism_era_gate", true);
-        RFTOOLS_STORAGE_ERA_GATE = server
-            .comment("Confine RFTools Storage Scanner access to a single era. A Storage Control or Dump screen module binds to a scanner by dimension and position, and the tablet requests items from it by dimension, so a screen in one era can read from and dump into a base in another",
-                "With this on, the scanner resolver returns nothing and remote item requests are dropped whenever the screen and the scanner sit in different eras. Same-era remote access over any distance is untouched",
-                "The inventory-info packet is not gated: it reports what a remote scanner holds without moving anything")
-            .define("rftools_storage_era_gate", true);
         INTEGRATED_DYNAMICS_ERA_GATE = server
             .comment("Confine an Integrated Dynamics omnidirectional connector group to a single era. Two connectors sharing a group id join their networks whatever dimension they are in, and with Integrated Tunnels that is unrestricted item, fluid and energy movement between them",
                 "With this on, a connector is refused entry to a group that already has a member in another era, so the networks never merge and nothing can be moved between them. Same-era groups over any distance are untouched",
@@ -397,7 +392,7 @@ public final class CompanionConfig {
     }
 
     public static boolean rftoolsStorageEraGate() {
-        return enabledOrUnloaded(SERVER_SPEC, RFTOOLS_STORAGE_ERA_GATE);
+        return true;
     }
 
     public static boolean integratedDynamicsEraGate() {

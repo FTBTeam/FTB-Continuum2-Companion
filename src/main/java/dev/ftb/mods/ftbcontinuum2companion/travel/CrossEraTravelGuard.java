@@ -19,18 +19,22 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerRespawnPositionEvent;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public final class CrossEraTravelGuard {
     public static final String DENIED_KEY = "continuum2.travel.era_denied";
+    public static final String RESPAWN_DENIED_KEY = "continuum2.travel.respawn_denied";
 
     private static final Logger LOGGER = LoggerFactory.getLogger(CrossEraTravelGuard.class);
     private static final long GRANT_TTL_TICKS = 200L;
@@ -52,6 +56,7 @@ public final class CrossEraTravelGuard {
 
     public static void init() {
         NeoForge.EVENT_BUS.addListener(CrossEraTravelGuard::onTravel);
+        NeoForge.EVENT_BUS.addListener(CrossEraTravelGuard::onRespawnPosition);
         NeoForge.EVENT_BUS.addListener(CrossEraTravelGuard::onLogout);
     }
 
@@ -124,6 +129,58 @@ public final class CrossEraTravelGuard {
             origin.dimension().location(), describe(originEra),
             targetKey.location(), describe(targetEra),
             verdict);
+    }
+
+    private static void onRespawnPosition(PlayerRespawnPositionEvent event) {
+        if (!CompanionConfig.crossEraTravelGuard()) {
+            return;
+        }
+
+        Player entity = event.getEntity();
+        Level origin = entity.level();
+        if (origin.isClientSide()) {
+            return;
+        }
+
+        ServerLevel target = event.getDimensionTransition().newLevel();
+        if (target.dimension().equals(origin.dimension())) {
+            return;
+        }
+
+        MinecraftServer server = origin.getServer();
+        if (server == null || !server.getWorldData().getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY)) {
+            return;
+        }
+
+        if (CompanionConfig.creativeBypassesEraGuard()
+            && entity instanceof ServerPlayer player && player.isCreative()) {
+            LOGGER.info("[travel] allowing creative-mode respawn inventory for {} to {}",
+                player.getName().getString(), target.dimension().location());
+            return;
+        }
+
+        if (CompanionConfig.travelEscapeExemptDimensions().contains(origin.dimension().location().toString())) {
+            return;
+        }
+
+        if (isExempt(origin) || isExempt(target)) {
+            return;
+        }
+
+        String originEra = EraChecks.eraOf(origin);
+        String targetEra = EraChecks.eraOf(target);
+        if (Objects.equals(originEra, targetEra)) {
+            return;
+        }
+
+        entity.getInventory().clearContent();
+        if (entity instanceof ServerPlayer player) {
+            player.sendSystemMessage(Component.translatable(RESPAWN_DENIED_KEY).withStyle(ChatFormatting.RED));
+        }
+        LOGGER.info("[travel] cleared keepInventory contents for {} respawning from {} ({}) to {} ({})",
+            entity.getName().getString(),
+            origin.dimension().location(), describe(originEra),
+            target.dimension().location(), describe(targetEra));
     }
 
     private static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {

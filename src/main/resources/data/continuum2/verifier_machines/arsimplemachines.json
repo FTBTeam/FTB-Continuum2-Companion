@@ -1,5 +1,5 @@
 {
-  "reason": "ArSimpleMachines is where Advanced Rocketry 3's recipes live. The base adv_rocketry jar ships one recipe file and registers no machine that processes anything, so without this addon the rocket is buildable and cannot be fuelled: adv_rocketry:rocket_fuel, hydrogen and oxygen all had no producer. The addon adds nine recipe types, each with its own multiblock controller, and the two that matter for the rocket are electrolyzer, which splits water into hydrogen and oxygen, and chemical, which burns those two back together into rocket fuel. Every recipe carries energy_per_tick, so the whole set is FE-powered and routed through the power resolver; nothing here runs before Modern. gas_charge is not listed: it fills a held tank rather than producing a recipe result, so the graph reads no output and the requirement would gate nothing. The gas charge pad was absent.",
+  "reason": "ArSimpleMachines is where Advanced Rocketry 3's recipes live. The base adv_rocketry jar ships one recipe file and registers no machine that processes anything, so without this addon the rocket is buildable and cannot be fuelled: adv_rocketry:rocket_fuel, hydrogen and oxygen all had no producer. The addon adds nine recipe types, each with its own multiblock controller, and the two that matter for the rocket are electrolyzer, which splits water into hydrogen and oxygen, and chemical, which burns those two back together into rocket fuel. Every recipe carries energy_per_tick, so the whole set is FE-powered and routed through the power resolver; nothing here runs before Modern. gas_charge is not listed: it fills a held tank rather than producing a recipe result, so the graph reads no output and the requirement would gate nothing.",
   "power": "fe",
   "machines": {
     "arsimplemachines:chemical": [
@@ -16,9 +16,6 @@
     ],
     "arsimplemachines:electrolyzer": [
       "arsimplemachines:electrolyzer_controller"
-    ],
-    "arsimplemachines:gas_charge": [
-      "arsimplemachines:gas_charge_pad"
     ],
     "arsimplemachines:lathe": [
       "arsimplemachines:lathe_controller"

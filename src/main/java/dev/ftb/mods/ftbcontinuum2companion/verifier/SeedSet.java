@@ -3,7 +3,9 @@ package dev.ftb.mods.ftbcontinuum2companion.verifier;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 import net.minecraft.resources.ResourceLocation;
 
@@ -34,5 +36,23 @@ public record SeedSet(String era,
 
     public int hostileSize() {
         return hostileItems.size() + hostileItemTags.size();
+    }
+
+    public SeedSet mergedWith(SeedSet other) {
+        return new SeedSet(era,
+            union(items, other.items),
+            union(itemTags, other.itemTags),
+            union(fluids, other.fluids),
+            union(fluidTags, other.fluidTags),
+            union(chemicals, other.chemicals),
+            union(hostileItems, other.hostileItems),
+            union(hostileItemTags, other.hostileItemTags),
+            union(excludedItems, other.excludedItems));
+    }
+
+    private static List<ResourceLocation> union(List<ResourceLocation> first, List<ResourceLocation> second) {
+        Set<ResourceLocation> out = new LinkedHashSet<>(first);
+        out.addAll(second);
+        return List.copyOf(out);
     }
 }
