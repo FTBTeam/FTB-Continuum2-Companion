@@ -4,8 +4,6 @@ navigation:
   icon: continuum2:firepit
   position: 2
   parent: index.md
-item_ids:
-  - continuum2:firepit
 ---
 # <Color id="light_purple">Firepit Sizes</Color>
 

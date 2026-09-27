@@ -60,7 +60,9 @@
     "defaultRequire": 1
   },
   "client": [
+    "compat.fossilslegacy.ArticulatedFossilSubtypeInterpreterMixin",
     "compat.jade.OverlayRendererMixin",
+    "compat.jei.SubtypeManagerMixin",
     "compat.xaeroworldmap.MapTeleporterMixin"
   ]
 }
