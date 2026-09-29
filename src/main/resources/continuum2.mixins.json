@@ -31,7 +31,6 @@
     "compat.excessiveutilities.WirelessFeTransmitterCapabilityMixin",
     "compat.excessiveutilities.WirelessFeTransmitterMixin",
     "compat.fluxnetworks.ServerFluxNetworkMixin",
-    "compat.ftbquests.ItemRewardMixin",
     "compat.immersiveengineering.CokeOvenCreosoteMixin",
     "compat.integrateddynamics.OmniDirectionalGroupsMixin",
     "compat.integrateddynamics.OmniDirectionalStateMixin",

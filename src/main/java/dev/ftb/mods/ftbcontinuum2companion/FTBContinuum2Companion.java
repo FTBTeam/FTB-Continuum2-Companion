@@ -7,6 +7,7 @@ import dev.ftb.mods.ftbcontinuum2companion.compat.ChampionsSpawnFilter;
 import dev.ftb.mods.ftbcontinuum2companion.compat.ImmersiveMultiblockGate;
 import dev.ftb.mods.ftbcontinuum2companion.compat.TempadEraLock;
 import dev.ftb.mods.ftbcontinuum2companion.compat.ae2.AeCellItems;
+import dev.ftb.mods.ftbcontinuum2companion.compat.ftbquests.QuestRewardEraGate;
 import dev.ftb.mods.ftbcontinuum2companion.compat.modernindustrialization.ContinuumTierContent;
 import dev.ftb.mods.ftbcontinuum2companion.compat.modernindustrialization.MiWrenchTool;
 import dev.ftb.mods.ftbcontinuum2companion.firepit.FirepitRegistries;
@@ -50,6 +51,10 @@ public class FTBContinuum2Companion {
         TeamShellPurge.init();
         CompanionCommands.init();
         RecipeGraphCache.init();
+
+        if (ModList.get().isLoaded("ftbquests")) {
+            QuestRewardEraGate.init();
+        }
 
         if (ModList.get().isLoaded("tempad")) {
             TempadEraLock.init();

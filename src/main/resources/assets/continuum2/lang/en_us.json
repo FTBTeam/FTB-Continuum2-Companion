@@ -134,6 +134,6 @@
   "subtitles.continuum2.time_vault.close": "Time Vault closes",
   "subtitles.continuum2.time_vault.denied": "Time Vault refuses",
   "subtitles.continuum2.time_vault.open": "Time Vault opens",
-  "continuum2.quest.reward_parked": "%s belongs to the %s. It waits in the Time Vault until you stand there.",
-  "continuum2.quest.reward_no_vault": "%s belongs to the %s, and your team has no vault to hold it. Take it, but it is out of its time."
+  "continuum2.quest.reward_wrong_era": "%s belongs to the %s. Claim this reward there or in a later era.",
+  "continuum2.quest.crate_wrong_era": "This crate can hold %s, which belongs to the %s. Open it there or in a later era."
 }

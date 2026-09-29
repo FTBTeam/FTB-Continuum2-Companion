@@ -38,3 +38,5 @@ runs
 !src/main/resources/data/**/*.md
 
 src/main/java/dev/ftb/mods/ftbcontinuum2companion/.idea/
+
+/tools/

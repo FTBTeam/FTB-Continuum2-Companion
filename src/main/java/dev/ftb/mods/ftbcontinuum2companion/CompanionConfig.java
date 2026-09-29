@@ -187,9 +187,9 @@ public final class CompanionConfig {
                         "The check is on the era of whoever or whatever performs the insert or extract, not on where the item ends up: it does not follow an item to a storage bus, P2P tunnel or pattern provider sitting in another era. Item P2P tunnels and pattern-provider pushes bypass the check entirely, since neither goes through NetworkStorage. Not reachable today because the quantum ring and quantum link are Future-tagged, so a cross-era link never forms")
                 .define("ae2_era_gate", true);
         QUEST_REWARD_ERA_GATE = server.comment(
-                        "Hold a quest reward that belongs to a later era instead of handing it over. FTB Quests marks a reward claimed before it gives it, so refusing the item outright would lose it; the stack goes into the team's Time Vault pool recorded at its own era instead, where it stays invisible until the team reaches that era",
-                        "This covers fixed item rewards, random reward tables, loot rewards and the all-table reward, because all of those roll their table and then claim an item reward, and it covers both the manual claim and the automated claim into a block",
-                        "With no team or no vault pool to hold it, the item is handed over as it is and the player is told; losing it would be worse than an early item")
+                        "Refuse later-era quest item rewards through FTB Quests claim events, leaving them unclaimed until claimed in a suitable era. Rewards are no longer parked in the Time Vault",
+                        "Table rewards are checked before rolling: a table containing a later-era item waits until all its items are allowed, because FTB Quests 2101.1.37 does not propagate child claim failures",
+                        "Loot crates are checked the same way before they open, by hand on both client and server, and in a Loot Crate Opener, which uses its own era even when its owner is offline")
                 .define("quest_reward_era_gate", true);
         MEKANISM_ERA_GATE = server.comment(
                         "Confine a Quantum Entangloporter frequency to a single era. The frequency is one shared buffer for items, fluids, chemicals, energy and heat, with no record of which machine contributed what, so there is no way to filter it per item the way the AE2 gate does",

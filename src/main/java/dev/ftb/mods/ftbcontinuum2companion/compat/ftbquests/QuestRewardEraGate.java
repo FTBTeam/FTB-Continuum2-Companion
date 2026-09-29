@@ -1,117 +1,130 @@
 package dev.ftb.mods.ftbcontinuum2companion.compat.ftbquests;
 
+import dev.architectury.event.CompoundEventResult;
+import dev.architectury.event.EventResult;
 import dev.ftb.mods.ftbcontinuum2companion.CompanionConfig;
-import dev.ftb.mods.ftbcontinuum2companion.timevault.VaultRules;
-import dev.ftb.mods.ftbcontinuum2companion.timevault.data.TeamLookup;
-import dev.ftb.mods.ftbcontinuum2companion.timevault.data.TimeVaultPool;
-import dev.ftb.mods.ftbcontinuum2companion.timevault.data.TimeVaultStorage;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.Era;
+import dev.ftb.mods.ftbcontinuum2companion.timevault.era.EraSync;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.ItemEraResolver;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.TimeVaultEras;
-import java.util.Objects;
+import dev.ftb.mods.ftbquests.events.ClaimRewardEvent;
+import dev.ftb.mods.ftbquests.events.OpenLootCrateEvent;
+import dev.ftb.mods.ftbquests.quest.loot.LootCrate;
+import dev.ftb.mods.ftbquests.quest.loot.RewardTable;
+import dev.ftb.mods.ftbquests.quest.loot.WeightedReward;
+import dev.ftb.mods.ftbquests.quest.reward.ItemReward;
+import dev.ftb.mods.ftbquests.quest.reward.RandomReward;
+import dev.ftb.mods.ftbquests.quest.reward.Reward;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import net.minecraft.world.level.block.entity.BlockEntity;
 
 public final class QuestRewardEraGate {
-    private static final Logger LOGGER = LoggerFactory.getLogger(QuestRewardEraGate.class);
-
-    private static final String PARKED_KEY = "continuum2.quest.reward_parked";
-    private static final String LOST_KEY = "continuum2.quest.reward_no_vault";
-
-    private static boolean warnedNoVault;
-
     private QuestRewardEraGate() {}
 
-    public static ItemStack filter(@Nullable ServerPlayer player, @Nullable Level level, ItemStack stack) {
-        if (stack.isEmpty() || !CompanionConfig.questRewardEraGate()) {
-            return stack;
-        }
-        Level where = level != null ? level : (player == null ? null : player.level());
-        if (where == null || where.isClientSide()) {
-            return stack;
-        }
-        Optional<Era> here = TimeVaultEras.eraFor(where);
-        Optional<Era> belongs = ItemEraResolver.resolve(stack);
-        if (here.isEmpty() || belongs.isEmpty() || TimeVaultEras.visibleIn(belongs.get(), here.get())) {
-            return stack;
-        }
-        return park(player, where, stack, belongs.get(), here.get());
+    public static void init() {
+        OpenLootCrateEvent.EVENT.register(QuestRewardEraGate::onOpenLootCrate);
+        ClaimRewardEvent.Pre.EVENT.register(QuestRewardEraGate::onClaim);
+        ClaimRewardEvent.GrantItem.EVENT.register(QuestRewardEraGate::onGrantItem);
     }
 
-    private static ItemStack park(@Nullable ServerPlayer player, Level level, ItemStack stack, Era belongs, Era here) {
-        MinecraftServer server = level.getServer();
-        UUID team = player == null ? null : TeamLookup.poolKey(player).orElse(null);
-        TimeVaultPool pool = server == null || team == null
-                ? null
-                : TimeVaultStorage.get(server).pool(team);
-        if (pool == null) {
-            if (!warnedNoVault) {
-                warnedNoVault = true;
-                LOGGER.warn(
-                        "[quests] {} is a {} reward claimed in {}, and there is no vault pool to hold it;"
-                                + " it is handed over as it is",
-                        stack,
-                        belongs.id(),
-                        here.id());
-            }
-            if (player != null) {
-                player.sendSystemMessage(Component.translatable(
-                                LOST_KEY, stack.getHoverName(), Component.translatable(belongs.nameKey()))
-                        .withStyle(ChatFormatting.RED));
-            }
-            return stack;
+    private static CompoundEventResult<Optional<Component>> onOpenLootCrate(
+            @Nullable Player player,
+            UUID playerId,
+            Level level,
+            LootCrate crate,
+            @Nullable BlockEntity opener,
+            boolean simulate) {
+        if (!CompanionConfig.questRewardEraGate()) {
+            return CompoundEventResult.pass();
         }
+        return tableRefusal(crate.getTable(), level, "continuum2.quest.crate_wrong_era")
+                .map(OpenLootCrateEvent::fail)
+                .orElseGet(CompoundEventResult::pass);
+    }
 
-        ItemStack left = stack.copy();
-        for (int slot = 0; slot < TimeVaultPool.SIZE && !left.isEmpty(); slot++) {
-            if (pool.isUnresolved(slot)) {
-                continue;
-            }
-            ItemStack existing = pool.getStack(slot);
-            int limit = Math.min(VaultRules.SLOT_LIMIT, left.getMaxStackSize());
-            if (existing.isEmpty()) {
-                int moved = Math.min(limit, left.getCount());
-                if (pool.setStack(slot, left.copyWithCount(moved), belongs.id())) {
-                    left.shrink(moved);
-                }
-                continue;
-            }
-            if (!ItemStack.isSameItemSameComponents(existing, left)
-                    || !Objects.equals(pool.originEra(slot), belongs.id())) {
-                continue;
-            }
-            int room = limit - existing.getCount();
-            if (room <= 0) {
-                continue;
-            }
-            int moved = Math.min(room, left.getCount());
-            ItemStack merged = existing.copy();
-            merged.grow(moved);
-            if (pool.setStack(slot, merged, belongs.id())) {
-                left.shrink(moved);
-            }
+    private static EventResult onClaim(Reward reward, ServerPlayer player) {
+        if (!CompanionConfig.questRewardEraGate() || !(reward instanceof RandomReward random)) {
+            return EventResult.pass();
         }
+        return refuse(player, tableRefusal(random.getTable(), player.level(), "continuum2.quest.reward_wrong_era"));
+    }
 
-        int parked = stack.getCount() - left.getCount();
-        if (parked > 0) {
-            TimeVaultStorage.get(server).markChanged(server);
-            if (player != null) {
-                player.sendSystemMessage(Component.translatable(
-                                PARKED_KEY,
-                                stack.copyWithCount(parked).getHoverName(),
-                                Component.translatable(belongs.nameKey()))
-                        .withStyle(ChatFormatting.AQUA));
+    private static EventResult onGrantItem(
+            @Nullable ServerPlayer player,
+            UUID playerId,
+            @Nullable ServerLevel level,
+            @Nullable BlockEntity opener,
+            ItemStack stack) {
+        if (!CompanionConfig.questRewardEraGate()) {
+            return EventResult.pass();
+        }
+        return refuse(player, itemRefusal(stack, level, "continuum2.quest.reward_wrong_era"));
+    }
+
+    private static EventResult refuse(@Nullable ServerPlayer player, Optional<Component> refusal) {
+        if (refusal.isEmpty()) {
+            return EventResult.pass();
+        }
+        if (player != null) {
+            player.sendSystemMessage(refusal.get());
+        }
+        return EventResult.interruptFalse();
+    }
+
+    private static Optional<Component> tableRefusal(@Nullable RewardTable table, Level level, String key) {
+        if (table == null) {
+            return Optional.empty();
+        }
+        return tableRefusal(table, level, key, Collections.newSetFromMap(new IdentityHashMap<>()));
+    }
+
+    private static Optional<Component> tableRefusal(
+            RewardTable table, Level level, String key, Set<RewardTable> visited) {
+        if (!visited.add(table)) {
+            return Optional.empty();
+        }
+        for (WeightedReward weighted : table.getWeightedRewards()) {
+            Reward reward = weighted.getReward();
+            Optional<Component> refusal = Optional.empty();
+            if (reward instanceof ItemReward item) {
+                refusal = itemRefusal(item.getItem(), level, key);
+            } else if (reward instanceof RandomReward random && random.getTable() != null) {
+                refusal = tableRefusal(random.getTable(), level, key, visited);
+            }
+            if (refusal.isPresent()) {
+                return refusal;
             }
         }
-        return left;
+        return Optional.empty();
+    }
+
+    private static Optional<Component> itemRefusal(ItemStack stack, @Nullable Level level, String key) {
+        Optional<Era> belongs = level == null ? ItemEraResolver.resolve(stack) : EraSync.itemEra(stack, level);
+        if (belongs.isEmpty()) {
+            return Optional.empty();
+        }
+        if (level != null) {
+            Optional<Era> here = EraSync.eraOf(level);
+            if (here.isEmpty() || TimeVaultEras.visibleIn(belongs.get(), here.get())) {
+                return Optional.empty();
+            }
+        }
+        return Optional.of(Component.translatable(
+                        key,
+                        stack.getHoverName(),
+                        Component.translatable(belongs.get().nameKey()))
+                .withStyle(ChatFormatting.RED));
     }
 }

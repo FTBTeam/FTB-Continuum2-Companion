@@ -3,6 +3,7 @@ package dev.ftb.mods.ftbcontinuum2companion.timevault;
 import dev.ftb.mods.ftbcontinuum2companion.CompanionRegistries;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.data.TimeVaultStorage;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.data.TimeVaultTeams;
+import dev.ftb.mods.ftbcontinuum2companion.timevault.era.EraSync;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.TimeVaultEras;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.menu.TimeVaultMenu;
 import dev.ftb.mods.ftbcontinuum2companion.verifier.VerifierIgnores;
@@ -81,6 +82,7 @@ public final class TimeVault {
 
     public static void init(IEventBus modBus) {
         TimeVaultSounds.init(modBus);
+        EraSync.init(modBus);
 
         modBus.addListener(TimeVault::buildCreativeTabs);
         modBus.addListener(TimeVault::registerCapabilities);

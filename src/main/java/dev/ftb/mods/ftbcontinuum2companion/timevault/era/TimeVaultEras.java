@@ -92,12 +92,23 @@ public final class TimeVaultEras extends SimpleJsonResourceReloadListener {
         if (cached != null) {
             return cached;
         }
-        Optional<Era> resolved = resolveEra(dimension, dimensionType);
+        Optional<Era> resolved = resolveEra(eras, dimension, dimensionType);
         eraByDimension.put(key, resolved);
         return resolved;
     }
 
-    private static Optional<Era> resolveEra(ResourceLocation dimension, @Nullable ResourceLocation dimensionType) {
+    public static Optional<Era> eraFor(List<Era> eras, Level level) {
+        return resolveEra(
+                eras,
+                level.dimension().location(),
+                level.dimensionTypeRegistration()
+                        .unwrapKey()
+                        .map(ResourceKey::location)
+                        .orElse(null));
+    }
+
+    private static Optional<Era> resolveEra(
+            List<Era> eras, ResourceLocation dimension, @Nullable ResourceLocation dimensionType) {
         for (Era era : eras) {
             if (!era.isExcluded(dimension) && era.matchesExactly(dimension)) {
                 return Optional.of(era);
