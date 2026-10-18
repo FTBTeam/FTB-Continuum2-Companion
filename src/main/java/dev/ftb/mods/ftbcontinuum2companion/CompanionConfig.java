@@ -62,7 +62,16 @@ public final class CompanionConfig {
     private static final Set<String> KNOWN_ERAS = Set.of("prehistoric", "modern", "future");
     private static final Predicate<Object> ERA_ID = o -> o instanceof String s && KNOWN_ERAS.contains(s);
     private static final ModConfigSpec.IntValue FIREPIT_BASE_DURATION;
+    private static final ModConfigSpec.ConfigValue<List<? extends String>> TORI_TARGET_ERAS;
+    private static final ModConfigSpec.ConfigValue<String> TORI_ENERGY_TIER;
+    private static final ModConfigSpec.LongValue TORI_EU_BUFFER;
+    private static final ModConfigSpec.IntValue TORI_CHRONON_BUFFER;
+    private static final ModConfigSpec.IntValue TORI_LINK_RADIUS;
+    private static final ModConfigSpec.IntValue TORI_MAX_RADIUS;
+    private static final ModConfigSpec.IntValue TORI_SPAWN_HEIGHT;
+    private static final ModConfigSpec.IntValue TORI_FLIGHT_TIMEOUT;
     private static final ModConfigSpec.IntValue FIREPIT_ADDITIONAL_BLOCK_TIME;
+    private static final ModConfigSpec.BooleanValue LET_PICKUP_MOBS_DESPAWN;
 
     static {
         ModConfigSpec.Builder common = new ModConfigSpec.Builder();
@@ -167,6 +176,13 @@ public final class CompanionConfig {
                 .defineInRange("additional_block_time", 100, 0, Integer.MAX_VALUE);
         common.pop();
 
+        common.push("mobs");
+        LET_PICKUP_MOBS_DESPAWN = common.comment(
+                        "Let a mob that picks up an item still despawn. Vanilla makes it persistent the moment it picks anything up, so zombies holding dropped tools and armour pile up around bases and farms and are never cleared",
+                        "When such a mob despawns, the items it picked up are dropped where it stood, so nothing a player lost is deleted. Gear it spawned with is not dropped. A mob with a custom name stays persistent, and so does one that was already persistent before the pickup")
+                .define("let_pickup_mobs_despawn", true);
+        common.pop();
+
         COMMON_SPEC = common.build();
 
         ModConfigSpec.Builder server = new ModConfigSpec.Builder();
@@ -268,6 +284,27 @@ public final class CompanionConfig {
                 .define("creative_bypasses_era_guard", true);
         server.pop();
 
+        server.push("tori");
+        TORI_TARGET_ERAS = server.comment("Eras a Meteor Targeting Chip may mark and a TORI may strike")
+                .defineListAllowEmpty("target_eras", List.of("prehistoric", "modern"), ERA_ID);
+        TORI_ENERGY_TIER = server.comment(
+                        "Highest Modern Industrialization cable tier the TORI accepts. A meteor recipe above it is refused")
+                .define("energy_tier", "ev");
+        TORI_EU_BUFFER =
+                server.comment("EU the TORI can hold").defineInRange("eu_buffer", 4_000_000L, 1L, Long.MAX_VALUE);
+        TORI_CHRONON_BUFFER =
+                server.comment("Chronons the TORI can hold").defineInRange("chronon_buffer", 2000, 1, 65535);
+        TORI_LINK_RADIUS = server.comment("How far the TORI looks for a Tempad metronome, in blocks on each axis")
+                .defineInRange("metronome_radius", 8, 1, 32);
+        TORI_MAX_RADIUS = server.comment(
+                        "Radius checked for claims when a chip marks a target, so a meteor of any size stays outside other teams' land")
+                .defineInRange("max_meteor_radius", 6, 1, 16);
+        TORI_SPAWN_HEIGHT = server.comment("How far above the target a meteor enters the world, in blocks")
+                .defineInRange("spawn_height", 96, 16, 256);
+        TORI_FLIGHT_TIMEOUT = server.comment("Ticks a meteor may fly before it is treated as landed on its target")
+                .defineInRange("flight_timeout", 600, 100, 6000);
+        server.pop();
+
         SERVER_SPEC = server.build();
     }
 
@@ -290,6 +327,42 @@ public final class CompanionConfig {
     private static List<? extends String> listOrEmpty(
             ModConfigSpec spec, ModConfigSpec.ConfigValue<List<? extends String>> value) {
         return spec.isLoaded() ? value.get() : List.of();
+    }
+
+    private static <T> T serverValue(ModConfigSpec.ConfigValue<T> value) {
+        return SERVER_SPEC.isLoaded() ? value.get() : value.getDefault();
+    }
+
+    public static List<? extends String> toriTargetEras() {
+        return serverValue(TORI_TARGET_ERAS);
+    }
+
+    public static String toriEnergyTier() {
+        return serverValue(TORI_ENERGY_TIER);
+    }
+
+    public static long toriEuBuffer() {
+        return serverValue(TORI_EU_BUFFER);
+    }
+
+    public static int toriChrononBuffer() {
+        return serverValue(TORI_CHRONON_BUFFER);
+    }
+
+    public static int toriLinkRadius() {
+        return serverValue(TORI_LINK_RADIUS);
+    }
+
+    public static int toriMaxRadius() {
+        return serverValue(TORI_MAX_RADIUS);
+    }
+
+    public static int toriSpawnHeight() {
+        return serverValue(TORI_SPAWN_HEIGHT);
+    }
+
+    public static int toriFlightTimeoutTicks() {
+        return serverValue(TORI_FLIGHT_TIMEOUT);
     }
 
     public static boolean stubConditionDisabledFeatures() {
@@ -366,6 +439,10 @@ public final class CompanionConfig {
 
     public static boolean recalcLostCitiesSectionCounts() {
         return enabledOrUnloaded(COMMON_SPEC, RECALC_LOSTCITIES_SECTION_COUNTS);
+    }
+
+    public static boolean letPickupMobsDespawn() {
+        return enabledOrUnloaded(COMMON_SPEC, LET_PICKUP_MOBS_DESPAWN);
     }
 
     public static boolean keepMemoryCardOwner() {

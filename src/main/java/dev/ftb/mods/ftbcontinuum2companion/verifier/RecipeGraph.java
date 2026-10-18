@@ -1,6 +1,8 @@
 package dev.ftb.mods.ftbcontinuum2companion.verifier;
 
 import com.mojang.datafixers.util.Either;
+import dev.ftb.mods.ftbcontinuum2companion.tori.MeteorRecipe;
+import dev.ftb.mods.ftbcontinuum2companion.tori.Tori;
 import java.lang.reflect.Array;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
@@ -132,7 +134,11 @@ public final class RecipeGraph {
             List<Set<Node>> inputs = new ArrayList<>();
             Set<Node> outputs = new LinkedHashSet<>();
 
-            if (MULTI_OUTPUT_NAMESPACES.contains(typeId.getNamespace())) {
+            if (recipe instanceof MeteorRecipe meteor) {
+                inputs.add(Set.of(Node.of(Tori.CHIP.get())));
+                meteor.composition()
+                        .forEach(part -> outputs.add(Node.of(part.block().asItem())));
+            } else if (MULTI_OUTPUT_NAMESPACES.contains(typeId.getNamespace())) {
                 readReflectively(recipe, inputs, outputs);
             } else {
                 readVanilla(recipe, registries, inputs, outputs);
@@ -167,10 +173,11 @@ public final class RecipeGraph {
 
             if (!outputs.isEmpty()) {
                 Set<Node> machines = new LinkedHashSet<>();
-                VerifierMachines.noteRequested(typeId);
-                machines.addAll(machineResolver.machinesFor(typeId, machineEu(recipe)));
+                ResourceLocation gateId = VerifierMachines.gateFor(typeId, recipe);
+                VerifierMachines.noteRequested(gateId);
+                machines.addAll(machineResolver.machinesFor(gateId, machineEu(recipe)));
                 if (machines.isEmpty()) {
-                    VerifierMachines.noteUngated(typeId);
+                    VerifierMachines.noteUngated(gateId);
                 } else {
                     inputs.add(machines);
                 }

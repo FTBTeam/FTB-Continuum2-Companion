@@ -10,6 +10,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -17,6 +18,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.item.Item;
 import org.slf4j.Logger;
@@ -36,6 +38,7 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
     private static volatile List<MachineSet.Capacity> hatches = List.of();
     private static volatile Map<String, List<MachineSet.Option>> generators = Map.of();
     private static volatile Map<ResourceLocation, Set<Node>> byCondition = Map.of();
+    private static volatile Set<ResourceLocation> byMachine = Set.of();
 
     public VerifierMachines() {
         super(GSON, DIRECTORY);
@@ -87,6 +90,21 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
         }
         unused.sort(Comparator.comparing(ResourceLocation::toString));
         return unused;
+    }
+
+    public static ResourceLocation gateFor(ResourceLocation typeId, Object recipe) {
+        if (!byMachine.contains(typeId)) {
+            return typeId;
+        }
+        try {
+            Object machine = recipe.getClass().getMethod("machine").invoke(recipe);
+            String name = machine instanceof StringRepresentable named
+                    ? named.getSerializedName()
+                    : String.valueOf(machine).toLowerCase(Locale.ROOT);
+            return typeId.withSuffix("/" + name);
+        } catch (ReflectiveOperationException e) {
+            return typeId;
+        }
     }
 
     public static Set<Node> machinesFor(ResourceLocation typeId) {
@@ -394,6 +412,22 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
         hatches = List.copyOf(parsedHatches);
         generators = Map.copyOf(parsedGenerators);
         byCondition = Map.copyOf(parsedConditions);
+        Set<ResourceLocation> parsedMachines = new LinkedHashSet<>();
+        for (ResourceLocation typeId : parsed.keySet()) {
+            int slash = typeId.getPath().indexOf('/');
+            if (slash > 0) {
+                parsedMachines.add(ResourceLocation.fromNamespaceAndPath(
+                        typeId.getNamespace(), typeId.getPath().substring(0, slash)));
+            }
+        }
+        for (ResourceLocation typeId : parsedEu.keySet()) {
+            int slash = typeId.getPath().indexOf('/');
+            if (slash > 0) {
+                parsedMachines.add(ResourceLocation.fromNamespaceAndPath(
+                        typeId.getNamespace(), typeId.getPath().substring(0, slash)));
+            }
+        }
+        byMachine = Set.copyOf(parsedMachines);
         LOGGER.info(
                 "[verifier] loaded machine requirements for {} recipe types, {} with EU tiers over {} bands, {} power kinds from {} generators, {} process conditions ({} listed machines are not registered)",
                 byType.size() + parsedEu.size(),

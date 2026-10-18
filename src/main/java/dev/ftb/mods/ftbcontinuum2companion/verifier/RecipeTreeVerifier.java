@@ -50,6 +50,7 @@ public final class RecipeTreeVerifier {
             firstPass.put(seed, 0);
         }
         List<GraphRecipe> pending = new ArrayList<>(graph.recipes());
+        pending.addAll(VerifierSeeds.gatedRecipes(era));
         List<GraphRecipe> usable = new ArrayList<>();
         int passes = 0;
 

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "continuum2:item/meteor_targeting_chip"
+  }
+}

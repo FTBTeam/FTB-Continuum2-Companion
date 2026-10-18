@@ -1,6 +1,7 @@
 package dev.ftb.mods.ftbcontinuum2companion.command;
 
 import com.mojang.brigadier.CommandDispatcher;
+import dev.ftb.mods.ftbcontinuum2companion.tori.ToriCommands;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.neoforged.neoforge.common.NeoForge;
@@ -20,6 +21,7 @@ public final class CompanionCommands {
                 .then(EraCommands.build())
                 .then(TimeVaultCommands.build())
                 .then(VerifierCommands.build())
-                .then(WorldgenCommands.build()));
+                .then(WorldgenCommands.build())
+                .then(ToriCommands.build()));
     }
 }

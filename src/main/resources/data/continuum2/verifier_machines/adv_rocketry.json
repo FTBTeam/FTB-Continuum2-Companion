@@ -1,0 +1,42 @@
+{
+  "reason": "Advanced Rocketry runs every machine through one recipe type, adv_rocketry:processing, and names the machine in the recipe's machine field, so each entry here is keyed by that field. The ten multiblocks are FE-powered; the plate press is worked by a redstone pulse and needs no power.",
+  "power": "fe",
+  "unpowered": [
+    "adv_rocketry:processing/plate_press"
+  ],
+  "machines": {
+    "adv_rocketry:processing/lathe": [
+      "adv_rocketry:lathe"
+    ],
+    "adv_rocketry:processing/rolling_machine": [
+      "adv_rocketry:rolling_machine"
+    ],
+    "adv_rocketry:processing/crystallizer": [
+      "adv_rocketry:crystallizer"
+    ],
+    "adv_rocketry:processing/electrolyzer": [
+      "adv_rocketry:electrolyzer"
+    ],
+    "adv_rocketry:processing/chemical_reactor": [
+      "adv_rocketry:chemical_reactor"
+    ],
+    "adv_rocketry:processing/cutting_machine": [
+      "adv_rocketry:cutting_machine"
+    ],
+    "adv_rocketry:processing/precision_assembler": [
+      "adv_rocketry:precision_assembler"
+    ],
+    "adv_rocketry:processing/precision_laser_etcher": [
+      "adv_rocketry:precision_laser_etcher"
+    ],
+    "adv_rocketry:processing/centrifuge": [
+      "adv_rocketry:centrifuge"
+    ],
+    "adv_rocketry:processing/electric_arc_furnace": [
+      "adv_rocketry:electric_arc_furnace"
+    ],
+    "adv_rocketry:processing/plate_press": [
+      "adv_rocketry:plate_press"
+    ]
+  }
+}

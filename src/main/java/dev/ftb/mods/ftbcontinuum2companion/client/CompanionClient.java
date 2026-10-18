@@ -4,7 +4,12 @@ import dev.ftb.mods.ftbcontinuum2companion.admin.AdminSuperCoil;
 import dev.ftb.mods.ftbcontinuum2companion.client.gui.AdminSuperCoilScreen;
 import dev.ftb.mods.ftbcontinuum2companion.client.gui.TimeVaultScreen;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.TimeVault;
+import dev.ftb.mods.ftbcontinuum2companion.tori.Tori;
+import dev.ftb.mods.ftbcontinuum2companion.tori.client.MeteorRenderer;
+import dev.ftb.mods.ftbcontinuum2companion.tori.client.ToriRenderer;
+import dev.ftb.mods.ftbcontinuum2companion.tori.client.ToriScreen;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
 public final class CompanionClient {
@@ -12,10 +17,17 @@ public final class CompanionClient {
 
     public static void init(IEventBus modBus) {
         modBus.addListener(CompanionClient::registerScreens);
+        modBus.addListener(CompanionClient::registerRenderers);
     }
 
     private static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(TimeVault.TIME_VAULT_MENU.get(), TimeVaultScreen::new);
         event.register(AdminSuperCoil.MENU.get(), AdminSuperCoilScreen::new);
+        event.register(Tori.MENU.get(), ToriScreen::new);
+    }
+
+    private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(Tori.METEOR_ENTITY.get(), MeteorRenderer::new);
+        event.registerBlockEntityRenderer(Tori.BLOCK_ENTITY.get(), ToriRenderer::new);
     }
 }

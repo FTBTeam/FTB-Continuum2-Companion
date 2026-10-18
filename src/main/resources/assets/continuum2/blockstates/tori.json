@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "continuum2:block/tori"
+    },
+    "facing=east": {
+      "model": "continuum2:block/tori",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "continuum2:block/tori",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "continuum2:block/tori",
+      "y": 270
+    }
+  }
+}

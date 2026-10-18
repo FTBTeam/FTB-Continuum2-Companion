@@ -14,6 +14,8 @@ import aztech.modern_industrialization.machines.multiblocks.HatchTypes;
 import aztech.modern_industrialization.machines.multiblocks.ShapeTemplate;
 import aztech.modern_industrialization.machines.multiblocks.SimpleMember;
 import aztech.modern_industrialization.machines.recipe.MachineRecipeType;
+import aztech.modern_industrialization.machines.recipe.condition.MachineProcessConditions;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -25,6 +27,9 @@ public final class ContinuumMultiblocks {
     private static final String MIEI = "miei";
 
     private static final char HATCH_KEY = 'X';
+    private static final char UPGRADE_KEY = 'U';
+    private static final String NUCLEAR_CASING = "modern_industrialization:nuclear_casing";
+    public static final ResourceLocation TEMPORAL_LATTICE = ResourceLocation.parse("continuum2:temporal_lattice");
 
     public static MachineRecipeType EFAB_MK1;
     public static MachineRecipeType EFAB_MK2;
@@ -47,7 +52,7 @@ public final class ContinuumMultiblocks {
     };
 
     private static final String[][] MK3 = {
-        {"XXXXX", "XXXXX", "XXXXX", "XXXXX", "XXXXX"},
+        {"XXXXX", "XXXXX", "XXUXX", "XXXXX", "XXXXX"},
         {"XXXXX", "XCCCX", "XCPCX", "XCCCX", "XXXXX"},
         {"XXXXX", "XCCCX", "XCPCX", "XCCCX", "XXXXX"},
         {"XXXXX", "XCCCX", "XCPCX", "XCCCX", "XXXXX"},
@@ -61,6 +66,10 @@ public final class ContinuumMultiblocks {
     private ContinuumMultiblocks() {}
 
     public static void registerRecipeTypes() {
+        MachineProcessConditions.register(
+                ResourceLocation.parse("continuum2:efab_upgrade"),
+                EfabUpgradeCondition.CODEC,
+                EfabUpgradeCondition.STREAM_CODEC);
         EFAB_MK1 = MIMachineRecipeTypes.create("efab_mk1")
                 .withItemInputs()
                 .withItemOutputs()
@@ -109,7 +118,7 @@ public final class ContinuumMultiblocks {
                 MK3,
                 hatches,
                 Map.of(
-                        'X', "modern_industrialization:nuclear_casing",
+                        'X', NUCLEAR_CASING,
                         'P', "modern_industrialization:nuclear_alloy_machine_casing_pipe",
                         'C', "chisel:factory/circuit"));
 
@@ -161,6 +170,12 @@ public final class ContinuumMultiblocks {
         for (Map.Entry<Character, String> key : keys.entrySet()) {
             SimpleMember member = SimpleMember.forBlockId(ResourceLocation.parse(key.getValue()));
             builder.key(key.getKey(), member, key.getKey() == HATCH_KEY ? flags : HatchFlags.NO_HATCH);
+        }
+        if (Arrays.stream(layers).flatMap(Arrays::stream).anyMatch(row -> row.indexOf(UPGRADE_KEY) >= 0)) {
+            builder.key(
+                    UPGRADE_KEY,
+                    new UpgradeSlotMember(ResourceLocation.parse(NUCLEAR_CASING), TEMPORAL_LATTICE),
+                    HatchFlags.NO_HATCH);
         }
         return builder.build();
     }

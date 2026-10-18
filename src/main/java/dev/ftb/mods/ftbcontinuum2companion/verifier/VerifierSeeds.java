@@ -29,6 +29,8 @@ import org.slf4j.LoggerFactory;
 
 public final class VerifierSeeds extends SimpleJsonResourceReloadListener {
     public static final String DIRECTORY = "verifier_seed";
+    public static final ResourceLocation GATED_TYPE =
+            ResourceLocation.fromNamespaceAndPath("continuum2", "verifier_gated_seed");
 
     private static final Logger LOGGER = LoggerFactory.getLogger(VerifierSeeds.class);
     private static final Gson GSON = new Gson();
@@ -109,6 +111,52 @@ public final class VerifierSeeds extends SimpleJsonResourceReloadListener {
             seeds.addAll(contributed);
         }
         return seeds;
+    }
+
+    public static List<GraphRecipe> gatedRecipes(String era) {
+        Optional<Era> target = TimeVaultEras.byId(era);
+        List<GraphRecipe> recipes = new ArrayList<>();
+        for (Map.Entry<String, SeedSet> entry : byEra.entrySet()) {
+            Optional<Era> candidate = TimeVaultEras.byId(entry.getKey());
+            boolean applies = target.isPresent()
+                    ? candidate.isPresent()
+                            && candidate.get().order() <= target.get().order()
+                    : entry.getKey().equals(era);
+            if (!applies) {
+                continue;
+            }
+            for (SeedSet.Gated gated : entry.getValue().gated()) {
+                List<Set<Node>> inputs = new ArrayList<>();
+                for (ResourceLocation id : gated.requires()) {
+                    inputs.add(Set.of(Node.item(id)));
+                }
+                Set<Node> outputs = new LinkedHashSet<>();
+                for (ResourceLocation id : gated.items()) {
+                    if (BuiltInRegistries.ITEM.containsKey(id)) {
+                        outputs.add(Node.item(id));
+                    } else {
+                        LOGGER.warn("[verifier] gated seed group {} names unknown item {}", gated.name(), id);
+                    }
+                }
+                for (ResourceLocation tag : gated.itemTags()) {
+                    forEachInTag(BuiltInRegistries.ITEM, Registries.ITEM, tag, Node::of, outputs);
+                }
+                for (ResourceLocation id : gated.fluids()) {
+                    if (BuiltInRegistries.FLUID.containsKey(id)) {
+                        outputs.add(Node.fluid(id));
+                    } else {
+                        LOGGER.warn("[verifier] gated seed group {} names unknown fluid {}", gated.name(), id);
+                    }
+                }
+                recipes.add(new GraphRecipe(
+                        ResourceLocation.fromNamespaceAndPath(
+                                "continuum2", "verifier/gated/" + entry.getKey() + "/" + gated.name()),
+                        GATED_TYPE,
+                        List.copyOf(inputs),
+                        Set.copyOf(outputs)));
+            }
+        }
+        return recipes;
     }
 
     private static void expand(SeedSet set, boolean peaceful, Set<Node> into) {

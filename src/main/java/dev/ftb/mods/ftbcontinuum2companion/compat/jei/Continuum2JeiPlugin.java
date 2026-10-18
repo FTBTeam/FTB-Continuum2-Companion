@@ -3,6 +3,8 @@ package dev.ftb.mods.ftbcontinuum2companion.compat.jei;
 import dev.ftb.mods.ftbcontinuum2companion.CompanionConfig;
 import dev.ftb.mods.ftbcontinuum2companion.firepit.FirepitRecipe;
 import dev.ftb.mods.ftbcontinuum2companion.firepit.FirepitRegistries;
+import dev.ftb.mods.ftbcontinuum2companion.tori.MeteorRecipe;
+import dev.ftb.mods.ftbcontinuum2companion.tori.Tori;
 import java.util.List;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
@@ -19,6 +21,8 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 public final class Continuum2JeiPlugin implements IModPlugin {
     public static final RecipeType<RecipeHolder<FirepitRecipe>> FIREPIT_RECIPE_TYPE =
             RecipeType.createRecipeHolderType(ResourceLocation.fromNamespaceAndPath("continuum2", "firepit"));
+    public static final RecipeType<RecipeHolder<MeteorRecipe>> METEOR_RECIPE_TYPE =
+            RecipeType.createRecipeHolderType(ResourceLocation.fromNamespaceAndPath("continuum2", "meteor"));
 
     @Override
     public ResourceLocation getPluginUid() {
@@ -28,7 +32,8 @@ public final class Continuum2JeiPlugin implements IModPlugin {
     @Override
     public void registerCategories(IRecipeCategoryRegistration registration) {
         registration.addRecipeCategories(
-                new FirepitRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
+                new FirepitRecipeCategory(registration.getJeiHelpers().getGuiHelper()),
+                new MeteorRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
     }
 
     @Override
@@ -40,6 +45,7 @@ public final class Continuum2JeiPlugin implements IModPlugin {
         List<RecipeHolder<FirepitRecipe>> recipes =
                 minecraft.level.getRecipeManager().getAllRecipesFor(FirepitRegistries.FIREPIT_RECIPE_TYPE.get());
         registration.addRecipes(FIREPIT_RECIPE_TYPE, recipes);
+        registration.addRecipes(METEOR_RECIPE_TYPE, Tori.meteors(minecraft.level.getRecipeManager()));
         registration.addItemStackInfo(
                 FirepitRegistries.FIREPIT_ITEM.get().getDefaultInstance(),
                 Component.translatable("jei.continuum2.firepit.info.intro"),
@@ -52,5 +58,7 @@ public final class Continuum2JeiPlugin implements IModPlugin {
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         registration.addRecipeCatalyst(FirepitRegistries.FIREPIT_ITEM.get().getDefaultInstance(), FIREPIT_RECIPE_TYPE);
+        registration.addRecipeCatalyst(Tori.ITEM.get().getDefaultInstance(), METEOR_RECIPE_TYPE);
+        registration.addRecipeCatalyst(Tori.CHIP.get().getDefaultInstance(), METEOR_RECIPE_TYPE);
     }
 }

@@ -16,7 +16,32 @@ public record SeedSet(
         List<ResourceLocation> chemicals,
         List<ResourceLocation> hostileItems,
         List<ResourceLocation> hostileItemTags,
-        List<ResourceLocation> excludedItems) {
+        List<ResourceLocation> excludedItems,
+        List<Gated> gated) {
+    public record Gated(
+            String name,
+            List<ResourceLocation> requires,
+            List<ResourceLocation> items,
+            List<ResourceLocation> itemTags,
+            List<ResourceLocation> fluids) {
+        public static final Codec<Gated> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                        Codec.STRING.fieldOf("name").forGetter(Gated::name),
+                        ResourceLocation.CODEC.listOf().fieldOf("requires").forGetter(Gated::requires),
+                        ResourceLocation.CODEC
+                                .listOf()
+                                .optionalFieldOf("items", List.of())
+                                .forGetter(Gated::items),
+                        ResourceLocation.CODEC
+                                .listOf()
+                                .optionalFieldOf("item_tags", List.of())
+                                .forGetter(Gated::itemTags),
+                        ResourceLocation.CODEC
+                                .listOf()
+                                .optionalFieldOf("fluids", List.of())
+                                .forGetter(Gated::fluids))
+                .apply(instance, Gated::new));
+    }
+
     public static final Codec<SeedSet> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                     Codec.STRING.fieldOf("era").forGetter(SeedSet::era),
                     ResourceLocation.CODEC
@@ -50,7 +75,8 @@ public record SeedSet(
                     ResourceLocation.CODEC
                             .listOf()
                             .optionalFieldOf("excluded_items", List.of())
-                            .forGetter(SeedSet::excludedItems))
+                            .forGetter(SeedSet::excludedItems),
+                    Gated.CODEC.listOf().optionalFieldOf("gated", List.of()).forGetter(SeedSet::gated))
             .apply(instance, SeedSet::new));
 
     public int size() {
@@ -71,7 +97,9 @@ public record SeedSet(
                 union(chemicals, other.chemicals),
                 union(hostileItems, other.hostileItems),
                 union(hostileItemTags, other.hostileItemTags),
-                union(excludedItems, other.excludedItems));
+                union(excludedItems, other.excludedItems),
+                java.util.stream.Stream.concat(gated.stream(), other.gated.stream())
+                        .toList());
     }
 
     private static List<ResourceLocation> union(List<ResourceLocation> first, List<ResourceLocation> second) {

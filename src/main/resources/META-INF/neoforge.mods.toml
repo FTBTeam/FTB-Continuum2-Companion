@@ -71,3 +71,24 @@ type = "optional"
 versionRange = "[2101.1.37,)"
 ordering = "AFTER"
 side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "ftbchunks"
+type = "optional"
+versionRange = "*"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "adv_rocketry"
+type = "optional"
+versionRange = "*"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "tempad"
+type = "optional"
+versionRange = "*"
+ordering = "AFTER"
+side = "BOTH"

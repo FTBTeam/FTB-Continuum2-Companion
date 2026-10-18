@@ -5,6 +5,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.Era;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.TimeVaultEras;
+import dev.ftb.mods.ftbcontinuum2companion.verifier.EraDelivery;
 import dev.ftb.mods.ftbcontinuum2companion.verifier.GraphRecipe;
 import dev.ftb.mods.ftbcontinuum2companion.verifier.Node;
 import dev.ftb.mods.ftbcontinuum2companion.verifier.RecipeGraph;
@@ -128,7 +129,8 @@ final class VerifierCommands {
         }
 
         RecipeGraph graph = RecipeGraphCache.get(source.getServer());
-        RecipeTreeVerifier.Report report = RecipeTreeVerifier.run(graph, seedNodes, era, peaceful, missingSeedEras);
+        Set<Node> seeds = EraDelivery.withDeliveries(graph, seedNodes, era, peaceful);
+        RecipeTreeVerifier.Report report = RecipeTreeVerifier.run(graph, seeds, era, peaceful, missingSeedEras);
 
         java.nio.file.Path file = reportPath(source, era, peaceful);
         if (CommandIo.writeTsv(source, file, out -> write(report, out)) < 0) {
@@ -246,8 +248,9 @@ final class VerifierCommands {
                     continue;
                 }
 
+                Set<Node> seeds = EraDelivery.withDeliveries(graph, seedNodes, era.id(), peaceful);
                 RecipeTreeVerifier.Report report =
-                        RecipeTreeVerifier.run(graph, seedNodes, era.id(), peaceful, missingSeedEras);
+                        RecipeTreeVerifier.run(graph, seeds, era.id(), peaceful, missingSeedEras);
                 java.nio.file.Path file = reportPath(source, era.id(), peaceful);
                 if (CommandIo.writeTsv(source, file, out -> write(report, out)) < 0) {
                     failed++;
@@ -341,7 +344,8 @@ final class VerifierCommands {
             return flushWhy(source, 0);
         }
         RecipeGraph graph = RecipeGraphCache.get(source.getServer());
-        RecipeTreeVerifier.Report report = RecipeTreeVerifier.run(graph, seedNodes, era, false, new ArrayList<>());
+        Set<Node> seeds = EraDelivery.withDeliveries(graph, seedNodes, era, false);
+        RecipeTreeVerifier.Report report = RecipeTreeVerifier.run(graph, seeds, era, false, new ArrayList<>());
         Set<Node> reachable = report.reachable();
         Map<Node, Integer> firstPass = report.firstPass();
         List<GraphRecipe> producers = RecipeTreeVerifier.producersOf(graph, node);
