@@ -16,7 +16,7 @@ public record MachineSet(
         Optional<String> power,
         List<String> unpowered,
         Map<String, List<Either<ResourceLocation, Option>>> generators,
-        Map<String, List<ResourceLocation>> conditions) {
+        Map<String, Either<List<ResourceLocation>, ConditionRule>> conditions) {
     public static final Codec<MachineSet> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                     Codec.STRING.optionalFieldOf("reason", "").forGetter(MachineSet::reason),
                     Codec.unboundedMap(
@@ -37,7 +37,7 @@ public record MachineSet(
                                             .listOf())
                             .optionalFieldOf("generators", Map.of())
                             .forGetter(MachineSet::generators),
-                    Codec.unboundedMap(Codec.STRING, ResourceLocation.CODEC.listOf())
+                    Codec.unboundedMap(Codec.STRING, Codec.either(ResourceLocation.CODEC.listOf(), ConditionRule.CODEC))
                             .optionalFieldOf("conditions", Map.of())
                             .forGetter(MachineSet::conditions))
             .apply(instance, MachineSet::new));
@@ -86,6 +86,50 @@ public record MachineSet(
                         Codec.BOOL.optionalFieldOf("hulls", false).forGetter(Option::hulls),
                         Codec.BOOL.optionalFieldOf("hatches", false).forGetter(Option::hatches))
                 .apply(instance, Option::new));
+    }
+
+    public record ConditionRule(
+            String kind,
+            Optional<ResourceLocation> hatchType,
+            Optional<ResourceLocation> outputHatchType,
+            List<ResourceLocation> hatches,
+            List<ResourceLocation> outputHatches,
+            List<List<ResourceLocation>> requires,
+            List<List<ResourceLocation>> outputRequires) {
+        public static final String HATCH = "hatch";
+        public static final String UPGRADE_SLOT = "upgrade_slot";
+        public static final String FREE = "free";
+
+        public static ConditionRule ofHatches(List<ResourceLocation> hatches) {
+            return new ConditionRule(
+                    HATCH, Optional.empty(), Optional.empty(), hatches, List.of(), List.of(), List.of());
+        }
+
+        public static final Codec<ConditionRule> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                        Codec.STRING.optionalFieldOf("kind", HATCH).forGetter(ConditionRule::kind),
+                        ResourceLocation.CODEC.optionalFieldOf("hatch_type").forGetter(ConditionRule::hatchType),
+                        ResourceLocation.CODEC
+                                .optionalFieldOf("output_hatch_type")
+                                .forGetter(ConditionRule::outputHatchType),
+                        ResourceLocation.CODEC
+                                .listOf()
+                                .optionalFieldOf("hatches", List.of())
+                                .forGetter(ConditionRule::hatches),
+                        ResourceLocation.CODEC
+                                .listOf()
+                                .optionalFieldOf("output_hatches", List.of())
+                                .forGetter(ConditionRule::outputHatches),
+                        ResourceLocation.CODEC
+                                .listOf()
+                                .listOf()
+                                .optionalFieldOf("requires", List.of())
+                                .forGetter(ConditionRule::requires),
+                        ResourceLocation.CODEC
+                                .listOf()
+                                .listOf()
+                                .optionalFieldOf("output_requires", List.of())
+                                .forGetter(ConditionRule::outputRequires))
+                .apply(instance, ConditionRule::new));
     }
 
     public record EuModel(

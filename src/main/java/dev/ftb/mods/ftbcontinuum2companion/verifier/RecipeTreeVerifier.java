@@ -45,8 +45,9 @@ public final class RecipeTreeVerifier {
     public static Report run(
             RecipeGraph graph, Set<Node> seeds, String era, boolean peaceful, List<String> missingSeedEras) {
         Set<Node> reachable = new LinkedHashSet<>(seeds);
+        reachable.addAll(graph.worldNodes(era));
         Map<Node, Integer> firstPass = new HashMap<>();
-        for (Node seed : seeds) {
+        for (Node seed : reachable) {
             firstPass.put(seed, 0);
         }
         List<GraphRecipe> pending = new ArrayList<>(graph.recipes());

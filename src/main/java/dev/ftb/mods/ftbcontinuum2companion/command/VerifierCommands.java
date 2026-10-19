@@ -364,7 +364,7 @@ final class VerifierCommands {
                 List<Set<Node>> missing = RecipeTreeVerifier.unsatisfiedGroups(recipe, reachable);
                 say(source, "  " + recipe.id() + "  [" + recipe.type() + "]", ChatFormatting.YELLOW);
                 for (Set<Node> group : missing) {
-                    say(source, "      missing " + RecipeTreeVerifier.describe(group), ChatFormatting.DARK_GRAY);
+                    say(source, "      missing " + labelled(graph, recipe, group), ChatFormatting.DARK_GRAY);
                 }
             }
             if (producers.size() > CHAT_SAMPLE) {
@@ -395,10 +395,16 @@ final class VerifierCommands {
         for (GraphRecipe recipe : live) {
             say(source, "  " + recipe.id() + "  [" + recipe.type() + "]", ChatFormatting.GREEN);
             for (Set<Node> group : recipe.inputs()) {
-                say(source, "      needs " + RecipeTreeVerifier.describe(group), ChatFormatting.DARK_GRAY);
+                say(source, "      needs " + labelled(graph, recipe, group), ChatFormatting.DARK_GRAY);
             }
         }
         return flushWhy(source, live.size());
+    }
+
+    private static String labelled(RecipeGraph graph, GraphRecipe recipe, Set<Node> group) {
+        String note = graph.conditionNote(recipe.id(), group);
+        String described = RecipeTreeVerifier.describe(group);
+        return note == null ? described : "process condition " + note + ": " + described;
     }
 
     private static int describeProducers(CommandSourceStack source, Node node) {

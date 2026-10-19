@@ -9,6 +9,7 @@ import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -57,13 +58,36 @@ public final class RecipeGraph {
     private final Map<String, Integer> unreadableByType;
     private final int expectedUnreadable;
     private final int total;
+    private final Map<ResourceLocation, List<MachineConditions.Labelled>> conditionNotes;
+    private final Map<Node, Integer> worldOrders;
 
     private RecipeGraph(
-            List<GraphRecipe> recipes, Map<String, Integer> unreadableByType, int expectedUnreadable, int total) {
+            List<GraphRecipe> recipes,
+            Map<String, Integer> unreadableByType,
+            int expectedUnreadable,
+            int total,
+            Map<ResourceLocation, List<MachineConditions.Labelled>> conditionNotes,
+            Map<Node, Integer> worldOrders) {
         this.recipes = recipes;
         this.unreadableByType = unreadableByType;
         this.expectedUnreadable = expectedUnreadable;
         this.total = total;
+        this.conditionNotes = conditionNotes;
+        this.worldOrders = worldOrders;
+    }
+
+    @Nullable
+    public String conditionNote(ResourceLocation recipeId, Set<Node> group) {
+        for (MachineConditions.Labelled labelled : conditionNotes.getOrDefault(recipeId, List.of())) {
+            if (labelled.group().equals(group)) {
+                return labelled.label();
+            }
+        }
+        return null;
+    }
+
+    public Set<Node> worldNodes(String era) {
+        return WorldConditions.availableIn(worldOrders, era);
     }
 
     public List<GraphRecipe> recipes() {
@@ -93,10 +117,15 @@ public final class RecipeGraph {
 
     public static RecipeGraph build(MinecraftServer server) {
         COMPONENT_COLLAPSED.clear();
+        VerifierMachines.resetUngated();
         HolderLookup.Provider registries = server.registryAccess();
         List<GraphRecipe> parsed = new ArrayList<>();
         Map<String, Integer> unreadable = new TreeMap<>();
         VerifierMachines.Resolver machineResolver = VerifierMachines.resolver();
+        MiMultiblocks multiblocks = MiMultiblocks.snapshot();
+        Map<ResourceLocation, List<MachineConditions.Labelled>> conditionNotes = new HashMap<>();
+        Map<Node, MachineConditions.WorldNeed> worldNeeds = new LinkedHashMap<>();
+        int conditioned = 0;
         int expected = 0;
         int count = 0;
 
@@ -172,16 +201,48 @@ public final class RecipeGraph {
             }
 
             if (!outputs.isEmpty()) {
+                MachineConditions.Plan plan = MachineConditions.plan(recipe);
                 Set<Node> machines = new LinkedHashSet<>();
                 ResourceLocation gateId = VerifierMachines.gateFor(typeId, recipe);
                 VerifierMachines.noteRequested(gateId);
-                machines.addAll(machineResolver.machinesFor(gateId, machineEu(recipe)));
+                List<MachineConditions.Labelled> notes = new ArrayList<>();
+                if (plan.multiblock()) {
+                    machines.addAll(machineResolver.carryingMachinesFor(
+                            gateId,
+                            machineEu(recipe),
+                            plan.carries(multiblocks),
+                            multiblocks.workstations(typeId),
+                            workstation -> MachineConditions.accepts(workstation, recipe),
+                            multiblocks::takesEnergy));
+                    if (machines.isEmpty()) {
+                        machines.add(MachineConditions.noCarrier(typeId));
+                        VerifierMachines.noteBlockedByCondition(
+                                plan.summary() + " (no multiblock that runs " + typeId + " can carry it)", holder.id());
+                    }
+                    notes.add(new MachineConditions.Labelled(
+                            Set.copyOf(machines),
+                            plan.summary() + ": a multiblock that runs " + typeId + " and can carry it"));
+                } else {
+                    machines.addAll(machineResolver.machinesFor(gateId, machineEu(recipe)));
+                }
                 if (machines.isEmpty()) {
                     VerifierMachines.noteUngated(gateId);
                 } else {
                     inputs.add(machines);
                 }
-                MachineConditions.addTo(recipe, inputs);
+                if (!plan.isEmpty()) {
+                    conditioned++;
+                    for (MachineConditions.Labelled labelled : plan.inputs()) {
+                        inputs.add(labelled.group());
+                        notes.add(labelled);
+                    }
+                    outputs.addAll(plan.outputs());
+                    worldNeeds.putAll(plan.world());
+                    for (String reason : plan.blocked()) {
+                        VerifierMachines.noteBlockedByCondition(reason, holder.id());
+                    }
+                    conditionNotes.put(holder.id(), List.copyOf(notes));
+                }
             }
 
             if (outputs.isEmpty() || inputs.isEmpty()) {
@@ -196,6 +257,7 @@ public final class RecipeGraph {
             parsed.add(new GraphRecipe(holder.id(), typeId, List.copyOf(inputs), Set.copyOf(outputs)));
         }
 
+        Map<Node, Integer> worldOrders = WorldConditions.resolve(server, worldNeeds);
         List<GraphRecipe> machineTiers = machineResolver.synthetic();
         parsed.addAll(machineTiers);
         int synthetic = addFluidContainers(parsed);
@@ -228,19 +290,7 @@ public final class RecipeGraph {
                 LOGGER.warn("[verifier]   {}", note);
             }
         }
-        List<String> ungatedConditionNotes = new ArrayList<>();
-        for (Map.Entry<ResourceLocation, Integer> entry : VerifierMachines.ungatedConditions()) {
-            ungatedConditionNotes.add(entry.getValue() + "× " + entry.getKey());
-        }
-        if (!ungatedConditionNotes.isEmpty()) {
-            LOGGER.warn(
-                    "[verifier] {} MI process condition(s) run with no hatch; a recipe carrying one"
-                            + " reads as buildable whether or not the hatch exists at its tier:",
-                    ungatedConditionNotes.size());
-            for (String note : ungatedConditionNotes) {
-                LOGGER.warn("[verifier]   {}", note);
-            }
-        }
+        logConditions(conditioned);
         if (!COMPONENT_COLLAPSED.isEmpty()) {
             int total = COMPONENT_COLLAPSED.values().stream()
                     .mapToInt(Integer::intValue)
@@ -295,7 +345,60 @@ public final class RecipeGraph {
                 }
             }
         }
-        return new RecipeGraph(List.copyOf(parsed), Map.copyOf(unreadable), expected, count);
+        return new RecipeGraph(
+                List.copyOf(parsed),
+                Map.copyOf(unreadable),
+                expected,
+                count,
+                Map.copyOf(conditionNotes),
+                Map.copyOf(worldOrders));
+    }
+
+    private static void logConditions(int conditioned) {
+        Map<ResourceLocation, Integer> uses = VerifierMachines.conditionUses();
+        if (conditioned > 0) {
+            List<String> breakdown = new ArrayList<>();
+            uses.forEach((id, n) -> breakdown.add(n + "\u00d7 " + id));
+            LOGGER.info(
+                    "[verifier] process conditions modelled on {} MI recipe(s): {}",
+                    conditioned,
+                    String.join(", ", breakdown));
+        }
+        Map<String, List<ResourceLocation>> blocked = VerifierMachines.blockedByCondition();
+        if (!blocked.isEmpty()) {
+            Set<ResourceLocation> recipes = new LinkedHashSet<>();
+            blocked.values().forEach(recipes::addAll);
+            LOGGER.warn(
+                    "[verifier] {} recipe(s) blocked by process conditions; no era can run them, whatever is"
+                            + " reachable:",
+                    recipes.size());
+            for (Map.Entry<String, List<ResourceLocation>> entry : blocked.entrySet()) {
+                LOGGER.warn("[verifier]   {}\u00d7 {}", entry.getValue().size(), entry.getKey());
+                for (ResourceLocation id : entry.getValue()) {
+                    LOGGER.warn("[verifier]       {}", id);
+                }
+            }
+        }
+        List<Map.Entry<ResourceLocation, Integer>> unknown = VerifierMachines.unknownConditions();
+        if (!unknown.isEmpty()) {
+            LOGGER.warn(
+                    "[verifier] {} process condition type(s) the verifier does not understand; every recipe"
+                            + " carrying one is treated as unrunnable:",
+                    unknown.size());
+            for (Map.Entry<ResourceLocation, Integer> entry : unknown) {
+                LOGGER.warn("[verifier]   {}\u00d7 {}", entry.getValue(), entry.getKey());
+            }
+        }
+        List<String> implicit = VerifierMachines.implicitMachines();
+        if (!implicit.isEmpty()) {
+            LOGGER.info(
+                    "[verifier] {} multiblock(s) run a conditioned recipe type with no verifier_machines/ option,"
+                            + " so they were taken from Modern Industrialization's own machine registry:",
+                    implicit.size());
+            for (String line : implicit) {
+                LOGGER.info("[verifier]   {}", line);
+            }
+        }
     }
 
     private static int addFluidContainers(List<GraphRecipe> parsed) {

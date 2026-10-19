@@ -12,8 +12,12 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
+import javax.annotation.Nullable;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -37,7 +41,7 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
     private static volatile List<MachineSet.Capacity> hulls = List.of();
     private static volatile List<MachineSet.Capacity> hatches = List.of();
     private static volatile Map<String, List<MachineSet.Option>> generators = Map.of();
-    private static volatile Map<ResourceLocation, Set<Node>> byCondition = Map.of();
+    private static volatile Map<ResourceLocation, Condition> byCondition = Map.of();
     private static volatile Set<ResourceLocation> byMachine = Set.of();
 
     public VerifierMachines() {
@@ -46,8 +50,20 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
 
     private static final Set<ResourceLocation> REQUESTED = ConcurrentHashMap.newKeySet();
     private static final Map<ResourceLocation, Integer> UNGATED = new ConcurrentHashMap<>();
-    private static final Set<ResourceLocation> CONDITIONS_REQUESTED = ConcurrentHashMap.newKeySet();
-    private static final Map<ResourceLocation, Integer> UNGATED_CONDITIONS = new ConcurrentHashMap<>();
+    private static final Map<ResourceLocation, Integer> CONDITION_USES = new ConcurrentHashMap<>();
+    private static final Map<ResourceLocation, Integer> UNKNOWN_CONDITIONS = new ConcurrentHashMap<>();
+    private static final Map<String, Set<ResourceLocation>> BLOCKED_BY_CONDITION = new ConcurrentHashMap<>();
+    private static final Set<String> IMPLICIT_MACHINES = ConcurrentHashMap.newKeySet();
+
+    public record Condition(
+            ResourceLocation id,
+            String kind,
+            Optional<ResourceLocation> hatchType,
+            Optional<ResourceLocation> outputHatchType,
+            Set<Node> hatches,
+            Set<Node> outputHatches,
+            List<Set<Node>> requires,
+            List<Set<Node>> outputRequires) {}
 
     public static void noteRequested(ResourceLocation typeId) {
         REQUESTED.add(typeId);
@@ -59,7 +75,10 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
 
     public static void resetUngated() {
         UNGATED.clear();
-        UNGATED_CONDITIONS.clear();
+        CONDITION_USES.clear();
+        UNKNOWN_CONDITIONS.clear();
+        BLOCKED_BY_CONDITION.clear();
+        IMPLICIT_MACHINES.clear();
     }
 
     /** Recipe types the graph read that no machine set gates, most recipes first.
@@ -111,28 +130,51 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
         return byType.getOrDefault(typeId, Set.of());
     }
 
-    public static void noteConditionRequested(ResourceLocation conditionId) {
-        CONDITIONS_REQUESTED.add(conditionId);
+    public static void noteConditionUsed(ResourceLocation conditionId) {
+        CONDITION_USES.merge(conditionId, 1, Integer::sum);
     }
 
-    public static void noteUngatedCondition(ResourceLocation conditionId) {
-        UNGATED_CONDITIONS.merge(conditionId, 1, Integer::sum);
+    public static void noteUnknownCondition(ResourceLocation conditionId) {
+        UNKNOWN_CONDITIONS.merge(conditionId, 1, Integer::sum);
     }
 
-    /** The items that satisfy one MI process condition, any one of which is enough.
-     *
-     * <p>A condition the graph reads with no entry here is treated as free, which is the same
-     * hole {@link #ungatedTypes()} describes one level down. It hid two recipes until 2026-09-24:
-     * the EFAB Mk I Engineer's Workbench carries {@code miei:stress} and is Prehistoric, and the
-     * Advanced Rocketry fuel tank carries {@code miei:pressure} and {@code miei:heat} at HV, while
-     * MIEI registered every hatch at EV and above only. Both read REACHABLE and neither could be
-     * built. */
-    public static Set<Node> conditionNodes(ResourceLocation conditionId) {
-        return byCondition.getOrDefault(conditionId, Set.of());
+    public static void noteBlockedByCondition(String reason, ResourceLocation recipeId) {
+        BLOCKED_BY_CONDITION
+                .computeIfAbsent(reason, k -> ConcurrentHashMap.newKeySet())
+                .add(recipeId);
     }
 
-    public static List<Map.Entry<ResourceLocation, Integer>> ungatedConditions() {
-        List<Map.Entry<ResourceLocation, Integer>> out = new ArrayList<>(UNGATED_CONDITIONS.entrySet());
+    @Nullable
+    public static Condition condition(ResourceLocation conditionId) {
+        return byCondition.get(conditionId);
+    }
+
+    public static Map<ResourceLocation, Integer> conditionUses() {
+        return new TreeMap<>(CONDITION_USES);
+    }
+
+    public static List<Map.Entry<ResourceLocation, Integer>> unknownConditions() {
+        return sortedByCount(UNKNOWN_CONDITIONS);
+    }
+
+    public static Map<String, List<ResourceLocation>> blockedByCondition() {
+        Map<String, List<ResourceLocation>> out = new TreeMap<>();
+        for (Map.Entry<String, Set<ResourceLocation>> entry : BLOCKED_BY_CONDITION.entrySet()) {
+            List<ResourceLocation> ids = new ArrayList<>(entry.getValue());
+            ids.sort(Comparator.comparing(ResourceLocation::toString));
+            out.put(entry.getKey(), ids);
+        }
+        return out;
+    }
+
+    public static List<String> implicitMachines() {
+        List<String> out = new ArrayList<>(IMPLICIT_MACHINES);
+        out.sort(null);
+        return out;
+    }
+
+    private static List<Map.Entry<ResourceLocation, Integer>> sortedByCount(Map<ResourceLocation, Integer> counts) {
+        List<Map.Entry<ResourceLocation, Integer>> out = new ArrayList<>(counts.entrySet());
         out.sort(Comparator.comparingInt((Map.Entry<ResourceLocation, Integer> e) -> -e.getValue())
                 .thenComparing(e -> e.getKey().toString()));
         return out;
@@ -191,52 +233,105 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
                 return VerifierMachines.machinesFor(typeId);
             }
             Set<Node> group = new LinkedHashSet<>();
-            long basic = hulls.isEmpty() ? Long.MAX_VALUE : lowestCeiling();
             for (int index = 0; index < options.size(); index++) {
-                MachineSet.Option option = options.get(index);
-                if (option.maxEu().isPresent() && eu > option.maxEu().get()) {
-                    continue;
+                Node node = optionNode(typeId, String.valueOf(index), options.get(index), eu);
+                if (node != null) {
+                    group.add(node);
                 }
-                boolean needHull = option.hulls() && eu > basic;
-                Set<Node> hullGroup = needHull ? capable(hulls, eu) : Set.of();
-                if (needHull && hullGroup.isEmpty()) {
-                    continue;
-                }
-                Set<Node> hatchGroup = option.hatches() ? capable(hatches, eu) : Set.of();
-                if (option.hatches() && hatchGroup.isEmpty()) {
-                    continue;
-                }
-                if (option.with().isEmpty() && !needHull && !option.hatches()) {
-                    group.add(Node.item(option.machine()));
-                    continue;
-                }
-                String band = option.maxEu().isPresent() || needHull || option.hatches() ? bandOf(eu) : "any";
-                ResourceLocation virtual = ResourceLocation.fromNamespaceAndPath(
-                        "continuum2",
-                        "verifier/" + typeId.getNamespace() + "/" + typeId.getPath() + "/" + index + "/" + band);
-                if (!synthetic.containsKey(virtual)) {
-                    List<Set<Node>> inputs = new ArrayList<>();
-                    inputs.add(Set.of(Node.item(option.machine())));
-                    for (ResourceLocation extra : option.with()) {
-                        inputs.add(Set.of(Node.item(extra)));
-                    }
-                    if (needHull) {
-                        inputs.add(hullGroup);
-                    }
-                    if (option.hatches()) {
-                        inputs.add(hatchGroup);
-                    }
-                    synthetic.put(
-                            virtual,
-                            new GraphRecipe(virtual, SYNTHETIC_TYPE, List.copyOf(inputs), Set.of(Node.item(virtual))));
-                }
-                group.add(Node.item(virtual));
             }
             if (group.isEmpty()) {
                 group.add(Node.item(ResourceLocation.fromNamespaceAndPath(
                         "continuum2", "verifier/no_machine_runs/" + typeId.getPath() + "/at_" + eu + "_eu")));
             }
             return group;
+        }
+
+        public Set<Node> carryingMachinesFor(
+                ResourceLocation typeId,
+                long eu,
+                Predicate<ResourceLocation> carries,
+                List<MiMultiblocks.Workstation> runtime,
+                Predicate<MiMultiblocks.Workstation> runs,
+                Predicate<ResourceLocation> energyInput) {
+            Set<Node> group = new LinkedHashSet<>();
+            Set<ResourceLocation> listed = new LinkedHashSet<>();
+            List<MachineSet.Option> options = types.get(typeId);
+            if (options == null) {
+                for (Node node : VerifierMachines.machinesFor(typeId)) {
+                    listed.add(node.id());
+                    if (carries.test(node.id())) {
+                        group.add(node);
+                    }
+                }
+            } else {
+                for (int index = 0; index < options.size(); index++) {
+                    MachineSet.Option option = options.get(index);
+                    listed.add(option.machine());
+                    if (!carries.test(option.machine())) {
+                        continue;
+                    }
+                    Node node = optionNode(typeId, String.valueOf(index), option, eu);
+                    if (node != null) {
+                        group.add(node);
+                    }
+                }
+            }
+            for (MiMultiblocks.Workstation workstation : runtime) {
+                ResourceLocation machine = workstation.machine();
+                if (listed.contains(machine) || !carries.test(machine) || !runs.test(workstation)) {
+                    continue;
+                }
+                MachineSet.Option option =
+                        new MachineSet.Option(machine, List.of(), Optional.empty(), false, energyInput.test(machine));
+                Node node =
+                        optionNode(typeId, "runtime/" + machine.getNamespace() + "/" + machine.getPath(), option, eu);
+                if (node != null) {
+                    group.add(node);
+                    IMPLICIT_MACHINES.add(machine + " runs " + typeId);
+                }
+            }
+            return group;
+        }
+
+        @Nullable
+        private Node optionNode(ResourceLocation typeId, String key, MachineSet.Option option, long eu) {
+            long basic = hulls.isEmpty() ? Long.MAX_VALUE : lowestCeiling();
+            if (option.maxEu().isPresent() && eu > option.maxEu().get()) {
+                return null;
+            }
+            boolean needHull = option.hulls() && eu > basic;
+            Set<Node> hullGroup = needHull ? capable(hulls, eu) : Set.of();
+            if (needHull && hullGroup.isEmpty()) {
+                return null;
+            }
+            Set<Node> hatchGroup = option.hatches() ? capable(hatches, eu) : Set.of();
+            if (option.hatches() && hatchGroup.isEmpty()) {
+                return null;
+            }
+            if (option.with().isEmpty() && !needHull && !option.hatches()) {
+                return Node.item(option.machine());
+            }
+            String band = option.maxEu().isPresent() || needHull || option.hatches() ? bandOf(eu) : "any";
+            ResourceLocation virtual = ResourceLocation.fromNamespaceAndPath(
+                    "continuum2",
+                    "verifier/" + typeId.getNamespace() + "/" + typeId.getPath() + "/" + key + "/" + band);
+            if (!synthetic.containsKey(virtual)) {
+                List<Set<Node>> inputs = new ArrayList<>();
+                inputs.add(Set.of(Node.item(option.machine())));
+                for (ResourceLocation extra : option.with()) {
+                    inputs.add(Set.of(Node.item(extra)));
+                }
+                if (needHull) {
+                    inputs.add(hullGroup);
+                }
+                if (option.hatches()) {
+                    inputs.add(hatchGroup);
+                }
+                synthetic.put(
+                        virtual,
+                        new GraphRecipe(virtual, SYNTHETIC_TYPE, List.copyOf(inputs), Set.of(Node.item(virtual))));
+            }
+            return Node.item(virtual);
         }
 
         public List<GraphRecipe> synthetic() {
@@ -271,6 +366,27 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
         }
     }
 
+    private static Set<Node> registeredItems(List<ResourceLocation> ids, int[] missing) {
+        Set<Node> nodes = new LinkedHashSet<>();
+        for (ResourceLocation itemId : ids) {
+            Item item = BuiltInRegistries.ITEM.getOptional(itemId).orElse(null);
+            if (item == null) {
+                missing[0]++;
+                continue;
+            }
+            nodes.add(Node.of(item));
+        }
+        return Set.copyOf(nodes);
+    }
+
+    private static List<Set<Node>> registeredGroups(List<List<ResourceLocation>> groups, int[] missing) {
+        List<Set<Node>> out = new ArrayList<>();
+        for (List<ResourceLocation> group : groups) {
+            out.add(registeredItems(group, missing));
+        }
+        return List.copyOf(out);
+    }
+
     @Override
     protected void apply(Map<ResourceLocation, JsonElement> files, ResourceManager manager, ProfilerFiller profiler) {
         Map<ResourceLocation, Set<Node>> parsed = new HashMap<>();
@@ -279,7 +395,7 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
         List<MachineSet.Capacity> parsedHulls = new ArrayList<>();
         List<MachineSet.Capacity> parsedHatches = new ArrayList<>();
         Map<String, List<MachineSet.Option>> parsedGenerators = new HashMap<>();
-        Map<ResourceLocation, Set<Node>> parsedConditions = new HashMap<>();
+        Map<ResourceLocation, Condition> parsedConditions = new HashMap<>();
         int missing = 0;
 
         for (Map.Entry<ResourceLocation, JsonElement> file : files.entrySet().stream()
@@ -347,7 +463,7 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
                     options.add(option);
                 }
             }
-            for (Map.Entry<String, List<ResourceLocation>> entry :
+            for (Map.Entry<String, Either<List<ResourceLocation>, MachineSet.ConditionRule>> entry :
                     set.conditions().entrySet()) {
                 ResourceLocation conditionId = ResourceLocation.tryParse(entry.getKey());
                 if (conditionId == null) {
@@ -357,14 +473,23 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
                             entry.getKey());
                     continue;
                 }
-                Set<Node> nodes = parsedConditions.computeIfAbsent(conditionId, k -> new LinkedHashSet<>());
-                for (ResourceLocation itemId : entry.getValue()) {
-                    Item item = BuiltInRegistries.ITEM.getOptional(itemId).orElse(null);
-                    if (item == null) {
-                        missing++;
-                        continue;
-                    }
-                    nodes.add(Node.of(item));
+                MachineSet.ConditionRule rule = entry.getValue().map(MachineSet.ConditionRule::ofHatches, r -> r);
+                int[] unknown = {0};
+                Condition condition = new Condition(
+                        conditionId,
+                        rule.kind(),
+                        rule.hatchType(),
+                        rule.outputHatchType(),
+                        registeredItems(rule.hatches(), unknown),
+                        registeredItems(rule.outputHatches(), unknown),
+                        registeredGroups(rule.requires(), unknown),
+                        registeredGroups(rule.outputRequires(), unknown));
+                missing += unknown[0];
+                if (parsedConditions.put(conditionId, condition) != null) {
+                    LOGGER.info(
+                            "[verifier] machine set {} replaces the earlier rule for process condition {}",
+                            file.getKey(),
+                            conditionId);
                 }
             }
             if (set.eu().isEmpty()) {
@@ -401,7 +526,6 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
         }
 
         parsed.values().removeIf(Set::isEmpty);
-        parsedConditions.values().removeIf(Set::isEmpty);
         parsedBands.sort(Comparator.comparingLong(MachineSet.Band::maxEu));
         parsedHulls.sort(Comparator.comparingLong(MachineSet.Capacity::maxEu));
         parsedHatches.sort(Comparator.comparingLong(MachineSet.Capacity::maxEu));

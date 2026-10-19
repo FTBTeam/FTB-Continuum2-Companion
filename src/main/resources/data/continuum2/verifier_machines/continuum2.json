@@ -1,5 +1,5 @@
 {
-  "reason": "Continuum2 machine processing. Each recipe type runs inside its own machine block. A meteor needs the TORI, a Tempad metronome in range for its chronons and Extreme Voltage power, which the EV cable stands in for. The Modern Era Resonator's EFAB Mk III recipe carries continuum2:efab_upgrade, which only runs with a Temporal Lattice built into the shape, so the lattice is what satisfies it.",
+  "reason": "Continuum2 machine processing. Each recipe type runs inside its own machine block. A meteor needs the TORI, a Tempad metronome in range for its chronons and Extreme Voltage power, which the EV cable stands in for. The Modern Era Resonator's EFAB Mk III recipe carries continuum2:efab_upgrade, which only runs with a Temporal Lattice built into the shape, so it runs only on a multiblock whose shape has the upgrade slot, with the block the condition names (the Temporal Lattice) built into it.",
   "machines": {
     "continuum2:firepit": [
       "continuum2:firepit"
@@ -15,8 +15,8 @@
     ]
   },
   "conditions": {
-    "continuum2:efab_upgrade": [
-      "continuum2:temporal_lattice"
-    ]
+    "continuum2:efab_upgrade": {
+      "kind": "upgrade_slot"
+    }
   }
 }

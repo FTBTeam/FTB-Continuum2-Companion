@@ -1,44 +1,148 @@
 {
-  "reason": "The hatch each MIEI process condition needs, any one tier of which is enough. A recipe declaring a condition cannot run without the matching hatch in the multiblock shell, so the graph has to require it the same way it requires an energy hatch. Without this every condition was free, and two recipes read REACHABLE while being unbuildable: the EFAB Mk I Engineer's Workbench carries miei:stress and is Prehistoric, and the Advanced Rocketry fuel tank carries miei:pressure and miei:heat at HV, while MIEI registered every hatch at EV and above only. MIEI now registers air and heat from LV and stress from bronze, so the low tiers listed here are the ones that make those two buildable. miei:no_energy is deliberately absent: it removes a requirement rather than adding one, and needs no hatch.",
+  "reason": "What each MIEI process condition needs before a recipe carrying it can run. MIEI finds its hatches only on a Modern Industrialization multiblock (PressureCrafting.hatches and its siblings return nothing for a single-block machine), and its HatchFlags mixin lets every multiblock position that takes any hatch take an MIEI one. So a recipe with one of these conditions runs only on a multiblock that runs its recipe type and accepts the hatch_type, with one of the listed hatches built into it and every requires group supplied. The verifier takes the multiblocks from MI's own machine registry and filters this file's machine options to them, so the single-block Assembler no longer satisfies the Advanced Rocketry fuel tank's miei:pressure and miei:heat, which made the tank read REACHABLE in Modern while it could never be built. An output condition (matter or chemical with output true) needs the output hatch and its output_requires instead, and a chemical condition also needs or makes the chemical itself. A hatch that is not registered drops out of its list, and a condition left with no hatch or no supply blocks every recipe that carries it, which is the state of miei:source while Ars Nouveau is not installed. Heat sources are the blocks PneumaticCraft gives a temperature above the 350 K the fuel tank asks for, placed against the heat hatch. miei:no_energy removes a requirement rather than adding one, so it is free.",
   "conditions": {
-    "miei:pressure": [
-      "modern_industrialization:lv_air_input_hatch",
-      "modern_industrialization:mv_air_input_hatch",
-      "modern_industrialization:hv_air_input_hatch",
-      "modern_industrialization:ev_air_input_hatch",
-      "modern_industrialization:iv_air_input_hatch",
-      "modern_industrialization:superconductor_air_input_hatch"
-    ],
-    "miei:heat": [
-      "modern_industrialization:lv_heat_hatch",
-      "modern_industrialization:mv_heat_hatch",
-      "modern_industrialization:hv_heat_hatch",
-      "modern_industrialization:ev_heat_hatch",
-      "modern_industrialization:iv_heat_hatch",
-      "modern_industrialization:superconductor_heat_hatch"
-    ],
-    "miei:stress": [
-      "modern_industrialization:bronze_stress_input_hatch",
-      "modern_industrialization:steel_stress_input_hatch",
-      "modern_industrialization:lv_stress_input_hatch",
-      "modern_industrialization:mv_stress_input_hatch",
-      "modern_industrialization:hv_stress_input_hatch",
-      "modern_industrialization:ev_stress_input_hatch",
-      "modern_industrialization:iv_stress_input_hatch",
-      "modern_industrialization:superconductor_stress_input_hatch"
-    ],
-    "miei:chemical": [
-      "modern_industrialization:ev_chemical_input_hatch",
-      "modern_industrialization:iv_chemical_input_hatch",
-      "modern_industrialization:superconductor_chemical_input_hatch"
-    ],
-    "miei:matter": [
-      "modern_industrialization:ev_matter_input_hatch",
-      "modern_industrialization:iv_matter_input_hatch",
-      "modern_industrialization:superconductor_matter_input_hatch"
-    ],
-    "miei:chronon": [
-      "modern_industrialization:chronon_input_hatch"
-    ]
+    "miei:pressure": {
+      "hatch_type": "miei:air_input",
+      "hatches": [
+        "modern_industrialization:lv_air_input_hatch",
+        "modern_industrialization:mv_air_input_hatch",
+        "modern_industrialization:hv_air_input_hatch",
+        "modern_industrialization:ev_air_input_hatch",
+        "modern_industrialization:iv_air_input_hatch",
+        "modern_industrialization:superconductor_air_input_hatch"
+      ],
+      "requires": [
+        [
+          "pneumaticcraft:manual_compressor",
+          "pneumaticcraft:air_compressor",
+          "pneumaticcraft:advanced_air_compressor",
+          "pneumaticcraft:liquid_compressor",
+          "pneumaticcraft:advanced_liquid_compressor",
+          "pneumaticcraft:thermal_compressor",
+          "pneumaticcraft:flux_compressor",
+          "pneumaticcraft:solar_compressor",
+          "pneumaticcraft:electrostatic_compressor"
+        ]
+      ]
+    },
+    "miei:heat": {
+      "hatch_type": "miei:heat",
+      "hatches": [
+        "modern_industrialization:lv_heat_hatch",
+        "modern_industrialization:mv_heat_hatch",
+        "modern_industrialization:hv_heat_hatch",
+        "modern_industrialization:ev_heat_hatch",
+        "modern_industrialization:iv_heat_hatch",
+        "modern_industrialization:superconductor_heat_hatch"
+      ],
+      "requires": [
+        [
+          "minecraft:lava_bucket",
+          "minecraft:magma_block",
+          "minecraft:campfire",
+          "create:blaze_burner",
+          "pneumaticcraft:vortex_tube"
+        ]
+      ]
+    },
+    "miei:stress": {
+      "hatch_type": "miei:stress_input",
+      "hatches": [
+        "modern_industrialization:bronze_stress_input_hatch",
+        "modern_industrialization:steel_stress_input_hatch",
+        "modern_industrialization:lv_stress_input_hatch",
+        "modern_industrialization:mv_stress_input_hatch",
+        "modern_industrialization:hv_stress_input_hatch",
+        "modern_industrialization:ev_stress_input_hatch",
+        "modern_industrialization:iv_stress_input_hatch",
+        "modern_industrialization:superconductor_stress_input_hatch"
+      ],
+      "requires": [
+        [
+          "miei:kinetic_coupler"
+        ],
+        [
+          "create:hand_crank",
+          "create:water_wheel",
+          "create:large_water_wheel",
+          "create:windmill_bearing",
+          "create:steam_engine"
+        ]
+      ]
+    },
+    "miei:chemical": {
+      "hatch_type": "miei:chemical_input",
+      "output_hatch_type": "miei:chemical_output",
+      "hatches": [
+        "modern_industrialization:ev_chemical_input_hatch",
+        "modern_industrialization:iv_chemical_input_hatch",
+        "modern_industrialization:superconductor_chemical_input_hatch"
+      ],
+      "output_hatches": [
+        "modern_industrialization:ev_chemical_output_hatch",
+        "modern_industrialization:iv_chemical_output_hatch",
+        "modern_industrialization:superconductor_chemical_output_hatch"
+      ]
+    },
+    "miei:matter": {
+      "hatch_type": "miei:matter_input",
+      "output_hatch_type": "miei:matter_output",
+      "hatches": [
+        "modern_industrialization:ev_matter_input_hatch",
+        "modern_industrialization:iv_matter_input_hatch",
+        "modern_industrialization:superconductor_matter_input_hatch"
+      ],
+      "output_hatches": [
+        "modern_industrialization:ev_matter_output_hatch",
+        "modern_industrialization:iv_matter_output_hatch",
+        "modern_industrialization:superconductor_matter_output_hatch"
+      ],
+      "requires": [
+        [
+          "replication:disintegrator"
+        ],
+        [
+          "replication:matter_network_pipe"
+        ]
+      ],
+      "output_requires": [
+        [
+          "replication:matter_network_pipe"
+        ],
+        [
+          "replication:matter_tank"
+        ]
+      ]
+    },
+    "miei:chronon": {
+      "hatch_type": "miei:chronon_input",
+      "hatches": [
+        "modern_industrialization:chronon_input_hatch"
+      ],
+      "requires": [
+        [
+          "tempad:metronome"
+        ]
+      ]
+    },
+    "miei:source": {
+      "hatch_type": "miei:source_input",
+      "hatches": [
+        "modern_industrialization:lv_source_input_hatch",
+        "modern_industrialization:mv_source_input_hatch",
+        "modern_industrialization:hv_source_input_hatch",
+        "modern_industrialization:ev_source_input_hatch",
+        "modern_industrialization:iv_source_input_hatch",
+        "modern_industrialization:superconductor_source_input_hatch"
+      ],
+      "requires": [
+        [
+          "ars_nouveau:source_jar"
+        ]
+      ]
+    },
+    "miei:no_energy": {
+      "kind": "free"
+    }
   }
 }
