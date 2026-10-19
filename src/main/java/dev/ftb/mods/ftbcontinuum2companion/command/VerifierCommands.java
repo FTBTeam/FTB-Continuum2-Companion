@@ -7,6 +7,7 @@ import dev.ftb.mods.ftbcontinuum2companion.timevault.era.Era;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.TimeVaultEras;
 import dev.ftb.mods.ftbcontinuum2companion.verifier.EraDelivery;
 import dev.ftb.mods.ftbcontinuum2companion.verifier.GraphRecipe;
+import dev.ftb.mods.ftbcontinuum2companion.verifier.NautecBacteria;
 import dev.ftb.mods.ftbcontinuum2companion.verifier.Node;
 import dev.ftb.mods.ftbcontinuum2companion.verifier.RecipeGraph;
 import dev.ftb.mods.ftbcontinuum2companion.verifier.RecipeGraphCache;
@@ -53,6 +54,22 @@ final class VerifierCommands {
                                                 .executes(ctx -> whyNode(
                                                         ctx.getSource(),
                                                         Node.fluid(ResourceLocationArgument.getId(ctx, "fluid")),
+                                                        StringArgumentType.getString(ctx, "era"))))))
+                        .then(Commands.literal("bacteria")
+                                .then(Commands.argument("strain", ResourceLocationArgument.id())
+                                        .suggests((ctx, builder) -> SharedSuggestionProvider.suggestResource(
+                                                NautecBacteria.strainIds(
+                                                        ctx.getSource().getServer()),
+                                                builder))
+                                        .then(Commands.argument("era", StringArgumentType.word())
+                                                .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
+                                                        TimeVaultEras.all().stream()
+                                                                .map(Era::id)
+                                                                .toList(),
+                                                        builder))
+                                                .executes(ctx -> whyNode(
+                                                        ctx.getSource(),
+                                                        Node.bacteria(ResourceLocationArgument.getId(ctx, "strain")),
                                                         StringArgumentType.getString(ctx, "era"))))))
                         .then(Commands.argument("item", ResourceLocationArgument.id())
                                 .suggests((ctx, builder) -> SharedSuggestionProvider.suggestResource(
@@ -133,7 +150,7 @@ final class VerifierCommands {
         RecipeTreeVerifier.Report report = RecipeTreeVerifier.run(graph, seeds, era, peaceful, missingSeedEras);
 
         java.nio.file.Path file = reportPath(source, era, peaceful);
-        if (CommandIo.writeTsv(source, file, out -> write(report, out)) < 0) {
+        if (CommandIo.writeTsv(source, file, out -> write(graph, report, out)) < 0) {
             return 0;
         }
 
@@ -252,7 +269,7 @@ final class VerifierCommands {
                 RecipeTreeVerifier.Report report =
                         RecipeTreeVerifier.run(graph, seeds, era.id(), peaceful, missingSeedEras);
                 java.nio.file.Path file = reportPath(source, era.id(), peaceful);
-                if (CommandIo.writeTsv(source, file, out -> write(report, out)) < 0) {
+                if (CommandIo.writeTsv(source, file, out -> write(graph, report, out)) < 0) {
                     failed++;
                     continue;
                 }
@@ -267,6 +284,18 @@ final class VerifierCommands {
                         report.unseededCount(),
                         report.ignoredCount());
                 log.add(line);
+                if (!graph.strains().isEmpty()) {
+                    log.add("  bacteria strains reachable " + reachableStrains(graph, report) + " of "
+                            + graph.strains().size());
+                    RecipeTreeVerifier.Report without = RecipeTreeVerifier.run(
+                            graph,
+                            seeds,
+                            era.id(),
+                            peaceful,
+                            new ArrayList<>(),
+                            recipe -> !NautecBacteria.isProduction(recipe.type()));
+                    log.addAll(bacteriaGain(report, without));
+                }
                 log.add("  wrote " + file);
                 written++;
                 source.sendSuccess(
@@ -514,7 +543,39 @@ final class VerifierCommands {
         return producers.size();
     }
 
-    private static int write(RecipeTreeVerifier.Report report, java.io.BufferedWriter out) throws java.io.IOException {
+    private static List<String> bacteriaGain(RecipeTreeVerifier.Report with, RecipeTreeVerifier.Report without) {
+        List<String> only = new ArrayList<>();
+        List<String> earlier = new ArrayList<>();
+        for (Node node : with.reachable()) {
+            if (node.kind() == Node.Kind.BACTERIA || node.id().getPath().startsWith("verifier/")) {
+                continue;
+            }
+            if (!without.reachable().contains(node)) {
+                only.add(node.toString());
+                continue;
+            }
+            int now = with.firstPass().getOrDefault(node, 0);
+            int before = without.firstPass().getOrDefault(node, 0);
+            if (now < before) {
+                earlier.add(node + " pass " + now + " instead of " + before);
+            }
+        }
+        only.sort(null);
+        earlier.sort(null);
+        List<String> lines = new ArrayList<>();
+        lines.add("  bacteria output: " + only.size() + " item(s) reachable only through a bio reactor, "
+                + earlier.size() + " reached earlier through one");
+        only.forEach(line -> lines.add("    only " + line));
+        earlier.forEach(line -> lines.add("    earlier " + line));
+        return lines;
+    }
+
+    private static long reachableStrains(RecipeGraph graph, RecipeTreeVerifier.Report report) {
+        return graph.strains().stream().filter(report.reachable()::contains).count();
+    }
+
+    private static int write(RecipeGraph graph, RecipeTreeVerifier.Report report, java.io.BufferedWriter out)
+            throws java.io.IOException {
         out.write("# era\t" + report.era());
         out.newLine();
         out.write("# peaceful\t" + report.peaceful());
@@ -542,6 +603,19 @@ final class VerifierCommands {
         for (Map.Entry<String, Integer> entry : report.unreadableByType().entrySet()) {
             out.write("# unreadable_recipe_type\t" + entry.getKey() + "\t" + entry.getValue());
             out.newLine();
+        }
+        if (!graph.strains().isEmpty()) {
+            out.write("# bacteria_reachable\t" + reachableStrains(graph, report) + "\t"
+                    + graph.strains().size());
+            out.newLine();
+            for (Node strain : graph.strains()) {
+                Integer pass = report.firstPass().get(strain);
+                out.write("# bacteria\t" + strain + "\t"
+                        + (report.reachable().contains(strain)
+                                ? "REACHABLE\t" + (pass == null || pass == 0 ? "seed" : "pass " + pass)
+                                : "BLOCKED\t"));
+                out.newLine();
+            }
         }
 
         out.write(

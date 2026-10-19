@@ -60,6 +60,7 @@ public final class RecipeGraph {
     private final int total;
     private final Map<ResourceLocation, List<MachineConditions.Labelled>> conditionNotes;
     private final Map<Node, Integer> worldOrders;
+    private final Set<Node> strains;
 
     private RecipeGraph(
             List<GraphRecipe> recipes,
@@ -67,13 +68,19 @@ public final class RecipeGraph {
             int expectedUnreadable,
             int total,
             Map<ResourceLocation, List<MachineConditions.Labelled>> conditionNotes,
-            Map<Node, Integer> worldOrders) {
+            Map<Node, Integer> worldOrders,
+            Set<Node> strains) {
         this.recipes = recipes;
         this.unreadableByType = unreadableByType;
         this.expectedUnreadable = expectedUnreadable;
         this.total = total;
         this.conditionNotes = conditionNotes;
         this.worldOrders = worldOrders;
+        this.strains = strains;
+    }
+
+    public Set<Node> strains() {
+        return strains;
     }
 
     @Nullable
@@ -130,6 +137,8 @@ public final class RecipeGraph {
         int withConditions = 0;
         int expected = 0;
         int count = 0;
+        NautecBacteria bacteria = NautecBacteria.snapshot(server);
+        int bacteriaExtra = 0;
 
         Set<ResourceLocation> seenTypes = new LinkedHashSet<>();
         for (RecipeHolder<?> holder : server.getRecipeManager().getRecipes()) {
@@ -152,6 +161,17 @@ public final class RecipeGraph {
 
             if (AnimalTrapping.isTrapping(typeId) && AnimalTrapping.addTo(parsed, holder, server)) {
                 continue;
+            }
+
+            if (bacteria != null && NautecBacteria.handles(typeId)) {
+                List<NautecBacteria.Step> steps = bacteria.steps(holder.id(), typeId, recipe);
+                if (!steps.isEmpty()) {
+                    for (NautecBacteria.Step step : steps) {
+                        addGated(parsed, machineResolver, step);
+                    }
+                    bacteriaExtra += steps.size() - 1;
+                    continue;
+                }
             }
 
             if (CHEMICALS_PRESENT && MekanismRotary.isRotary(recipe)) {
@@ -266,6 +286,15 @@ public final class RecipeGraph {
         }
 
         Map<Node, Integer> worldOrders = WorldConditions.resolve(server, worldNeeds);
+        Set<Node> strains = Set.of();
+        if (bacteria != null) {
+            List<NautecBacteria.Step> synthetic = bacteria.synthetic();
+            for (NautecBacteria.Step step : synthetic) {
+                addGated(parsed, machineResolver, step);
+            }
+            bacteriaExtra += synthetic.size();
+            strains = Collections.unmodifiableSet(bacteria.strainNodes());
+        }
         List<GraphRecipe> machineTiers = machineResolver.synthetic();
         parsed.addAll(machineTiers);
         int synthetic = addFluidContainers(parsed);
@@ -274,13 +303,21 @@ public final class RecipeGraph {
         LOGGER.info(
                 "[verifier] built recipe graph: {} of {} recipes readable, {} unreadable types, {} expected, "
                         + "{} synthetic fluid-container recipes, {} machine tier combinations, {} block loot tables",
-                parsed.size() - synthetic - loot - machineTiers.size(),
+                parsed.size() - synthetic - loot - machineTiers.size() - bacteriaExtra,
                 count,
                 unreadable.size(),
                 expected,
                 synthetic,
                 machineTiers.size(),
                 loot);
+        if (bacteria != null) {
+            LOGGER.info(
+                    "[verifier] NauTec bacteria read as {}<strain> nodes: {}; {} extra graph recipes for grafting,"
+                            + " per-strain feeding and bio reactor output",
+                    Node.Kind.BACTERIA.prefix(),
+                    bacteria.summary(),
+                    bacteriaExtra);
+        }
         List<Map.Entry<ResourceLocation, Integer>> ungated = VerifierMachines.ungatedTypes();
         List<String> ungatedNotes = new ArrayList<>();
         for (Map.Entry<ResourceLocation, Integer> entry : ungated) {
@@ -359,7 +396,21 @@ public final class RecipeGraph {
                 expected,
                 count,
                 Map.copyOf(conditionNotes),
-                Map.copyOf(worldOrders));
+                Map.copyOf(worldOrders),
+                strains);
+    }
+
+    private static void addGated(
+            List<GraphRecipe> parsed, VerifierMachines.Resolver resolver, NautecBacteria.Step step) {
+        VerifierMachines.noteRequested(step.gate());
+        List<Set<Node>> inputs = new ArrayList<>(step.inputs());
+        Set<Node> machines = resolver.machinesFor(step.gate(), 0L);
+        if (machines.isEmpty()) {
+            VerifierMachines.noteUngated(step.gate());
+        } else {
+            inputs.add(machines);
+        }
+        parsed.add(new GraphRecipe(step.id(), step.gate(), List.copyOf(inputs), Set.copyOf(step.outputs())));
     }
 
     private static void logConditions(int machineRecipes, int withConditions, int conditioned) {

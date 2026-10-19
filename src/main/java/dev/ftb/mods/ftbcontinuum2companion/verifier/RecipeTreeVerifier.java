@@ -7,6 +7,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
@@ -44,13 +45,28 @@ public final class RecipeTreeVerifier {
 
     public static Report run(
             RecipeGraph graph, Set<Node> seeds, String era, boolean peaceful, List<String> missingSeedEras) {
+        return run(graph, seeds, era, peaceful, missingSeedEras, recipe -> true);
+    }
+
+    public static Report run(
+            RecipeGraph graph,
+            Set<Node> seeds,
+            String era,
+            boolean peaceful,
+            List<String> missingSeedEras,
+            Predicate<GraphRecipe> keep) {
         Set<Node> reachable = new LinkedHashSet<>(seeds);
         reachable.addAll(graph.worldNodes(era));
         Map<Node, Integer> firstPass = new HashMap<>();
         for (Node seed : reachable) {
             firstPass.put(seed, 0);
         }
-        List<GraphRecipe> pending = new ArrayList<>(graph.recipes());
+        List<GraphRecipe> pending = new ArrayList<>();
+        for (GraphRecipe recipe : graph.recipes()) {
+            if (keep.test(recipe)) {
+                pending.add(recipe);
+            }
+        }
         pending.addAll(VerifierSeeds.gatedRecipes(era));
         List<GraphRecipe> usable = new ArrayList<>();
         int passes = 0;
