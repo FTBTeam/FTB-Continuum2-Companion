@@ -1,5 +1,6 @@
 package dev.ftb.mods.ftbcontinuum2companion.timevault.era;
 
+import com.mojang.serialization.Codec;
 import dev.ftb.mods.ftbcontinuum2companion.CompanionConfig;
 import java.util.List;
 import java.util.Map;
@@ -38,6 +39,9 @@ public final class ContainerItems {
     private static final int MAX_DEPTH = 4;
 
     private static final Set<String> FOREIGN_ITEM_COMPONENTS = Set.of("mekanism:items");
+
+    private static final Set<DataComponentType<?>> VANILLA_ENTITY_CARRIERS =
+            Set.of(DataComponents.ENTITY_DATA, DataComponents.CUSTOM_DATA);
 
     private static final Map<Item, Boolean> TYPE_CACHE = new ConcurrentHashMap<>();
 
@@ -108,7 +112,82 @@ public final class ContainerItems {
         if (hasNestedItems(stack.get(DataComponents.CUSTOM_DATA))) {
             return "custom_data";
         }
-        return foreignComponentReason(stack);
+        String foreign = foreignComponentReason(stack);
+        if (foreign != null) {
+            return foreign;
+        }
+        return entityReason(stack);
+    }
+
+    @Nullable
+    private static String entityReason(ItemStack stack) {
+        DataComponentPatch patch = stack.getComponentsPatch();
+        if (patch.isEmpty()) {
+            return null;
+        }
+        for (Map.Entry<DataComponentType<?>, Optional<?>> entry : patch.entrySet()) {
+            if (entry.getValue().isEmpty()) {
+                continue;
+            }
+            DataComponentType<?> type = entry.getKey();
+            ResourceLocation id = BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(type);
+            if (id == null
+                    || (ResourceLocation.DEFAULT_NAMESPACE.equals(id.getNamespace())
+                            && !VANILLA_ENTITY_CARRIERS.contains(type))) {
+                continue;
+            }
+            if (encode(type, entry.getValue().get()) instanceof CompoundTag compound && carriesEntity(compound, 0)) {
+                return "entity:" + id;
+            }
+        }
+        return null;
+    }
+
+    @Nullable
+    @SuppressWarnings("unchecked")
+    private static <T> Tag encode(DataComponentType<T> type, Object value) {
+        Codec<T> codec = type.codec();
+        if (codec == null) {
+            return null;
+        }
+        try {
+            return codec.encodeStart(NbtOps.INSTANCE, (T) value).result().orElse(null);
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    private static boolean carriesEntity(CompoundTag tag, int depth) {
+        if (looksLikeEntity(tag)) {
+            return true;
+        }
+        if (depth >= MAX_DEPTH) {
+            return false;
+        }
+        for (String key : tag.getAllKeys()) {
+            Tag value = tag.get(key);
+            if (value instanceof CompoundTag compound && carriesEntity(compound, depth + 1)) {
+                return true;
+            }
+            if (value instanceof ListTag list) {
+                for (Tag element : list) {
+                    if (element instanceof CompoundTag compound && carriesEntity(compound, depth + 1)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean looksLikeEntity(CompoundTag tag) {
+        boolean living = tag.contains("Health", Tag.TAG_ANY_NUMERIC)
+                && (tag.contains("attributes", Tag.TAG_LIST)
+                        || tag.contains("Attributes", Tag.TAG_LIST)
+                        || tag.contains("Brain", Tag.TAG_COMPOUND));
+        boolean placed = tag.contains("Pos", Tag.TAG_LIST)
+                && (tag.contains("Motion", Tag.TAG_LIST) || tag.contains("Rotation", Tag.TAG_LIST));
+        return living || placed;
     }
 
     @Nullable

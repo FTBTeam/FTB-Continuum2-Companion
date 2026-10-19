@@ -194,9 +194,9 @@ public final class CompanionConfig {
                         "This is a SERVER config so it syncs to clients; the client resolves eras locally to predict slot placement and a per-side difference would show as flicker")
                 .define("untagged_item_era", DEFAULT_UNTAGGED_ITEM_ERA, ERA_ID);
         BLOCK_CONTAINER_ITEMS = server.comment(
-                        "Refuse any item that can hold other items - backpacks, bundles, shulker boxes, storage cells, filled block containers - everywhere the era model is enforced: Time Vault insertion and the per-item AE2 gate",
+                        "Refuse any item that can hold other items - backpacks, bundles, shulker boxes, storage cells, filled block containers, and anything carrying a captured mob - everywhere the era model is enforced: Time Vault insertion and the per-item AE2 gate",
                         "Without this an item's own era tag decides whether it may move, so a container tagged for an early era carries whatever is inside it past the gate, which is the one way to reach later-era items in an earlier era",
-                        "Detection is by capability and contents, not by name: an item is a container if it hands out an item handler, is a shulker box, or carries items in its components. Anything that slips through goes in the #ftb:vault_forbidden item tag, which applies whatever this is set to")
+                        "Detection is by capability and contents, not by name: an item is a container if it hands out an item handler, is a shulker box, or carries items or a saved entity in its components. Anything that slips through goes in the #ftb:vault_forbidden item tag, which applies whatever this is set to")
                 .define("block_container_items", true);
         AE2_ERA_GATE = server.comment(
                         "Apply the Time Vault era model to AE2 ME networks. In an earlier era, later-era items reachable through a cross-dimensional network (quantum bridge, wireless terminal) show as aggregated Temporal Anomaly entries in terminals and refuse insertion and extraction",
