@@ -1,5 +1,5 @@
 {
-  "reason": "What each MIEI process condition needs before a recipe carrying it can run. MIEI finds its hatches only on a Modern Industrialization multiblock (PressureCrafting.hatches and its siblings return nothing for a single-block machine), and its HatchFlags mixin lets every multiblock position that takes any hatch take an MIEI one. So a recipe with one of these conditions runs only on a multiblock that runs its recipe type and accepts the hatch_type, with one of the listed hatches built into it and every requires group supplied. The verifier takes the multiblocks from MI's own machine registry and filters this file's machine options to them, so the single-block Assembler no longer satisfies the Advanced Rocketry fuel tank's miei:pressure and miei:heat, which made the tank read REACHABLE in Modern while it could never be built. An output condition (matter or chemical with output true) needs the output hatch and its output_requires instead, and a chemical condition also needs or makes the chemical itself. A hatch that is not registered drops out of its list, and a condition left with no hatch or no supply blocks every recipe that carries it, which is the state of miei:source while Ars Nouveau is not installed. Heat sources are the blocks PneumaticCraft gives a temperature above the 350 K the fuel tank asks for, placed against the heat hatch. miei:no_energy removes a requirement rather than adding one, so it is free.",
+  "reason": "What each MIEI process condition needs before a recipe carrying it can run. MIEI finds its hatches only on a Modern Industrialization multiblock (PressureCrafting.hatches and its siblings return nothing for a single-block machine), and its HatchFlags mixin lets every multiblock position that takes any hatch take an MIEI one. So a recipe with one of these conditions runs only on a multiblock that runs its recipe type and accepts the hatch_type, with one of the listed hatches built into it and every requires group supplied. The verifier takes the multiblocks from MI's own machine registry and filters this file's machine options to them, so the single-block Assembler no longer satisfies the Advanced Rocketry fuel tank's miei:pressure and miei:heat, which made the tank read REACHABLE in Modern while it could never be built. An output condition (matter or chemical with output true) needs the output hatch and its output_requires instead, and a chemical condition also needs or makes the chemical itself. A hatch that is not registered drops out of its list, and a condition left with no hatch or no supply blocks every recipe that carries it, which is the state of miei:source while Ars Nouveau is not installed. Heat sources are the blocks PneumaticCraft gives a temperature above the 350 K the fuel tank asks for, placed against the heat hatch. miei:no_energy removes a requirement rather than adding one, so it is free. The chronon hatch draws from a Metronome within 8 blocks or from a charged chronon item in its slot, and a Chronon Cell or Battery is charged by carrying it beside a Chronon Generator, so miei:chronon needs a Metronome or a generator with a cell or battery. Groups are AND across and OR within, so that reads as (metronome or generator) and (metronome or cell or battery).",
   "conditions": {
     "miei:pressure": {
       "hatch_type": "miei:air_input",
@@ -121,7 +121,13 @@
       ],
       "requires": [
         [
-          "tempad:metronome"
+          "tempad:metronome",
+          "tempad:chronon_generator"
+        ],
+        [
+          "tempad:metronome",
+          "tempad:chronon_cell",
+          "tempad:chronon_battery"
         ]
       ]
     },

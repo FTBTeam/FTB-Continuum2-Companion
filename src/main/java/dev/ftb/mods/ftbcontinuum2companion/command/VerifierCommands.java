@@ -398,6 +398,23 @@ final class VerifierCommands {
                 say(source, "      needs " + labelled(graph, recipe, group), ChatFormatting.DARK_GRAY);
             }
         }
+        for (GraphRecipe recipe : producers) {
+            if (live.contains(recipe)) {
+                continue;
+            }
+            List<Set<Node>> missing = RecipeTreeVerifier.unsatisfiedGroups(recipe, reachable);
+            if (missing.isEmpty()) {
+                say(
+                        source,
+                        "  " + recipe.id() + "  [" + recipe.type() + "] also runs, from a later pass",
+                        ChatFormatting.GRAY);
+                continue;
+            }
+            say(source, "  " + recipe.id() + "  [" + recipe.type() + "] cannot run:", ChatFormatting.YELLOW);
+            for (Set<Node> group : missing) {
+                say(source, "      missing " + labelled(graph, recipe, group), ChatFormatting.DARK_GRAY);
+            }
+        }
         return flushWhy(source, live.size());
     }
 

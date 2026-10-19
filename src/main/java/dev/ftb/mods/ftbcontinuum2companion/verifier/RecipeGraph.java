@@ -126,6 +126,8 @@ public final class RecipeGraph {
         Map<ResourceLocation, List<MachineConditions.Labelled>> conditionNotes = new HashMap<>();
         Map<Node, MachineConditions.WorldNeed> worldNeeds = new LinkedHashMap<>();
         int conditioned = 0;
+        int machineRecipes = 0;
+        int withConditions = 0;
         int expected = 0;
         int count = 0;
 
@@ -133,6 +135,12 @@ public final class RecipeGraph {
         for (RecipeHolder<?> holder : server.getRecipeManager().getRecipes()) {
             count++;
             Recipe<?> recipe = holder.value();
+            if (MachineConditions.isMachineRecipe(recipe)) {
+                machineRecipes++;
+                if (MachineConditions.hasConditions(recipe)) {
+                    withConditions++;
+                }
+            }
             ResourceLocation type = BuiltInRegistries.RECIPE_TYPE.getKey(recipe.getType());
             ResourceLocation typeId = type == null ? UNKNOWN_TYPE : type;
             seenTypes.add(typeId);
@@ -290,7 +298,7 @@ public final class RecipeGraph {
                 LOGGER.warn("[verifier]   {}", note);
             }
         }
-        logConditions(conditioned);
+        logConditions(machineRecipes, withConditions, conditioned);
         if (!COMPONENT_COLLAPSED.isEmpty()) {
             int total = COMPONENT_COLLAPSED.values().stream()
                     .mapToInt(Integer::intValue)
@@ -354,40 +362,39 @@ public final class RecipeGraph {
                 Map.copyOf(worldOrders));
     }
 
-    private static void logConditions(int conditioned) {
+    private static void logConditions(int machineRecipes, int withConditions, int conditioned) {
         Map<ResourceLocation, Integer> uses = VerifierMachines.conditionUses();
-        if (conditioned > 0) {
-            List<String> breakdown = new ArrayList<>();
-            uses.forEach((id, n) -> breakdown.add(n + "\u00d7 " + id));
-            LOGGER.info(
-                    "[verifier] process conditions modelled on {} MI recipe(s): {}",
-                    conditioned,
-                    String.join(", ", breakdown));
-        }
+        List<String> breakdown = new ArrayList<>();
+        uses.forEach((id, n) -> breakdown.add(n + "x " + id));
+        LOGGER.info(
+                "[verifier] process conditions: {} MI machine recipe(s) read, {} with a non-empty conditions list,"
+                        + " {} modelled in the graph: {}",
+                machineRecipes,
+                withConditions,
+                conditioned,
+                breakdown.isEmpty() ? "none" : String.join(", ", breakdown));
         Map<String, List<ResourceLocation>> blocked = VerifierMachines.blockedByCondition();
-        if (!blocked.isEmpty()) {
-            Set<ResourceLocation> recipes = new LinkedHashSet<>();
-            blocked.values().forEach(recipes::addAll);
-            LOGGER.warn(
-                    "[verifier] {} recipe(s) blocked by process conditions; no era can run them, whatever is"
-                            + " reachable:",
-                    recipes.size());
-            for (Map.Entry<String, List<ResourceLocation>> entry : blocked.entrySet()) {
-                LOGGER.warn("[verifier]   {}\u00d7 {}", entry.getValue().size(), entry.getKey());
-                for (ResourceLocation id : entry.getValue()) {
-                    LOGGER.warn("[verifier]       {}", id);
-                }
+        Set<ResourceLocation> blockedRecipes = new LinkedHashSet<>();
+        blocked.values().forEach(blockedRecipes::addAll);
+        LOGGER.warn(
+                "[verifier] {} recipe(s) blocked by process conditions; no era can run them, whatever is"
+                        + " reachable{}",
+                blockedRecipes.size(),
+                blocked.isEmpty() ? "" : ":");
+        for (Map.Entry<String, List<ResourceLocation>> entry : blocked.entrySet()) {
+            LOGGER.warn("[verifier]   {}x {}", entry.getValue().size(), entry.getKey());
+            for (ResourceLocation id : entry.getValue()) {
+                LOGGER.warn("[verifier]       {}", id);
             }
         }
         List<Map.Entry<ResourceLocation, Integer>> unknown = VerifierMachines.unknownConditions();
-        if (!unknown.isEmpty()) {
-            LOGGER.warn(
-                    "[verifier] {} process condition type(s) the verifier does not understand; every recipe"
-                            + " carrying one is treated as unrunnable:",
-                    unknown.size());
-            for (Map.Entry<ResourceLocation, Integer> entry : unknown) {
-                LOGGER.warn("[verifier]   {}\u00d7 {}", entry.getValue(), entry.getKey());
-            }
+        LOGGER.warn(
+                "[verifier] {} process condition type(s) the verifier does not understand; every recipe"
+                        + " carrying one is treated as unrunnable{}",
+                unknown.size(),
+                unknown.isEmpty() ? "" : ":");
+        for (Map.Entry<ResourceLocation, Integer> entry : unknown) {
+            LOGGER.warn("[verifier]   {}x {}", entry.getValue(), entry.getKey());
         }
         List<String> implicit = VerifierMachines.implicitMachines();
         if (!implicit.isEmpty()) {

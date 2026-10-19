@@ -91,6 +91,12 @@ public final class MachineConditions {
         return recipe instanceof MachineRecipe;
     }
 
+    public static boolean hasConditions(Recipe<?> recipe) {
+        return recipe instanceof MachineRecipe machineRecipe
+                && machineRecipe.conditions != null
+                && !machineRecipe.conditions.isEmpty();
+    }
+
     public static boolean accepts(MiMultiblocks.Workstation workstation, Recipe<?> recipe) {
         if (!(recipe instanceof MachineRecipe machineRecipe)) {
             return false;
