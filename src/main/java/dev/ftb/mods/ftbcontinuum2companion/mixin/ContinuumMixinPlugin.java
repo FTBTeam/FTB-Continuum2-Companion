@@ -35,8 +35,7 @@ public final class ContinuumMixinPlugin implements IMixinConfigPlugin {
             Map.entry("rftoolsstorage", "rftoolsstorage"),
             Map.entry("scannable", "scannable"),
             Map.entry("sophisticatedcore", "sophisticatedcore"),
-            Map.entry("xaeroworldmap", "xaeroworldmap"),
-            Map.entry("xnet", "xnet"));
+            Map.entry("xaeroworldmap", "xaeroworldmap"));
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {

@@ -1,5 +1,6 @@
 package dev.ftb.mods.ftbcontinuum2companion.verifier;
 
+import com.mojang.datafixers.util.Either;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -17,6 +18,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -25,6 +27,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.registries.datamaps.DataMapType;
@@ -219,7 +222,7 @@ public final class NautecBacteria {
         return members;
     }
 
-    List<Step> synthetic() {
+    List<Step> synthetic(Map<Node, MachineConditions.WorldNeed> worldNeeds) {
         List<Step> steps = new ArrayList<>();
         grafts = 0;
         for (Map.Entry<ResourceKey<Block>, Object> entry : obtaining().entrySet()) {
@@ -230,10 +233,22 @@ public final class NautecBacteria {
                 continue;
             }
             ResourceLocation blockId = entry.getKey().location();
+            List<Set<Node>> inputs = new ArrayList<>();
+            inputs.add(Set.of(Node.of(item)));
+            if (invoke(entry.getValue(), "biome") instanceof TagKey<?> tag && tag.isFor(Registries.BIOME)) {
+                @SuppressWarnings("unchecked")
+                TagKey<Biome> biome = (TagKey<Biome>) tag;
+                Node node = MachineConditions.worldNode("biome_tag", biome.location());
+                worldNeeds.putIfAbsent(
+                        node,
+                        new MachineConditions.WorldNeed(
+                                null, Either.right(biome), "biome tag #" + biome.location() + " (NauTec grafting)"));
+                inputs.add(Set.of(node));
+            }
             steps.add(new Step(
                     GRAFTING.withSuffix("/" + blockId.getNamespace() + "/" + blockId.getPath()),
                     GRAFTING,
-                    List.of(Set.of(Node.of(item))),
+                    List.copyOf(inputs),
                     Set.of(Node.bacteria(strain))));
             grafts++;
         }

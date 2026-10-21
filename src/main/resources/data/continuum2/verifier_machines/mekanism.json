@@ -1,5 +1,5 @@
 {
-  "reason": "Mekanism defines its own machine recipe types. Without this the verifier treats a Mekanism recipe as satisfiable from its ingredients alone, so metallurgic infusing and the rest resolve in an era where the machine cannot be built. Deliberately absent: chemical_conversion, which happens in the chemical slot of whichever machine consumes it and so is already gated by that machine's own recipe type, and mek_data, energy_conversion, bin_insert, bin_extract and clear_configuration, which are not machine processing. Every machine here draws FE except the thermal evaporation plant and the solar neutron activator, which run on heat and sunlight.",
+  "reason": "Mekanism defines its own machine recipe types. Without this the verifier treats a Mekanism recipe as satisfiable from its ingredients alone, so metallurgic infusing and the rest resolve in an era where the machine cannot be built. Deliberately absent: chemical_conversion, which happens in the chemical slot of whichever machine consumes it and so is already gated by that machine's own recipe type, and mek_data, energy_conversion, bin_insert, bin_extract and clear_configuration, which are not machine processing. Every machine here draws FE except the thermal evaporation plant and the solar neutron activator, which run on heat and sunlight. mekanism:nutritional_liquifying is not a recipe type: the Nutritional Liquifier turns any food into nutritional paste with no recipes at all, so the verifier adds one synthetic recipe under this gate (NutritionalLiquifier).",
   "power": "fe",
   "unpowered": [
     "mekanism:evaporating",
@@ -8,6 +8,9 @@
   "machines": {
     "mekanism:enriching": [
       "mekanism:enrichment_chamber"
+    ],
+    "mekanism:nutritional_liquifying": [
+      "mekanism:nutritional_liquifier"
     ],
     "mekanism:crushing": [
       "mekanism:crusher"

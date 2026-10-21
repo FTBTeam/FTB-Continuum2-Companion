@@ -19,7 +19,6 @@ public final class CompanionConfig {
     private static final ModConfigSpec.BooleanValue MEKANISM_ERA_GATE;
     private static final ModConfigSpec.BooleanValue INTEGRATED_DYNAMICS_ERA_GATE;
     private static final ModConfigSpec.BooleanValue MODULAR_ROUTERS_ERA_GATE;
-    private static final ModConfigSpec.BooleanValue XNET_ERA_GATE;
     private static final ModConfigSpec.BooleanValue FLUX_NETWORKS_ERA_GATE;
     private static final ModConfigSpec.BooleanValue PNEUMATICCRAFT_ERA_GATE;
     private static final ModConfigSpec.BooleanValue ADVANCED_PERIPHERALS_ERA_GATE;
@@ -222,11 +221,6 @@ public final class CompanionConfig {
                         "The target check the mod already runs for every targeted module refuses a target in another era, and the Player Module reuses the mod's own dimension-blacklist path, so a router in one era simply finds nothing to act on in another. Mekanistic Routers rides on the same modules and needs no gate of its own",
                         "The mod's own dimension blacklist is a fixed list of dimensions and cannot express \"same era\", which is why this is a gate rather than a config entry")
                 .define("modular_routers_era_gate", true);
-        XNET_ERA_GATE = server.comment(
-                        "Confine XNet wireless channels to a single era. The dish antenna (tier infinite) connects channels across dimensions, moving items, fluids, energy and, with XNet Gases, chemicals",
-                        "Both range checks on the wireless router refuse a counterpart in another era, which closes the data path and also hides cross-era channels from the router GUI. Tier 1 and tier 2 antennas are range-limited and were never able to cross a dimension",
-                        "XNet Gases adds channel types to the same router and needs no gate of its own")
-                .define("xnet_era_gate", true);
         FLUX_NETWORKS_ERA_GATE = server.comment(
                         "Hold Flux networks to the wireless-energy era rule below. Flux plugs and points join a per-player wireless energy network that spans dimensions",
                         "A device is refused entry to a network holding a device the rule will not let it reach. Same-era networks over any distance are always fine")
@@ -487,10 +481,6 @@ public final class CompanionConfig {
 
     public static boolean modularRoutersEraGate() {
         return enabledOrUnloaded(SERVER_SPEC, MODULAR_ROUTERS_ERA_GATE);
-    }
-
-    public static boolean xnetEraGate() {
-        return enabledOrUnloaded(SERVER_SPEC, XNET_ERA_GATE);
     }
 
     public static boolean fluxNetworksEraGate() {

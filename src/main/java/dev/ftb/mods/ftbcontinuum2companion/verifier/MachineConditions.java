@@ -20,6 +20,7 @@ import java.util.Set;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
@@ -43,7 +44,15 @@ public final class MachineConditions {
     public record WorldNeed(
             @Nullable ResourceKey<Level> dimension,
             @Nullable Either<ResourceKey<Biome>, TagKey<Biome>> biome,
-            String label) {}
+            String label,
+            Set<ResourceKey<Level>> excluded) {
+        public WorldNeed(
+                @Nullable ResourceKey<Level> dimension,
+                @Nullable Either<ResourceKey<Biome>, TagKey<Biome>> biome,
+                String label) {
+            this(dimension, biome, label, Set.of());
+        }
+    }
 
     public record Plan(
             List<ResourceLocation> conditions,
@@ -175,6 +184,43 @@ public final class MachineConditions {
             }
             switch (rule.kind()) {
                 case MachineSet.ConditionRule.FREE -> {}
+                case MachineSet.ConditionRule.STAGE -> {
+                    if (!(component(condition, "stage") instanceof String stage)) {
+                        unrunnable(id, "no_stage_id", id + " (the condition names no stage)", inputs, blocked);
+                        break;
+                    }
+                    VerifierMachines.Stage grant = VerifierMachines.stage(stage);
+                    if (grant == null) {
+                        unrunnable(
+                                id,
+                                "no_stage_grant",
+                                id + " (stage " + stage + " has no grant in verifier_machines/)",
+                                inputs,
+                                blocked);
+                        break;
+                    }
+                    if (grant.dimension().isPresent()) {
+                        ResourceLocation dim = grant.dimension().get();
+                        Node node = worldNode("dimension", dim);
+                        world.put(
+                                node,
+                                new WorldNeed(ResourceKey.create(Registries.DIMENSION, dim), null, "dimension " + dim));
+                        inputs.add(new Labelled(
+                                Set.of(node), id + ": stage " + stage + ", held in any era that has " + dim));
+                    }
+                    for (Set<Node> group : grant.requires()) {
+                        if (group.isEmpty()) {
+                            unrunnable(
+                                    id,
+                                    "no_stage_grant_registered",
+                                    id + " (none of the items that grant stage " + stage + " is registered)",
+                                    inputs,
+                                    blocked);
+                        } else {
+                            inputs.add(new Labelled(group, id + ": stage " + stage + ", granted by " + group));
+                        }
+                    }
+                }
                 case MachineSet.ConditionRule.UPGRADE_SLOT -> {
                     multiblock = true;
                     upgradeSlot = true;
@@ -269,7 +315,7 @@ public final class MachineConditions {
                 "continuum2", "verifier/condition/" + reason + "/" + id.getNamespace() + "/" + id.getPath()));
     }
 
-    private static Node worldNode(String kind, ResourceLocation id) {
+    static Node worldNode(String kind, ResourceLocation id) {
         return Node.item(ResourceLocation.fromNamespaceAndPath(
                 "continuum2", "verifier/condition/" + kind + "/" + id.getNamespace() + "/" + id.getPath()));
     }

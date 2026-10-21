@@ -1,5 +1,5 @@
 {
-  "reason": "Actually Additions machine processing. The atomic reconstructor drives the lens recipes and the crusher drives the dusts.",
+  "reason": "Actually Additions machine processing. The atomic reconstructor drives the lens recipes and the crusher drives the dusts. A mining_lens recipe also needs the Lens of the Miner fitted in the reconstructor, so the lens recipe gates every ore the lens makes.",
   "machines": {
     "actuallyadditions:color_change": [
       "actuallyadditions:atomic_reconstructor"
@@ -12,7 +12,12 @@
       "actuallyadditions:atomic_reconstructor"
     ],
     "actuallyadditions:mining_lens": [
-      "actuallyadditions:atomic_reconstructor"
+      {
+        "machine": "actuallyadditions:atomic_reconstructor",
+        "with": [
+          "actuallyadditions:lens_of_the_miner"
+        ]
+      }
     ],
     "actuallyadditions:empower": [
       "actuallyadditions:empowerer"

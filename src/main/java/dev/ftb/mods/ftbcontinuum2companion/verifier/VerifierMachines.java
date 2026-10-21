@@ -43,6 +43,7 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
     private static volatile Map<String, List<MachineSet.Option>> generators = Map.of();
     private static volatile Map<ResourceLocation, Condition> byCondition = Map.of();
     private static volatile Set<ResourceLocation> byMachine = Set.of();
+    private static volatile Map<String, Stage> byStage = Map.of();
 
     public VerifierMachines() {
         super(GSON, DIRECTORY);
@@ -147,6 +148,13 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
     @Nullable
     public static Condition condition(ResourceLocation conditionId) {
         return byCondition.get(conditionId);
+    }
+
+    public record Stage(Optional<ResourceLocation> dimension, List<Set<Node>> requires) {}
+
+    @Nullable
+    public static Stage stage(String stageId) {
+        return byStage.get(stageId);
     }
 
     public static Map<ResourceLocation, Integer> conditionUses() {
@@ -396,6 +404,7 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
         List<MachineSet.Capacity> parsedHatches = new ArrayList<>();
         Map<String, List<MachineSet.Option>> parsedGenerators = new HashMap<>();
         Map<ResourceLocation, Condition> parsedConditions = new HashMap<>();
+        Map<String, Stage> parsedStages = new HashMap<>();
         int missing = 0;
 
         for (Map.Entry<ResourceLocation, JsonElement> file : files.entrySet().stream()
@@ -492,6 +501,19 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
                             conditionId);
                 }
             }
+            for (Map.Entry<String, Either<List<List<ResourceLocation>>, MachineSet.StageGrant>> entry :
+                    set.stages().entrySet()) {
+                MachineSet.StageGrant grant = entry.getValue().map(MachineSet.StageGrant::ofItems, g -> g);
+                int[] unknown = {0};
+                Stage stage = new Stage(grant.dimension(), registeredGroups(grant.requires(), unknown));
+                if (parsedStages.put(entry.getKey(), stage) != null) {
+                    LOGGER.info(
+                            "[verifier] machine set {} replaces the earlier grant for stage {}",
+                            file.getKey(),
+                            entry.getKey());
+                }
+                missing += unknown[0];
+            }
             if (set.eu().isEmpty()) {
                 continue;
             }
@@ -536,6 +558,7 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
         hatches = List.copyOf(parsedHatches);
         generators = Map.copyOf(parsedGenerators);
         byCondition = Map.copyOf(parsedConditions);
+        byStage = Map.copyOf(parsedStages);
         Set<ResourceLocation> parsedMachines = new LinkedHashSet<>();
         for (ResourceLocation typeId : parsed.keySet()) {
             int slash = typeId.getPath().indexOf('/');
@@ -553,13 +576,14 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
         }
         byMachine = Set.copyOf(parsedMachines);
         LOGGER.info(
-                "[verifier] loaded machine requirements for {} recipe types, {} with EU tiers over {} bands, {} power kinds from {} generators, {} process conditions ({} listed machines are not registered)",
+                "[verifier] loaded machine requirements for {} recipe types, {} with EU tiers over {} bands, {} power kinds from {} generators, {} process conditions, {} stage grants ({} listed machines are not registered)",
                 byType.size() + parsedEu.size(),
                 parsedEu.size(),
                 bands.size(),
                 generators.size(),
                 generators.values().stream().mapToInt(List::size).sum(),
                 byCondition.size(),
+                byStage.size(),
                 missing);
     }
 }

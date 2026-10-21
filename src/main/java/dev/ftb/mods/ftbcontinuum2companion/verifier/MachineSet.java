@@ -16,7 +16,8 @@ public record MachineSet(
         Optional<String> power,
         List<String> unpowered,
         Map<String, List<Either<ResourceLocation, Option>>> generators,
-        Map<String, Either<List<ResourceLocation>, ConditionRule>> conditions) {
+        Map<String, Either<List<ResourceLocation>, ConditionRule>> conditions,
+        Map<String, Either<List<List<ResourceLocation>>, StageGrant>> stages) {
     public static final Codec<MachineSet> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                     Codec.STRING.optionalFieldOf("reason", "").forGetter(MachineSet::reason),
                     Codec.unboundedMap(
@@ -39,7 +40,12 @@ public record MachineSet(
                             .forGetter(MachineSet::generators),
                     Codec.unboundedMap(Codec.STRING, Codec.either(ResourceLocation.CODEC.listOf(), ConditionRule.CODEC))
                             .optionalFieldOf("conditions", Map.of())
-                            .forGetter(MachineSet::conditions))
+                            .forGetter(MachineSet::conditions),
+                    Codec.unboundedMap(
+                                    Codec.STRING,
+                                    Codec.either(ResourceLocation.CODEC.listOf().listOf(), StageGrant.CODEC))
+                            .optionalFieldOf("stages", Map.of())
+                            .forGetter(MachineSet::stages))
             .apply(instance, MachineSet::new));
 
     public static ResourceLocation powerNode(String kind) {
@@ -88,6 +94,21 @@ public record MachineSet(
                 .apply(instance, Option::new));
     }
 
+    public record StageGrant(Optional<ResourceLocation> dimension, List<List<ResourceLocation>> requires) {
+        public static StageGrant ofItems(List<List<ResourceLocation>> requires) {
+            return new StageGrant(Optional.empty(), requires);
+        }
+
+        public static final Codec<StageGrant> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                        ResourceLocation.CODEC.optionalFieldOf("dimension").forGetter(StageGrant::dimension),
+                        ResourceLocation.CODEC
+                                .listOf()
+                                .listOf()
+                                .optionalFieldOf("requires", List.of())
+                                .forGetter(StageGrant::requires))
+                .apply(instance, StageGrant::new));
+    }
+
     public record ConditionRule(
             String kind,
             Optional<ResourceLocation> hatchType,
@@ -99,6 +120,7 @@ public record MachineSet(
         public static final String HATCH = "hatch";
         public static final String UPGRADE_SLOT = "upgrade_slot";
         public static final String FREE = "free";
+        public static final String STAGE = "stage";
 
         public static ConditionRule ofHatches(List<ResourceLocation> hatches) {
             return new ConditionRule(

@@ -5,11 +5,15 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import javax.annotation.Nullable;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
 
 public final class ItemEraResolver {
     public static final String TAG_NAMESPACE = "ftb";
@@ -42,6 +46,9 @@ public final class ItemEraResolver {
     }
 
     public static Optional<Era> bestTagged(List<Era> eras, ItemStack stack) {
+        if (isPlainWater(stack)) {
+            return eras.stream().min(Comparator.comparingInt(Era::order));
+        }
         Era best = null;
         for (Era era : eras) {
             if (stack.is(tagFor(era)) && (best == null || era.order() < best.order())) {
@@ -49,6 +56,16 @@ public final class ItemEraResolver {
             }
         }
         return Optional.ofNullable(best);
+    }
+
+    public static boolean isPlainWater(ItemStack stack) {
+        if (!stack.is(Items.POTION)) {
+            return false;
+        }
+        PotionContents contents = stack.get(DataComponents.POTION_CONTENTS);
+        return contents != null
+                && contents.is(Potions.WATER)
+                && contents.customEffects().isEmpty();
     }
 
     @Nullable

@@ -285,14 +285,26 @@ public final class RecipeGraph {
             parsed.add(new GraphRecipe(holder.id(), typeId, List.copyOf(inputs), Set.copyOf(outputs)));
         }
 
+        int modelled = LuckyFishing.addTo(parsed, server, worldNeeds);
+        GraphRecipe liquifying = NutritionalLiquifier.recipe();
+        if (liquifying != null) {
+            addGated(
+                    parsed,
+                    machineResolver,
+                    liquifying.id(),
+                    liquifying.type(),
+                    liquifying.inputs(),
+                    liquifying.outputs());
+            modelled++;
+        }
+        List<NautecBacteria.Step> bacteriaSteps = bacteria == null ? List.of() : bacteria.synthetic(worldNeeds);
         Map<Node, Integer> worldOrders = WorldConditions.resolve(server, worldNeeds);
         Set<Node> strains = Set.of();
         if (bacteria != null) {
-            List<NautecBacteria.Step> synthetic = bacteria.synthetic();
-            for (NautecBacteria.Step step : synthetic) {
+            for (NautecBacteria.Step step : bacteriaSteps) {
                 addGated(parsed, machineResolver, step);
             }
-            bacteriaExtra += synthetic.size();
+            bacteriaExtra += bacteriaSteps.size();
             strains = Collections.unmodifiableSet(bacteria.strainNodes());
         }
         List<GraphRecipe> machineTiers = machineResolver.synthetic();
@@ -302,14 +314,16 @@ public final class RecipeGraph {
 
         LOGGER.info(
                 "[verifier] built recipe graph: {} of {} recipes readable, {} unreadable types, {} expected, "
-                        + "{} synthetic fluid-container recipes, {} machine tier combinations, {} block loot tables",
-                parsed.size() - synthetic - loot - machineTiers.size() - bacteriaExtra,
+                        + "{} synthetic fluid-container recipes, {} machine tier combinations, {} block loot tables, "
+                        + "{} modelled non-recipe sources",
+                parsed.size() - synthetic - loot - machineTiers.size() - bacteriaExtra - modelled,
                 count,
                 unreadable.size(),
                 expected,
                 synthetic,
                 machineTiers.size(),
-                loot);
+                loot,
+                modelled);
         if (bacteria != null) {
             LOGGER.info(
                     "[verifier] NauTec bacteria read as {}<strain> nodes: {}; {} extra graph recipes for grafting,"
@@ -402,15 +416,25 @@ public final class RecipeGraph {
 
     private static void addGated(
             List<GraphRecipe> parsed, VerifierMachines.Resolver resolver, NautecBacteria.Step step) {
-        VerifierMachines.noteRequested(step.gate());
-        List<Set<Node>> inputs = new ArrayList<>(step.inputs());
-        Set<Node> machines = resolver.machinesFor(step.gate(), 0L);
+        addGated(parsed, resolver, step.id(), step.gate(), step.inputs(), step.outputs());
+    }
+
+    private static void addGated(
+            List<GraphRecipe> parsed,
+            VerifierMachines.Resolver resolver,
+            ResourceLocation id,
+            ResourceLocation gate,
+            List<Set<Node>> stepInputs,
+            Set<Node> outputs) {
+        VerifierMachines.noteRequested(gate);
+        List<Set<Node>> inputs = new ArrayList<>(stepInputs);
+        Set<Node> machines = resolver.machinesFor(gate, 0L);
         if (machines.isEmpty()) {
-            VerifierMachines.noteUngated(step.gate());
+            VerifierMachines.noteUngated(gate);
         } else {
             inputs.add(machines);
         }
-        parsed.add(new GraphRecipe(step.id(), step.gate(), List.copyOf(inputs), Set.copyOf(step.outputs())));
+        parsed.add(new GraphRecipe(id, gate, List.copyOf(inputs), Set.copyOf(outputs)));
     }
 
     private static void logConditions(int machineRecipes, int withConditions, int conditioned) {

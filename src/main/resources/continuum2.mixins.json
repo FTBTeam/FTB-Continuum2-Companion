@@ -53,8 +53,7 @@
     "compat.rftoolsstorage.PacketRequestItemMixin",
     "compat.rftoolsstorage.StorageControlScreenModuleMixin",
     "compat.scannable.ScannableConfigUnloadMixin",
-    "compat.sophisticatedcore.ContentsPayloadSizeMixin",
-    "compat.xnet.WirelessRouterMixin"
+    "compat.sophisticatedcore.ContentsPayloadSizeMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -162,7 +162,6 @@ dependencies {
 	compileOnly "maven.modrinth:integrated-dynamics:${integrated_dynamics_version}"
 	compileOnly "maven.modrinth:cyclops-core:${cyclops_core_version}"
 	compileOnly "maven.modrinth:modular-routers:${modular_routers_version}"
-	compileOnly "maven.modrinth:xnet:${xnet_version}"
 	compileOnly "maven.modrinth:mcjtylib:${mcjtylib_version}"
 	compileOnly "curse.maven:flux-networks-248020:${flux_networks_file}"
 	compileOnly "curse.maven:immersive-engineering-231951:${immersive_engineering_file}"

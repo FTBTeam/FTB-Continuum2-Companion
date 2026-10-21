@@ -36,7 +36,9 @@ final class WorldConditions {
             for (Map.Entry<Node, MachineConditions.WorldNeed> entry : needs.entrySet()) {
                 MachineConditions.WorldNeed need = entry.getValue();
                 boolean met;
-                if (need.dimension() != null) {
+                if (need.excluded().contains(level.dimension())) {
+                    met = false;
+                } else if (need.dimension() != null) {
                     met = need.dimension().equals(level.dimension());
                 } else if (need.biome() != null) {
                     if (biomes == null) {
