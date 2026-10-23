@@ -10,6 +10,7 @@ import dev.ftb.mods.ftbcontinuum2companion.compat.ae2.AeCellItems;
 import dev.ftb.mods.ftbcontinuum2companion.compat.ftbquests.QuestRewardEraGate;
 import dev.ftb.mods.ftbcontinuum2companion.compat.modernindustrialization.ContinuumTierContent;
 import dev.ftb.mods.ftbcontinuum2companion.compat.modernindustrialization.MiWrenchTool;
+import dev.ftb.mods.ftbcontinuum2companion.dino.Dinosaurs;
 import dev.ftb.mods.ftbcontinuum2companion.efab.EfabUpgrades;
 import dev.ftb.mods.ftbcontinuum2companion.firepit.FirepitRegistries;
 import dev.ftb.mods.ftbcontinuum2companion.shells.TeamShellPurge;
@@ -51,6 +52,7 @@ public class FTBContinuum2Companion {
         AdminSuperCoil.init(eventBus);
         Tori.init(eventBus);
         EfabUpgrades.init(eventBus);
+        Dinosaurs.init(eventBus);
         CrossEraTravelGuard.init();
         TeamShellPurge.init();
         CompanionCommands.init();

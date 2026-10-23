@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#continuum2:gallimimus_spawns/plains",
+  "spawners": {
+    "type": "continuum2:gallimimus",
+    "weight": 5,
+    "minCount": 2,
+    "maxCount": 6
+  }
+}

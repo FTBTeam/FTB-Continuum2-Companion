@@ -17,5 +17,74 @@
     "sounds": [
       { "name": "minecraft:block/respawn_anchor/charge1", "volume": 0.3, "pitch": 0.6 }
     ]
+  },
+  "entity.gallimimus.ambient": {
+    "subtitle": "subtitles.continuum2.gallimimus.ambient",
+    "sounds": [
+      { "name": "fossilslegacy:gallimimus_ambient_1" },
+      { "name": "fossilslegacy:gallimimus_ambient_2" }
+    ]
+  },
+  "entity.gallimimus.hurt": {
+    "subtitle": "subtitles.continuum2.gallimimus.hurt",
+    "sounds": [
+      { "name": "fossilslegacy:dodo_hurt_1", "pitch": 0.6 },
+      { "name": "fossilslegacy:dodo_hurt_2", "pitch": 0.6 }
+    ]
+  },
+  "entity.gallimimus.death": {
+    "subtitle": "subtitles.continuum2.gallimimus.death",
+    "sounds": [
+      { "name": "fossilslegacy:dodo_death", "pitch": 0.6 }
+    ]
+  },
+  "entity.gallimimus.attack": {
+    "subtitle": "subtitles.continuum2.gallimimus.attack",
+    "sounds": [
+      { "name": "fossilslegacy:velociraptor_attack_1", "pitch": 1.2 },
+      { "name": "fossilslegacy:velociraptor_attack_2", "pitch": 1.2 }
+    ]
+  },
+  "entity.gallimimus.spawn": {
+    "subtitle": "subtitles.continuum2.gallimimus.spawn",
+    "sounds": [
+      { "name": "fossilslegacy:gallimimus_ambient_2", "volume": 0.8, "pitch": 1.3 }
+    ]
+  },
+  "entity.gallimimus.step": {
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": [
+      { "name": "minecraft:mob/camel/step1", "pitch": 1.2 },
+      { "name": "minecraft:mob/camel/step2", "pitch": 1.2 },
+      { "name": "minecraft:mob/camel/step3", "pitch": 1.2 },
+      { "name": "minecraft:mob/camel/step4", "pitch": 1.2 },
+      { "name": "minecraft:mob/camel/step5", "pitch": 1.2 },
+      { "name": "minecraft:mob/camel/step6", "pitch": 1.2 }
+    ]
+  },
+  "entity.gallimimus.gallop": {
+    "subtitle": "subtitles.continuum2.gallimimus.gallop",
+    "sounds": [
+      { "name": "minecraft:mob/horse/gallop1", "pitch": 1.2 },
+      { "name": "minecraft:mob/horse/gallop2", "pitch": 1.2 },
+      { "name": "minecraft:mob/horse/gallop3", "pitch": 1.2 },
+      { "name": "minecraft:mob/horse/gallop4", "pitch": 1.2 }
+    ]
+  },
+  "entity.gallimimus.jump": {
+    "subtitle": "subtitles.continuum2.gallimimus.jump",
+    "sounds": [
+      { "name": "minecraft:mob/horse/jump", "pitch": 1.2 }
+    ]
+  },
+  "entity.gallimimus.eat": {
+    "subtitle": "subtitles.continuum2.gallimimus.eat",
+    "sounds": [
+      { "name": "minecraft:mob/camel/eat1" },
+      { "name": "minecraft:mob/camel/eat2" },
+      { "name": "minecraft:mob/camel/eat3" },
+      { "name": "minecraft:mob/camel/eat4" },
+      { "name": "minecraft:mob/camel/eat5" }
+    ]
   }
 }
