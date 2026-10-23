@@ -69,6 +69,9 @@ public final class CompanionConfig {
     private static final ModConfigSpec.IntValue TORI_MAX_RADIUS;
     private static final ModConfigSpec.IntValue TORI_SPAWN_HEIGHT;
     private static final ModConfigSpec.IntValue TORI_FLIGHT_TIMEOUT;
+    private static final ModConfigSpec.BooleanValue VARIANTS_ENABLED;
+    private static final ModConfigSpec.IntValue VARIANT_LIFETIME;
+    private static final ModConfigSpec.IntValue VARIANT_CALL_COOLDOWN;
     private static final ModConfigSpec.IntValue FIREPIT_ADDITIONAL_BLOCK_TIME;
     private static final ModConfigSpec.BooleanValue LET_PICKUP_MOBS_DESPAWN;
     private static final ModConfigSpec.BooleanValue MOUNTS_FOLLOW_TELEPORTS;
@@ -304,6 +307,18 @@ public final class CompanionConfig {
                 .defineInRange("flight_timeout", 600, 100, 6000);
         server.pop();
 
+        server.push("variants");
+        VARIANTS_ENABLED = server.comment(
+                        "Let players open a Multidimensional Call with /multidimcall, which summons a hologram variant of themselves that opens one of the variant shops defined under data/<namespace>/continuum2/variant/",
+                        "Calls only work in the Future and cost the chronons named in the variant's file, drawn from Chronon Cells or Batteries the player carries")
+                .define("enabled", true);
+        VARIANT_LIFETIME = server.comment("Seconds a summoned variant stays before it vanishes and closes its shop")
+                .defineInRange("lifetime_seconds", 180, 10, 3600);
+        VARIANT_CALL_COOLDOWN = server.comment(
+                        "Seconds a player must wait after a call before making another. The chronon cost is the main limit, so this defaults to none")
+                .defineInRange("call_cooldown_seconds", 0, 0, 86400);
+        server.pop();
+
         SERVER_SPEC = server.build();
     }
 
@@ -362,6 +377,18 @@ public final class CompanionConfig {
 
     public static int toriFlightTimeoutTicks() {
         return serverValue(TORI_FLIGHT_TIMEOUT);
+    }
+
+    public static boolean variantsEnabled() {
+        return serverValue(VARIANTS_ENABLED);
+    }
+
+    public static int variantLifetimeTicks() {
+        return serverValue(VARIANT_LIFETIME) * 20;
+    }
+
+    public static int variantCallCooldownTicks() {
+        return serverValue(VARIANT_CALL_COOLDOWN) * 20;
     }
 
     public static boolean stubConditionDisabledFeatures() {

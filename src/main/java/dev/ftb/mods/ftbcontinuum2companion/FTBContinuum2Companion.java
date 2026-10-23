@@ -7,16 +7,20 @@ import dev.ftb.mods.ftbcontinuum2companion.compat.ChampionsSpawnFilter;
 import dev.ftb.mods.ftbcontinuum2companion.compat.ImmersiveMultiblockGate;
 import dev.ftb.mods.ftbcontinuum2companion.compat.TempadEraLock;
 import dev.ftb.mods.ftbcontinuum2companion.compat.ae2.AeCellItems;
+import dev.ftb.mods.ftbcontinuum2companion.compat.ftbeconomy.ExoticMatterCurrency;
 import dev.ftb.mods.ftbcontinuum2companion.compat.ftbquests.QuestRewardEraGate;
 import dev.ftb.mods.ftbcontinuum2companion.compat.modernindustrialization.ContinuumTierContent;
 import dev.ftb.mods.ftbcontinuum2companion.compat.modernindustrialization.MiWrenchTool;
+import dev.ftb.mods.ftbcontinuum2companion.compat.replication.ParadoxMatter;
 import dev.ftb.mods.ftbcontinuum2companion.dino.Dinosaurs;
 import dev.ftb.mods.ftbcontinuum2companion.efab.EfabUpgrades;
 import dev.ftb.mods.ftbcontinuum2companion.firepit.FirepitRegistries;
+import dev.ftb.mods.ftbcontinuum2companion.paradox.ParadoxItems;
 import dev.ftb.mods.ftbcontinuum2companion.shells.TeamShellPurge;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.TimeVault;
 import dev.ftb.mods.ftbcontinuum2companion.tori.Tori;
 import dev.ftb.mods.ftbcontinuum2companion.travel.CrossEraTravelGuard;
+import dev.ftb.mods.ftbcontinuum2companion.variant.Variants;
 import dev.ftb.mods.ftbcontinuum2companion.verifier.RecipeGraphCache;
 import dev.ftb.mods.ftbcontinuum2companion.worldgen.BiolithDimensions;
 import dev.ftb.mods.ftbcontinuum2companion.worldgen.CompanionWorldgen;
@@ -53,6 +57,8 @@ public class FTBContinuum2Companion {
         Tori.init(eventBus);
         EfabUpgrades.init(eventBus);
         Dinosaurs.init(eventBus);
+        ParadoxItems.init(eventBus);
+        Variants.init(eventBus);
         CrossEraTravelGuard.init();
         TeamShellPurge.init();
         CompanionCommands.init();
@@ -68,6 +74,14 @@ public class FTBContinuum2Companion {
 
         if (ModList.get().isLoaded("ae2")) {
             AeCellItems.init();
+        }
+
+        if (ModList.get().isLoaded("replication")) {
+            ParadoxMatter.init(eventBus);
+        }
+
+        if (ModList.get().isLoaded("ftbeconomy")) {
+            ExoticMatterCurrency.init(eventBus);
         }
 
         if (ModList.get().isLoaded("champions")) {

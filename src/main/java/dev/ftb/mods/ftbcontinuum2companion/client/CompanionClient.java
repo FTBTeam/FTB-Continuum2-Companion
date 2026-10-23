@@ -5,12 +5,15 @@ import dev.ftb.mods.ftbcontinuum2companion.client.dino.GallimimusRenderer;
 import dev.ftb.mods.ftbcontinuum2companion.client.dino.RiderLean;
 import dev.ftb.mods.ftbcontinuum2companion.client.gui.AdminSuperCoilScreen;
 import dev.ftb.mods.ftbcontinuum2companion.client.gui.TimeVaultScreen;
+import dev.ftb.mods.ftbcontinuum2companion.client.variant.VariantRenderTypes;
+import dev.ftb.mods.ftbcontinuum2companion.client.variant.VariantRenderer;
 import dev.ftb.mods.ftbcontinuum2companion.dino.Dinosaurs;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.TimeVault;
 import dev.ftb.mods.ftbcontinuum2companion.tori.Tori;
 import dev.ftb.mods.ftbcontinuum2companion.tori.client.MeteorRenderer;
 import dev.ftb.mods.ftbcontinuum2companion.tori.client.ToriRenderer;
 import dev.ftb.mods.ftbcontinuum2companion.tori.client.ToriScreen;
+import dev.ftb.mods.ftbcontinuum2companion.variant.Variants;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
@@ -21,6 +24,7 @@ public final class CompanionClient {
     public static void init(IEventBus modBus) {
         modBus.addListener(CompanionClient::registerScreens);
         modBus.addListener(CompanionClient::registerRenderers);
+        modBus.addListener(VariantRenderTypes::registerShaders);
         RiderLean.init();
     }
 
@@ -34,5 +38,6 @@ public final class CompanionClient {
         event.registerEntityRenderer(Tori.METEOR_ENTITY.get(), MeteorRenderer::new);
         event.registerBlockEntityRenderer(Tori.BLOCK_ENTITY.get(), ToriRenderer::new);
         event.registerEntityRenderer(Dinosaurs.GALLIMIMUS.get(), GallimimusRenderer::new);
+        event.registerEntityRenderer(Variants.MULTIDIMENSIONAL_VARIANT.get(), VariantRenderer::new);
     }
 }

@@ -31,6 +31,7 @@ public final class ContinuumMixinPlugin implements IMixinConfigPlugin {
             Map.entry("modernindustrialization", "modern_industrialization"),
             Map.entry("modularrouters", "modularrouters"),
             Map.entry("pneumaticcraft", "pneumaticcraft"),
+            Map.entry("replication", "replication"),
             Map.entry("rftoolsbuilder", "rftoolsbuilder"),
             Map.entry("rftoolsstorage", "rftoolsstorage"),
             Map.entry("scannable", "scannable"),

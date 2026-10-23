@@ -1,0 +1,58 @@
+package dev.ftb.mods.ftbcontinuum2companion.variant;
+
+import earth.terrarium.tempad.api.ActionType;
+import earth.terrarium.tempad.api.tva_device.ChrononHandler;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+
+final class TempadChronons {
+    private TempadChronons() {}
+
+    static int available(ServerPlayer player) {
+        long total = 0;
+        for (ChrononHandler handler : handlers(player)) {
+            total += handler.getPower();
+        }
+        return (int) Math.min(Integer.MAX_VALUE, total);
+    }
+
+    static boolean draw(ServerPlayer player, int cost) {
+        if (cost <= 0) {
+            return true;
+        }
+        List<ChrononHandler> handlers = handlers(player);
+        long total = 0;
+        for (ChrononHandler handler : handlers) {
+            total += handler.extract(cost, ActionType.Simulate);
+        }
+        if (total < cost) {
+            return false;
+        }
+        int remaining = cost;
+        for (ChrononHandler handler : handlers) {
+            if (remaining <= 0) {
+                break;
+            }
+            remaining -= handler.extract(remaining, ActionType.Execute);
+        }
+        return remaining <= 0;
+    }
+
+    private static List<ChrononHandler> handlers(ServerPlayer player) {
+        List<ChrononHandler> handlers = new ArrayList<>();
+        List<ItemStack> stacks = new ArrayList<>(player.getInventory().items);
+        stacks.addAll(player.getInventory().offhand);
+        for (ItemStack stack : stacks) {
+            if (stack.isEmpty()) {
+                continue;
+            }
+            ChrononHandler handler = ChrononHandler.Capabilities.getItem().getCapability(stack, null);
+            if (handler != null && handler.getCanExtract() && handler.getPower() > 0) {
+                handlers.add(handler);
+            }
+        }
+        return handlers;
+    }
+}
