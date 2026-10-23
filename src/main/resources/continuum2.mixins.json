@@ -16,6 +16,7 @@
     "MobPickupDespawnMixin",
     "OceanMonumentCoreRoomMixin",
     "RegistryDataLoaderMixin",
+    "ServerPlayerMountTeleportMixin",
     "StructureStartPlaceGuardMixin",
     "ThreadedLevelLightEngineMixin",
     "compat.advancedperipherals.InventoryManagerEntityMixin",

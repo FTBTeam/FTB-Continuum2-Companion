@@ -71,6 +71,7 @@ public final class CompanionConfig {
     private static final ModConfigSpec.IntValue TORI_FLIGHT_TIMEOUT;
     private static final ModConfigSpec.IntValue FIREPIT_ADDITIONAL_BLOCK_TIME;
     private static final ModConfigSpec.BooleanValue LET_PICKUP_MOBS_DESPAWN;
+    private static final ModConfigSpec.BooleanValue MOUNTS_FOLLOW_TELEPORTS;
 
     static {
         ModConfigSpec.Builder common = new ModConfigSpec.Builder();
@@ -180,6 +181,10 @@ public final class CompanionConfig {
                         "Let a mob that picks up an item still despawn. Vanilla makes it persistent the moment it picks anything up, so zombies holding dropped tools and armour pile up around bases and farms and are never cleared",
                         "When such a mob despawns, the items it picked up are dropped where it stood, so nothing a player lost is deleted. Gear it spawned with is not dropped. A mob with a custom name stays persistent, and so does one that was already persistent before the pickup")
                 .define("let_pickup_mobs_despawn", true);
+        MOUNTS_FOLLOW_TELEPORTS = common.comment(
+                        "Bring a ridden animal along when its rider teleports within the same dimension, and put the rider back on it. Covers /home, /back, /warp, /spawn and /tp. Without it vanilla dismounts the rider and leaves the mount behind",
+                        "Teleports to another dimension still leave the mount where it was, so a Prehistoric animal cannot be carried into another era. A mount that would not fit at the destination is also left behind")
+                .define("mounts_follow_teleports", true);
         common.pop();
 
         COMMON_SPEC = common.build();
@@ -437,6 +442,10 @@ public final class CompanionConfig {
 
     public static boolean letPickupMobsDespawn() {
         return enabledOrUnloaded(COMMON_SPEC, LET_PICKUP_MOBS_DESPAWN);
+    }
+
+    public static boolean mountsFollowTeleports() {
+        return enabledOrUnloaded(COMMON_SPEC, MOUNTS_FOLLOW_TELEPORTS);
     }
 
     public static boolean keepMemoryCardOwner() {

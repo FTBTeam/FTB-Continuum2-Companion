@@ -10,6 +10,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
@@ -439,6 +440,9 @@ public class GallimimusEntity extends TamableAnimal
         setRot(player.getYRot(), player.getXRot() * 0.5F);
         yRotO = yBodyRot = yHeadRot = getYRot();
         setSprinting(player.isSprinting() && player.zza > 0.0F);
+        if (isInWater() && getFluidHeight(FluidTags.WATER) > getFluidJumpThreshold()) {
+            jumpInLiquid(FluidTags.WATER);
+        }
 
         if (onGround() && playerJumpPendingScale == 0.0F) {
             riderJumping = false;
