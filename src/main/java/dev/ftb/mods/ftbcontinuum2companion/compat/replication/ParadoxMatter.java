@@ -31,14 +31,6 @@ public final class ParadoxMatter {
         return PARADOX.isBound() && type == PARADOX.get();
     }
 
-    public static boolean needsParadox(ItemStack stack) {
-        if (stack.isEmpty()) {
-            return false;
-        }
-        MatterCompound compound = ReplicationCalculation.getMatterCompound(stack);
-        return compound != null && compound.getValues().keySet().stream().anyMatch(ParadoxMatter::isParadox);
-    }
-
     @Nullable
     public static MatterCompound forDisintegration(ItemStack stack, @Nullable MatterCompound compound) {
         if (compound == null || stack.is(ParadoxItems.PARADOX_MATTER_SOURCES)) {

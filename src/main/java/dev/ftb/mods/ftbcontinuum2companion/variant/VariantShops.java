@@ -43,7 +43,8 @@ public final class VariantShops {
         for (VariantDefinition.Offer offer : definition.offers()) {
             wanted.add(new Pair(
                     FTBEconomyAPI.api().makeBundle(offer.offering()),
-                    FTBEconomyAPI.api().makeBundle(offer.asking())));
+                    FTBEconomyAPI.api().makeBundle(offer.asking()),
+                    offer.stage().orElse("")));
         }
         if (matches(shop, wanted)) {
             return;
@@ -55,6 +56,7 @@ public final class VariantShops {
         for (Pair pair : wanted) {
             TradeOffer offer = TradeOffer.builder(shop, pair.offering(), pair.asking())
                     .infinite(true)
+                    .gameStage(pair.stage())
                     .build();
             if (shop.addOffer(offer).isPresent()) {
                 added++;
@@ -68,7 +70,8 @@ public final class VariantShops {
     private static boolean matches(ServerShop shop, List<Pair> wanted) {
         List<Pair> remaining = new ArrayList<>(wanted);
         for (TradeOffer existing : shop.allOffers()) {
-            if (!existing.isInfiniteOffer() || !remaining.remove(new Pair(existing.offering(), existing.asking()))) {
+            if (!existing.isInfiniteOffer()
+                    || !remaining.remove(new Pair(existing.offering(), existing.asking(), stageOf(existing)))) {
                 return false;
             }
         }
@@ -93,5 +96,9 @@ public final class VariantShops {
         }
     }
 
-    private record Pair(TradeResourceBundle offering, TradeResourceBundle asking) {}
+    private static String stageOf(TradeOffer offer) {
+        return offer.getGameStage() == null ? "" : offer.getGameStage();
+    }
+
+    private record Pair(TradeResourceBundle offering, TradeResourceBundle asking, String stage) {}
 }

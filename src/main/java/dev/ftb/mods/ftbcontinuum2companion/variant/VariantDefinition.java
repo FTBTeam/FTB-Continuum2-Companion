@@ -25,10 +25,11 @@ public record VariantDefinition(
                     Offer.CODEC.listOf().fieldOf("offers").forGetter(VariantDefinition::offers))
             .apply(instance, VariantDefinition::new));
 
-    public record Offer(List<Shipment> offering, List<Shipment> asking) {
+    public record Offer(List<Shipment> offering, List<Shipment> asking, Optional<String> stage) {
         public static final Codec<Offer> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                         Shipment.CODEC.listOf().fieldOf("offering").forGetter(Offer::offering),
-                        Shipment.CODEC.listOf().fieldOf("asking").forGetter(Offer::asking))
+                        Shipment.CODEC.listOf().fieldOf("asking").forGetter(Offer::asking),
+                        Codec.STRING.optionalFieldOf("stage").forGetter(Offer::stage))
                 .apply(instance, Offer::new));
     }
 }

@@ -1,13 +1,17 @@
 package dev.ftb.mods.ftbcontinuum2companion.variant;
 
+import dev.ftb.mods.ftbcontinuum2companion.compat.curios.CuriosStacks;
 import earth.terrarium.tempad.api.ActionType;
 import earth.terrarium.tempad.api.tva_device.ChrononHandler;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.fml.ModList;
 
 final class TempadChronons {
+    private static final boolean CURIOS = ModList.get().isLoaded("curios");
+
     private TempadChronons() {}
 
     static int available(ServerPlayer player) {
@@ -44,6 +48,9 @@ final class TempadChronons {
         List<ChrononHandler> handlers = new ArrayList<>();
         List<ItemStack> stacks = new ArrayList<>(player.getInventory().items);
         stacks.addAll(player.getInventory().offhand);
+        if (CURIOS) {
+            stacks.addAll(CuriosStacks.equipped(player));
+        }
         for (ItemStack stack : stacks) {
             if (stack.isEmpty()) {
                 continue;
