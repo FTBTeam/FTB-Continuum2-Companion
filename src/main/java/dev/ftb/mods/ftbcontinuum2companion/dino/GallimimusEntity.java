@@ -5,10 +5,13 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
@@ -44,6 +47,7 @@ import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Ghast;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -53,6 +57,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.CommonHooks;
+import net.neoforged.neoforge.common.crafting.CompoundIngredient;
 import net.neoforged.neoforge.event.EventHooks;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
@@ -69,8 +74,13 @@ public class GallimimusEntity extends TamableAnimal
             SynchedEntityData.defineId(GallimimusEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_EMERGING =
             SynchedEntityData.defineId(GallimimusEntity.class, EntityDataSerializers.BOOLEAN);
-    private static final Ingredient TAMING_FOOD = Ingredient.of(Items.BEEF);
-    private static final Ingredient HEALING_FOOD = Ingredient.of(Items.BEEF, Items.COOKED_BEEF);
+    private static final TagKey<Item> RAW_BEEF =
+            ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "foods/raw_beef"));
+    private static final TagKey<Item> COOKED_BEEF =
+            ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "foods/cooked_beef"));
+    private static final Ingredient TAMING_FOOD = Ingredient.of(RAW_BEEF);
+    private static final Ingredient HEALING_FOOD =
+            CompoundIngredient.of(Ingredient.of(RAW_BEEF), Ingredient.of(COOKED_BEEF));
     private static final double RUN_SPEED_SQR = 0.08;
     private static final float WALK_THRESHOLD = 0.02F;
     private static final float GALLOP_THRESHOLD = 0.9F;
@@ -122,7 +132,10 @@ public class GallimimusEntity extends TamableAnimal
         goalSelector.addGoal(
                 5,
                 new TemptGoal(
-                        this, 1.2, Ingredient.of(Items.BEEF, Items.COOKED_BEEF, Dinosaurs.GOLDEN_STEAK.get()), false));
+                        this,
+                        1.2,
+                        CompoundIngredient.of(HEALING_FOOD, Ingredient.of(Dinosaurs.GOLDEN_STEAK.get())),
+                        false));
         goalSelector.addGoal(6, new FollowParentGoal(this, 1.1));
         goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 1.0));
         goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));

@@ -159,7 +159,7 @@ public final class RecipeGraph {
                 continue;
             }
 
-            if (AnimalTrapping.isTrapping(typeId) && AnimalTrapping.addTo(parsed, holder, server)) {
+            if (AnimalTrapping.isTrapping(typeId) && AnimalTrapping.addTo(parsed, holder, server, worldNeeds)) {
                 continue;
             }
 

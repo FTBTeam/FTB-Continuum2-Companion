@@ -11,7 +11,7 @@
       "tag": "c:nuggets/gold"
     },
     "X": {
-      "item": "minecraft:cooked_beef"
+      "tag": "c:foods/cooked_beef"
     }
   },
   "result": {
