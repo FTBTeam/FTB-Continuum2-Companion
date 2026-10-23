@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "#X#",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "tag": "c:nuggets/gold"
+    },
+    "X": {
+      "item": "minecraft:cooked_beef"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "continuum2:golden_steak"
+  }
+}

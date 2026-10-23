@@ -153,6 +153,7 @@ dependencies {
 	compileOnly "dev.ftb.mods:ftb-quests-neoforge:${ftb_quests_version}"
 	compileOnly "dev.ftb.mods:ftb-team-bases:${ftb_team_bases_version}"
 	implementation "dev.architectury:architectury-neoforge:${architectury_version}"
+	implementation "curse.maven:geckolib-388172:${geckolib_file}"
 	compileOnly "maven.modrinth:tempad:${tempad_version}"
 	compileOnly "maven.modrinth:ae2:${ae2_version}"
 	compileOnly "maven.modrinth:mekanism:${mekanism_version}"
