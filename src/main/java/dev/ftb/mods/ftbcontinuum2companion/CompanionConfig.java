@@ -51,6 +51,7 @@ public final class CompanionConfig {
     private static final ModConfigSpec.BooleanValue JEI_SHOW_DIMENSION_TIER;
     private static final ModConfigSpec.IntValue SPAWN_CHUNK_RADIUS;
     private static final ModConfigSpec.BooleanValue FIX_SPAWN_PROGRESS_LOG_SPAM;
+    private static final ModConfigSpec.ConfigValue<List<? extends String>> TERRAIN_ADAPTATION_EXEMPT_TEMPLATES;
     private static final ModConfigSpec.BooleanValue PREVENT_LOSTCITIES_LIT_CHUNK_WRITES;
     private static final ModConfigSpec.BooleanValue RECALC_LOSTCITIES_SECTION_COUNTS;
     private static final ModConfigSpec.BooleanValue KEEP_MEMORY_CARD_OWNER;
@@ -95,6 +96,12 @@ public final class CompanionConfig {
         FIX_SPAWN_PROGRESS_LOG_SPAM = common.comment(
                         "Correct the throttle in vanilla's spawn progress logger. It advances its next-log time by a fixed 500ms per line printed instead of to 500ms from now, so after a quiet stretch it prints one line for every 500ms it fell behind, all at the same instant. Left alone this fills the log with hundreds of identical Preparing spawn area lines")
                 .define("fix_spawn_progress_log_spam", true);
+        TERRAIN_ADAPTATION_EXEMPT_TEMPLATES = common.comment(
+                        "Jigsaw template ids, or prefixes ending in /, whose pieces a structure's terrain adaptation leaves alone. Put the surface pieces of an underground structure here, so encapsulate buries the rest of it without capping the entrance with a lid of terrain")
+                .defineListAllowEmpty(
+                        "terrain_adaptation_exempt_templates",
+                        List.of("ftb:prehistory/cave/entrance/", "ftb:prehistory/cave/tower/"),
+                        NAMESPACED_ID);
         common.pop();
 
         common.push("compat");
@@ -457,6 +464,10 @@ public final class CompanionConfig {
 
     public static boolean fixSpawnProgressLogSpam() {
         return enabledOrUnloaded(COMMON_SPEC, FIX_SPAWN_PROGRESS_LOG_SPAM);
+    }
+
+    public static List<? extends String> terrainAdaptationExemptTemplates() {
+        return listOrEmpty(COMMON_SPEC, TERRAIN_ADAPTATION_EXEMPT_TEMPLATES);
     }
 
     public static boolean preventLostCitiesLitChunkWrites() {

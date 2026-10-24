@@ -139,6 +139,7 @@ public final class RecipeGraph {
         int count = 0;
         NautecBacteria bacteria = NautecBacteria.snapshot(server);
         int bacteriaExtra = 0;
+        int strainerExtra = 0;
 
         Set<ResourceLocation> seenTypes = new LinkedHashSet<>();
         for (RecipeHolder<?> holder : server.getRecipeManager().getRecipes()) {
@@ -161,6 +162,17 @@ public final class RecipeGraph {
 
             if (AnimalTrapping.isTrapping(typeId) && AnimalTrapping.addTo(parsed, holder, server, worldNeeds)) {
                 continue;
+            }
+
+            if (StrainerRecipes.isStrainer(typeId)) {
+                List<GraphRecipe> steps = StrainerRecipes.steps(holder);
+                if (!steps.isEmpty()) {
+                    for (GraphRecipe step : steps) {
+                        addGated(parsed, machineResolver, step.id(), step.type(), step.inputs(), step.outputs());
+                    }
+                    strainerExtra += steps.size() - 1;
+                    continue;
+                }
             }
 
             if (bacteria != null && NautecBacteria.handles(typeId)) {
@@ -316,7 +328,7 @@ public final class RecipeGraph {
                 "[verifier] built recipe graph: {} of {} recipes readable, {} unreadable types, {} expected, "
                         + "{} synthetic fluid-container recipes, {} machine tier combinations, {} block loot tables, "
                         + "{} modelled non-recipe sources",
-                parsed.size() - synthetic - loot - machineTiers.size() - bacteriaExtra - modelled,
+                parsed.size() - synthetic - loot - machineTiers.size() - bacteriaExtra - strainerExtra - modelled,
                 count,
                 unreadable.size(),
                 expected,

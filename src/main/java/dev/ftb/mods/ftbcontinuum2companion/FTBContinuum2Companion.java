@@ -6,6 +6,7 @@ import dev.ftb.mods.ftbcontinuum2companion.command.CompanionCommands;
 import dev.ftb.mods.ftbcontinuum2companion.compat.ChampionsSpawnFilter;
 import dev.ftb.mods.ftbcontinuum2companion.compat.ImmersiveMultiblockGate;
 import dev.ftb.mods.ftbcontinuum2companion.compat.TempadEraLock;
+import dev.ftb.mods.ftbcontinuum2companion.compat.WildHostility;
 import dev.ftb.mods.ftbcontinuum2companion.compat.ae2.AeCellItems;
 import dev.ftb.mods.ftbcontinuum2companion.compat.ftbeconomy.ExoticMatterCurrency;
 import dev.ftb.mods.ftbcontinuum2companion.compat.ftbquests.QuestRewardEraGate;
@@ -63,6 +64,7 @@ public class FTBContinuum2Companion {
         TeamShellPurge.init();
         CompanionCommands.init();
         RecipeGraphCache.init();
+        WildHostility.init();
 
         if (ModList.get().isLoaded("ftbquests")) {
             QuestRewardEraGate.init();

@@ -6,6 +6,7 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "BaseFlowingFluidAccessor",
+    "BeardifierTerrainExemptMixin",
     "ChunkDriverMixin",
     "ChunkFixerMixin",
     "ChunkFluidPostProcessMixin",
@@ -17,6 +18,7 @@
     "OceanMonumentCoreRoomMixin",
     "RegistryDataLoaderMixin",
     "ServerPlayerMountTeleportMixin",
+    "SinglePoolElementAccessor",
     "StructureStartPlaceGuardMixin",
     "ThreadedLevelLightEngineMixin",
     "compat.advancedperipherals.InventoryManagerEntityMixin",
