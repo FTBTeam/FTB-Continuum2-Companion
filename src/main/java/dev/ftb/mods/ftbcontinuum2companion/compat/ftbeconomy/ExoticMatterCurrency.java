@@ -4,6 +4,7 @@ import dev.ftb.mods.ftbeconomy.api.FTBEconomyAPI;
 import dev.ftb.mods.ftbeconomy.api.account.PlayerAccount;
 import dev.ftb.mods.ftblibrary.integration.currency.CurrencyHelper;
 import dev.ftb.mods.ftblibrary.integration.currency.CurrencyProvider;
+import java.math.BigInteger;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -56,6 +57,24 @@ public final class ExoticMatterCurrency implements CurrencyProvider {
     @Override
     public Component coinName(boolean plural) {
         return Component.translatable("trade_resource_type.ftbeconomy.ftbcoin");
+    }
+
+    public static boolean resetWallet(ServerPlayer player) {
+        PlayerAccount account = account(player);
+        boolean cleared = false;
+        long balance = account.getBalance();
+        if (balance > 0) {
+            cleared = account.withdrawFunds(balance);
+        }
+        BigInteger savings;
+        while ((savings = account.getSavingsBalance()).signum() > 0) {
+            long chunk = savings.min(BigInteger.valueOf(Long.MAX_VALUE)).longValue();
+            if (!account.transferSavingsToMain(chunk) || !account.withdrawFunds(chunk)) {
+                break;
+            }
+            cleared = true;
+        }
+        return cleared;
     }
 
     private static PlayerAccount account(ServerPlayer player) {
