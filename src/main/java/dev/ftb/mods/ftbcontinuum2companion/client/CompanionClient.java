@@ -25,7 +25,6 @@ public final class CompanionClient {
         modBus.addListener(CompanionClient::registerScreens);
         modBus.addListener(CompanionClient::registerRenderers);
         modBus.addListener(VariantRenderTypes::registerShaders);
-        modBus.addListener(OverridePack::addPackFinders);
         RiderLean.init();
     }
 

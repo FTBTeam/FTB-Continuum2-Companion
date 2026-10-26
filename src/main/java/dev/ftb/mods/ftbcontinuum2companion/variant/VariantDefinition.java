@@ -10,8 +10,6 @@ import net.minecraft.world.item.Items;
 
 public record VariantDefinition(
         String shop, String name, ItemStack icon, int chrononCost, Optional<String> stage, List<Offer> offers) {
-    public static final int MAX_OFFERS = 10;
-
     public static final Codec<VariantDefinition> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                     Codec.STRING.fieldOf("shop").forGetter(VariantDefinition::shop),
                     Codec.STRING.fieldOf("name").forGetter(VariantDefinition::name),
