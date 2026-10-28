@@ -44,6 +44,7 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
     private static volatile Map<ResourceLocation, Condition> byCondition = Map.of();
     private static volatile Set<ResourceLocation> byMachine = Set.of();
     private static volatile Map<String, Stage> byStage = Map.of();
+    private static volatile Map<Node, Set<Node>> byPattern = Map.of();
 
     public VerifierMachines() {
         super(GSON, DIRECTORY);
@@ -155,6 +156,10 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
     @Nullable
     public static Stage stage(String stageId) {
         return byStage.get(stageId);
+    }
+
+    public static Map<Node, Set<Node>> patterns() {
+        return byPattern;
     }
 
     public static Map<ResourceLocation, Integer> conditionUses() {
@@ -405,6 +410,7 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
         Map<String, List<MachineSet.Option>> parsedGenerators = new HashMap<>();
         Map<ResourceLocation, Condition> parsedConditions = new HashMap<>();
         Map<String, Stage> parsedStages = new HashMap<>();
+        Map<Node, Set<Node>> parsedPatterns = new LinkedHashMap<>();
         int missing = 0;
 
         for (Map.Entry<ResourceLocation, JsonElement> file : files.entrySet().stream()
@@ -514,6 +520,22 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
                 }
                 missing += unknown[0];
             }
+            for (Map.Entry<String, List<ResourceLocation>> entry :
+                    set.patterns().entrySet()) {
+                ResourceLocation carrierId = ResourceLocation.tryParse(entry.getKey());
+                Item carrier = carrierId == null
+                        ? null
+                        : BuiltInRegistries.ITEM.getOptional(carrierId).orElse(null);
+                if (carrier == null) {
+                    missing++;
+                    continue;
+                }
+                int[] unknown = {0};
+                parsedPatterns
+                        .computeIfAbsent(Node.of(carrier), k -> new LinkedHashSet<>())
+                        .addAll(registeredItems(entry.getValue(), unknown));
+                missing += unknown[0];
+            }
             if (set.eu().isEmpty()) {
                 continue;
             }
@@ -559,6 +581,9 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
         generators = Map.copyOf(parsedGenerators);
         byCondition = Map.copyOf(parsedConditions);
         byStage = Map.copyOf(parsedStages);
+        Map<Node, Set<Node>> frozenPatterns = new LinkedHashMap<>();
+        parsedPatterns.forEach((carrier, items) -> frozenPatterns.put(carrier, Set.copyOf(items)));
+        byPattern = Map.copyOf(frozenPatterns);
         Set<ResourceLocation> parsedMachines = new LinkedHashSet<>();
         for (ResourceLocation typeId : parsed.keySet()) {
             int slash = typeId.getPath().indexOf('/');
@@ -576,7 +601,7 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
         }
         byMachine = Set.copyOf(parsedMachines);
         LOGGER.info(
-                "[verifier] loaded machine requirements for {} recipe types, {} with EU tiers over {} bands, {} power kinds from {} generators, {} process conditions, {} stage grants ({} listed machines are not registered)",
+                "[verifier] loaded machine requirements for {} recipe types, {} with EU tiers over {} bands, {} power kinds from {} generators, {} process conditions, {} stage grants, {} given Replication patterns ({} listed machines are not registered)",
                 byType.size() + parsedEu.size(),
                 parsedEu.size(),
                 bands.size(),
@@ -584,6 +609,7 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
                 generators.values().stream().mapToInt(List::size).sum(),
                 byCondition.size(),
                 byStage.size(),
+                byPattern.values().stream().mapToInt(Set::size).sum(),
                 missing);
     }
 }

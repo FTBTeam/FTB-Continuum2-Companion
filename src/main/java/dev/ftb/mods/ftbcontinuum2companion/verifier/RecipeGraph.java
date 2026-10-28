@@ -50,6 +50,7 @@ public final class RecipeGraph {
     private static final Logger LOGGER = LoggerFactory.getLogger(RecipeGraph.class);
 
     private static final boolean CHEMICALS_PRESENT = ModList.get().isLoaded("mekanism");
+    private static final boolean REPLICATION_PRESENT = ModList.get().isLoaded("replication");
     private static final int MAX_OBJECT_DEPTH = 8;
     private static final ResourceLocation UNKNOWN_TYPE = ResourceLocation.parse("minecraft:unknown");
     private static final ResourceLocation FLUID_CONTAINER_TYPE = ResourceLocation.parse("continuum2:fluid_container");
@@ -140,6 +141,7 @@ public final class RecipeGraph {
         NautecBacteria bacteria = NautecBacteria.snapshot(server);
         int bacteriaExtra = 0;
         int strainerExtra = 0;
+        ReplicationMatter matter = REPLICATION_PRESENT ? new ReplicationMatter() : null;
 
         Set<ResourceLocation> seenTypes = new LinkedHashSet<>();
         for (RecipeHolder<?> holder : server.getRecipeManager().getRecipes()) {
@@ -154,6 +156,11 @@ public final class RecipeGraph {
             ResourceLocation type = BuiltInRegistries.RECIPE_TYPE.getKey(recipe.getType());
             ResourceLocation typeId = type == null ? UNKNOWN_TYPE : type;
             seenTypes.add(typeId);
+
+            if (matter != null && matter.collect(recipe)) {
+                expected++;
+                continue;
+            }
 
             if (VerifierIgnores.ignoredRecipeType(typeId) || VerifierIgnores.ignoredRecipeId(holder.id())) {
                 expected++;
@@ -323,12 +330,41 @@ public final class RecipeGraph {
         parsed.addAll(machineTiers);
         int synthetic = addFluidContainers(parsed);
         int loot = BlockLoot.addTo(parsed, server);
+        int replication = 0;
+        if (matter != null) {
+            List<String> unprintable = new ArrayList<>();
+            List<GraphRecipe> matterRecipes = matter.recipes(VerifierMachines.patterns(), unprintable);
+            parsed.addAll(matterRecipes);
+            replication = matterRecipes.size();
+            LOGGER.info(
+                    "[verifier] Replication: {} items carry a matter value; {} disintegration and given-pattern"
+                            + " print recipes, which read matter as {}<type> nodes",
+                    matter.valued(),
+                    replication,
+                    MatterNodes.of("").id().getNamespace() + ":verifier/matter/");
+            if (!unprintable.isEmpty()) {
+                LOGGER.warn(
+                        "[verifier] {} given Replication pattern(s) name an item with no matter value, so the"
+                                + " replicator can never print them:",
+                        unprintable.size());
+                for (String line : unprintable) {
+                    LOGGER.warn("[verifier]   {}", line);
+                }
+            }
+        }
 
         LOGGER.info(
                 "[verifier] built recipe graph: {} of {} recipes readable, {} unreadable types, {} expected, "
                         + "{} synthetic fluid-container recipes, {} machine tier combinations, {} block loot tables, "
                         + "{} modelled non-recipe sources",
-                parsed.size() - synthetic - loot - machineTiers.size() - bacteriaExtra - strainerExtra - modelled,
+                parsed.size()
+                        - synthetic
+                        - loot
+                        - machineTiers.size()
+                        - bacteriaExtra
+                        - strainerExtra
+                        - modelled
+                        - replication,
                 count,
                 unreadable.size(),
                 expected,
@@ -395,6 +431,8 @@ public final class RecipeGraph {
                 }
                 if (seenTypes.contains(gate)) {
                     notes.add(gate + " is registered, but none of its recipes declare an item output");
+                } else if (BuiltInRegistries.RECIPE_TYPE.containsKey(gate)) {
+                    notes.add(gate + " is registered, but no recipe of it is loaded");
                 } else if (near.isEmpty()) {
                     List<String> sameNamespace = new ArrayList<>();
                     for (ResourceLocation seen : seenTypes) {

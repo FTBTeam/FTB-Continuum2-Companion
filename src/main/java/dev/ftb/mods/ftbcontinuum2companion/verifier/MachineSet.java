@@ -17,7 +17,8 @@ public record MachineSet(
         List<String> unpowered,
         Map<String, List<Either<ResourceLocation, Option>>> generators,
         Map<String, Either<List<ResourceLocation>, ConditionRule>> conditions,
-        Map<String, Either<List<List<ResourceLocation>>, StageGrant>> stages) {
+        Map<String, Either<List<List<ResourceLocation>>, StageGrant>> stages,
+        Map<String, List<ResourceLocation>> patterns) {
     public static final Codec<MachineSet> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                     Codec.STRING.optionalFieldOf("reason", "").forGetter(MachineSet::reason),
                     Codec.unboundedMap(
@@ -45,7 +46,10 @@ public record MachineSet(
                                     Codec.STRING,
                                     Codec.either(ResourceLocation.CODEC.listOf().listOf(), StageGrant.CODEC))
                             .optionalFieldOf("stages", Map.of())
-                            .forGetter(MachineSet::stages))
+                            .forGetter(MachineSet::stages),
+                    Codec.unboundedMap(Codec.STRING, ResourceLocation.CODEC.listOf())
+                            .optionalFieldOf("patterns", Map.of())
+                            .forGetter(MachineSet::patterns))
             .apply(instance, MachineSet::new));
 
     public static ResourceLocation powerNode(String kind) {

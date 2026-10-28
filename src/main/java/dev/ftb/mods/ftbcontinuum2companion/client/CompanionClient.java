@@ -5,6 +5,7 @@ import dev.ftb.mods.ftbcontinuum2companion.client.dino.GallimimusRenderer;
 import dev.ftb.mods.ftbcontinuum2companion.client.dino.RiderLean;
 import dev.ftb.mods.ftbcontinuum2companion.client.gui.AdminSuperCoilScreen;
 import dev.ftb.mods.ftbcontinuum2companion.client.gui.TimeVaultScreen;
+import dev.ftb.mods.ftbcontinuum2companion.client.sky.FutureHubSky;
 import dev.ftb.mods.ftbcontinuum2companion.client.variant.VariantRenderTypes;
 import dev.ftb.mods.ftbcontinuum2companion.client.variant.VariantRenderer;
 import dev.ftb.mods.ftbcontinuum2companion.dino.Dinosaurs;
@@ -25,6 +26,8 @@ public final class CompanionClient {
         modBus.addListener(CompanionClient::registerScreens);
         modBus.addListener(CompanionClient::registerRenderers);
         modBus.addListener(VariantRenderTypes::registerShaders);
+        modBus.addListener(FutureHubSky::registerShaders);
+        modBus.addListener(FutureHubSky::registerEffects);
         RiderLean.init();
     }
 

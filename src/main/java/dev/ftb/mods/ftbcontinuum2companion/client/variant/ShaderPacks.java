@@ -4,7 +4,7 @@ import java.lang.reflect.Method;
 import javax.annotation.Nullable;
 import net.neoforged.fml.ModList;
 
-final class ShaderPacks {
+public final class ShaderPacks {
     @Nullable
     private static final Method IN_USE = find();
 
@@ -13,7 +13,7 @@ final class ShaderPacks {
 
     private ShaderPacks() {}
 
-    static boolean inUse() {
+    public static boolean inUse() {
         if (IN_USE == null || API == null) {
             return false;
         }

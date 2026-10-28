@@ -280,6 +280,17 @@ public final class MachineConditions {
                             inputs.add(new Labelled(Set.of(node), id + ": the chemical itself"));
                         }
                     }
+                    if (component(condition, "matter") instanceof String matter && !matter.isBlank()) {
+                        Node node = MatterNodes.of(matter);
+                        if (output) {
+                            outputs.add(node);
+                        } else {
+                            inputs.add(new Labelled(
+                                    Set.of(node),
+                                    id + ": " + MatterNodes.name(matter)
+                                            + " matter, from disintegrating an item whose value carries it"));
+                        }
+                    }
                 }
                 default -> {
                     VerifierMachines.noteUnknownCondition(id);

@@ -19,6 +19,7 @@ public final class CompanionCommands {
         dispatcher.register(Commands.literal("continuum2")
                 .requires(source -> source.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(EraCommands.build())
+                .then(MatterCommands.build())
                 .then(TimeVaultCommands.build())
                 .then(VerifierCommands.build())
                 .then(WorldgenCommands.build())

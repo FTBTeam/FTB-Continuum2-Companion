@@ -1,34 +1,23 @@
 package dev.ftb.mods.ftbcontinuum2companion.compat.replication;
 
-import com.buuz135.replication.ReplicationRegistry;
 import com.buuz135.replication.api.IMatterType;
 import com.buuz135.replication.calculation.MatterCompound;
 import com.buuz135.replication.calculation.MatterValue;
 import com.buuz135.replication.calculation.ReplicationCalculation;
-import dev.ftb.mods.ftbcontinuum2companion.CompanionRegistries;
 import dev.ftb.mods.ftbcontinuum2companion.paradox.ParadoxItems;
-import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class ParadoxMatter {
-    private static final DeferredRegister<IMatterType> MATTER_TYPES =
-            DeferredRegister.create(ReplicationRegistry.MATTER_TYPES_KEY, CompanionRegistries.NAMESPACE);
-
-    public static final DeferredHolder<IMatterType, IMatterType> PARADOX = MATTER_TYPES.register(
-            "paradox", () -> new Type("paradox", () -> new float[] {0.85F, 0.25F, 0.95F, 1.0F}, 64));
-
     private ParadoxMatter() {}
 
     public static void init(IEventBus modBus) {
-        MATTER_TYPES.register(modBus);
+        MatterTypes.init(modBus);
     }
 
     public static boolean isParadox(IMatterType type) {
-        return PARADOX.isBound() && type == PARADOX.get();
+        return MatterTypes.PARADOX.isBound() && type == MatterTypes.PARADOX.get();
     }
 
     @Nullable
@@ -58,22 +47,5 @@ public final class ParadoxMatter {
             }
         }
         return stripped;
-    }
-
-    private record Type(String name, Supplier<float[]> color, int max) implements IMatterType {
-        @Override
-        public String getName() {
-            return name;
-        }
-
-        @Override
-        public Supplier<float[]> getColor() {
-            return color;
-        }
-
-        @Override
-        public int getMax() {
-            return max;
-        }
     }
 }

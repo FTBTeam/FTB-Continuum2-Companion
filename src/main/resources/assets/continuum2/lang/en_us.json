@@ -18,6 +18,7 @@
   "commands.continuum2.era.dimension_type": "  dimension type: %s",
   "commands.continuum2.era.dimension_unanchored": "  No era claims this dimension; vaults here open with every slot locked.",
   "commands.continuum2.era.dump_done": "Wrote %s items to %s",
+  "commands.continuum2.matter.dump_done": "Wrote %s recipes (%s could not be encoded) and %s loot tables (%s could not be encoded) to %s",
   "commands.continuum2.era.hold_item": "Hold an item to resolve its era.",
   "commands.continuum2.era.item_allowed_container": "  ALLOWED: a mod gives this item an inventory capability, but %s clears it. It drops its contents when broken, so nothing rides along; a stack that does carry contents is still refused",
   "commands.continuum2.era.item_container": "  CONTAINER (%s): this item can hold other items, so it can never enter a vault or move through an era gate",
@@ -210,5 +211,6 @@
   "entity.continuum2.multidimensional_variant": "Multidimensional Variant",
   "entity.continuum2.multidimensional_variant.named": "Multidimensional variant of %s",
   "item.continuum2.paradox_matter_capsule": "Paradox Matter Capsule",
-  "replication.matter_type.paradox": "Paradox"
+  "replication.matter_type.paradox": "Paradox",
+  "replication.matter_type.refractory": "Refractory"
 }
