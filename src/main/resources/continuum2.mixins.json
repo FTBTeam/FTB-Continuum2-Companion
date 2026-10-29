@@ -16,6 +16,7 @@
     "LoggerChunkProgressListenerMixin",
     "MobPickupDespawnMixin",
     "OceanMonumentCoreRoomMixin",
+    "PlayerListViewDistanceMixin",
     "PrehistoricCavePlacementMixin",
     "RegistryDataLoaderMixin",
     "ServerPlayerMountTeleportMixin",

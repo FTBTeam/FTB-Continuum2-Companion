@@ -21,6 +21,7 @@ import dev.ftb.mods.ftbcontinuum2companion.shells.TeamShellPurge;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.TimeVault;
 import dev.ftb.mods.ftbcontinuum2companion.tori.Tori;
 import dev.ftb.mods.ftbcontinuum2companion.travel.CrossEraTravelGuard;
+import dev.ftb.mods.ftbcontinuum2companion.travel.DimensionViewDistance;
 import dev.ftb.mods.ftbcontinuum2companion.variant.Variants;
 import dev.ftb.mods.ftbcontinuum2companion.verifier.RecipeGraphCache;
 import dev.ftb.mods.ftbcontinuum2companion.worldgen.BiolithDimensions;
@@ -61,6 +62,7 @@ public class FTBContinuum2Companion {
         ParadoxItems.init(eventBus);
         Variants.init(eventBus);
         CrossEraTravelGuard.init();
+        DimensionViewDistance.init();
         TeamShellPurge.init();
         CompanionCommands.init();
         RecipeGraphCache.init();

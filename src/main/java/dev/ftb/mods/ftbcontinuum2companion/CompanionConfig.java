@@ -34,6 +34,7 @@ public final class CompanionConfig {
     private static final ModConfigSpec.ConfigValue<List<? extends String>> TRAVEL_EXEMPT_DIMENSION_TYPES;
     private static final ModConfigSpec.ConfigValue<List<? extends String>> TRAVEL_ESCAPE_EXEMPT_DIMENSIONS;
     private static final ModConfigSpec.BooleanValue CREATIVE_BYPASSES_ERA_GUARD;
+    private static final ModConfigSpec.ConfigValue<List<? extends String>> DIMENSION_VIEW_DISTANCES;
 
     private static final ModConfigSpec.BooleanValue STUB_CONDITION_DISABLED_FEATURES;
     private static final ModConfigSpec.BooleanValue TOLERATE_CORRUPT_LIGHT_DATA;
@@ -60,6 +61,8 @@ public final class CompanionConfig {
     private static final ModConfigSpec.ConfigValue<List<? extends String>> DIVISION_RITUAL_DIMENSIONS;
 
     private static final Predicate<Object> NAMESPACED_ID = o -> o instanceof String s && s.contains(":");
+    private static final Predicate<Object> DIMENSION_DISTANCE =
+            o -> o instanceof String s && s.matches("[a-z0-9_.-]+:[a-z0-9_./-]+=\\d+");
     private static final Set<String> KNOWN_ERAS = Set.of("prehistoric", "modern", "future");
     private static final Predicate<Object> ERA_ID = o -> o instanceof String s && KNOWN_ERAS.contains(s);
     private static final ModConfigSpec.IntValue FIREPIT_BASE_DURATION;
@@ -297,6 +300,14 @@ public final class CompanionConfig {
                         "Creative already sits outside the progression rules the era model exists to protect, and being unable to reach another era is the difference between usable and useless for building, testing and moderation",
                         "This only covers the player who is in creative. Entities they are riding or that are following them are still governed by the era rules")
                 .define("creative_bypasses_era_guard", true);
+        server.pop();
+
+        server.push("view_distance");
+        DIMENSION_VIEW_DISTANCES = server.comment(
+                        "Per-dimension view distance in chunks, as dimension=distance. Every dimension not listed keeps the server's view-distance from server.properties",
+                        "The lobby is a void dimension around one structure, so a long view distance there costs almost nothing and lets new players see the whole build",
+                        "A player still sees no further than their own Render Distance setting. Values are clamped to the 2 to 32 range vanilla allows")
+                .defineListAllowEmpty("dimensions", List.of("ftbteambases:lobby=32"), DIMENSION_DISTANCE);
         server.pop();
 
         server.push("tori");
@@ -578,6 +589,10 @@ public final class CompanionConfig {
 
     public static List<? extends String> travelExemptDimensionTypes() {
         return listOrEmpty(SERVER_SPEC, TRAVEL_EXEMPT_DIMENSION_TYPES);
+    }
+
+    public static List<? extends String> dimensionViewDistances() {
+        return serverValue(DIMENSION_VIEW_DISTANCES);
     }
 
     public static List<? extends String> travelEscapeExemptDimensions() {
