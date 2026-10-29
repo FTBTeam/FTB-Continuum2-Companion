@@ -26,6 +26,7 @@ public final class CompanionConfig {
     private static final ModConfigSpec.BooleanValue IRREGULAR_IMPLEMENTS_ERA_GATE;
     private static final ModConfigSpec.BooleanValue EXCESSIVE_UTILITIES_ERA_GATE;
     private static final ModConfigSpec.BooleanValue RFTOOLS_BUILDER_ERA_GATE;
+    private static final ModConfigSpec.BooleanValue NAUTEC_ERA_GATE;
     private static final String DEFAULT_WIRELESS_ENERGY_MIN_ERA = "modern";
     private static final ModConfigSpec.ConfigValue<String> WIRELESS_ENERGY_MIN_ERA;
 
@@ -264,6 +265,11 @@ public final class CompanionConfig {
                         "Stop an RFTools Builder acting on a Space Chamber in another era. A chamber channel records the dimension it was created in, and the Builder resolves that dimension remotely, so it can copy or move a whole region including its inventories across eras",
                         "Across eras the Builder resolves no target level, which is the same state it is in when the chamber's dimension is unloaded, so it simply does nothing that tick")
                 .define("rftools_builder_era_gate", true);
+        NAUTEC_ERA_GATE = server.comment(
+                        "Apply the era model to NauTec's two cross-dimensional systems. A Resonance network pools AP and FE from Uplink Arrays, Resonance Nodes, Extradimensional Energy Storage and Resonance Charms in every dimension, and Resonant Storage, Vaults and Cisterns share one item or fluid store per channel wherever they are placed",
+                        "The Resonance network is held to the wireless-energy era rule below: each tick it runs once per era it may reach, so a node or charm only trades with uplinks and batteries it is allowed to, and shows No core when every uplink is out of reach",
+                        "Resonant storage gets the hard single-era rule: each era keeps its own store for every channel, so the same channel opens a different inventory in each era and nothing placed in one era can be taken out in another. Dimensions that no era claims share one store of their own")
+                .define("nautec_era_gate", true);
         WIRELESS_ENERGY_MIN_ERA = server.comment(
                         "Earliest era in which a wireless energy link may cross an era boundary. Energy is not items: a beamed-in supply skews the pace of an era rather than handing a player tech they should not have, so it does not need the hard single-era rule the item networks get",
                         "modern means energy flows freely between Modern and Future in both directions, and never reaches Prehistoric. That keeps the Prehistoric era genuinely primitive, which is the one place a free power supply would break the intended experience",
@@ -556,6 +562,10 @@ public final class CompanionConfig {
 
     public static boolean rftoolsBuilderEraGate() {
         return enabledOrUnloaded(SERVER_SPEC, RFTOOLS_BUILDER_ERA_GATE);
+    }
+
+    public static boolean nautecEraGate() {
+        return enabledOrUnloaded(SERVER_SPEC, NAUTEC_ERA_GATE);
     }
 
     public static String wirelessEnergyMinEra() {
