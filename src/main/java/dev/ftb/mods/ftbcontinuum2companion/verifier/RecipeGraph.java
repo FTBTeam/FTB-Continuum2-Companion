@@ -142,6 +142,7 @@ public final class RecipeGraph {
         int bacteriaExtra = 0;
         int strainerExtra = 0;
         ReplicationMatter matter = REPLICATION_PRESENT ? new ReplicationMatter() : null;
+        ArchieTrades trades = new ArchieTrades(server);
 
         Set<ResourceLocation> seenTypes = new LinkedHashSet<>();
         for (RecipeHolder<?> holder : server.getRecipeManager().getRecipes()) {
@@ -178,6 +179,14 @@ public final class RecipeGraph {
                         addGated(parsed, machineResolver, step.id(), step.type(), step.inputs(), step.outputs());
                     }
                     strainerExtra += steps.size() - 1;
+                    continue;
+                }
+            }
+
+            if (ArchieTrades.isTrade(typeId)) {
+                GraphRecipe trade = trades.step(holder.id(), recipe);
+                if (trade != null) {
+                    addGated(parsed, machineResolver, trade.id(), trade.type(), trade.inputs(), trade.outputs());
                     continue;
                 }
             }
@@ -372,6 +381,7 @@ public final class RecipeGraph {
                 machineTiers.size(),
                 loot,
                 modelled);
+        trades.logSummary();
         if (bacteria != null) {
             LOGGER.info(
                     "[verifier] NauTec bacteria read as {}<strain> nodes: {}; {} extra graph recipes for grafting,"
