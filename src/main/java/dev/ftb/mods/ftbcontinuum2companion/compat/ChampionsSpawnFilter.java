@@ -26,7 +26,7 @@ public final class ChampionsSpawnFilter {
         return isHostile(champion.entity()) ? EventResult.pass() : EventResult.interruptFalse();
     }
 
-    private static boolean isHostile(LivingEntity entity) {
+    public static boolean isHostile(LivingEntity entity) {
         EntityType<?> type = entity.getType();
         return entity instanceof Enemy || type.getCategory() == MobCategory.MONSTER || type.is(ALLOW_CHAMPIONS);
     }

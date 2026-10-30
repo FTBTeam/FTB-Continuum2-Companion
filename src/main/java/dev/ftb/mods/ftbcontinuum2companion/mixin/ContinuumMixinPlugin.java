@@ -16,6 +16,7 @@ public final class ContinuumMixinPlugin implements IMixinConfigPlugin {
             Map.entry("ae2", "ae2"),
             Map.entry("alexscaves", "alexscaves"),
             Map.entry("bucketlib", "bucketlib"),
+            Map.entry("champions", "champions"),
             Map.entry("create", "create"),
             Map.entry("excessiveutilities", "excessive_utilities"),
             Map.entry("fluxnetworks", "fluxnetworks"),

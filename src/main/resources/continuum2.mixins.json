@@ -31,6 +31,7 @@
     "compat.alexscaves.AcWorldSeedHolderAccessor",
     "compat.alexscaves.MultiNoiseBiomeSourceMixin",
     "compat.bucketlib.BucketLibEnchantmentMixin",
+    "compat.champions.ChampionSpawnHandlerMixin",
     "compat.create.AllSoundEventsPrepareMixin",
     "compat.excessiveutilities.DivisionSigilActivationMixin",
     "compat.excessiveutilities.WirelessFeNetworkMixin",
