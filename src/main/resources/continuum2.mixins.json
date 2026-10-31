@@ -71,9 +71,14 @@
     "defaultRequire": 1
   },
   "client": [
+    "client.ChannelAccessFailureMixin",
+    "client.SoundEngineDecodeFailureMixin",
     "compat.fossilslegacy.ArticulatedFossilSubtypeInterpreterMixin",
     "compat.jade.OverlayRendererMixin",
     "compat.jei.SubtypeManagerMixin",
+    "compat.modernindustrialization.GameRendererHighlightMixin",
+    "compat.modernindustrialization.MultiblockHighlightInvoker",
+    "compat.modernindustrialization.MultiblockHighlightMixin",
     "compat.xaeroworldmap.MapTeleporterMixin"
   ]
 }
