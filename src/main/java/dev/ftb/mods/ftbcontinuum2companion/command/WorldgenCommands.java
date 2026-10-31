@@ -37,6 +37,7 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.GenerationStep;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 
 final class WorldgenCommands {
@@ -288,7 +289,8 @@ final class WorldgenCommands {
                     });
                 }
                 if (!found.isEmpty()) {
-                    Holder<Biome> biome = level.getBiome(pos.getMiddleBlockPosition(64));
+                    Holder<Biome> biome = level.getBiome(
+                            pos.getMiddleBlockPosition(chunk.getHeight(Heightmap.Types.WORLD_SURFACE, 8, 8)));
                     String biomeId =
                             biome.unwrapKey().map(k -> k.location().toString()).orElse("?");
                     for (Counts c : found.values()) {

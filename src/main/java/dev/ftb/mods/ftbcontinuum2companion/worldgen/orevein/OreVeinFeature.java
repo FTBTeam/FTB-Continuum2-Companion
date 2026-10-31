@@ -20,9 +20,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SnowyDirtBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
@@ -84,10 +87,7 @@ public final class OreVeinFeature extends Feature<NoneFeatureConfiguration> {
         if (offset > 0) {
             center = center.offset(random.nextInt(-offset, offset + 1), 0, random.nextInt(-offset, offset + 1));
         }
-        Holder<Biome> biome = level.getUncachedNoiseBiome(
-                QuartPos.fromBlock(center.getX()),
-                QuartPos.fromBlock(center.getY()),
-                QuartPos.fromBlock(center.getZ()));
+        Holder<Biome> biome = surfaceBiome(level, level.getChunkSource().getGenerator(), center);
         String biomeName = biome.unwrapKey().map(k -> k.location().toString()).orElse("?");
         int total = 0;
         StringBuilder eligible = new StringBuilder();
@@ -165,6 +165,15 @@ public final class OreVeinFeature extends Feature<NoneFeatureConfiguration> {
         return placed;
     }
 
+    private static Holder<Biome> surfaceBiome(WorldGenLevel level, ChunkGenerator generator, BlockPos center) {
+        RandomState randomState = level.getLevel().getChunkSource().randomState();
+        int surface = generator.getBaseHeight(
+                center.getX(), center.getZ(), Heightmap.Types.WORLD_SURFACE_WG, level, randomState);
+        int y = Mth.clamp(surface - 1, level.getMinBuildHeight(), level.getMaxBuildHeight() - 1);
+        return level.getUncachedNoiseBiome(
+                QuartPos.fromBlock(center.getX()), QuartPos.fromBlock(y), QuartPos.fromBlock(center.getZ()));
+    }
+
     private static Optional<GeneratedVein> generateCell(
             WorldGenLevel level,
             ChunkGenerator generator,
@@ -177,10 +186,7 @@ public final class OreVeinFeature extends Feature<NoneFeatureConfiguration> {
         if (offset > 0) {
             center = center.offset(random.nextInt(-offset, offset + 1), 0, random.nextInt(-offset, offset + 1));
         }
-        Holder<Biome> biome = level.getUncachedNoiseBiome(
-                QuartPos.fromBlock(center.getX()),
-                QuartPos.fromBlock(center.getY()),
-                QuartPos.fromBlock(center.getZ()));
+        Holder<Biome> biome = surfaceBiome(level, generator, center);
         int total = 0;
         for (Map.Entry<ResourceKey<OreVeinDefinition>, OreVeinDefinition> entry : candidates) {
             if (entry.getValue().isForBiome(biome)) {
@@ -276,11 +282,27 @@ public final class OreVeinFeature extends Feature<NoneFeatureConfiguration> {
             return false;
         }
         BlockState state = placement.indicator().block().defaultBlockState();
-        if (!state.canSurvive(level, target)) {
+        if (!state.canSurvive(level, target)
+                && !(placement.indicator().placement() == IndicatorDefinition.Placement.SURFACE
+                        && groundSnowForIndicator(level, target, state))) {
             return false;
         }
         level.setBlock(target, state, 2);
         return true;
+    }
+
+    private static boolean groundSnowForIndicator(WorldGenLevel level, BlockPos target, BlockState state) {
+        BlockPos support = target.below();
+        BlockState ground = level.getBlockState(support);
+        if (!ground.is(Blocks.SNOW_BLOCK) && !ground.is(Blocks.POWDER_SNOW)) {
+            return false;
+        }
+        level.setBlock(support, Blocks.GRASS_BLOCK.defaultBlockState().setValue(SnowyDirtBlock.SNOWY, true), 2);
+        if (state.canSurvive(level, target)) {
+            return true;
+        }
+        level.setBlock(support, ground, 2);
+        return false;
     }
 
     private static BlockPos findSurfaceTarget(WorldGenLevel level, BlockPos column) {
