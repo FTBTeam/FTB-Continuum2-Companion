@@ -8,6 +8,7 @@ import aztech.modern_industrialization.machines.recipe.condition.DimensionProces
 import aztech.modern_industrialization.machines.recipe.condition.MachineProcessCondition;
 import aztech.modern_industrialization.machines.recipe.condition.MachineProcessConditions;
 import com.mojang.datafixers.util.Either;
+import dev.ftb.mods.ftbcontinuum2companion.compat.create.KineticTiers;
 import java.lang.reflect.RecordComponent;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -272,6 +273,9 @@ public final class MachineConditions {
                             inputs.add(new Labelled(group, id + ": a supply for the hatch"));
                         }
                     }
+                    if (rule.kineticTiers() && !output) {
+                        kineticTiers(id, condition, inputs, blocked);
+                    }
                     if (component(condition, "chemical") instanceof ResourceLocation chemical) {
                         Node node = Node.chemical(chemical);
                         if (output) {
@@ -313,6 +317,37 @@ public final class MachineConditions {
                 Set.copyOf(outputs),
                 Map.copyOf(world),
                 List.copyOf(blocked));
+    }
+
+    private static void kineticTiers(
+            ResourceLocation id, Object condition, List<Labelled> inputs, List<String> blocked) {
+        if (!KineticTiers.available()) {
+            return;
+        }
+        double su = component(condition, "su") instanceof Number amount ? amount.doubleValue() : 0;
+        int rpm = component(condition, "rpm") instanceof Number speed ? speed.intValue() : 0;
+        Set<Node> parts = new LinkedHashSet<>();
+        List<String> names = new ArrayList<>();
+        for (KineticTiers.Rating rating : KineticTiers.ratings()) {
+            if (rating.maxSU() < su || rating.maxRPM() < rpm) {
+                continue;
+            }
+            names.add(rating.name());
+            for (String part : rating.parts()) {
+                ResourceLocation partId = ResourceLocation.tryParse(part);
+                if (partId != null) {
+                    BuiltInRegistries.ITEM.getOptional(partId).ifPresent(item -> parts.add(Node.of(item)));
+                }
+            }
+        }
+        String need =
+                (su == Math.floor(su) ? String.valueOf((long) su) : String.valueOf(su)) + " SU at " + rpm + " RPM";
+        if (parts.isEmpty()) {
+            unrunnable(id, "no_kinetic_tier", id + " (no Create Tiers tier carries " + need + ")", inputs, blocked);
+        } else {
+            inputs.add(new Labelled(
+                    parts, id + ": " + String.join(" or ", names) + " tier shafts or cogwheels, rated for " + need));
+        }
     }
 
     private static void unrunnable(

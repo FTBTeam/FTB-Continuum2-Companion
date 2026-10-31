@@ -120,7 +120,8 @@ public record MachineSet(
             List<ResourceLocation> hatches,
             List<ResourceLocation> outputHatches,
             List<List<ResourceLocation>> requires,
-            List<List<ResourceLocation>> outputRequires) {
+            List<List<ResourceLocation>> outputRequires,
+            boolean kineticTiers) {
         public static final String HATCH = "hatch";
         public static final String UPGRADE_SLOT = "upgrade_slot";
         public static final String FREE = "free";
@@ -128,7 +129,7 @@ public record MachineSet(
 
         public static ConditionRule ofHatches(List<ResourceLocation> hatches) {
             return new ConditionRule(
-                    HATCH, Optional.empty(), Optional.empty(), hatches, List.of(), List.of(), List.of());
+                    HATCH, Optional.empty(), Optional.empty(), hatches, List.of(), List.of(), List.of(), false);
         }
 
         public static final Codec<ConditionRule> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -154,7 +155,8 @@ public record MachineSet(
                                 .listOf()
                                 .listOf()
                                 .optionalFieldOf("output_requires", List.of())
-                                .forGetter(ConditionRule::outputRequires))
+                                .forGetter(ConditionRule::outputRequires),
+                        Codec.BOOL.optionalFieldOf("kinetic_tiers", false).forGetter(ConditionRule::kineticTiers))
                 .apply(instance, ConditionRule::new));
     }
 

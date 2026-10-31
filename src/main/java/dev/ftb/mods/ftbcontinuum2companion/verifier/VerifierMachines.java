@@ -65,7 +65,8 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
             Set<Node> hatches,
             Set<Node> outputHatches,
             List<Set<Node>> requires,
-            List<Set<Node>> outputRequires) {}
+            List<Set<Node>> outputRequires,
+            boolean kineticTiers) {}
 
     public static void noteRequested(ResourceLocation typeId) {
         REQUESTED.add(typeId);
@@ -498,7 +499,8 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
                         registeredItems(rule.hatches(), unknown),
                         registeredItems(rule.outputHatches(), unknown),
                         registeredGroups(rule.requires(), unknown),
-                        registeredGroups(rule.outputRequires(), unknown));
+                        registeredGroups(rule.outputRequires(), unknown),
+                        rule.kineticTiers());
                 missing += unknown[0];
                 if (parsedConditions.put(conditionId, condition) != null) {
                     LOGGER.info(
