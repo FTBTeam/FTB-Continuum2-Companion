@@ -24,6 +24,7 @@ public final class CompanionConfig {
     private static final ModConfigSpec.BooleanValue ADVANCED_PERIPHERALS_ERA_GATE;
     private static final ModConfigSpec.BooleanValue JUSTDIRETHINGS_ERA_GATE;
     private static final ModConfigSpec.BooleanValue IRREGULAR_IMPLEMENTS_ERA_GATE;
+    private static final ModConfigSpec.DoubleValue GOLDEN_CHICKEN_BREED_CHANCE;
     private static final ModConfigSpec.BooleanValue EXCESSIVE_UTILITIES_ERA_GATE;
     private static final ModConfigSpec.BooleanValue RFTOOLS_BUILDER_ERA_GATE;
     private static final ModConfigSpec.BooleanValue NAUTEC_ERA_GATE;
@@ -260,6 +261,10 @@ public final class CompanionConfig {
                         "Hold Irregular Implements spectre coils to the wireless-energy era rule below. A coil draws from a per-player spectre energy store that every coil that player owns shares, whatever dimension it sits in",
                         "A coil in an era before the floor exposes no energy handler at all, so it neither draws nor fills. Coils at or after the floor share freely, which is the point of the carve-out")
                 .define("irregular_implements_era_gate", true);
+        GOLDEN_CHICKEN_BREED_CHANCE = server.comment(
+                        "Chance that two Irregular Implements Golden Chickens breed another Golden Chicken. Any other result is an ordinary chicken",
+                        "The mod always breeds a Golden Chicken, so one Golden Egg grew into a gold farm fed on seeds. 1.0 restores that")
+                .defineInRange("golden_chicken_breed_chance", 0.05, 0.0, 1.0);
         EXCESSIVE_UTILITIES_ERA_GATE = server.comment(
                         "Hold Excessive Utilities wireless FE batteries to the wireless-energy era rule below. They join a per-player network that spans dimensions",
                         "A battery in an era before the floor is refused entry to the network. Batteries at or after the floor share freely")
@@ -561,6 +566,10 @@ public final class CompanionConfig {
 
     public static boolean justDireThingsEraGate() {
         return enabledOrUnloaded(SERVER_SPEC, JUSTDIRETHINGS_ERA_GATE);
+    }
+
+    public static double goldenChickenBreedChance() {
+        return serverValue(GOLDEN_CHICKEN_BREED_CHANCE);
     }
 
     public static boolean irregularImplementsEraGate() {

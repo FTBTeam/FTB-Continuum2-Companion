@@ -1,9 +1,11 @@
 package dev.ftb.mods.ftbcontinuum2companion;
 
 import dev.ftb.mods.ftbcontinuum2companion.admin.AdminSuperCoil;
+import dev.ftb.mods.ftbcontinuum2companion.augment.AugmentSystem;
 import dev.ftb.mods.ftbcontinuum2companion.client.CompanionClient;
 import dev.ftb.mods.ftbcontinuum2companion.command.CompanionCommands;
 import dev.ftb.mods.ftbcontinuum2companion.compat.ChampionsSpawnFilter;
+import dev.ftb.mods.ftbcontinuum2companion.compat.GoldenChickenBreeding;
 import dev.ftb.mods.ftbcontinuum2companion.compat.ImmersiveMultiblockGate;
 import dev.ftb.mods.ftbcontinuum2companion.compat.TempadEraLock;
 import dev.ftb.mods.ftbcontinuum2companion.compat.WildHostility;
@@ -67,6 +69,14 @@ public class FTBContinuum2Companion {
         CompanionCommands.init();
         RecipeGraphCache.init();
         WildHostility.init();
+
+        if (ModList.get().isLoaded("oritech")) {
+            AugmentSystem.init(eventBus);
+        }
+
+        if (ModList.get().isLoaded("irregular_implements")) {
+            GoldenChickenBreeding.init();
+        }
 
         if (ModList.get().isLoaded("ftbquests")) {
             QuestRewardEraGate.init();

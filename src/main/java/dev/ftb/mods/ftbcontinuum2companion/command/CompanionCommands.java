@@ -1,9 +1,12 @@
 package dev.ftb.mods.ftbcontinuum2companion.command;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import dev.ftb.mods.ftbcontinuum2companion.augment.AugmentCommands;
 import dev.ftb.mods.ftbcontinuum2companion.tori.ToriCommands;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
@@ -16,13 +19,17 @@ public final class CompanionCommands {
 
     private static void register(RegisterCommandsEvent event) {
         CommandDispatcher<CommandSourceStack> dispatcher = event.getDispatcher();
-        dispatcher.register(Commands.literal("continuum2")
+        LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("continuum2")
                 .requires(source -> source.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(EraCommands.build())
                 .then(MatterCommands.build())
                 .then(TimeVaultCommands.build())
                 .then(VerifierCommands.build())
                 .then(WorldgenCommands.build())
-                .then(ToriCommands.build()));
+                .then(ToriCommands.build());
+        if (ModList.get().isLoaded("oritech")) {
+            root.then(AugmentCommands.build());
+        }
+        dispatcher.register(root);
     }
 }

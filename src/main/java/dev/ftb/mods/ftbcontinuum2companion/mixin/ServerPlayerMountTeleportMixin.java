@@ -73,9 +73,8 @@ public abstract class ServerPlayerMountTeleportMixin extends Player {
         if (mount == null || !mount.isAlive() || isPassenger() || mount.level() != level()) {
             return;
         }
-        Vec3 target = position();
-        AABB box = mount.getBoundingBox().move(target.subtract(mount.position()));
-        if (!mount.level().noCollision(mount, box)) {
+        Vec3 target = continuum2$landingFor(mount);
+        if (target == null) {
             return;
         }
         mount.moveTo(target.x, target.y, target.z, getYRot(), mount.getXRot());
@@ -85,5 +84,52 @@ public abstract class ServerPlayerMountTeleportMixin extends Player {
             mob.getNavigation().stop();
         }
         startRiding(mount, true);
+    }
+
+    @Unique
+    @Nullable
+    private Vec3 continuum2$landingFor(Entity mount) {
+        Vec3 home = position();
+        if (continuum2$canLand(mount, home, false)) {
+            return home;
+        }
+        // A home can fit the player but intersect a wide mount (racks, fences, walls).
+        // Search nearby block surfaces, including slabs, without dropping the mount into air.
+        BlockPos origin = blockPosition();
+        for (int radius = 0; radius <= 3; radius++) {
+            for (int dx = -radius; dx <= radius; dx++) {
+                for (int dz = -radius; dz <= radius; dz++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != radius) {
+                        continue;
+                    }
+                    for (int dy : new int[] {0, 1, -1, 2, -2}) {
+                        BlockPos pos = origin.offset(dx, dy, dz);
+                        double floor = level().getBlockFloorHeight(pos);
+                        if (!Double.isFinite(floor) || floor < 0 || floor > 1) {
+                            continue;
+                        }
+                        Vec3 candidate = new Vec3(pos.getX() + 0.5, pos.getY() + floor, pos.getZ() + 0.5);
+                        if (continuum2$canLand(mount, candidate, true)) {
+                            return candidate;
+                        }
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    @Unique
+    private boolean continuum2$canLand(Entity mount, Vec3 target, boolean requireGround) {
+        AABB box = mount.getBoundingBox().move(target.subtract(mount.position()));
+        // Reserve headroom for the rider as well as the mount itself.
+        AABB occupied = box.expandTowards(0, getBbHeight(), 0);
+        return level().getWorldBorder().isWithinBounds(occupied)
+                && occupied.minY >= level().getMinBuildHeight()
+                && occupied.maxY < level().getMaxBuildHeight()
+                && level().noCollision(mount, occupied)
+                && (!requireGround
+                        || (!level().containsAnyLiquid(occupied)
+                                && !level().noCollision(mount, box.move(0, -0.05, 0))));
     }
 }

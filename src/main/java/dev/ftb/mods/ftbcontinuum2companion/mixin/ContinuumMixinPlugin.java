@@ -13,6 +13,7 @@ public final class ContinuumMixinPlugin implements IMixinConfigPlugin {
 
     private static final Map<String, String> COMPAT_MODS = Map.ofEntries(
             Map.entry("advancedperipherals", "advancedperipherals"),
+            Map.entry("advancedrocketry", "adv_rocketry"),
             Map.entry("ae2", "ae2"),
             Map.entry("alexscaves", "alexscaves"),
             Map.entry("bucketlib", "bucketlib"),
@@ -32,12 +33,14 @@ public final class ContinuumMixinPlugin implements IMixinConfigPlugin {
             Map.entry("modernindustrialization", "modern_industrialization"),
             Map.entry("modularrouters", "modularrouters"),
             Map.entry("nautec", "nautec"),
+            Map.entry("oritech", "oritech"),
             Map.entry("pneumaticcraft", "pneumaticcraft"),
             Map.entry("replication", "replication"),
             Map.entry("rftoolsbuilder", "rftoolsbuilder"),
             Map.entry("rftoolsstorage", "rftoolsstorage"),
             Map.entry("scannable", "scannable"),
             Map.entry("sophisticatedcore", "sophisticatedcore"),
+            Map.entry("squatgrow", "squatgrow"),
             Map.entry("xaeroworldmap", "xaeroworldmap"));
 
     @Override

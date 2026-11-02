@@ -1,6 +1,7 @@
 package dev.ftb.mods.ftbcontinuum2companion.client;
 
 import dev.ftb.mods.ftbcontinuum2companion.admin.AdminSuperCoil;
+import dev.ftb.mods.ftbcontinuum2companion.client.augment.AugmentClient;
 import dev.ftb.mods.ftbcontinuum2companion.client.dino.GallimimusRenderer;
 import dev.ftb.mods.ftbcontinuum2companion.client.dino.RiderLean;
 import dev.ftb.mods.ftbcontinuum2companion.client.gui.AdminSuperCoilScreen;
@@ -16,6 +17,7 @@ import dev.ftb.mods.ftbcontinuum2companion.tori.client.ToriRenderer;
 import dev.ftb.mods.ftbcontinuum2companion.tori.client.ToriScreen;
 import dev.ftb.mods.ftbcontinuum2companion.variant.Variants;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
@@ -29,6 +31,9 @@ public final class CompanionClient {
         modBus.addListener(FutureHubSky::registerShaders);
         modBus.addListener(FutureHubSky::registerEffects);
         RiderLean.init();
+        if (ModList.get().isLoaded("oritech")) {
+            AugmentClient.init(modBus);
+        }
     }
 
     private static void registerScreens(RegisterMenuScreensEvent event) {
