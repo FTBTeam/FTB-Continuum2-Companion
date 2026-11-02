@@ -87,6 +87,7 @@ public class GallimimusEntity extends TamableAnimal
     private static final float GALLOP_THRESHOLD = 0.9F;
     private static final double RENDER_REACH = 2.25;
     private static final int SPAWN_TICKS = 35;
+    private static final int AMBIENT_SOUND_INTERVAL = 400;
 
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("animation.gallimimus.idle");
     private static final RawAnimation WALK = RawAnimation.begin().thenLoop("animation.gallimimus.walk");
@@ -383,6 +384,11 @@ public class GallimimusEntity extends TamableAnimal
             triggerAnim("action", "hurt");
         }
         return hurt;
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return AMBIENT_SOUND_INTERVAL;
     }
 
     @Override
