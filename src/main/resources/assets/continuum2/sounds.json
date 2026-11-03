@@ -1,4 +1,12 @@
 {
+  "item.bone_whistle.use": {
+    "subtitle": "subtitles.continuum2.bone_whistle.use",
+    "sounds": [
+      "continuum2:item/bone_whistle/whistle1",
+      "continuum2:item/bone_whistle/whistle2",
+      "continuum2:item/bone_whistle/whistle3"
+    ]
+  },
   "block.time_vault.open": {
     "subtitle": "subtitles.continuum2.time_vault.open",
     "sounds": [

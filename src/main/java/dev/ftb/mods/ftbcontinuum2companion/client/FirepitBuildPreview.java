@@ -73,10 +73,11 @@ public final class FirepitBuildPreview {
 
     private static void refresh(ClientLevel level, Player player, HitResult hit) {
         Block held = heldBlock(player);
-        boolean building = held != null
-                && (held.defaultBlockState().is(FirepitRegistries.FIREPIT_HULL)
-                        || held.defaultBlockState().is(FirepitRegistries.FIREPIT_FLOOR)
-                        || held == FirepitRegistries.FIREPIT.get());
+        boolean building = holdsPreviewTool(player)
+                || held != null
+                        && (held.defaultBlockState().is(FirepitRegistries.FIREPIT_HULL)
+                                || held.defaultBlockState().is(FirepitRegistries.FIREPIT_FLOOR)
+                                || held == FirepitRegistries.FIREPIT.get());
         BlockPos targeted = hit instanceof BlockHitResult blockHit
                         && hit.getType() == HitResult.Type.BLOCK
                         && level.getBlockState(blockHit.getBlockPos()).is(FirepitRegistries.FIREPIT.get())
@@ -121,6 +122,13 @@ public final class FirepitBuildPreview {
             if (stack.getItem() instanceof BlockItem blockItem) return blockItem.getBlock();
         }
         return null;
+    }
+
+    private static boolean holdsPreviewTool(Player player) {
+        for (InteractionHand hand : InteractionHand.values()) {
+            if (player.getItemInHand(hand).is(FirepitRegistries.FIREPIT_PREVIEW_TOOLS)) return true;
+        }
+        return false;
     }
 
     private static BlockState firstOf(TagKey<Block> tag) {

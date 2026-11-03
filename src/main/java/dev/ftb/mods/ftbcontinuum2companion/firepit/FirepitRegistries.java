@@ -24,6 +24,8 @@ public final class FirepitRegistries {
             BlockTags.create(ResourceLocation.fromNamespaceAndPath(NAMESPACE, "firepit_hull"));
     public static final TagKey<Item> FIREPIT_IGNITORS =
             ItemTags.create(ResourceLocation.fromNamespaceAndPath(NAMESPACE, "firepit_ignitors"));
+    public static final TagKey<Item> FIREPIT_PREVIEW_TOOLS =
+            ItemTags.create(ResourceLocation.fromNamespaceAndPath(NAMESPACE, "firepit_preview_tools"));
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(NAMESPACE);
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(NAMESPACE);
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
