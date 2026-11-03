@@ -86,6 +86,7 @@
   "client": [
     "client.ChannelAccessFailureMixin",
     "client.SoundEngineDecodeFailureMixin",
+    "compat.createtiers.TieredKineticRendererAxisMixin",
     "compat.fossilslegacy.ArticulatedFossilSubtypeInterpreterMixin",
     "compat.jade.OverlayRendererMixin",
     "compat.oritech.PlayerModifierScreenMixin",
