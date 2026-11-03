@@ -2,10 +2,13 @@ package dev.ftb.mods.ftbcontinuum2companion.firepit;
 
 import dev.ftb.mods.ftbcontinuum2companion.CompanionConfig;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -203,15 +206,27 @@ public final class FirepitBlockEntity extends BlockEntity {
         data.putInt("Depth", running ? selectedDepth : 0);
         data.putInt("Height", running ? selectedHeight : 0);
         data.putInt("Occupied", occupiedInputs.size());
-        ListTag inputs = new ListTag();
+        if (!running || !(level instanceof ServerLevel serverLevel)) return;
+        List<RecipeHolder<FirepitRecipe>> recipes = FirepitStructure.recipes(serverLevel);
+        Map<String, CompoundTag> pairs = new LinkedHashMap<>();
         for (InputPosition input : occupiedInputs) {
-            CompoundTag entry = new CompoundTag();
-            entry.putInt("x", input.x());
-            entry.putInt("y", input.y());
-            entry.putInt("z", input.z());
-            inputs.add(entry);
+            BlockState state = serverLevel.getBlockState(worldPosition.offset(input.x(), input.y(), input.z()));
+            FirepitRecipe recipe = findRecipe(state, recipes);
+            if (recipe == null) continue;
+            String in = BuiltInRegistries.ITEM.getKey(state.getBlock().asItem()).toString();
+            String out =
+                    BuiltInRegistries.ITEM.getKey(recipe.result().getItem()).toString();
+            CompoundTag pair = pairs.computeIfAbsent(in + ">" + out, key -> {
+                CompoundTag entry = new CompoundTag();
+                entry.putString("In", in);
+                entry.putString("Out", out);
+                return entry;
+            });
+            pair.putInt("Count", pair.getInt("Count") + 1);
         }
-        data.put("OccupiedInputs", inputs);
+        ListTag list = new ListTag();
+        list.addAll(pairs.values());
+        data.put("Pairs", list);
     }
 
     @Override
