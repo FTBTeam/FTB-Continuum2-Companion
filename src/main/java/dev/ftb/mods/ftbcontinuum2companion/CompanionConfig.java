@@ -193,14 +193,6 @@ public final class CompanionConfig {
                 .defineInRange("additional_block_time", 100, 0, Integer.MAX_VALUE);
         common.pop();
 
-        common.push("bone_whistle");
-        BONE_WHISTLE_DIMENSIONS = common.comment(
-                        "Dimensions where the Bone Whistle calls your tamed Gallimimus to you. Mounts are only called from the dimension you are in")
-                .defineListAllowEmpty("dimensions", List.of("ftb:prehistoric"), NAMESPACED_ID);
-        BONE_WHISTLE_COOLDOWN = common.comment("Cooldown after using the Bone Whistle, in ticks")
-                .defineInRange("cooldown", 40, 0, 6000);
-        common.pop();
-
         common.push("mobs");
         LET_PICKUP_MOBS_DESPAWN = common.comment(
                         "Let a mob that picks up an item still despawn. Vanilla makes it persistent the moment it picks anything up, so zombies holding dropped tools and armour pile up around bases and farms and are never cleared",
@@ -356,6 +348,14 @@ public final class CompanionConfig {
         VARIANT_CALL_COOLDOWN = server.comment(
                         "Seconds a player must wait after a call before making another. The chronon cost is the main limit, so this defaults to none")
                 .defineInRange("call_cooldown_seconds", 0, 0, 86400);
+        server.pop();
+
+        server.push("bone_whistle");
+        BONE_WHISTLE_DIMENSIONS = server.comment(
+                        "Dimensions where the Bone Whistle calls your tamed Gallimimus to you. Mounts are only called from the dimension you are in")
+                .defineListAllowEmpty("dimensions", List.of("ftb:prehistoric"), NAMESPACED_ID);
+        BONE_WHISTLE_COOLDOWN = server.comment("Cooldown after using the Bone Whistle, in ticks")
+                .defineInRange("cooldown", 40, 0, 6000);
         server.pop();
 
         SERVER_SPEC = server.build();
@@ -631,10 +631,10 @@ public final class CompanionConfig {
     }
 
     public static List<? extends String> boneWhistleDimensions() {
-        return BONE_WHISTLE_DIMENSIONS.get();
+        return serverValue(BONE_WHISTLE_DIMENSIONS);
     }
 
     public static int boneWhistleCooldown() {
-        return BONE_WHISTLE_COOLDOWN.get();
+        return serverValue(BONE_WHISTLE_COOLDOWN);
     }
 }
