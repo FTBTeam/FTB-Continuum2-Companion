@@ -79,6 +79,8 @@ public final class CompanionConfig {
     private static final ModConfigSpec.IntValue VARIANT_LIFETIME;
     private static final ModConfigSpec.IntValue VARIANT_CALL_COOLDOWN;
     private static final ModConfigSpec.IntValue FIREPIT_ADDITIONAL_BLOCK_TIME;
+    private static final ModConfigSpec.ConfigValue<List<? extends String>> BONE_WHISTLE_DIMENSIONS;
+    private static final ModConfigSpec.IntValue BONE_WHISTLE_COOLDOWN;
     private static final ModConfigSpec.BooleanValue LET_PICKUP_MOBS_DESPAWN;
     private static final ModConfigSpec.BooleanValue MOUNTS_FOLLOW_TELEPORTS;
 
@@ -189,6 +191,14 @@ public final class CompanionConfig {
         FIREPIT_ADDITIONAL_BLOCK_TIME = common.comment(
                         "Additional firepit processing time for each occupied input block after the first, in ticks")
                 .defineInRange("additional_block_time", 100, 0, Integer.MAX_VALUE);
+        common.pop();
+
+        common.push("bone_whistle");
+        BONE_WHISTLE_DIMENSIONS = common.comment(
+                        "Dimensions where the Bone Whistle calls your tamed Gallimimus to you. Mounts are only called from the dimension you are in")
+                .defineListAllowEmpty("dimensions", List.of("ftb:prehistoric"), NAMESPACED_ID);
+        BONE_WHISTLE_COOLDOWN = common.comment("Cooldown after using the Bone Whistle, in ticks")
+                .defineInRange("cooldown", 40, 0, 6000);
         common.pop();
 
         common.push("mobs");
@@ -618,5 +628,13 @@ public final class CompanionConfig {
 
     public static int firepitAdditionalBlockTime() {
         return FIREPIT_ADDITIONAL_BLOCK_TIME.get();
+    }
+
+    public static List<? extends String> boneWhistleDimensions() {
+        return BONE_WHISTLE_DIMENSIONS.get();
+    }
+
+    public static int boneWhistleCooldown() {
+        return BONE_WHISTLE_COOLDOWN.get();
     }
 }

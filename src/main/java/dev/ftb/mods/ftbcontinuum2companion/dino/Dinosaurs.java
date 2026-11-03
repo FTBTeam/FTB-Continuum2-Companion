@@ -44,6 +44,9 @@ public final class Dinosaurs {
                             .saturationModifier(1.2F)
                             .build()));
 
+    public static final DeferredItem<BoneWhistleItem> BONE_WHISTLE = CompanionRegistries.ITEMS.register(
+            "bone_whistle", () -> new BoneWhistleItem(new Item.Properties().stacksTo(1)));
+
     private Dinosaurs() {}
 
     public static void init(IEventBus modBus) {
@@ -52,6 +55,7 @@ public final class Dinosaurs {
         modBus.addListener(Dinosaurs::createAttributes);
         modBus.addListener(Dinosaurs::registerSpawnPlacements);
         modBus.addListener(Dinosaurs::buildCreativeTabs);
+        BoneWhistleCalls.init();
     }
 
     private static void createAttributes(EntityAttributeCreationEvent event) {
@@ -72,6 +76,8 @@ public final class Dinosaurs {
             event.accept(GALLIMIMUS_SPAWN_EGG);
         } else if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) {
             event.accept(GOLDEN_STEAK);
+        } else if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
+            event.accept(BONE_WHISTLE);
         }
     }
 }

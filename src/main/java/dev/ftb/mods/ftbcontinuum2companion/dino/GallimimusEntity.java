@@ -317,6 +317,12 @@ public class GallimimusEntity extends TamableAnimal
     }
 
     @Override
+    public void tame(Player player) {
+        super.tame(player);
+        BoneWhistleCalls.record(this);
+    }
+
+    @Override
     public boolean isSaddleable() {
         return isAlive() && isTame() && !isBaby();
     }
