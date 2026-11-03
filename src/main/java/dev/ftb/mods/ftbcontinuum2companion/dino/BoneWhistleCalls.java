@@ -29,13 +29,13 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 public final class BoneWhistleCalls {
-    private static final int LOAD_TIMEOUT_TICKS = 200;
+    private static final int GIVE_UP_TICKS = 1200;
     private static final int SEARCH_RADIUS = 4;
     private static final int SEARCH_HEIGHT = 2;
     private static final int MIN_DISTANCE = 2;
 
     private static final TicketType<ChunkPos> TICKET = TicketType.create(
-            "continuum2_bone_whistle", Comparator.comparingLong(ChunkPos::toLong), LOAD_TIMEOUT_TICKS);
+            "continuum2_bone_whistle", Comparator.comparingLong(ChunkPos::toLong), GIVE_UP_TICKS);
 
     private record Pending(UUID mount, UUID player, ResourceKey<Level> dimension, ChunkPos chunk, long deadline) {}
 
@@ -63,7 +63,7 @@ public final class BoneWhistleCalls {
                 noRoom++;
             }
         }
-        long deadline = level.getGameTime() + LOAD_TIMEOUT_TICKS;
+        long deadline = level.getGameTime() + GIVE_UP_TICKS;
         for (ParkedMounts.Parked parked :
                 ParkedMounts.get(level.getServer()).ownedBy(player.getUUID(), level.dimension())) {
             if (level.getEntity(parked.mount()) != null || isPending(parked.mount())) {
@@ -178,10 +178,18 @@ public final class BoneWhistleCalls {
                             true);
                 }
                 level.getChunkSource().removeRegionTicket(TICKET, pending.chunk(), 2, pending.chunk());
-            } else if (level.getGameTime() > pending.deadline()) {
+            } else if (entitiesLoaded(level, pending.chunk())) {
                 iterator.remove();
                 ParkedMounts.get(server).forget(pending.mount());
+                level.getChunkSource().removeRegionTicket(TICKET, pending.chunk(), 2, pending.chunk());
+            } else if (level.getGameTime() > pending.deadline()) {
+                iterator.remove();
+                level.getChunkSource().removeRegionTicket(TICKET, pending.chunk(), 2, pending.chunk());
             }
         }
+    }
+
+    private static boolean entitiesLoaded(ServerLevel level, ChunkPos chunk) {
+        return level.areEntitiesLoaded(chunk.toLong()) && level.isPositionEntityTicking(chunk.getWorldPosition());
     }
 }
