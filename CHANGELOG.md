@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [21.1.35]
 
+### Added
+
+- Firepit build preview: ghost blocks show where hull and floor blocks are missing, and blocks in the way are marked red
+- Holding a Modern Industrialization wrench shows the firepit build preview for every firepit nearby, not just the one you're looking at
+- Gallimimus gets slow falling for up to 2 seconds when it jumps
+- Bone Whistle: calls every tamed Gallimimus you own to you, unless someone is riding it. Only work in the Prehistoric dimension.
+
+### Changed
+
+- Firepit Jade tooltip shows each input and output, time left, and the chamber size
+- Gallimimus makes ambient noises less often
+
 ### Fixed
 
 - Respawning into an earlier era with keepInventory on also clears Curios slots (FTBTesting/Testing-Issues#4472)
