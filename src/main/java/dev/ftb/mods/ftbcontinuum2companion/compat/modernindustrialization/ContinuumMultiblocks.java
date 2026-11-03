@@ -153,13 +153,16 @@ public final class ContinuumMultiblocks {
     private static void rei(String english, String id, MachineRecipeType type, int slots, boolean steam) {
         int rows = slots > 6 ? 3 : 2;
         int cols = (slots + rows - 1) / rows;
-        new MultiblockMachines.Rei(english, id, type, new ProgressBar.Params(88, 35, "arrow"))
+        MultiblockMachines.Rei rei = new MultiblockMachines.Rei(
+                        english, id, type, new ProgressBar.Params(88, 35, "arrow"))
                 .items(inputs -> inputs.addSlots(20, 17, cols, rows), outputs -> outputs.addSlots(116, 17, cols, rows))
                 .fluids(
                         inputs -> inputs.addSlots(20, 17 + rows * 18 + 4, 2, 1),
-                        outputs -> outputs.addSlots(116, 17 + rows * 18 + 4, 2, 1))
-                .steam(steam)
-                .register();
+                        outputs -> outputs.addSlots(116, 17 + rows * 18 + 4, 2, 1));
+        if (steam) {
+            rei.steam(true);
+        }
+        rei.register();
     }
 
     private static ShapeTemplate shape(

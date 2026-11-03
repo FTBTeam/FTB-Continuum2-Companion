@@ -22,6 +22,7 @@ public final class ContinuumMixinPlugin implements IMixinConfigPlugin {
             Map.entry("excessiveutilities", "excessive_utilities"),
             Map.entry("fluxnetworks", "fluxnetworks"),
             Map.entry("fossilslegacy", "fossilslegacy"),
+            Map.entry("hephaestustools", "hephaestus_tools"),
             Map.entry("immersiveengineering", "immersiveengineering"),
             Map.entry("integrateddynamics", "integrateddynamics"),
             Map.entry("integratedterminals", "integratedterminals"),

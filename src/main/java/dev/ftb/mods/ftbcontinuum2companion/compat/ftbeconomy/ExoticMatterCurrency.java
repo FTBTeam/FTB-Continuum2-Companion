@@ -33,22 +33,22 @@ public final class ExoticMatterCurrency implements CurrencyProvider {
     }
 
     @Override
-    public int getTotalCurrency(Player player) {
+    public long getTotalCurrency(Player player) {
         if (!(player instanceof ServerPlayer serverPlayer)) {
             return 0;
         }
-        return (int) Math.min(Integer.MAX_VALUE, account(serverPlayer).getBalance());
+        return account(serverPlayer).getBalance();
     }
 
     @Override
-    public boolean takeCurrency(Player player, int amount) {
+    public boolean takeCurrency(Player player, long amount) {
         return amount >= 0
                 && player instanceof ServerPlayer serverPlayer
                 && account(serverPlayer).withdrawFunds(amount);
     }
 
     @Override
-    public void giveCurrency(Player player, int amount) {
+    public void giveCurrency(Player player, long amount) {
         if (amount > 0 && player instanceof ServerPlayer serverPlayer) {
             account(serverPlayer).depositFunds(amount);
         }

@@ -75,7 +75,14 @@ side = "CLIENT"
 [[dependencies.${mod_id}]]
 modId = "ftbquests"
 type = "optional"
-versionRange = "[2101.1.37,)"
+versionRange = "[2101.1.38,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "ftblibrary"
+type = "optional"
+versionRange = "[2101.1.39,)"
 ordering = "AFTER"
 side = "BOTH"
 
