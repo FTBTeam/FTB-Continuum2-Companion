@@ -31,6 +31,7 @@ public final class CompanionClient {
         modBus.addListener(FutureHubSky::registerShaders);
         modBus.addListener(FutureHubSky::registerEffects);
         RiderLean.init();
+        FirepitBuildPreview.init();
         if (ModList.get().isLoaded("oritech")) {
             AugmentClient.init(modBus);
         }

@@ -3,7 +3,6 @@ package dev.ftb.mods.ftbcontinuum2companion.firepit;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
@@ -80,17 +79,5 @@ public final class FirepitBlock extends BaseEntityBlock {
         stack.hurtAndBreak(
                 1, player, hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
         return ItemInteractionResult.SUCCESS;
-    }
-
-    @Override
-    public InteractionResult useWithoutItem(
-            BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (player.getItemInHand(InteractionHand.OFF_HAND).is(FirepitRegistries.FIREPIT_IGNITORS)) {
-            return InteractionResult.PASS;
-        }
-        if (!level.isClientSide && level.getBlockEntity(pos) instanceof FirepitBlockEntity firepit) {
-            player.displayClientMessage(firepit.status(), true);
-        }
-        return InteractionResult.sidedSuccess(level.isClientSide);
     }
 }
