@@ -11,15 +11,14 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 public final class FirepitBlockEntity extends BlockEntity {
-    private static final int MIN_SIZE = 3;
-    private static final int MAX_SIZE = 9;
+    private static final int MIN_SIZE = FirepitStructure.MIN_SIZE;
+    private static final int MAX_SIZE = FirepitStructure.MAX_SIZE;
     private boolean running;
     private int selectedWidth;
     private int selectedDepth;
@@ -152,32 +151,7 @@ public final class FirepitBlockEntity extends BlockEntity {
 
     private boolean isStructureValid(
             ServerLevel level, int width, int depth, int height, List<RecipeHolder<FirepitRecipe>> recipes) {
-        if (!isSupportedDimension(width) || !isSupportedDimension(depth) || !isSupportedDimension(height)) {
-            throw new IllegalArgumentException("Unsupported firepit dimensions: " + width + "x" + depth + "x" + height);
-        }
-        if (!level.getBlockState(worldPosition).is(FirepitRegistries.FIREPIT.get())) return false;
-        int minX = minOffset(width), maxX = maxOffset(width), minZ = minOffset(depth), maxZ = maxOffset(depth);
-        for (int x = minX; x <= maxX; x++)
-            for (int z = minZ; z <= maxZ; z++) {
-                if (!level.getBlockState(worldPosition.offset(x, -(height - 1), z))
-                        .is(FirepitRegistries.FIREPIT_FLOOR)) return false;
-            }
-        for (int y = -1; y >= -(height - 2); y--) {
-            for (int x = minX; x <= maxX; x++)
-                for (int z = minZ; z <= maxZ; z++) {
-                    BlockState state = level.getBlockState(worldPosition.offset(x, y, z));
-                    boolean perimeter = x == minX || x == maxX || z == minZ || z == maxZ;
-                    if (perimeter && !state.is(FirepitRegistries.FIREPIT_HULL)) return false;
-                    if (!perimeter && !state.isAir() && findRecipe(state, recipes) == null) return false;
-                }
-        }
-        for (int x = minX + 1; x <= maxX - 1; x++)
-            for (int z = minZ + 1; z <= maxZ - 1; z++) {
-                if ((x != 0 || z != 0)
-                        && !level.getBlockState(worldPosition.offset(x, 0, z)).is(FirepitRegistries.FIREPIT_HULL))
-                    return false;
-            }
-        return true;
+        return FirepitStructure.isValid(level, worldPosition, new FirepitStructure.Size(width, depth, height), recipes);
     }
 
     private List<InputPosition> scanInputs(ServerLevel level, int width, int depth, int height) {
@@ -192,24 +166,19 @@ public final class FirepitBlockEntity extends BlockEntity {
     }
 
     private static boolean isSupportedDimension(int dimension) {
-        return dimension >= MIN_SIZE && dimension <= MAX_SIZE;
+        return FirepitStructure.isSupportedDimension(dimension);
     }
 
     private static int minOffset(int dimension) {
-        return -(dimension / 2);
+        return FirepitStructure.minOffset(dimension);
     }
 
     private static int maxOffset(int dimension) {
-        return minOffset(dimension) + dimension - 1;
+        return FirepitStructure.maxOffset(dimension);
     }
 
     private FirepitRecipe findRecipe(BlockState state, List<RecipeHolder<FirepitRecipe>> recipes) {
-        ItemStack input = new ItemStack(state.getBlock().asItem());
-        return recipes.stream()
-                .map(RecipeHolder::value)
-                .filter(recipe -> recipe.ingredient().test(input))
-                .findFirst()
-                .orElse(null);
+        return FirepitStructure.findRecipe(state, recipes);
     }
 
     private int durationForInputCount(int inputCount) {
