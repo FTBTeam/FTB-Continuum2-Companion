@@ -21,6 +21,7 @@ public final class DinoSounds {
     public static final Supplier<SoundEvent> GALLIMIMUS_GALLOP = register("entity.gallimimus.gallop");
     public static final Supplier<SoundEvent> GALLIMIMUS_JUMP = register("entity.gallimimus.jump");
     public static final Supplier<SoundEvent> GALLIMIMUS_EAT = register("entity.gallimimus.eat");
+    public static final Supplier<SoundEvent> BONE_WHISTLE = register("item.bone_whistle.use");
 
     private DinoSounds() {}
 
