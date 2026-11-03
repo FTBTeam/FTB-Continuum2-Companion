@@ -23,6 +23,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -43,6 +44,7 @@ public final class FirepitBuildPreview {
     private static final int RANGE = 16;
     private static final int REFRESH_TICKS = 10;
     private static final float PULSE_TICKS = 40.0F;
+    private static final RenderType GHOST = RenderType.entityTranslucent(InventoryMenu.BLOCK_ATLAS);
 
     private record Ghost(BlockPos pos, BlockState state, boolean held) {}
 
@@ -162,7 +164,7 @@ public final class FirepitBuildPreview {
         poseStack.pushPose();
         poseStack.translate(-camera.x, -camera.y, -camera.z);
 
-        VertexConsumer translucent = new AlphaVertexConsumer(buffers.getBuffer(RenderType.translucent()), 0.4F);
+        VertexConsumer translucent = new AlphaVertexConsumer(buffers.getBuffer(GHOST), 0.4F);
         for (Ghost ghost : ghosts) {
             poseStack.pushPose();
             poseStack.translate(
@@ -183,10 +185,10 @@ public final class FirepitBuildPreview {
                             LightTexture.FULL_BRIGHT,
                             OverlayTexture.NO_OVERLAY,
                             ModelData.EMPTY,
-                            RenderType.translucent());
+                            null);
             poseStack.popPose();
         }
-        buffers.endBatch(RenderType.translucent());
+        buffers.endBatch(GHOST);
 
         VertexConsumer filled = buffers.getBuffer(RenderType.debugFilledBox());
         for (BlockPos pos : invalid) {
