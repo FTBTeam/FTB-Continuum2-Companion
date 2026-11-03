@@ -34,8 +34,8 @@ public final class BoneWhistleCalls {
     private static final int SEARCH_HEIGHT = 2;
     private static final int MIN_DISTANCE = 2;
 
-    private static final TicketType<ChunkPos> TICKET = TicketType.create(
-            "continuum2_bone_whistle", Comparator.comparingLong(ChunkPos::toLong), GIVE_UP_TICKS);
+    private static final TicketType<ChunkPos> TICKET =
+            TicketType.create("continuum2_bone_whistle", Comparator.comparingLong(ChunkPos::toLong), GIVE_UP_TICKS);
 
     private record Pending(UUID mount, UUID player, ResourceKey<Level> dimension, ChunkPos chunk, long deadline) {}
 
