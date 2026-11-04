@@ -58,7 +58,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.CommonHooks;
-import net.neoforged.neoforge.common.crafting.CompoundIngredient;
 import net.neoforged.neoforge.event.EventHooks;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
@@ -75,13 +74,8 @@ public class GallimimusEntity extends TamableAnimal
             SynchedEntityData.defineId(GallimimusEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_EMERGING =
             SynchedEntityData.defineId(GallimimusEntity.class, EntityDataSerializers.BOOLEAN);
-    private static final TagKey<Item> RAW_BEEF =
-            ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "foods/raw_beef"));
-    private static final TagKey<Item> COOKED_BEEF =
-            ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "foods/cooked_beef"));
-    private static final Ingredient TAMING_FOOD = Ingredient.of(RAW_BEEF);
-    private static final Ingredient HEALING_FOOD =
-            CompoundIngredient.of(Ingredient.of(RAW_BEEF), Ingredient.of(COOKED_BEEF));
+    private static final TagKey<Item> VEGETABLES =
+            ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "foods/vegetable"));
     private static final double RUN_SPEED_SQR = 0.08;
     private static final float WALK_THRESHOLD = 0.02F;
     private static final float GALLOP_THRESHOLD = 0.9F;
@@ -133,13 +127,7 @@ public class GallimimusEntity extends TamableAnimal
         goalSelector.addGoal(2, new SitWhenOrderedToGoal(this));
         goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.4, true));
         goalSelector.addGoal(4, new BreedGoal(this, 1.0));
-        goalSelector.addGoal(
-                5,
-                new TemptGoal(
-                        this,
-                        1.2,
-                        CompoundIngredient.of(HEALING_FOOD, Ingredient.of(Dinosaurs.GOLDEN_STEAK.get())),
-                        false));
+        goalSelector.addGoal(5, new TemptGoal(this, 1.2, Ingredient.of(VEGETABLES), false));
         goalSelector.addGoal(6, new FollowParentGoal(this, 1.1));
         goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 1.0));
         goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
@@ -229,7 +217,7 @@ public class GallimimusEntity extends TamableAnimal
 
     @Override
     public boolean isFood(ItemStack stack) {
-        return stack.is(Dinosaurs.GOLDEN_STEAK);
+        return stack.is(VEGETABLES);
     }
 
     @Override
@@ -263,7 +251,7 @@ public class GallimimusEntity extends TamableAnimal
         boolean client = level().isClientSide;
 
         if (!isTame()) {
-            if (TAMING_FOOD.test(stack)) {
+            if (isFood(stack)) {
                 if (!client) {
                     usePlayerItem(player, hand, stack);
                     if (random.nextInt(3) == 0 && !EventHooks.onAnimalTame(this, player)) {
@@ -279,7 +267,7 @@ public class GallimimusEntity extends TamableAnimal
             return super.mobInteract(player, hand);
         }
 
-        if (HEALING_FOOD.test(stack) && getHealth() < getMaxHealth()) {
+        if (isFood(stack) && getHealth() < getMaxHealth()) {
             if (!client) {
                 usePlayerItem(player, hand, stack);
                 heal(4.0F);
