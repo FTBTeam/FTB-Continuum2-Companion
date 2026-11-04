@@ -18,8 +18,6 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
@@ -89,7 +87,6 @@ public class GallimimusEntity extends TamableAnimal
     private static final float GALLOP_THRESHOLD = 0.9F;
     private static final double RENDER_REACH = 2.25;
     private static final int SPAWN_TICKS = 35;
-    private static final int JUMP_SLOW_FALL_TICKS = 40;
     private static final int AMBIENT_SOUND_INTERVAL = 400;
 
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("animation.gallimimus.idle");
@@ -105,7 +102,7 @@ public class GallimimusEntity extends TamableAnimal
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private float playerJumpPendingScale;
     private boolean riderJumping;
-    private boolean jumpSlowFall;
+    private double jumpTakeoffY = Double.NaN;
     private boolean jumpLeftGround;
 
     @Nullable
@@ -197,23 +194,28 @@ public class GallimimusEntity extends TamableAnimal
                 entityData.set(DATA_EMERGING, false);
             }
         }
-        if (!level().isClientSide && jumpSlowFall) {
-            tickJumpSlowFall();
+        if (!Double.isNaN(jumpTakeoffY)) {
+            tickJump();
         }
     }
 
-    private void tickJumpSlowFall() {
-        if (!hasEffect(MobEffects.SLOW_FALLING)) {
-            jumpSlowFall = false;
-            return;
-        }
-        resetFallDistance();
-        if (!onGround()) {
+    private void tickJump() {
+        if (isInWater()) {
+            jumpTakeoffY = Double.NaN;
+        } else if (!onGround()) {
             jumpLeftGround = true;
         } else if (jumpLeftGround) {
-            removeEffect(MobEffects.SLOW_FALLING);
-            jumpSlowFall = false;
+            jumpTakeoffY = Double.NaN;
         }
+    }
+
+    @Override
+    public boolean causeFallDamage(float fallDistance, float multiplier, DamageSource source) {
+        if (!Double.isNaN(jumpTakeoffY)) {
+            fallDistance = Math.min(fallDistance, (float) Math.max(0.0, jumpTakeoffY - getY()));
+            jumpTakeoffY = Double.NaN;
+        }
+        return super.causeFallDamage(fallDistance, multiplier, source);
     }
 
     public boolean isEmerging() {
@@ -516,8 +518,7 @@ public class GallimimusEntity extends TamableAnimal
     @Override
     public void handleStartJump(int jumpPower) {
         if (!level().isClientSide && onGround()) {
-            addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, JUMP_SLOW_FALL_TICKS, 0, false, false, false));
-            jumpSlowFall = true;
+            jumpTakeoffY = getY();
             jumpLeftGround = false;
         }
     }

@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Gallimimus is a herbivore now: tame, heal, breed and lure it with any vegetable (`#c:foods/vegetable`) instead of beef and Golden Steak
+- Gallimimus jumps no longer give slow falling, so they land in a normal arc. Fall damage only counts the drop below where it jumped from: a jump on flat ground or uphill never hurts, and jumping off a cliff hurts as much as walking off it
+
 ### Fixed
 
 - Create Tiers shafts, powered shafts, encased shafts and cogwheels always drew upright or flat whichever way they were placed when Flywheel was off, as it is under Iris shaders. They now face their axis
