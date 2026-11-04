@@ -74,8 +74,8 @@ public class GallimimusEntity extends TamableAnimal
             SynchedEntityData.defineId(GallimimusEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_EMERGING =
             SynchedEntityData.defineId(GallimimusEntity.class, EntityDataSerializers.BOOLEAN);
-    private static final TagKey<Item> VEGETABLES =
-            ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "foods/vegetable"));
+    private static final TagKey<Item> OMNIVORE_FOODS =
+            ItemTags.create(ResourceLocation.fromNamespaceAndPath("continuum2", "omnivore_foods"));
     private static final double RUN_SPEED_SQR = 0.08;
     private static final float WALK_THRESHOLD = 0.02F;
     private static final float GALLOP_THRESHOLD = 0.9F;
@@ -128,7 +128,7 @@ public class GallimimusEntity extends TamableAnimal
         goalSelector.addGoal(2, new SitWhenOrderedToGoal(this));
         goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.4, true));
         goalSelector.addGoal(4, new BreedGoal(this, 1.0));
-        goalSelector.addGoal(5, new TemptGoal(this, 1.2, Ingredient.of(VEGETABLES), false));
+        goalSelector.addGoal(5, new TemptGoal(this, 1.2, Ingredient.of(OMNIVORE_FOODS), false));
         goalSelector.addGoal(6, new FollowParentGoal(this, 1.1));
         goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 1.0));
         goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
@@ -218,7 +218,7 @@ public class GallimimusEntity extends TamableAnimal
 
     @Override
     public boolean isFood(ItemStack stack) {
-        return stack.is(VEGETABLES);
+        return stack.is(OMNIVORE_FOODS);
     }
 
     @Override
