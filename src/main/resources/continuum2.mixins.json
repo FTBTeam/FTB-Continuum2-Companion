@@ -39,6 +39,7 @@
     "compat.champions.ChampionSpawnHandlerMixin",
     "compat.create.AllSoundEventsPrepareMixin",
     "compat.create.KineticNetworkCouplerCapMixin",
+    "compat.createtiers.TieredGearboxDirectionMixin",
     "compat.excessiveutilities.DivisionSigilActivationMixin",
     "compat.excessiveutilities.WirelessFeNetworkMixin",
     "compat.excessiveutilities.WirelessFeTransmitterCapabilityMixin",
