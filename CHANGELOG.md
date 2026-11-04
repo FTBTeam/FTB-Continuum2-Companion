@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Gallimimus is a herbivore now: tame, heal, breed and lure it with any vegetable (`#c:foods/vegetable`) instead of beef and Golden Steak
 - Gallimimus jumps no longer give slow falling, so they land in a normal arc. Fall damage only counts the drop below where it jumped from: a jump on flat ground or uphill never hurts, and jumping off a cliff hurts as much as walking off it
+- Gallimimus can drop 5 blocks before taking fall damage, up from 3
 
 ### Fixed
 

@@ -112,7 +112,8 @@ public class GallimimusEntity extends TamableAnimal
                 .add(Attributes.MOVEMENT_SPEED, 0.32)
                 .add(Attributes.ATTACK_DAMAGE, 4.0)
                 .add(Attributes.STEP_HEIGHT, 1.0)
-                .add(Attributes.JUMP_STRENGTH, 1.3);
+                .add(Attributes.JUMP_STRENGTH, 1.3)
+                .add(Attributes.SAFE_FALL_DISTANCE, 5.0);
     }
 
     @Override
