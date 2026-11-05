@@ -30,6 +30,7 @@
     "compat.advancedperipherals.InventoryManagerEntityMixin",
     "compat.advancedperipherals.MemoryCardOwnerMixin",
     "compat.advancedrocketry.PlanetEnvironmentMixin",
+    "compat.ae2.CertusQuartzRemovalMixin",
     "compat.ae2.CompassMeteoriteTargetMixin",
     "compat.ae2.MEStorageMenuMixin",
     "compat.ae2.MeteoritePlacerBudsMixin",
