@@ -148,6 +148,13 @@ repositories {
 	}
 
 	maven {
+		url = "https://maven.breakinblocks.com/releases"
+		content {
+			includeGroup("com.breakinblocks.nautec")
+		}
+	}
+
+	maven {
 		url = "https://maven.blamejared.com"
 		content {
 			includeGroup("mezz.jei")
@@ -185,7 +192,14 @@ dependencies {
 	compileOnly "aztech:Modern-Industrialization:${mi_version}"
 	compileOnly "dev.ftb.mods:ftb-chunks-neoforge:${ftb_chunks_version}"
 	compileOnly fileTree(dir: providers.gradleProperty("pack_mods_dir").orElse(providers.environmentVariable("CONTINUUM2_PACK_MODS")).getOrElse("libs"), include: "advancedrocketry-*.jar")
-	compileOnly fileTree(dir: providers.gradleProperty("pack_mods_dir").orElse(providers.environmentVariable("CONTINUUM2_PACK_MODS")).getOrElse("libs"), include: ["Replication-*.jar", "titanium-*.jar", "ftb-economy-*.jar", "nautec-*.jar", "oritech-*.jar", "irons_artifice-*.jar", "irons_lib-*.jar", "NeoSync-*.jar"])
+	compileOnly "curse.maven:replication-638351:${replication_file}"
+	compileOnly "curse.maven:titanium-287342:${titanium_file}"
+	compileOnly "curse.maven:oritech-1030830:${oritech_file}"
+	compileOnly "curse.maven:irons-artifice-1650193:${irons_artifice_file}"
+	compileOnly "curse.maven:irons-lib-1492763:${irons_lib_file}"
+	compileOnly "curse.maven:neosync-1521718:${neosync_file}"
+	compileOnly("com.breakinblocks.nautec:nautec:${nautec_version}") { transitive = false }
+	compileOnly("dev.ftb.mods:ftb-economy:${ftb_economy_version}") { transitive = false }
 	compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
 	compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
 	compileOnly "dev.technici4n:GrandPower:${grandpower_version}"
