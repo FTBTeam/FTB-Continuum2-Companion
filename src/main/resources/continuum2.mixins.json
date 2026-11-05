@@ -31,6 +31,8 @@
     "compat.advancedperipherals.InventoryManagerEntityMixin",
     "compat.advancedperipherals.MemoryCardOwnerMixin",
     "compat.advancedrocketry.PlanetEnvironmentMixin",
+    "compat.ae2.CertusQuartzRemovalMixin",
+    "compat.ae2.CompassMeteoriteTargetMixin",
     "compat.ae2.MEStorageMenuMixin",
     "compat.ae2.MeteoritePlacerBudsMixin",
     "compat.ae2.NetworkStorageMixin",
@@ -90,6 +92,7 @@
   "client": [
     "client.ChannelAccessFailureMixin",
     "client.SoundEngineDecodeFailureMixin",
+    "compat.ae2.MeteoriteCompassFirstPersonMixin",
     "compat.createtiers.TieredKineticRendererAxisMixin",
     "compat.fossilslegacy.ArticulatedFossilSubtypeInterpreterMixin",
     "compat.jade.OverlayRendererMixin",
