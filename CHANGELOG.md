@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Create Tiers shafts, powered shafts, encased shafts and cogwheels always drew upright or flat whichever way they were placed when Flywheel was off, as it is under Iris shaders. They now face their axis
 - Create Tiers gearboxes turned every side the same way as the input instead of reversing like Create's gearbox (FTBTesting/Testing-Issues#4829)
+- Chronon Input Hatch: the Jade chronon bar stayed at 0C however many chronons were in it, because the client was never told the amount (FTBTesting/Testing-Issues#4837)
 
 ## [21.1.35]
 

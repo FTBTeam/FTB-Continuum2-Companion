@@ -55,6 +55,8 @@
     "compat.justdirethings.PlayerAccessorBEMixin",
     "compat.mekanism.InventoryFrequencyMixin",
     "compat.mekanism.QuantumEntangloporterMixin",
+    "compat.miei.ChrononBufferClientSyncMixin",
+    "compat.miei.ChrononHatchSyncMixin",
     "compat.modernindustrialization.CableTierMixin",
     "compat.modernindustrialization.CuttingMachineStonecuttingMixin",
     "compat.modernindustrialization.MIMachineRecipeTypesMixin",
