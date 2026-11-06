@@ -47,6 +47,7 @@
     "compat.excessiveutilities.WirelessFeNetworkMixin",
     "compat.excessiveutilities.WirelessFeTransmitterCapabilityMixin",
     "compat.excessiveutilities.WirelessFeTransmitterMixin",
+    "compat.cookingforblockheads.SinkFluidCapabilityMixin",
     "compat.farmersdelight.CuttingBoardBrokenToolMixin",
     "compat.fluxnetworks.ServerFluxNetworkMixin",
     "compat.hephaestustools.ItemStackKeepBrokenToolMixin",
