@@ -3,6 +3,7 @@ package dev.ftb.mods.ftbcontinuum2companion.augment;
 import com.mojang.serialization.MapCodec;
 import dev.ftb.mods.ftbcontinuum2companion.CompanionRegistries;
 import dev.ftb.mods.ftbcontinuum2companion.compat.IronsArtificeAugments;
+import dev.ftb.mods.ftbcontinuum2companion.loot.FirstLootModifier;
 import java.util.function.Supplier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
@@ -19,6 +20,9 @@ public final class AugmentSystem {
 
     public static final Supplier<MapCodec<AugmentLootModifier>> AUGMENT_LOOT =
             LOOT_MODIFIERS.register("augment_loot", () -> AugmentLootModifier.CODEC);
+
+    public static final Supplier<MapCodec<FirstLootModifier>> FIRST_LOOT =
+            LOOT_MODIFIERS.register("first_loot", () -> FirstLootModifier.CODEC);
 
     private AugmentSystem() {}
 

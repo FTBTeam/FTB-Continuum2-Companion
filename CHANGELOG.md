@@ -7,8 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- A `continuum2:first_loot` global loot modifier adds a fixed list of items to the first loot table a player rolls that matches its conditions, then gives the player the entity tag named in its `stage` field so it happens only once. The pack uses it for the first Lost Cities chest each player opens in the Modern era
+
 ### Changed
 
+- Replication matter values show in item tooltips without holding Shift
 - The Cooking for Blockheads Sink no longer offers its water to pipes or machines. It still gives the kitchen unlimited water for its recipes, but it cannot be used as an infinite water source for automation
 - A dungeon spawner placed in an era with a `continuum2:dungeon_mobs/<era>` entity tag spawns a mob from that tag instead of a zombie, skeleton or spider. It keeps the vanilla rule of spawning only in the dark, so a torch still stops it. Eras without the tag keep vanilla dungeons (FTBTesting/Testing-Issues#4859)
 - Gallimimus is an omnivore now: tame, heal, breed and lure it with anything in the new `#continuum2:omnivore_foods` tag, which holds every vegetable (`#c:foods/vegetable`) and raw meat (`#c:foods/raw_meat`), instead of beef and Golden Steak
@@ -22,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Create Tiers gearboxes turned every side the same way as the input instead of reversing like Create's gearbox (FTBTesting/Testing-Issues#4829)
 - The AE2 Meteorite Compass found nothing, because the pack turns off meteorite presses and that also removes the Mysterious Cube the compass looks for. It now points at the certus quartz blocks inside an AE2 meteorite crater, and moves on to the next crater once the certus has been mined out. Craters generated before this update are not found
 - The Meteorite Compass held in first person did not turn with the player, while the hotbar icon did. Both now point the same way
+- The recipe tree verifier asked every Entangled Fabricator Mk III recipe for an energy hatch, including recipes carrying `miei:no_energy`, which run with no power at all. The coke oven, Steam Blast Furnace, LV Energy Hatch and Time Steel are made that way, so the verifier reported all four, and steel with them, blocked in every era. A `miei:no_energy` recipe now needs its machine, anything listed with the machine and its other conditions, but no energy hatch, machine hull or EU ceiling
 
 ## [21.1.35]
 

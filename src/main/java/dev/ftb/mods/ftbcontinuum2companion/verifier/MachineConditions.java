@@ -36,7 +36,7 @@ import net.minecraft.world.level.material.Fluids;
 
 public final class MachineConditions {
     private static final Plan NONE =
-            new Plan(List.of(), Set.of(), false, false, false, List.of(), Set.of(), Map.of(), List.of());
+            new Plan(List.of(), Set.of(), false, false, false, false, List.of(), Set.of(), Map.of(), List.of());
 
     private MachineConditions() {}
 
@@ -61,6 +61,7 @@ public final class MachineConditions {
             boolean multiblock,
             boolean anyHatch,
             boolean upgradeSlot,
+            boolean energyFree,
             List<Labelled> inputs,
             Set<Node> outputs,
             Map<Node, WorldNeed> world,
@@ -133,6 +134,7 @@ public final class MachineConditions {
         boolean multiblock = false;
         boolean anyHatch = false;
         boolean upgradeSlot = false;
+        boolean energyFree = false;
         List<Labelled> inputs = new ArrayList<>();
         Set<Node> outputs = new LinkedHashSet<>();
         Map<Node, WorldNeed> world = new LinkedHashMap<>();
@@ -185,6 +187,7 @@ public final class MachineConditions {
             }
             switch (rule.kind()) {
                 case MachineSet.ConditionRule.FREE -> {}
+                case MachineSet.ConditionRule.NO_ENERGY -> energyFree = true;
                 case MachineSet.ConditionRule.STAGE -> {
                     if (!(component(condition, "stage") instanceof String stage)) {
                         unrunnable(id, "no_stage_id", id + " (the condition names no stage)", inputs, blocked);
@@ -313,6 +316,7 @@ public final class MachineConditions {
                 multiblock,
                 anyHatch,
                 upgradeSlot,
+                energyFree,
                 List.copyOf(inputs),
                 Set.copyOf(outputs),
                 Map.copyOf(world),

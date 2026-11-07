@@ -269,7 +269,8 @@ public final class RecipeGraph {
                             plan.carries(multiblocks),
                             multiblocks.workstations(typeId),
                             workstation -> MachineConditions.accepts(workstation, recipe),
-                            multiblocks::takesEnergy));
+                            multiblocks::takesEnergy,
+                            plan.energyFree()));
                     if (machines.isEmpty()) {
                         machines.add(MachineConditions.noCarrier(typeId));
                         VerifierMachines.noteBlockedByCondition(
@@ -279,7 +280,7 @@ public final class RecipeGraph {
                             Set.copyOf(machines),
                             plan.summary() + ": a multiblock that runs " + typeId + " and can carry it"));
                 } else {
-                    machines.addAll(machineResolver.machinesFor(gateId, machineEu(recipe)));
+                    machines.addAll(machineResolver.machinesFor(gateId, machineEu(recipe), plan.energyFree()));
                 }
                 if (machines.isEmpty()) {
                     VerifierMachines.noteUngated(gateId);

@@ -98,6 +98,7 @@
     "compat.fossilslegacy.ArticulatedFossilSubtypeInterpreterMixin",
     "compat.jade.OverlayRendererMixin",
     "compat.oritech.PlayerModifierScreenMixin",
+    "compat.replication.MatterTooltipAlwaysMixin",
     "compat.jei.SubtypeManagerMixin",
     "compat.modernindustrialization.GameRendererHighlightMixin",
     "compat.modernindustrialization.MultiblockHighlightInvoker",
