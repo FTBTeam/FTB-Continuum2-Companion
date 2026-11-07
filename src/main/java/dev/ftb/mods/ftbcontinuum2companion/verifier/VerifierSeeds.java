@@ -129,6 +129,7 @@ public final class VerifierSeeds extends SimpleJsonResourceReloadListener {
                 List<Set<Node>> inputs = new ArrayList<>();
                 for (ResourceLocation id : gated.requires()) {
                     inputs.add(Set.of(Node.item(id)));
+                    inputs.addAll(RocketryStructures.groups(id));
                 }
                 Set<Node> outputs = new LinkedHashSet<>();
                 for (ResourceLocation id : gated.items()) {

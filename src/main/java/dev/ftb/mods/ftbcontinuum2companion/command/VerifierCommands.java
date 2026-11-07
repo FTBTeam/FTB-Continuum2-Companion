@@ -71,6 +71,18 @@ final class VerifierCommands {
                                                         ctx.getSource(),
                                                         Node.bacteria(ResourceLocationArgument.getId(ctx, "strain")),
                                                         StringArgumentType.getString(ctx, "era"))))))
+                        .then(Commands.literal("particle")
+                                .then(Commands.argument("species", ResourceLocationArgument.id())
+                                        .then(Commands.argument("era", StringArgumentType.word())
+                                                .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
+                                                        TimeVaultEras.all().stream()
+                                                                .map(Era::id)
+                                                                .toList(),
+                                                        builder))
+                                                .executes(ctx -> whyNode(
+                                                        ctx.getSource(),
+                                                        Node.particle(ResourceLocationArgument.getId(ctx, "species")),
+                                                        StringArgumentType.getString(ctx, "era"))))))
                         .then(Commands.argument("item", ResourceLocationArgument.id())
                                 .suggests((ctx, builder) -> SharedSuggestionProvider.suggestResource(
                                         BuiltInRegistries.ITEM.keySet(), builder))
@@ -547,7 +559,9 @@ final class VerifierCommands {
         List<String> only = new ArrayList<>();
         List<String> earlier = new ArrayList<>();
         for (Node node : with.reachable()) {
-            if (node.kind() == Node.Kind.BACTERIA || node.id().getPath().startsWith("verifier/")) {
+            if (node.kind() == Node.Kind.BACTERIA
+                    || node.kind() == Node.Kind.PARTICLE
+                    || node.id().getPath().startsWith("verifier/")) {
                 continue;
             }
             if (!without.reachable().contains(node)) {

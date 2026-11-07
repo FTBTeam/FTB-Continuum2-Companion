@@ -1,5 +1,5 @@
 {
-  "reason": "NuclearCraft processing. Every one of these recipe types runs inside its own machine block, so the output is only reachable once that block is built. Nuclear blast and fission boiling are reactor events rather than machines, and the Fission Reactor Controller is what has to exist for either to happen. Leaving nuclear_blast ungated turned coal ore into deepslate diamond ore for free, which is the only reason diamond ever read REACHABLE in the Prehistoric and why the era looked like it contradicted its own spec. The particle accelerator line arrived with NuclearCraft 1.3.1-beta1 and brought the largest free route the pack has had: 417 target chamber recipes, each firing an accelerator beam at an item to transmute it, ran with no machine at all. The Target Chamber Controller is the gate, and it is behind the accelerator that feeds it a beam.",
+  "reason": "NuclearCraft processing. Every one of these recipe types runs inside its own machine block, so the output is only reachable once that block is built. Nuclear blast and fission boiling are reactor events rather than machines, and the Fission Reactor Controller is what has to exist for either to happen. Leaving nuclear_blast ungated turned coal ore into deepslate diamond ore for free, which is the only reason diamond ever read REACHABLE in the Prehistoric and why the era looked like it contradicted its own spec. The particle accelerator line arrived with NuclearCraft 1.3.1-beta1 and brought the largest free route the pack has had: 417 target chamber recipes, each firing an accelerator beam at an item to transmute it, ran with no machine at all. Beams are now graph nodes (particle:<species>). A beam starts only at a Linear Accelerator with an ion source port, loaded from NuclearCraft's particle source catalog, which the companion reads at verify time so the pack's KubeJS sources count; the synthetic nuclearcraft:ion_source type below gates that, and the companion adds any RF amplifier and any electromagnet as inputs, since a beam needs the amplifiers for energy and quadrupole magnets to reach the 1.0 focus every chamber recipe asks for. Energy windows are not modelled: chained linears add their gain and a ring sets energies far above any recipe, so any charged species that can be sourced can reach any window. Neutral species never come from a source; they exist only as chamber outputs. Each chamber takes its beam species as an input and emits its particle outputs as new nodes. The target and decay chambers are cubes that need a camera at the centre, beam ports and at least one detector of any kind; the collision chamber needs its cameras and beam ports but no detector.",
   "machines": {
     "nuclearcraft:alloy_smelter": [
       "nuclearcraft:alloy_smelter"
@@ -92,7 +92,118 @@
       "nuclearcraft:fission_reactor_controller"
     ],
     "nuclearcraft:target_chamber": [
-      "nuclearcraft:target_chamber_controller"
+      {
+        "machine": "nuclearcraft:target_chamber_controller",
+        "with": [
+          "nuclearcraft:target_chamber_camera",
+          "nuclearcraft:target_chamber_beam_port",
+          "nuclearcraft:target_chamber_casing",
+          "nuclearcraft:silicon_tracker"
+        ]
+      },
+      {
+        "machine": "nuclearcraft:target_chamber_controller",
+        "with": [
+          "nuclearcraft:target_chamber_camera",
+          "nuclearcraft:target_chamber_beam_port",
+          "nuclearcraft:target_chamber_casing",
+          "nuclearcraft:bubble_chamber"
+        ]
+      },
+      {
+        "machine": "nuclearcraft:target_chamber_controller",
+        "with": [
+          "nuclearcraft:target_chamber_camera",
+          "nuclearcraft:target_chamber_beam_port",
+          "nuclearcraft:target_chamber_casing",
+          "nuclearcraft:wire_chamber"
+        ]
+      },
+      {
+        "machine": "nuclearcraft:target_chamber_controller",
+        "with": [
+          "nuclearcraft:target_chamber_camera",
+          "nuclearcraft:target_chamber_beam_port",
+          "nuclearcraft:target_chamber_casing",
+          "nuclearcraft:em_calorimeter"
+        ]
+      },
+      {
+        "machine": "nuclearcraft:target_chamber_controller",
+        "with": [
+          "nuclearcraft:target_chamber_camera",
+          "nuclearcraft:target_chamber_beam_port",
+          "nuclearcraft:target_chamber_casing",
+          "nuclearcraft:hadron_calorimeter"
+        ]
+      }
+    ],
+    "nuclearcraft:decay_chamber": [
+      {
+        "machine": "nuclearcraft:decay_chamber_controller",
+        "with": [
+          "nuclearcraft:target_chamber_camera",
+          "nuclearcraft:target_chamber_beam_port",
+          "nuclearcraft:target_chamber_casing",
+          "nuclearcraft:silicon_tracker"
+        ]
+      },
+      {
+        "machine": "nuclearcraft:decay_chamber_controller",
+        "with": [
+          "nuclearcraft:target_chamber_camera",
+          "nuclearcraft:target_chamber_beam_port",
+          "nuclearcraft:target_chamber_casing",
+          "nuclearcraft:bubble_chamber"
+        ]
+      },
+      {
+        "machine": "nuclearcraft:decay_chamber_controller",
+        "with": [
+          "nuclearcraft:target_chamber_camera",
+          "nuclearcraft:target_chamber_beam_port",
+          "nuclearcraft:target_chamber_casing",
+          "nuclearcraft:wire_chamber"
+        ]
+      },
+      {
+        "machine": "nuclearcraft:decay_chamber_controller",
+        "with": [
+          "nuclearcraft:target_chamber_camera",
+          "nuclearcraft:target_chamber_beam_port",
+          "nuclearcraft:target_chamber_casing",
+          "nuclearcraft:em_calorimeter"
+        ]
+      },
+      {
+        "machine": "nuclearcraft:decay_chamber_controller",
+        "with": [
+          "nuclearcraft:target_chamber_camera",
+          "nuclearcraft:target_chamber_beam_port",
+          "nuclearcraft:target_chamber_casing",
+          "nuclearcraft:hadron_calorimeter"
+        ]
+      }
+    ],
+    "nuclearcraft:collision_chamber": [
+      {
+        "machine": "nuclearcraft:collision_chamber_controller",
+        "with": [
+          "nuclearcraft:target_chamber_camera",
+          "nuclearcraft:target_chamber_beam_port",
+          "nuclearcraft:target_chamber_casing"
+        ]
+      }
+    ],
+    "nuclearcraft:ion_source": [
+      {
+        "machine": "nuclearcraft:linear_accelerator_controller",
+        "with": [
+          "nuclearcraft:accelerator_ion_source_port",
+          "nuclearcraft:accelerator_beam_port",
+          "nuclearcraft:accelerator_casing"
+        ]
+      }
     ]
   }
 }

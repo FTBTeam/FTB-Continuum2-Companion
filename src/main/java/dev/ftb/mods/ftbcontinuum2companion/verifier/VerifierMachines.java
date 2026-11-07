@@ -329,7 +329,8 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
             if (option.hatches() && hatchGroup.isEmpty()) {
                 return null;
             }
-            if (option.with().isEmpty() && !needHull && !option.hatches()) {
+            List<Set<Node>> structure = RocketryStructures.groups(option.machine());
+            if (option.with().isEmpty() && structure.isEmpty() && !needHull && !option.hatches()) {
                 return Node.item(option.machine());
             }
             String band = option.maxEu().isPresent() || needHull || option.hatches() ? bandOf(eu) : "any";
@@ -342,6 +343,7 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
                 for (ResourceLocation extra : option.with()) {
                     inputs.add(Set.of(Node.item(extra)));
                 }
+                inputs.addAll(structure);
                 if (needHull) {
                     inputs.add(hullGroup);
                 }

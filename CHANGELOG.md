@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- The recipe tree verifier models NuclearCraft's particle accelerators. Beams are `particle:<species>` nodes: a Linear Accelerator with an ion source port, an RF amplifier and an electromagnet starts one from any item or fluid in NuclearCraft's particle source catalog, including sources a pack registers through KubeJS. Target, decay and collision chamber recipes take their beam species as an input and give their particle outputs as nodes, so a beam made in one chamber can feed the next. Energy windows are not modelled, because chained linear accelerators add their gain and a ring reaches any window. `/continuum2 verify why particle <species> <era>` traces a beam
 - A `continuum2:first_loot` global loot modifier adds a fixed list of items to the first loot table a player rolls that matches its conditions, then gives the player the entity tag named in its `stage` field so it happens only once. The pack uses it for the first Lost Cities chest each player opens in the Modern era
 
 ### Changed
@@ -28,6 +29,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The AE2 Meteorite Compass found nothing, because the pack turns off meteorite presses and that also removes the Mysterious Cube the compass looks for. It now points at the certus quartz blocks inside an AE2 meteorite crater, and moves on to the next crater once the certus has been mined out. Craters generated before this update are not found
 - The Meteorite Compass held in first person did not turn with the player, while the hotbar icon did. Both now point the same way
 - The recipe tree verifier asked every Entangled Fabricator Mk III recipe for an energy hatch, including recipes carrying `miei:no_energy`, which run with no power at all. The coke oven, Steam Blast Furnace, LV Energy Hatch and Time Steel are made that way, so the verifier reported all four, and steel with them, blocked in every era. A `miei:no_energy` recipe now needs its machine, anything listed with the machine and its other conditions, but no energy hatch, machine hull or EU ceiling
+- The recipe tree verifier read every NuclearCraft Target Chamber recipe as needing only the chamber controller, with no beam at all, and could not read the decay and collision chambers or the 23 target chamber recipes that make only particles. Copernicium-291 read as reachable although its calcium-48 beam has no source item that can be made
+- The recipe tree verifier counted an Advanced Rocketry machine as built as soon as its controller could be made, whatever its structure asked for, so the Rolling Machine, Warp Core and Observatory read reachable while their structures wanted blocks the pack hides. It now reads each structure from Advanced Rocketry's own multiblock data and needs a block for every position, for machines and for a verifier seed's gated groups alike, and the run log names any position no block with an item can fill
 
 ## [21.1.35]
 

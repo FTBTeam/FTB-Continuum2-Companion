@@ -126,6 +126,7 @@ public final class RecipeGraph {
     public static RecipeGraph build(MinecraftServer server) {
         COMPONENT_COLLAPSED.clear();
         VerifierMachines.resetUngated();
+        RocketryStructures.load(server.registryAccess());
         HolderLookup.Provider registries = server.registryAccess();
         List<GraphRecipe> parsed = new ArrayList<>();
         Map<String, Integer> unreadable = new TreeMap<>();
@@ -140,6 +141,7 @@ public final class RecipeGraph {
         int count = 0;
         NautecBacteria bacteria = NautecBacteria.snapshot(server);
         int bacteriaExtra = 0;
+        int particleRecipes = 0;
         int strainerExtra = 0;
         ReplicationMatter matter = REPLICATION_PRESENT ? new ReplicationMatter() : null;
         ArchieTrades trades = new ArchieTrades(server);
@@ -232,6 +234,10 @@ public final class RecipeGraph {
                 }
             }
 
+            if (NuclearParticles.handles(typeId) && NuclearParticles.addParticles(recipe, inputs, outputs)) {
+                particleRecipes++;
+            }
+
             boolean hadInputs = !inputs.isEmpty();
             boolean hadOutputs = !outputs.isEmpty();
             if (!hadInputs || !hadOutputs) {
@@ -315,6 +321,15 @@ public final class RecipeGraph {
         }
 
         int modelled = LuckyFishing.addTo(parsed, server, worldNeeds);
+        for (GraphRecipe source : NuclearParticles.sources()) {
+            addGated(parsed, machineResolver, source.id(), source.type(), source.inputs(), source.outputs());
+            modelled++;
+        }
+        if (particleRecipes > 0) {
+            LOGGER.info(
+                    "[verifier] {} NuclearCraft chamber recipe(s) read with their particle inputs and outputs",
+                    particleRecipes);
+        }
         GraphRecipe liquifying = NutritionalLiquifier.recipe();
         if (liquifying != null) {
             addGated(
