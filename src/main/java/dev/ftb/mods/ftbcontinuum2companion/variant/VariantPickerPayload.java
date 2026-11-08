@@ -8,13 +8,13 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
-public record VariantPickerPayload(long balance, List<Entry> entries) implements CustomPacketPayload {
+public record VariantPickerPayload(int chronons, List<Entry> entries) implements CustomPacketPayload {
     public static final Type<VariantPickerPayload> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath("continuum2", "variant_picker"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, VariantPickerPayload> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.VAR_LONG,
-            VariantPickerPayload::balance,
+            ByteBufCodecs.VAR_INT,
+            VariantPickerPayload::chronons,
             Entry.STREAM_CODEC.apply(ByteBufCodecs.list()),
             VariantPickerPayload::entries,
             VariantPickerPayload::new);

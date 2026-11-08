@@ -3,7 +3,6 @@ package dev.ftb.mods.ftbcontinuum2companion.variant;
 import com.mojang.brigadier.CommandDispatcher;
 import dev.ftb.mods.ftbcontinuum2companion.CompanionConfig;
 import dev.ftb.mods.ftbcontinuum2companion.client.variant.VariantClientHooks;
-import dev.ftb.mods.ftbcontinuum2companion.compat.ftbeconomy.ExoticMatterCurrency;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.Era;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.TimeVaultEras;
 import java.util.ArrayList;
@@ -26,6 +25,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
@@ -36,6 +36,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 public final class VariantCalls {
     private static final String CALL_ERA = "future";
+    private static final boolean TEMPAD = ModList.get().isLoaded("tempad");
 
     private static final Map<UUID, MultidimensionalVariant> LIVE = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> LAST_CALL = new ConcurrentHashMap<>();
@@ -93,10 +94,10 @@ public final class VariantCalls {
             VariantDefinition definition = entry.getValue();
             if (unlocked(player, definition)) {
                 entries.add(new VariantPickerPayload.Entry(
-                        entry.getKey(), definition.name(), definition.icon(), definition.cost()));
+                        entry.getKey(), definition.name(), definition.icon(), definition.chrononCost()));
             }
         }
-        PacketDistributor.sendToPlayer(player, new VariantPickerPayload(ExoticMatterCurrency.balance(player), entries));
+        PacketDistributor.sendToPlayer(player, new VariantPickerPayload(chronons(player), entries));
         return 1;
     }
 
@@ -113,8 +114,9 @@ public final class VariantCalls {
             return 0;
         }
         VariantDefinition definition = found.get();
-        if (!ExoticMatterCurrency.take(player, definition.cost())) {
-            player.sendSystemMessage(Component.translatable("continuum2.variant.no_exotic_matter", definition.cost()));
+        if (!drawChronons(player, definition.chrononCost())) {
+            player.sendSystemMessage(
+                    Component.translatable("continuum2.variant.no_chronons", definition.chrononCost()));
             return 0;
         }
         summon(player, definition);
@@ -150,6 +152,14 @@ public final class VariantCalls {
 
     private static boolean unlocked(ServerPlayer player, VariantDefinition definition) {
         return definition.stage().map(player.getTags()::contains).orElse(true);
+    }
+
+    private static int chronons(ServerPlayer player) {
+        return TEMPAD ? TempadChronons.available(player) : Integer.MAX_VALUE;
+    }
+
+    private static boolean drawChronons(ServerPlayer player, int cost) {
+        return !TEMPAD || TempadChronons.draw(player, cost);
     }
 
     private static void summon(ServerPlayer player, VariantDefinition definition) {
