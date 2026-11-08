@@ -11,6 +11,7 @@ import dev.ftb.mods.ftbcontinuum2companion.compat.ShellAugmentRefresh;
 import dev.ftb.mods.ftbcontinuum2companion.compat.TempadEraLock;
 import dev.ftb.mods.ftbcontinuum2companion.compat.WildHostility;
 import dev.ftb.mods.ftbcontinuum2companion.compat.ae2.AeCellItems;
+import dev.ftb.mods.ftbcontinuum2companion.compat.ae2.MeteoriteCompass;
 import dev.ftb.mods.ftbcontinuum2companion.compat.ftbeconomy.ExoticMatterCurrency;
 import dev.ftb.mods.ftbcontinuum2companion.compat.ftbquests.QuestRewardEraGate;
 import dev.ftb.mods.ftbcontinuum2companion.compat.modernindustrialization.ContinuumTierContent;
@@ -93,6 +94,7 @@ public class FTBContinuum2Companion {
 
         if (ModList.get().isLoaded("ae2")) {
             AeCellItems.init();
+            MeteoriteCompass.init();
         }
 
         if (ModList.get().isLoaded("replication")) {

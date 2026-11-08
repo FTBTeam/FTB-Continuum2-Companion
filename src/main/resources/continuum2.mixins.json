@@ -33,6 +33,7 @@
     "compat.advancedrocketry.PlanetEnvironmentMixin",
     "compat.ae2.CertusQuartzRemovalMixin",
     "compat.ae2.CompassMeteoriteTargetMixin",
+    "compat.ae2.CompassRegionFloorMixin",
     "compat.ae2.MEStorageMenuMixin",
     "compat.ae2.MeteoritePlacerBudsMixin",
     "compat.ae2.NetworkStorageMixin",

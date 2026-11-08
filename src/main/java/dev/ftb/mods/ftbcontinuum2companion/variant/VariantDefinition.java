@@ -9,16 +9,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 public record VariantDefinition(
-        String shop, String name, ItemStack icon, int chrononCost, Optional<String> stage, List<Offer> offers) {
+        String shop, String name, ItemStack icon, int cost, Optional<String> stage, List<Offer> offers) {
     public static final Codec<VariantDefinition> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                     Codec.STRING.fieldOf("shop").forGetter(VariantDefinition::shop),
                     Codec.STRING.fieldOf("name").forGetter(VariantDefinition::name),
                     ItemStack.SINGLE_ITEM_CODEC
                             .optionalFieldOf("icon", new ItemStack(Items.ENDER_EYE))
                             .forGetter(VariantDefinition::icon),
-                    Codec.intRange(0, 1_000_000)
-                            .optionalFieldOf("chronon_cost", 500)
-                            .forGetter(VariantDefinition::chrononCost),
+                    Codec.intRange(0, 1_000_000).optionalFieldOf("cost", 10).forGetter(VariantDefinition::cost),
                     Codec.STRING.optionalFieldOf("stage").forGetter(VariantDefinition::stage),
                     Offer.CODEC.listOf().fieldOf("offers").forGetter(VariantDefinition::offers))
             .apply(instance, VariantDefinition::new));

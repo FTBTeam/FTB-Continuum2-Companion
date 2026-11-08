@@ -3,6 +3,7 @@ package dev.ftb.mods.ftbcontinuum2companion.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.ftb.mods.ftbcontinuum2companion.CompanionConfig;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
@@ -35,10 +36,22 @@ public abstract class ChunkDriverMixin {
 
     @Inject(method = "actuallyGenerate", at = @At("TAIL"))
     private void continuum2$recalcSectionCounts(ChunkAccess chunk, CallbackInfo ci) {
-        if (!CompanionConfig.recalcLostCitiesSectionCounts() || chunk == null) {
+        if (chunk == null) {
             return;
         }
-        continuum2$recalc(chunk);
+        continuum2$dropOrphanBlockEntities(chunk);
+        if (CompanionConfig.recalcLostCitiesSectionCounts()) {
+            continuum2$recalc(chunk);
+        }
+    }
+
+    @Unique
+    private static void continuum2$dropOrphanBlockEntities(ChunkAccess chunk) {
+        for (BlockPos pos : List.copyOf(chunk.getBlockEntitiesPos())) {
+            if (!chunk.getBlockState(pos).hasBlockEntity()) {
+                chunk.removeBlockEntity(pos);
+            }
+        }
     }
 
     @Unique

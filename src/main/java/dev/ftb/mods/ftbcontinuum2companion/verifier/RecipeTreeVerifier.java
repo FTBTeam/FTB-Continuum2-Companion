@@ -33,7 +33,8 @@ public final class RecipeTreeVerifier {
             List<Node> unseeded,
             int ignoredCount,
             Map<String, Integer> unreadableByType,
-            List<String> missingSeedEras) {
+            List<String> missingSeedEras,
+            Set<Node> vaulted) {
         public int blockedCount() {
             return blocked.size();
         }
@@ -55,6 +56,17 @@ public final class RecipeTreeVerifier {
             boolean peaceful,
             List<String> missingSeedEras,
             Predicate<GraphRecipe> keep) {
+        return run(graph, seeds, era, peaceful, missingSeedEras, keep, Map.of());
+    }
+
+    public static Report run(
+            RecipeGraph graph,
+            Set<Node> seeds,
+            String era,
+            boolean peaceful,
+            List<String> missingSeedEras,
+            Predicate<GraphRecipe> keep,
+            Map<Node, Integer> arrivals) {
         Set<Node> reachable = new LinkedHashSet<>(seeds);
         reachable.addAll(graph.worldNodes(era));
         Map<Node, Integer> firstPass = new HashMap<>();
@@ -70,6 +82,10 @@ public final class RecipeTreeVerifier {
         pending.addAll(VerifierSeeds.gatedRecipes(era));
         List<GraphRecipe> usable = new ArrayList<>();
         int passes = 0;
+        Set<Node> vaulted = new LinkedHashSet<>();
+        java.util.TreeMap<Integer, List<Node>> waiting = new java.util.TreeMap<>();
+        arrivals.forEach((node, pass) ->
+                waiting.computeIfAbsent(pass, k -> new ArrayList<>()).add(node));
 
         boolean changed = true;
         while (changed) {
@@ -96,6 +112,15 @@ public final class RecipeTreeVerifier {
                 changed = true;
                 for (Node out : gained) {
                     firstPass.putIfAbsent(out, passes);
+                }
+            }
+            while (!changed && !waiting.isEmpty()) {
+                for (Node node : waiting.pollFirstEntry().getValue()) {
+                    if (reachable.add(node)) {
+                        vaulted.add(node);
+                        firstPass.putIfAbsent(node, passes);
+                        changed = true;
+                    }
                 }
             }
         }
@@ -151,7 +176,8 @@ public final class RecipeTreeVerifier {
                 List.copyOf(unseeded),
                 ignored,
                 graph.unreadableByType(),
-                List.copyOf(missingSeedEras));
+                List.copyOf(missingSeedEras),
+                Set.copyOf(vaulted));
     }
 
     public static List<Set<Node>> unsatisfiedGroups(GraphRecipe recipe, Set<Node> reachable) {

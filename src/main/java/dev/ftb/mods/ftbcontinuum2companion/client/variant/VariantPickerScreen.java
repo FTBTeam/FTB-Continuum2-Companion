@@ -26,7 +26,7 @@ public class VariantPickerScreen extends Screen {
         int left = width / 2 - BUTTON_WIDTH / 2 + 12;
         for (int i = 0; i < payload.entries().size(); i++) {
             VariantPickerPayload.Entry entry = payload.entries().get(i);
-            boolean affordable = payload.chronons() >= entry.cost();
+            boolean affordable = payload.balance() >= entry.cost();
             Button button = Button.builder(Component.translatable(entry.name()), b -> choose(entry))
                     .bounds(left, top + i * ROW, BUTTON_WIDTH, BUTTON_HEIGHT)
                     .tooltip(Tooltip.create(Component.translatable(
@@ -49,10 +49,12 @@ public class VariantPickerScreen extends Screen {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
         graphics.drawCenteredString(font, title, width / 2, top - 34, 0xFFFFFF);
-        Component chronons = payload.chronons() == Integer.MAX_VALUE
-                ? Component.translatable("continuum2.variant.picker.free")
-                : Component.translatable("continuum2.variant.picker.chronons", payload.chronons());
-        graphics.drawCenteredString(font, chronons, width / 2, top - 20, 0xA0A0A0);
+        graphics.drawCenteredString(
+                font,
+                Component.translatable("continuum2.variant.picker.balance", payload.balance()),
+                width / 2,
+                top - 20,
+                0xA0A0A0);
         if (payload.entries().isEmpty()) {
             graphics.drawCenteredString(
                     font, Component.translatable("continuum2.variant.picker.none"), width / 2, height / 2, 0xA0A0A0);

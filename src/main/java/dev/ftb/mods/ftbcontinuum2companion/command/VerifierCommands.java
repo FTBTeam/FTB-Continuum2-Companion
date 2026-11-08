@@ -159,8 +159,15 @@ final class VerifierCommands {
 
         RecipeGraph graph = RecipeGraphCache.get(source.getServer());
         Set<Node> seeds = EraDelivery.withDeliveries(graph, seedNodes, era, peaceful);
-        RecipeTreeVerifier.Report report = RecipeTreeVerifier.run(graph, seeds, era, peaceful, missingSeedEras);
-        Set<Node> vault = EraDelivery.vaultOnly(graph, seedNodes, era, peaceful);
+        RecipeTreeVerifier.Report report = RecipeTreeVerifier.run(
+                graph,
+                seeds,
+                era,
+                peaceful,
+                missingSeedEras,
+                recipe -> true,
+                EraDelivery.vaultArrivals(graph, era, peaceful));
+        Set<Node> vault = report.vaulted();
 
         java.nio.file.Path file = reportPath(source, era, peaceful);
         if (CommandIo.writeTsv(source, file, out -> write(graph, report, vault, out)) < 0) {
@@ -279,9 +286,10 @@ final class VerifierCommands {
                 }
 
                 Set<Node> seeds = EraDelivery.withDeliveries(graph, seedNodes, era.id(), peaceful);
-                RecipeTreeVerifier.Report report =
-                        RecipeTreeVerifier.run(graph, seeds, era.id(), peaceful, missingSeedEras);
-                Set<Node> vault = EraDelivery.vaultOnly(graph, seedNodes, era.id(), peaceful);
+                Map<Node, Integer> arrivals = EraDelivery.vaultArrivals(graph, era.id(), peaceful);
+                RecipeTreeVerifier.Report report = RecipeTreeVerifier.run(
+                        graph, seeds, era.id(), peaceful, missingSeedEras, recipe -> true, arrivals);
+                Set<Node> vault = report.vaulted();
                 java.nio.file.Path file = reportPath(source, era.id(), peaceful);
                 if (CommandIo.writeTsv(source, file, out -> write(graph, report, vault, out)) < 0) {
                     failed++;
@@ -311,7 +319,8 @@ final class VerifierCommands {
                             era.id(),
                             peaceful,
                             new ArrayList<>(),
-                            recipe -> !NautecBacteria.isProduction(recipe.type()));
+                            recipe -> !NautecBacteria.isProduction(recipe.type()),
+                            arrivals);
                     log.addAll(bacteriaGain(report, without));
                 }
                 log.add("  wrote " + file);
@@ -391,7 +400,16 @@ final class VerifierCommands {
             return flushWhy(source, 0);
         }
         RecipeGraph graph = RecipeGraphCache.get(source.getServer());
-        if (EraDelivery.vaultOnly(graph, seedNodes, era, false).contains(node)) {
+        Set<Node> seeds = EraDelivery.withDeliveries(graph, seedNodes, era, false);
+        RecipeTreeVerifier.Report report = RecipeTreeVerifier.run(
+                graph,
+                seeds,
+                era,
+                false,
+                new ArrayList<>(),
+                recipe -> true,
+                EraDelivery.vaultArrivals(graph, era, false));
+        if (report.vaulted().contains(node)) {
             say(
                     source,
                     node + ": not craftable in " + era + "; made in "
@@ -399,11 +417,6 @@ final class VerifierCommands {
                     ChatFormatting.AQUA);
             return flushWhy(source, 0);
         }
-        Set<Node> seeds = new LinkedHashSet<>(EraDelivery.withDeliveries(graph, seedNodes, era, false));
-        if (!seedNodes.contains(node)) {
-            seeds.remove(node);
-        }
-        RecipeTreeVerifier.Report report = RecipeTreeVerifier.run(graph, seeds, era, false, new ArrayList<>());
         Set<Node> reachable = report.reachable();
         Map<Node, Integer> firstPass = report.firstPass();
         List<GraphRecipe> producers = RecipeTreeVerifier.producersOf(graph, node);

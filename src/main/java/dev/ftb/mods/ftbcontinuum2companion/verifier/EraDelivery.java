@@ -21,7 +21,9 @@ import net.minecraft.world.item.ItemStack;
 public final class EraDelivery {
     public static final ResourceLocation METEOR = ResourceLocation.parse("continuum2:meteor");
 
-    private record Source(Set<Node> meteor, Map<Node, Integer> vault) {}
+    private record Returnable(int eraOrder, int pass) {}
+
+    private record Source(Set<Node> meteor, Map<Node, Returnable> vault) {}
 
     private static RecipeGraph cachedGraph;
     private static int cachedGeneration = -1;
@@ -30,19 +32,13 @@ public final class EraDelivery {
     private EraDelivery() {}
 
     public static Set<Node> withDeliveries(RecipeGraph graph, Set<Node> seeds, String era, boolean peaceful) {
-        Set<Node> delivered = into(graph, era, peaceful);
+        Set<Node> delivered = meteorInto(graph, era, peaceful);
         if (delivered.isEmpty()) {
             return seeds;
         }
         Set<Node> merged = new LinkedHashSet<>(seeds);
         merged.addAll(delivered);
         return merged;
-    }
-
-    public static Set<Node> into(RecipeGraph graph, String era, boolean peaceful) {
-        Set<Node> out = new LinkedHashSet<>(meteorInto(graph, era, peaceful));
-        out.addAll(vaultReturned(graph, era, peaceful));
-        return out;
     }
 
     public static Set<Node> meteorInto(RecipeGraph graph, String era, boolean peaceful) {
@@ -52,33 +48,20 @@ public final class EraDelivery {
         return source(graph, era, peaceful).map(Source::meteor).orElse(Set.of());
     }
 
-    public static Set<Node> vaultOnly(RecipeGraph graph, Set<Node> seeds, String era, boolean peaceful) {
-        Set<Node> returned = vaultReturned(graph, era, peaceful);
-        if (returned.isEmpty()) {
-            return Set.of();
-        }
-        Set<Node> localSeeds = new LinkedHashSet<>(seeds);
-        localSeeds.addAll(meteorInto(graph, era, peaceful));
-        RecipeTreeVerifier.Report local = RecipeTreeVerifier.run(graph, localSeeds, era, peaceful, new ArrayList<>());
-        Set<Node> out = new LinkedHashSet<>(returned);
-        out.removeAll(local.reachable());
-        return out;
-    }
-
-    public static Set<Node> vaultReturned(RecipeGraph graph, String era, boolean peaceful) {
+    public static Map<Node, Integer> vaultArrivals(RecipeGraph graph, String era, boolean peaceful) {
         Optional<Era> target = TimeVaultEras.byId(era);
         Optional<Source> source = source(graph, era, peaceful);
         if (target.isEmpty() || source.isEmpty()) {
-            return Set.of();
+            return Map.of();
         }
         int order = target.get().order();
-        Set<Node> out = new LinkedHashSet<>();
-        source.get().vault().forEach((node, itemOrder) -> {
-            if (itemOrder <= order) {
-                out.add(node);
+        Map<Node, Integer> out = new LinkedHashMap<>();
+        source.get().vault().forEach((node, returnable) -> {
+            if (returnable.eraOrder() <= order) {
+                out.put(node, returnable.pass());
             }
         });
-        return out;
+        return Collections.unmodifiableMap(out);
     }
 
     public static Optional<String> sourceEra(String era) {
@@ -112,14 +95,14 @@ public final class EraDelivery {
                     meteor.addAll(recipe.outputs());
                 }
             }
-            CACHE[slot] = new Source(Set.copyOf(meteor), vaultable(report.reachable()));
+            CACHE[slot] = new Source(Set.copyOf(meteor), vaultable(report));
         }
         return CACHE[slot];
     }
 
-    private static Map<Node, Integer> vaultable(Set<Node> reachable) {
-        Map<Node, Integer> out = new LinkedHashMap<>();
-        for (Node node : reachable) {
+    private static Map<Node, Returnable> vaultable(RecipeTreeVerifier.Report report) {
+        Map<Node, Returnable> out = new LinkedHashMap<>();
+        for (Node node : report.reachable()) {
             if (node.kind() != Node.Kind.ITEM) {
                 continue;
             }
@@ -130,7 +113,8 @@ public final class EraDelivery {
             if (stack.isEmpty() || ItemEraResolver.isForbidden(stack.get()) || ContainerItems.holdsItems(stack.get())) {
                 continue;
             }
-            ItemEraResolver.resolve(stack.get()).ifPresent(era -> out.put(node, era.order()));
+            int pass = report.firstPass().getOrDefault(node, 0);
+            ItemEraResolver.resolve(stack.get()).ifPresent(era -> out.put(node, new Returnable(era.order(), pass)));
         }
         return Collections.unmodifiableMap(out);
     }
