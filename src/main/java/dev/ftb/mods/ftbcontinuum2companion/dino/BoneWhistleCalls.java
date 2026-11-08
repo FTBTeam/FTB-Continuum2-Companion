@@ -56,24 +56,33 @@ public final class BoneWhistleCalls {
     public static Result call(ServerLevel level, ServerPlayer player) {
         int called = 0;
         int noRoom = 0;
+        long deadline = level.getGameTime() + GIVE_UP_TICKS;
         for (GallimimusEntity mount : level.getEntities(Dinosaurs.GALLIMIMUS.get(), m -> canCall(m, player))) {
-            if (summon(mount, player)) {
+            if (!level.isPositionEntityTicking(mount.blockPosition())) {
+                if (!isPending(mount.getUUID())) {
+                    queue(level, mount.getUUID(), player, mount.chunkPosition(), deadline);
+                }
+                called++;
+            } else if (summon(mount, player)) {
                 called++;
             } else {
                 noRoom++;
             }
         }
-        long deadline = level.getGameTime() + GIVE_UP_TICKS;
         for (ParkedMounts.Parked parked :
                 ParkedMounts.get(level.getServer()).ownedBy(player.getUUID(), level.dimension())) {
             if (level.getEntity(parked.mount()) != null || isPending(parked.mount())) {
                 continue;
             }
-            level.getChunkSource().addRegionTicket(TICKET, parked.chunk(), 2, parked.chunk());
-            PENDING.add(new Pending(parked.mount(), player.getUUID(), level.dimension(), parked.chunk(), deadline));
+            queue(level, parked.mount(), player, parked.chunk(), deadline);
             called++;
         }
         return new Result(called, noRoom);
+    }
+
+    private static void queue(ServerLevel level, UUID mount, ServerPlayer player, ChunkPos chunk, long deadline) {
+        level.getChunkSource().addRegionTicket(TICKET, chunk, 2, chunk);
+        PENDING.add(new Pending(mount, player.getUUID(), level.dimension(), chunk, deadline));
     }
 
     private static boolean canCall(GallimimusEntity mount, ServerPlayer player) {
@@ -168,7 +177,10 @@ public final class BoneWhistleCalls {
                 iterator.remove();
                 continue;
             }
-            if (level.getEntity(pending.mount()) instanceof GallimimusEntity mount) {
+            boolean loaded = entitiesLoaded(level, pending.chunk());
+            if (level.getEntity(pending.mount()) instanceof GallimimusEntity mount
+                    && loaded
+                    && level.isPositionEntityTicking(mount.blockPosition())) {
                 iterator.remove();
                 ServerPlayer player = server.getPlayerList().getPlayer(pending.player());
                 if (player != null && player.level() == level && canCall(mount, player) && !summon(mount, player)) {
@@ -178,7 +190,7 @@ public final class BoneWhistleCalls {
                             true);
                 }
                 level.getChunkSource().removeRegionTicket(TICKET, pending.chunk(), 2, pending.chunk());
-            } else if (entitiesLoaded(level, pending.chunk())) {
+            } else if (loaded && level.getEntity(pending.mount()) == null) {
                 iterator.remove();
                 ParkedMounts.get(server).forget(pending.mount());
                 level.getChunkSource().removeRegionTicket(TICKET, pending.chunk(), 2, pending.chunk());

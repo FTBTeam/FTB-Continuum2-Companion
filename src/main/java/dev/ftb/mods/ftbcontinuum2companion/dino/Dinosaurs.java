@@ -56,6 +56,7 @@ public final class Dinosaurs {
         modBus.addListener(Dinosaurs::registerSpawnPlacements);
         modBus.addListener(Dinosaurs::buildCreativeTabs);
         BoneWhistleCalls.init();
+        GallimimusRiderFalls.init();
     }
 
     private static void createAttributes(EntityAttributeCreationEvent event) {

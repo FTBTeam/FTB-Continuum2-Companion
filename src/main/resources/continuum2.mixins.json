@@ -94,6 +94,7 @@
     "client.ChannelAccessFailureMixin",
     "client.SoundEngineDecodeFailureMixin",
     "compat.ae2.MeteoriteCompassFirstPersonMixin",
+    "compat.createtiers.TieredGearboxVisualDirectionMixin",
     "compat.createtiers.TieredKineticRendererAxisMixin",
     "compat.fossilslegacy.ArticulatedFossilSubtypeInterpreterMixin",
     "compat.jade.OverlayRendererMixin",
