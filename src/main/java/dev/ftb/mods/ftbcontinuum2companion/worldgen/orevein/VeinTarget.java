@@ -59,14 +59,21 @@ public record VeinTarget(Block block, int weight) {
     public static BlockState stateFor(Block base, BlockState replaced) {
         ResourceLocation id = BuiltInRegistries.BLOCK.getKey(base);
         boolean deep = replaced.is(BlockTags.DEEPSLATE_ORE_REPLACEABLES);
-        boolean deepVariant = id.getPath().startsWith("deepslate_");
-        if (deep && !deepVariant) {
-            return lookup(id.withPath("deepslate_" + id.getPath())).orElse(base).defaultBlockState();
+        String path = id.getPath();
+        boolean deepVariant = path.startsWith("deepslate_") || path.contains("_deepslate_");
+        if (deep == deepVariant) {
+            return base.defaultBlockState();
         }
-        if (!deep && deepVariant) {
-            return lookup(id.withPath(id.getPath().substring("deepslate_".length())))
-                    .orElse(base)
-                    .defaultBlockState();
+        List<String> candidates = deep
+                ? List.of("deepslate_" + path, path.replace("_ore", "_deepslate_ore"))
+                : List.of(path.replaceFirst("^deepslate_", ""), path.replace("_deepslate_", "_"));
+        for (String candidate : candidates) {
+            if (!candidate.equals(path)) {
+                Optional<Block> found = lookup(id.withPath(candidate));
+                if (found.isPresent()) {
+                    return found.get().defaultBlockState();
+                }
+            }
         }
         return base.defaultBlockState();
     }

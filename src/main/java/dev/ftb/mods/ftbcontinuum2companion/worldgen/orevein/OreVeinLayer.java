@@ -22,8 +22,8 @@ public enum OreVeinLayer implements StringRepresentable {
 
     public boolean accepts(BlockState state) {
         return switch (this) {
-            case STONE -> state.is(BlockTags.STONE_ORE_REPLACEABLES);
-            case DEEPSLATE -> state.is(BlockTags.DEEPSLATE_ORE_REPLACEABLES);
+            case STONE, DEEPSLATE ->
+                state.is(BlockTags.STONE_ORE_REPLACEABLES) || state.is(BlockTags.DEEPSLATE_ORE_REPLACEABLES);
             case NETHERRACK -> state.is(BlockTags.BASE_STONE_NETHER);
             case ENDSTONE -> state.is(Blocks.END_STONE);
         };
