@@ -89,9 +89,10 @@ public final class CrossEraTravelGuard {
 
         if (CompanionConfig.creativeBypassesEraGuard()
                 && entity instanceof ServerPlayer player
-                && player.isCreative()) {
+                && (player.isCreative() || player.isSpectator())) {
             LOGGER.info(
-                    "[travel] allowing creative-mode travel for {} to {}",
+                    "[travel] allowing {}-mode travel for {} to {}",
+                    player.gameMode.getGameModeForPlayer().getName(),
                     player.getName().getString(),
                     targetKey.location());
             return;
@@ -164,9 +165,10 @@ public final class CrossEraTravelGuard {
 
         if (CompanionConfig.creativeBypassesEraGuard()
                 && entity instanceof ServerPlayer player
-                && player.isCreative()) {
+                && (player.isCreative() || player.isSpectator())) {
             LOGGER.info(
-                    "[travel] allowing creative-mode respawn inventory for {} to {}",
+                    "[travel] allowing {}-mode respawn inventory for {} to {}",
+                    player.gameMode.getGameModeForPlayer().getName(),
                     player.getName().getString(),
                     target.dimension().location());
             return;

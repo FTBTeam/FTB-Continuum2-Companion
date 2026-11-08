@@ -97,6 +97,7 @@
     "compat.createtiers.TieredGearboxVisualDirectionMixin",
     "compat.createtiers.TieredKineticRendererAxisMixin",
     "compat.fossilslegacy.ArticulatedFossilSubtypeInterpreterMixin",
+    "compat.jei.CodecHelperRecipeManagerMixin",
     "compat.jade.OverlayRendererMixin",
     "compat.oritech.PlayerModifierScreenMixin",
     "compat.replication.MatterTooltipAlwaysMixin",
