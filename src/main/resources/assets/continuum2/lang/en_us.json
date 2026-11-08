@@ -99,6 +99,7 @@
   "continuum2.jei.ore_vein_diagram.dimensions": "Dimensions:",
   "continuum2.jei.ore_vein_diagram.indicator": "Indicator:",
   "continuum2.jei.ore_vein_diagram.indicator_tooltip": "Grows on the surface above this vein",
+  "continuum2.tooltip.ore_indicator": "Indicates a nearby %s vein.",
   "continuum2.jei.ore_vein_diagram.layer": "Layer: %s",
   "continuum2.jei.ore_vein_diagram.layer.deepslate": "Deepslate",
   "continuum2.jei.ore_vein_diagram.layer.endstone": "End Stone",

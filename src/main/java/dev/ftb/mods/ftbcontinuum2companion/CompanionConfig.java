@@ -257,6 +257,7 @@ public final class CompanionConfig {
                 .define("advanced_peripherals_era_gate", true);
         JUSTDIRETHINGS_ERA_GATE = server.comment(
                         "Stop a JustDireThings Player Accessor reading or writing a player's inventory across eras. This reuses the mod's own dimension-validity check, so the accessor invalidates exactly as it does for a blacklisted dimension",
+                        "Also holds a Block Swapper linked to a partner in another era to forward-only swaps: a block may go to the later era only where the later era's side is air, so nothing comes back in time, and no entity is swapped across eras. Moving the budding time crystal forward to the Future Hub still works",
                         "The mod's own player_accessor_blacklisted_dimensions list is a fixed set of dimensions and cannot express \"same era\", which is why this is a gate rather than a config entry")
                 .define("justdirethings_era_gate", true);
         IRREGULAR_IMPLEMENTS_ERA_GATE = server.comment(

@@ -1,6 +1,7 @@
 package dev.ftb.mods.ftbcontinuum2companion.timevault.era;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DynamicOps;
 import dev.ftb.mods.ftbcontinuum2companion.CompanionConfig;
 import java.util.List;
 import java.util.Map;
@@ -19,6 +20,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -27,6 +29,7 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -39,6 +42,11 @@ public final class ContainerItems {
     private static final int MAX_DEPTH = 4;
 
     private static final Set<String> FOREIGN_ITEM_COMPONENTS = Set.of("mekanism:items");
+
+    private static final Map<String, String> INVENTORY_COMPONENTS = Map.of(
+            "mcjtylib:item_inventory", "items",
+            "pneumaticcraft:saved_inv", "",
+            "pneumaticcraft:smartchest_saved_inv", "inventory");
 
     private static final Set<DataComponentType<?>> VANILLA_ENTITY_CARRIERS =
             Set.of(DataComponents.ENTITY_DATA, DataComponents.CUSTOM_DATA);
@@ -151,10 +159,15 @@ public final class ContainerItems {
             return null;
         }
         try {
-            return codec.encodeStart(NbtOps.INSTANCE, (T) value).result().orElse(null);
+            return codec.encodeStart(ops(), (T) value).result().orElse(null);
         } catch (RuntimeException e) {
             return null;
         }
+    }
+
+    private static DynamicOps<Tag> ops() {
+        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        return server == null ? NbtOps.INSTANCE : server.registryAccess().createSerializationContext(NbtOps.INSTANCE);
     }
 
     private static boolean carriesEntity(CompoundTag tag, int depth) {
@@ -193,36 +206,60 @@ public final class ContainerItems {
     @Nullable
     private static String foreignComponentReason(ItemStack stack) {
         DataComponentPatch patch = stack.getComponentsPatch();
-        if (patch.isEmpty() || !hasForeignComponent(patch)) {
+        if (patch.isEmpty()) {
             return null;
         }
-        Tag encoded = DataComponentPatch.CODEC
-                .encodeStart(NbtOps.INSTANCE, patch)
-                .result()
-                .orElse(null);
-        if (!(encoded instanceof CompoundTag all)) {
-            return null;
-        }
-        for (String id : FOREIGN_ITEM_COMPONENTS) {
-            Tag part = all.get(id);
-            if (part instanceof ListTag list && !list.isEmpty()) {
-                return "component:" + id;
-            }
-            if (part instanceof CompoundTag compound && scan(compound, 0)) {
-                return "component:" + id;
-            }
-        }
-        return null;
-    }
-
-    private static boolean hasForeignComponent(DataComponentPatch patch) {
         for (Map.Entry<DataComponentType<?>, Optional<?>> entry : patch.entrySet()) {
             if (entry.getValue().isEmpty()) {
                 continue;
             }
             ResourceLocation id = BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(entry.getKey());
-            if (id != null && FOREIGN_ITEM_COMPONENTS.contains(id.toString())) {
+            if (id == null) {
+                continue;
+            }
+            String key = id.toString();
+            boolean foreign = FOREIGN_ITEM_COMPONENTS.contains(key);
+            String field = INVENTORY_COMPONENTS.get(key);
+            if (!foreign && field == null) {
+                continue;
+            }
+            Tag part = encode(entry.getKey(), entry.getValue().get());
+            if (part == null) {
+                return "component:" + key;
+            }
+            if (foreign
+                    && ((part instanceof ListTag list && !list.isEmpty())
+                            || (part instanceof CompoundTag compound && scan(compound, 0)))) {
+                return "component:" + key;
+            }
+            if (field != null) {
+                Tag slots = field.isEmpty() ? part : part instanceof CompoundTag compound ? compound.get(field) : null;
+                if (slots != null && holdsStack(slots, 0)) {
+                    return "component:" + key;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static boolean holdsStack(Tag tag, int depth) {
+        if (depth > MAX_DEPTH) {
+            return false;
+        }
+        if (tag instanceof CompoundTag compound) {
+            if (looksLikeItem(compound)) {
                 return true;
+            }
+            for (String key : compound.getAllKeys()) {
+                if (holdsStack(compound.get(key), depth + 1)) {
+                    return true;
+                }
+            }
+        } else if (tag instanceof ListTag list) {
+            for (Tag element : list) {
+                if (holdsStack(element, depth + 1)) {
+                    return true;
+                }
             }
         }
         return false;

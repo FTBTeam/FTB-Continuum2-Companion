@@ -3,6 +3,7 @@ package dev.ftb.mods.ftbcontinuum2companion.worldgen.orevein;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.RegistryCodecs;
@@ -23,7 +24,8 @@ public record OreVeinDefinition(
         float discardChanceOnAirExposure,
         HolderSet<Biome> biomes,
         VeinGenerator generator,
-        List<IndicatorDefinition> indicators) {
+        List<IndicatorDefinition> indicators,
+        Optional<Integer> groundCover) {
     public static final Codec<OreVeinDefinition> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                     IntProvider.NON_NEGATIVE_CODEC.fieldOf("cluster_size").forGetter(OreVeinDefinition::clusterSize),
                     Codec.floatRange(0.0F, 1.0F).fieldOf("density").forGetter(OreVeinDefinition::density),
@@ -44,7 +46,8 @@ public record OreVeinDefinition(
                     IndicatorDefinition.CODEC
                             .listOf()
                             .optionalFieldOf("indicators", List.of())
-                            .forGetter(OreVeinDefinition::indicators))
+                            .forGetter(OreVeinDefinition::indicators),
+                    Codec.intRange(0, 256).optionalFieldOf("ground_cover").forGetter(OreVeinDefinition::groundCover))
             .apply(instance, OreVeinDefinition::new));
 
     public boolean isForDimension(ResourceKey<Level> dimension) {

@@ -296,6 +296,13 @@ final class VerifierCommands {
                         report.unseededCount(),
                         report.ignoredCount());
                 log.add(line);
+                Set<Node> returned =
+                        new java.util.LinkedHashSet<>(EraDelivery.vaultReturned(graph, era.id(), peaceful));
+                returned.removeAll(seedNodes);
+                if (!returned.isEmpty()) {
+                    log.add("  " + returned.size() + " item(s) returned through the Time Vault from "
+                            + EraDelivery.sourceEra(era.id()).orElse("?"));
+                }
                 if (!graph.strains().isEmpty()) {
                     log.add("  bacteria strains reachable " + reachableStrains(graph, report) + " of "
                             + graph.strains().size());
@@ -415,6 +422,15 @@ final class VerifierCommands {
         }
         Integer pass = firstPass.get(node);
         if (pass == null || pass == 0) {
+            if (!seedNodes.contains(node)
+                    && EraDelivery.vaultReturned(graph, era, false).contains(node)) {
+                say(
+                        source,
+                        node + ": made in " + EraDelivery.sourceEra(era).orElse("?") + " and returned to " + era
+                                + " through the Time Vault",
+                        ChatFormatting.AQUA);
+                return flushWhy(source, 0);
+            }
             say(source, node + ": seeded in " + era + ", no recipe needed", ChatFormatting.AQUA);
             return flushWhy(source, 0);
         }

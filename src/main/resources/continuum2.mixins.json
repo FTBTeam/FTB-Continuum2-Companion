@@ -58,6 +58,7 @@
     "compat.integratedterminals.TerminalStoragePortableMixin",
     "compat.irregularimplements.GoldenChickenLayMixin",
     "compat.irregularimplements.SpectreCoilBlockEntityMixin",
+    "compat.justdirethings.BlockSwapperT1BEMixin",
     "compat.justdirethings.PlayerAccessorBEMixin",
     "compat.mekanism.InventoryFrequencyMixin",
     "compat.mekanism.QuantumEntangloporterMixin",
