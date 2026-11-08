@@ -1,12 +1,9 @@
 package dev.ftb.mods.ftbcontinuum2companion.dino;
 
 import dev.ftb.mods.ftbcontinuum2companion.CompanionConfig;
-import dev.ftb.mods.ftbcontinuum2companion.worldgen.DimensionMarkers;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.ComponentUtils;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -30,15 +27,6 @@ public class BoneWhistleItem extends Item {
         if (!(level instanceof ServerLevel serverLevel) || !(player instanceof ServerPlayer serverPlayer)) {
             return InteractionResultHolder.success(stack);
         }
-        if (!CompanionConfig.boneWhistleDimensions()
-                .contains(level.dimension().location().toString())) {
-            serverPlayer.displayClientMessage(
-                    Component.translatable("continuum2.bone_whistle.wrong_dimension")
-                            .withStyle(ChatFormatting.RED),
-                    true);
-            return InteractionResultHolder.fail(stack);
-        }
-
         level.playSound(
                 null,
                 player.getX(),
@@ -69,13 +57,7 @@ public class BoneWhistleItem extends Item {
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(
                 Component.translatable("item.continuum2.bone_whistle.tooltip").withStyle(ChatFormatting.GRAY));
-        List<? extends String> dimensions = CompanionConfig.boneWhistleDimensions();
-        Component where = dimensions.isEmpty()
-                ? Component.translatable("item.continuum2.bone_whistle.tooltip.dimension_none")
-                : Component.translatable(
-                        "item.continuum2.bone_whistle.tooltip.dimension",
-                        ComponentUtils.formatList(
-                                dimensions, id -> DimensionMarkers.dimensionName(ResourceLocation.parse(id))));
-        tooltip.add(where.copy().withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.add(Component.translatable("item.continuum2.bone_whistle.tooltip.era")
+                .withStyle(ChatFormatting.DARK_GRAY));
     }
 }

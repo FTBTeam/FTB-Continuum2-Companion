@@ -79,7 +79,6 @@ public final class CompanionConfig {
     private static final ModConfigSpec.IntValue VARIANT_LIFETIME;
     private static final ModConfigSpec.IntValue VARIANT_CALL_COOLDOWN;
     private static final ModConfigSpec.IntValue FIREPIT_ADDITIONAL_BLOCK_TIME;
-    private static final ModConfigSpec.ConfigValue<List<? extends String>> BONE_WHISTLE_DIMENSIONS;
     private static final ModConfigSpec.IntValue BONE_WHISTLE_COOLDOWN;
     private static final ModConfigSpec.BooleanValue LET_PICKUP_MOBS_DESPAWN;
     private static final ModConfigSpec.BooleanValue MOUNTS_FOLLOW_TELEPORTS;
@@ -352,9 +351,6 @@ public final class CompanionConfig {
         server.pop();
 
         server.push("bone_whistle");
-        BONE_WHISTLE_DIMENSIONS = server.comment(
-                        "Dimensions where the Bone Whistle calls your tamed Gallimimus to you. Mounts are only called from the dimension you are in")
-                .defineListAllowEmpty("dimensions", List.of("ftb:prehistoric"), NAMESPACED_ID);
         BONE_WHISTLE_COOLDOWN = server.comment("Cooldown after using the Bone Whistle, in ticks")
                 .defineInRange("cooldown", 40, 0, 6000);
         server.pop();
@@ -629,10 +625,6 @@ public final class CompanionConfig {
 
     public static int firepitAdditionalBlockTime() {
         return FIREPIT_ADDITIONAL_BLOCK_TIME.get();
-    }
-
-    public static List<? extends String> boneWhistleDimensions() {
-        return serverValue(BONE_WHISTLE_DIMENSIONS);
     }
 
     public static int boneWhistleCooldown() {

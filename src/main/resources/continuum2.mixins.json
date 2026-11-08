@@ -80,6 +80,7 @@
     "compat.oritech.AugmentDataRecipeMixin",
     "compat.oritech.ModifierAugmentAccessor",
     "compat.pneumaticcraft.AerialInterfaceMixin",
+    "compat.replication.DisintegratorExactMatterMixin",
     "compat.replication.DisintegratorParadoxMixin",
     "compat.replication.ReplicationCalculationParadoxMixin",
     "compat.rftoolsbuilder.BuilderTileEntityMixin",
