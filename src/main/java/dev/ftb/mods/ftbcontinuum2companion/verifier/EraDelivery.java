@@ -40,11 +40,28 @@ public final class EraDelivery {
     }
 
     public static Set<Node> into(RecipeGraph graph, String era, boolean peaceful) {
-        Set<Node> out = new LinkedHashSet<>();
-        if (CompanionConfig.toriTargetEras().contains(era)) {
-            source(graph, era, peaceful).ifPresent(source -> out.addAll(source.meteor()));
-        }
+        Set<Node> out = new LinkedHashSet<>(meteorInto(graph, era, peaceful));
         out.addAll(vaultReturned(graph, era, peaceful));
+        return out;
+    }
+
+    public static Set<Node> meteorInto(RecipeGraph graph, String era, boolean peaceful) {
+        if (!CompanionConfig.toriTargetEras().contains(era)) {
+            return Set.of();
+        }
+        return source(graph, era, peaceful).map(Source::meteor).orElse(Set.of());
+    }
+
+    public static Set<Node> vaultOnly(RecipeGraph graph, Set<Node> seeds, String era, boolean peaceful) {
+        Set<Node> returned = vaultReturned(graph, era, peaceful);
+        if (returned.isEmpty()) {
+            return Set.of();
+        }
+        Set<Node> localSeeds = new LinkedHashSet<>(seeds);
+        localSeeds.addAll(meteorInto(graph, era, peaceful));
+        RecipeTreeVerifier.Report local = RecipeTreeVerifier.run(graph, localSeeds, era, peaceful, new ArrayList<>());
+        Set<Node> out = new LinkedHashSet<>(returned);
+        out.removeAll(local.reachable());
         return out;
     }
 
