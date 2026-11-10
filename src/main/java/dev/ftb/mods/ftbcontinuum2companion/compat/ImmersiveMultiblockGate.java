@@ -2,7 +2,7 @@ package dev.ftb.mods.ftbcontinuum2companion.compat;
 
 import blusunrize.immersiveengineering.api.multiblocks.MultiblockHandler;
 import java.util.List;
-import java.util.Set;
+import java.util.Map;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -14,9 +14,13 @@ import org.slf4j.LoggerFactory;
 public final class ImmersiveMultiblockGate {
     private static final Logger LOGGER = LoggerFactory.getLogger(ImmersiveMultiblockGate.class);
 
-    private static final Set<ResourceLocation> REFUSED = Set.of(
+    private static final Map<ResourceLocation, String> REFUSED = Map.of(
             ResourceLocation.fromNamespaceAndPath("immersiveengineering", "multiblocks/excavator"),
-            ResourceLocation.fromNamespaceAndPath("immersiveengineering", "multiblocks/bucket_wheel"));
+            "ftb.immersiveengineering.no_mineral_veins",
+            ResourceLocation.fromNamespaceAndPath("immersiveengineering", "multiblocks/bucket_wheel"),
+            "ftb.immersiveengineering.no_mineral_veins",
+            ResourceLocation.fromNamespaceAndPath("immersiveengineering", "multiblocks/diesel_generator"),
+            "ftb.immersiveengineering.no_diesel_generator");
 
     private ImmersiveMultiblockGate() {}
 
@@ -26,14 +30,12 @@ public final class ImmersiveMultiblockGate {
     }
 
     private static void check() {
-        List<ResourceLocation> unknown = REFUSED.stream()
+        List<ResourceLocation> unknown = REFUSED.keySet().stream()
                 .filter(name -> MultiblockHandler.getByUniqueName(name) == null)
                 .sorted()
                 .toList();
         if (unknown.isEmpty()) {
-            LOGGER.info(
-                    "[continuum2] refusing {} Immersive Engineering multiblock(s) with nothing to work on",
-                    REFUSED.size());
+            LOGGER.info("[continuum2] refusing {} Immersive Engineering multiblock(s)", REFUSED.size());
             return;
         }
         LOGGER.error(
@@ -49,12 +51,13 @@ public final class ImmersiveMultiblockGate {
     }
 
     private static void onForm(MultiblockHandler.MultiblockFormEvent event) {
-        if (!REFUSED.contains(event.getMultiblock().getUniqueName())) {
+        String message = REFUSED.get(event.getMultiblock().getUniqueName());
+        if (message == null) {
             return;
         }
         event.setCanceled(true);
         if (event.getEntity() instanceof ServerPlayer player) {
-            player.displayClientMessage(Component.translatable("ftb.immersiveengineering.no_mineral_veins"), true);
+            player.displayClientMessage(Component.translatable(message), true);
         }
     }
 }
