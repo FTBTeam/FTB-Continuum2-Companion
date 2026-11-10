@@ -8,12 +8,14 @@ import dev.ftb.mods.ftbcontinuum2companion.timevault.era.TimeVaultEras;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.IntPredicate;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -27,7 +29,7 @@ public final class EraDelivery {
 
     private static RecipeGraph cachedGraph;
     private static int cachedGeneration = -1;
-    private static final Source[] CACHE = new Source[2];
+    private static final Map<String, Source> CACHE = new HashMap<>();
 
     private EraDelivery() {}
 
@@ -73,31 +75,37 @@ public final class EraDelivery {
     }
 
     private static Optional<Source> source(RecipeGraph graph, String era, boolean peaceful) {
-        return sourceEra(era).map(id -> delivered(graph, id, peaceful));
+        Optional<Era> target = TimeVaultEras.byId(era);
+        Optional<Era> source = sourceEra(era).flatMap(TimeVaultEras::byId);
+        if (target.isEmpty() || source.isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of(delivered(graph, target.get(), source.get(), peaceful));
     }
 
-    private static synchronized Source delivered(RecipeGraph graph, String source, boolean peaceful) {
+    private static synchronized Source delivered(RecipeGraph graph, Era target, Era source, boolean peaceful) {
         int generation = TimeVaultEras.generation();
         if (graph != cachedGraph || generation != cachedGeneration) {
             cachedGraph = graph;
             cachedGeneration = generation;
-            CACHE[0] = null;
-            CACHE[1] = null;
+            CACHE.clear();
         }
-        int slot = peaceful ? 1 : 0;
-        if (CACHE[slot] == null) {
+        return CACHE.computeIfAbsent(target.id() + (peaceful ? "/peaceful" : ""), key -> {
+            int targetOrder = target.order();
+            int sourceOrder = source.order();
+            IntPredicate scope = order -> order <= targetOrder || order == sourceOrder;
             List<String> missing = new ArrayList<>();
-            Set<Node> sourceSeeds = VerifierSeeds.resolve(source, peaceful, missing);
-            RecipeTreeVerifier.Report report = RecipeTreeVerifier.run(graph, sourceSeeds, source, peaceful, missing);
+            Set<Node> sourceSeeds = VerifierSeeds.resolve(scope, peaceful, missing);
+            RecipeTreeVerifier.Report report =
+                    RecipeTreeVerifier.runScoped(graph, sourceSeeds, source.id(), peaceful, missing, scope);
             Set<Node> meteor = new LinkedHashSet<>();
             for (GraphRecipe recipe : graph.recipes()) {
                 if (METEOR.equals(recipe.type()) && recipe.satisfiedBy(report.reachable())) {
                     meteor.addAll(recipe.outputs());
                 }
             }
-            CACHE[slot] = new Source(Set.copyOf(meteor), vaultable(report));
-        }
-        return CACHE[slot];
+            return new Source(Set.copyOf(meteor), vaultable(report));
+        });
     }
 
     private static Map<Node, Returnable> vaultable(RecipeTreeVerifier.Report report) {

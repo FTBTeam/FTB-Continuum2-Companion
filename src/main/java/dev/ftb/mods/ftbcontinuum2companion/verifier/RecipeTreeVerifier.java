@@ -7,6 +7,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.IntPredicate;
 import java.util.function.Predicate;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -67,8 +68,49 @@ public final class RecipeTreeVerifier {
             List<String> missingSeedEras,
             Predicate<GraphRecipe> keep,
             Map<Node, Integer> arrivals) {
+        return run(
+                graph,
+                seeds,
+                era,
+                peaceful,
+                missingSeedEras,
+                keep,
+                arrivals,
+                graph.worldNodes(era),
+                VerifierSeeds.gatedRecipes(era));
+    }
+
+    public static Report runScoped(
+            RecipeGraph graph,
+            Set<Node> seeds,
+            String label,
+            boolean peaceful,
+            List<String> missingSeedEras,
+            IntPredicate scope) {
+        return run(
+                graph,
+                seeds,
+                label,
+                peaceful,
+                missingSeedEras,
+                recipe -> true,
+                Map.of(),
+                graph.worldNodes(scope),
+                VerifierSeeds.gatedRecipes(scope));
+    }
+
+    private static Report run(
+            RecipeGraph graph,
+            Set<Node> seeds,
+            String era,
+            boolean peaceful,
+            List<String> missingSeedEras,
+            Predicate<GraphRecipe> keep,
+            Map<Node, Integer> arrivals,
+            Set<Node> world,
+            List<GraphRecipe> gated) {
         Set<Node> reachable = new LinkedHashSet<>(seeds);
-        reachable.addAll(graph.worldNodes(era));
+        reachable.addAll(world);
         Map<Node, Integer> firstPass = new HashMap<>();
         for (Node seed : reachable) {
             firstPass.put(seed, 0);
@@ -79,7 +121,7 @@ public final class RecipeTreeVerifier {
                 pending.add(recipe);
             }
         }
-        pending.addAll(VerifierSeeds.gatedRecipes(era));
+        pending.addAll(gated);
         List<GraphRecipe> usable = new ArrayList<>();
         int passes = 0;
         Set<Node> vaulted = new LinkedHashSet<>();

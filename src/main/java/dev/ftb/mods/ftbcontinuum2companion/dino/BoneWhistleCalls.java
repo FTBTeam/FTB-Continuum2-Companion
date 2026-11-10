@@ -12,6 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
@@ -151,11 +152,20 @@ public final class BoneWhistleCalls {
                 mount.setYBodyRot(yaw);
                 mount.getNavigation().stop();
                 mount.resetFallDistance();
+                resync(mount);
                 mount.playAmbientSound();
                 return true;
             }
         }
         return false;
+    }
+
+    private static void resync(Mob mount) {
+        if (mount.level() instanceof ServerLevel level) {
+            ServerChunkCache chunks = level.getChunkSource();
+            chunks.removeEntity(mount);
+            chunks.addEntity(mount);
+        }
     }
 
     private static boolean canStandAt(Mob mount, BlockPos pos) {

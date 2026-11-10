@@ -19,6 +19,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.function.IntPredicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
@@ -96,6 +97,10 @@ public final class RecipeGraph {
 
     public Set<Node> worldNodes(String era) {
         return WorldConditions.availableIn(worldOrders, era);
+    }
+
+    public Set<Node> worldNodes(IntPredicate scope) {
+        return WorldConditions.availableIn(worldOrders, scope);
     }
 
     public List<GraphRecipe> recipes() {

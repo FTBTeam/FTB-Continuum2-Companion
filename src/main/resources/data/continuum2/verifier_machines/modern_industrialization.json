@@ -1,5 +1,5 @@
 {
-  "reason": "Modern Industrialization machine recipe types with the EU tiers MI Energy Tiers enforces. A recipe is runnable only on an option whose max_eu covers its eu: bronze machines stop at 2 EU/t, steel at 4, and a hull-upgradable electric machine needs a hull whose tier covers the recipe once it passes 32. Electric multiblocks take their tier from an energy input hatch; one hatch of the tier below can bootstrap the next, so an LV hatch covers MV recipes. The blast furnace's ceiling is its coil, one rung per energy tier: cupronickel 32, kanthal 128, nichrome 512, platinum 2048, tungsten steel 8192, superconductor 32768. forge_hammer is absent on purpose: it is a hand-operated block with no power requirement and its recipes are early-era by design.",
+  "reason": "Modern Industrialization machine recipe types with the EU tiers MI Energy Tiers enforces. A recipe is runnable only on an option whose max_eu covers its eu: bronze machines stop at 2 EU/t, steel at 4, and a hull-upgradable electric machine needs a hull whose tier covers the recipe once it passes 32. Electric multiblocks take their tier from an energy input hatch; one hatch of the tier below can bootstrap the next, so an LV hatch covers MV recipes. The blast furnace's ceiling is its coil, one rung per energy tier: cupronickel 32, kanthal 128, nichrome 512, platinum 2048, tungsten steel 8192, superconductor 32768. forge_hammer is absent on purpose: it is a hand-operated block with no power requirement and its recipes are early-era by design. Every electric option, the hull-upgradable machines and the multiblocks that take an energy hatch, also needs an EU source, continuum2:verifier/power/eu from the eu generators in power.json, so an era that can build an electric machine but cannot generate EU does not run it.",
   "eu": {
     "tiers": [
       {
@@ -79,7 +79,10 @@
       "modern_industrialization:assembler": [
         {
           "machine": "modern_industrialization:assembler",
-          "hulls": true
+          "hulls": true,
+          "with": [
+            "continuum2:verifier/power/eu"
+          ]
         }
       ],
       "modern_industrialization:blast_furnace": [
@@ -90,7 +93,8 @@
         {
           "machine": "modern_industrialization:electric_blast_furnace",
           "with": [
-            "modern_industrialization:cupronickel_coil"
+            "modern_industrialization:cupronickel_coil",
+            "continuum2:verifier/power/eu"
           ],
           "max_eu": 32,
           "hatches": true
@@ -98,7 +102,8 @@
         {
           "machine": "modern_industrialization:electric_blast_furnace",
           "with": [
-            "modern_industrialization:kanthal_coil"
+            "modern_industrialization:kanthal_coil",
+            "continuum2:verifier/power/eu"
           ],
           "max_eu": 128,
           "hatches": true
@@ -106,7 +111,8 @@
         {
           "machine": "modern_industrialization:electric_blast_furnace",
           "with": [
-            "modern_industrialization:nichrome_coil"
+            "modern_industrialization:nichrome_coil",
+            "continuum2:verifier/power/eu"
           ],
           "max_eu": 512,
           "hatches": true
@@ -114,7 +120,8 @@
         {
           "machine": "modern_industrialization:electric_blast_furnace",
           "with": [
-            "modern_industrialization:platinum_coil"
+            "modern_industrialization:platinum_coil",
+            "continuum2:verifier/power/eu"
           ],
           "max_eu": 2048,
           "hatches": true
@@ -122,7 +129,8 @@
         {
           "machine": "modern_industrialization:electric_blast_furnace",
           "with": [
-            "modern_industrialization:tungsten_steel_coil"
+            "modern_industrialization:tungsten_steel_coil",
+            "continuum2:verifier/power/eu"
           ],
           "max_eu": 8192,
           "hatches": true
@@ -130,7 +138,8 @@
         {
           "machine": "modern_industrialization:electric_blast_furnace",
           "with": [
-            "modern_industrialization:superconductor_coil"
+            "modern_industrialization:superconductor_coil",
+            "continuum2:verifier/power/eu"
           ],
           "max_eu": 32768,
           "hatches": true
@@ -139,13 +148,19 @@
       "modern_industrialization:centrifuge": [
         {
           "machine": "modern_industrialization:centrifuge",
-          "hulls": true
+          "hulls": true,
+          "with": [
+            "continuum2:verifier/power/eu"
+          ]
         }
       ],
       "modern_industrialization:chemical_reactor": [
         {
           "machine": "modern_industrialization:chemical_reactor",
-          "hulls": true
+          "hulls": true,
+          "with": [
+            "continuum2:verifier/power/eu"
+          ]
         }
       ],
       "modern_industrialization:coke_oven": [
@@ -165,7 +180,10 @@
         },
         {
           "machine": "modern_industrialization:electric_compressor",
-          "hulls": true
+          "hulls": true,
+          "with": [
+            "continuum2:verifier/power/eu"
+          ]
         }
       ],
       "modern_industrialization:cutting_machine": [
@@ -179,25 +197,37 @@
         },
         {
           "machine": "modern_industrialization:electric_cutting_machine",
-          "hulls": true
+          "hulls": true,
+          "with": [
+            "continuum2:verifier/power/eu"
+          ]
         }
       ],
       "modern_industrialization:dehydrator": [
         {
           "machine": "modern_industrialization:dehydrator",
-          "hulls": true
+          "hulls": true,
+          "with": [
+            "continuum2:verifier/power/eu"
+          ]
         }
       ],
       "modern_industrialization:distillation_tower": [
         {
           "machine": "modern_industrialization:distillation_tower",
-          "hatches": true
+          "hatches": true,
+          "with": [
+            "continuum2:verifier/power/eu"
+          ]
         }
       ],
       "modern_industrialization:distillery": [
         {
           "machine": "modern_industrialization:distillery",
-          "hulls": true
+          "hulls": true,
+          "with": [
+            "continuum2:verifier/power/eu"
+          ]
         }
       ],
       "modern_industrialization:efab_mk1": [
@@ -209,37 +239,55 @@
       "modern_industrialization:efab_mk2": [
         {
           "machine": "modern_industrialization:efab_mk2",
-          "hatches": true
+          "hatches": true,
+          "with": [
+            "continuum2:verifier/power/eu"
+          ]
         }
       ],
       "modern_industrialization:efab_mk3": [
         {
           "machine": "modern_industrialization:efab_mk3",
-          "hatches": true
+          "hatches": true,
+          "with": [
+            "continuum2:verifier/power/eu"
+          ]
         }
       ],
       "modern_industrialization:electrolyzer": [
         {
           "machine": "modern_industrialization:electrolyzer",
-          "hulls": true
+          "hulls": true,
+          "with": [
+            "continuum2:verifier/power/eu"
+          ]
         }
       ],
       "modern_industrialization:fusion_reactor": [
         {
           "machine": "modern_industrialization:fusion_reactor",
-          "hatches": true
+          "hatches": true,
+          "with": [
+            "continuum2:verifier/power/eu"
+          ]
         }
       ],
       "modern_industrialization:heat_exchanger": [
         {
           "machine": "modern_industrialization:heat_exchanger",
-          "hatches": true
+          "hatches": true,
+          "with": [
+            "continuum2:verifier/power/eu"
+          ]
         }
       ],
       "modern_industrialization:implosion_compressor": [
         {
           "machine": "modern_industrialization:implosion_compressor",
-          "hatches": true
+          "hatches": true,
+          "with": [
+            "continuum2:verifier/power/eu"
+          ]
         }
       ],
       "modern_industrialization:macerator": [
@@ -253,7 +301,10 @@
         },
         {
           "machine": "modern_industrialization:electric_macerator",
-          "hulls": true
+          "hulls": true,
+          "with": [
+            "continuum2:verifier/power/eu"
+          ]
         }
       ],
       "modern_industrialization:mixer": [
@@ -267,13 +318,19 @@
         },
         {
           "machine": "modern_industrialization:electric_mixer",
-          "hulls": true
+          "hulls": true,
+          "with": [
+            "continuum2:verifier/power/eu"
+          ]
         }
       ],
       "modern_industrialization:oil_drilling_rig": [
         {
           "machine": "modern_industrialization:oil_drilling_rig",
-          "hatches": true
+          "hatches": true,
+          "with": [
+            "continuum2:verifier/power/eu"
+          ]
         }
       ],
       "modern_industrialization:packer": [
@@ -283,19 +340,28 @@
         },
         {
           "machine": "modern_industrialization:electric_packer",
-          "hulls": true
+          "hulls": true,
+          "with": [
+            "continuum2:verifier/power/eu"
+          ]
         }
       ],
       "modern_industrialization:polarizer": [
         {
           "machine": "modern_industrialization:polarizer",
-          "hulls": true
+          "hulls": true,
+          "with": [
+            "continuum2:verifier/power/eu"
+          ]
         }
       ],
       "modern_industrialization:pressurizer": [
         {
           "machine": "modern_industrialization:pressurizer",
-          "hatches": true
+          "hatches": true,
+          "with": [
+            "continuum2:verifier/power/eu"
+          ]
         }
       ],
       "modern_industrialization:quarry": [
@@ -305,7 +371,10 @@
         },
         {
           "machine": "modern_industrialization:electric_quarry",
-          "hatches": true
+          "hatches": true,
+          "with": [
+            "continuum2:verifier/power/eu"
+          ]
         }
       ],
       "modern_industrialization:unpacker": [
@@ -315,13 +384,19 @@
         },
         {
           "machine": "modern_industrialization:electric_unpacker",
-          "hulls": true
+          "hulls": true,
+          "with": [
+            "continuum2:verifier/power/eu"
+          ]
         }
       ],
       "modern_industrialization:vacuum_freezer": [
         {
           "machine": "modern_industrialization:vacuum_freezer",
-          "hatches": true
+          "hatches": true,
+          "with": [
+            "continuum2:verifier/power/eu"
+          ]
         }
       ],
       "modern_industrialization:wiremill": [
@@ -331,7 +406,10 @@
         },
         {
           "machine": "modern_industrialization:electric_wiremill",
-          "hulls": true
+          "hulls": true,
+          "with": [
+            "continuum2:verifier/power/eu"
+          ]
         }
       ]
     }

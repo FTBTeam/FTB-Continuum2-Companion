@@ -22,13 +22,16 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.MilkBucketItem;
 import net.minecraft.world.item.component.BundleContents;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -124,7 +127,78 @@ public final class ContainerItems {
         if (foreign != null) {
             return foreign;
         }
+        String fluid = fluidReason(stack);
+        if (fluid != null) {
+            return fluid;
+        }
         return entityReason(stack);
+    }
+
+    @Nullable
+    private static String fluidReason(ItemStack stack) {
+        Item item = stack.getItem();
+        if (item instanceof BucketItem || item instanceof MilkBucketItem) {
+            return null;
+        }
+        try {
+            IFluidHandlerItem handler = stack.getCapability(Capabilities.FluidHandler.ITEM);
+            if (handler != null) {
+                for (int tank = 0; tank < handler.getTanks(); tank++) {
+                    if (!handler.getFluidInTank(tank).isEmpty()) {
+                        return "fluid_handler";
+                    }
+                }
+            }
+        } catch (RuntimeException e) {
+            LOGGER.warn(
+                    "[time vault] {} threw while its fluid contents were read; treating it as a container",
+                    BuiltInRegistries.ITEM.getKey(item),
+                    e);
+            return "fluid_handler";
+        }
+        if (hasNestedFluid(stack.get(DataComponents.BLOCK_ENTITY_DATA))
+                || hasNestedFluid(stack.get(DataComponents.CUSTOM_DATA))) {
+            return "fluid_data";
+        }
+        return null;
+    }
+
+    private static boolean hasNestedFluid(CustomData data) {
+        return data != null && holdsFluid(data.getUnsafe(), 0);
+    }
+
+    private static boolean holdsFluid(Tag tag, int depth) {
+        if (depth > MAX_DEPTH) {
+            return false;
+        }
+        if (tag instanceof CompoundTag compound) {
+            if (looksLikeFluid(compound)) {
+                return true;
+            }
+            for (String key : compound.getAllKeys()) {
+                if (holdsFluid(compound.get(key), depth + 1)) {
+                    return true;
+                }
+            }
+        } else if (tag instanceof ListTag list) {
+            for (Tag element : list) {
+                if (holdsFluid(element, depth + 1)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean looksLikeFluid(CompoundTag tag) {
+        boolean current = tag.contains("id", Tag.TAG_STRING)
+                && tag.contains("amount", Tag.TAG_ANY_NUMERIC)
+                && !tag.contains("count", Tag.TAG_ANY_NUMERIC)
+                && tag.getLong("amount") > 0;
+        boolean legacy = tag.contains("FluidName", Tag.TAG_STRING)
+                && tag.contains("Amount", Tag.TAG_ANY_NUMERIC)
+                && tag.getLong("Amount") > 0;
+        return current || legacy;
     }
 
     @Nullable
