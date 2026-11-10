@@ -79,6 +79,7 @@
     "compat.nautec.SatelliteGridMixin",
     "compat.oritech.AugmentApplicationEntityMixin",
     "compat.oritech.AugmentDataRecipeMixin",
+    "compat.oritech.EnchantmentCatalystLevelCapMixin",
     "compat.oritech.ModifierAugmentAccessor",
     "compat.pneumaticcraft.AerialInterfaceMixin",
     "compat.replication.DisintegratorExactMatterMixin",
