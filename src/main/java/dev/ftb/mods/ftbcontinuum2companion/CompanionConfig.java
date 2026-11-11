@@ -3,6 +3,8 @@ package dev.ftb.mods.ftbcontinuum2companion;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.ModConfigSpec;
@@ -51,6 +53,7 @@ public final class CompanionConfig {
     private static final ModConfigSpec.IntValue ORE_VEIN_RANDOM_OFFSET;
     private static final ModConfigSpec.IntValue ORE_VEIN_CACHE_SIZE;
     private static final ModConfigSpec.BooleanValue ORE_VEIN_INDICATORS;
+    private static final ModConfigSpec.ConfigValue<List<? extends String>> ORE_VEIN_EMPTY_WEIGHTS;
     private static final ModConfigSpec.BooleanValue JEI_SHOW_DIMENSION_TIER;
     private static final ModConfigSpec.IntValue SPAWN_CHUNK_RADIUS;
     private static final ModConfigSpec.BooleanValue FIX_SPAWN_PROGRESS_LOG_SPAM;
@@ -155,6 +158,10 @@ public final class CompanionConfig {
                 .defineInRange("cache_size", 256, 16, 4096);
         ORE_VEIN_INDICATORS = common.comment("Place surface indicator blocks above veins that define them")
                 .define("indicators", true);
+        ORE_VEIN_EMPTY_WEIGHTS = common.comment(
+                        "Per-dimension weight of placing no vein in a grid cell, as dimension=weight. It rolls against the summed weight of the veins eligible in that cell, so a dimension whose veins total 100 with an empty weight of 200 fills a third of its cells",
+                        "A dimension not listed fills every cell that has an eligible vein")
+                .defineListAllowEmpty("empty_cell_weights", List.of(), DIMENSION_DISTANCE);
         common.pop();
 
         common.push("jei");
@@ -473,6 +480,19 @@ public final class CompanionConfig {
 
     public static int oreVeinCacheSize() {
         return COMMON_SPEC.isLoaded() ? ORE_VEIN_CACHE_SIZE.get() : 256;
+    }
+
+    public static int oreVeinEmptyWeight(ResourceKey<Level> dimension) {
+        if (!COMMON_SPEC.isLoaded()) {
+            return 0;
+        }
+        String prefix = dimension.location() + "=";
+        for (String entry : ORE_VEIN_EMPTY_WEIGHTS.get()) {
+            if (entry.startsWith(prefix)) {
+                return Integer.parseInt(entry.substring(prefix.length()));
+            }
+        }
+        return 0;
     }
 
     public static boolean oreVeinIndicators() {

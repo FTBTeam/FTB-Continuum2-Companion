@@ -4,7 +4,6 @@ import dev.ftb.mods.ftbcontinuum2companion.admin.AdminSuperCoil;
 import dev.ftb.mods.ftbcontinuum2companion.augment.AugmentSystem;
 import dev.ftb.mods.ftbcontinuum2companion.client.CompanionClient;
 import dev.ftb.mods.ftbcontinuum2companion.command.CompanionCommands;
-import dev.ftb.mods.ftbcontinuum2companion.compat.BaubleyHeartDrops;
 import dev.ftb.mods.ftbcontinuum2companion.compat.ChampionsSpawnFilter;
 import dev.ftb.mods.ftbcontinuum2companion.compat.GoldenChickenBreeding;
 import dev.ftb.mods.ftbcontinuum2companion.compat.ImmersiveMultiblockGate;
@@ -85,10 +84,6 @@ public class FTBContinuum2Companion {
 
         if (ModList.get().isLoaded("irregular_implements")) {
             GoldenChickenBreeding.init();
-        }
-
-        if (ModList.get().isLoaded("bhc")) {
-            BaubleyHeartDrops.init();
         }
 
         if (ModList.get().isLoaded("hostilenetworks")) {

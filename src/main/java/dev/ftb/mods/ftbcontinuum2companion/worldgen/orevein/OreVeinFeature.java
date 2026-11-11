@@ -108,7 +108,14 @@ public final class OreVeinFeature extends Feature<NoneFeatureConfiguration> {
         if (total <= 0) {
             return center.getX() + "," + center.getZ() + "  " + biomeName + "  NONE_ELIGIBLE";
         }
-        String chosen = choose(level, generator, candidates, random, center, biome)
+        String chosen = choose(
+                        level,
+                        generator,
+                        candidates,
+                        random,
+                        center,
+                        biome,
+                        CompanionConfig.oreVeinEmptyWeight(dimension))
                 .map(choice -> choice.entry().getKey().location().getPath() + " y="
                         + choice.origin().getY())
                 .orElse("NONE_FITS");
@@ -124,7 +131,8 @@ public final class OreVeinFeature extends Feature<NoneFeatureConfiguration> {
             List<Map.Entry<ResourceKey<OreVeinDefinition>, OreVeinDefinition>> candidates,
             RandomSource random,
             BlockPos center,
-            Holder<Biome> biome) {
+            Holder<Biome> biome,
+            int emptyWeight) {
         List<Map.Entry<ResourceKey<OreVeinDefinition>, OreVeinDefinition>> pool = new ArrayList<>();
         for (Map.Entry<ResourceKey<OreVeinDefinition>, OreVeinDefinition> entry : candidates) {
             if (entry.getValue().isForBiome(biome)) {
@@ -133,6 +141,7 @@ public final class OreVeinFeature extends Feature<NoneFeatureConfiguration> {
         }
         PlacementContext placement = new PlacementContext(level, generator, Optional.empty());
         Integer ground = null;
+        boolean first = true;
         while (!pool.isEmpty()) {
             int total = 0;
             for (Map.Entry<ResourceKey<OreVeinDefinition>, OreVeinDefinition> entry : pool) {
@@ -141,7 +150,11 @@ public final class OreVeinFeature extends Feature<NoneFeatureConfiguration> {
             if (total <= 0) {
                 return Optional.empty();
             }
-            int roll = random.nextInt(total);
+            int roll = random.nextInt(first && emptyWeight > 0 ? total + emptyWeight : total);
+            first = false;
+            if (roll >= total) {
+                return Optional.empty();
+            }
             int index = -1;
             for (int i = 0; i < pool.size(); i++) {
                 roll -= pool.get(i).getValue().weight();
@@ -223,7 +236,15 @@ public final class OreVeinFeature extends Feature<NoneFeatureConfiguration> {
                 ChunkPos anchor = new ChunkPos(cx, cz);
                 OreVeinCache.CellKey key = new OreVeinCache.CellKey(dimension, cx, cz);
                 Optional<GeneratedVein> vein = cache.get(
-                        key, () -> generateCell(level, ctx.chunkGenerator(), context, candidates, anchor, offset));
+                        key,
+                        () -> generateCell(
+                                level,
+                                ctx.chunkGenerator(),
+                                context,
+                                candidates,
+                                anchor,
+                                offset,
+                                CompanionConfig.oreVeinEmptyWeight(dimension)));
                 if (vein.isPresent()) {
                     placed |= placeVein(level, chunk, vein.get());
                 }
@@ -247,14 +268,15 @@ public final class OreVeinFeature extends Feature<NoneFeatureConfiguration> {
             VeinContext context,
             List<Map.Entry<ResourceKey<OreVeinDefinition>, OreVeinDefinition>> candidates,
             ChunkPos anchor,
-            int offset) {
+            int offset,
+            int emptyWeight) {
         RandomSource random = new XoroshiroRandomSource(context.seed() ^ anchor.toLong());
         BlockPos center = anchor.getMiddleBlockPosition(64);
         if (offset > 0) {
             center = center.offset(random.nextInt(-offset, offset + 1), 0, random.nextInt(-offset, offset + 1));
         }
         Holder<Biome> biome = surfaceBiome(level, generator, center);
-        Optional<Choice> choice = choose(level, generator, candidates, random, center, biome);
+        Optional<Choice> choice = choose(level, generator, candidates, random, center, biome, emptyWeight);
         if (choice.isEmpty()) {
             return Optional.empty();
         }
