@@ -6,6 +6,7 @@ import dev.ftb.mods.ftbcontinuum2companion.CompanionConfig;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunkSection;
@@ -48,10 +49,19 @@ public abstract class ChunkDriverMixin {
     @Unique
     private static void continuum2$dropOrphanBlockEntities(ChunkAccess chunk) {
         for (BlockPos pos : List.copyOf(chunk.getBlockEntitiesPos())) {
-            if (!chunk.getBlockState(pos).hasBlockEntity()) {
+            if (!continuum2$storedState(chunk, pos).hasBlockEntity()) {
                 chunk.removeBlockEntity(pos);
             }
         }
+    }
+
+    @Unique
+    private static BlockState continuum2$storedState(ChunkAccess chunk, BlockPos pos) {
+        if (chunk.isOutsideBuildHeight(pos)) {
+            return Blocks.AIR.defaultBlockState();
+        }
+        LevelChunkSection section = chunk.getSection(chunk.getSectionIndex(pos.getY()));
+        return section.getStates().get(pos.getX() & 15, pos.getY() & 15, pos.getZ() & 15);
     }
 
     @Unique
