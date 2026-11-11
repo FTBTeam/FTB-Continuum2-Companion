@@ -57,6 +57,8 @@ public final class CompanionConfig {
     private static final ModConfigSpec.ConfigValue<List<? extends String>> TERRAIN_ADAPTATION_EXEMPT_TEMPLATES;
     private static final ModConfigSpec.BooleanValue PREVENT_LOSTCITIES_LIT_CHUNK_WRITES;
     private static final ModConfigSpec.BooleanValue RECALC_LOSTCITIES_SECTION_COUNTS;
+    private static final ModConfigSpec.BooleanValue KEEP_LOSTCITIES_ATTACHED_BLOCKS;
+    private static final ModConfigSpec.BooleanValue VANILLA_LOSTCITIES_CONNECTIONS;
     private static final ModConfigSpec.BooleanValue KEEP_MEMORY_CARD_OWNER;
     private static final ModConfigSpec.ConfigValue<List<? extends String>> BIOLITH_OVERWORLD_DIMENSIONS;
     private static final ModConfigSpec.ConfigValue<List<? extends String>> DIVISION_RITUAL_DIMENSIONS;
@@ -141,6 +143,12 @@ public final class CompanionConfig {
         RECALC_LOSTCITIES_SECTION_COUNTS = common.comment(
                         "Recalculate LevelChunkSection block counters after Lost Cities finishes writing a chunk. Its SectionCache writes sections from worldgen threads via setBlockState(.., false), and the nonEmptyBlockCount short is mutated outside that lock, so concurrent writes lose increments. A section whose counter reaches 0 reports air for every block it holds: invisible, no collision, no interaction, until a relog reloads it from disk and recalculates")
                 .define("recalc_section_counts", true);
+        KEEP_LOSTCITIES_ATTACHED_BLOCKS = common.comment(
+                        "Keep signs, buttons, levers and other wall-attached blocks that Lost Cities places before the block they hang on. It updates a block's neighbours before writing the block itself, so a wall sign placed earlier in a part sees air behind it and breaks, which removed every wall sign facing north or west in a part's own frame. Ladders were already exempt in Lost Cities itself")
+                .define("keep_attached_blocks", true);
+        VANILLA_LOSTCITIES_CONNECTIONS = common.comment(
+                        "Connect fences, bars, panes and walls that Lost Cities places the way vanilla does: to full blocks and to other fences, walls and gates. Lost Cities' own rule connects them to anything that is not air or leaves, so they reached into ferns, bottom slabs, signs and chests")
+                .define("vanilla_connections", true);
         common.pop();
 
         common.push("ore_veins");
@@ -505,6 +513,14 @@ public final class CompanionConfig {
 
     public static boolean recalcLostCitiesSectionCounts() {
         return enabledOrUnloaded(COMMON_SPEC, RECALC_LOSTCITIES_SECTION_COUNTS);
+    }
+
+    public static boolean keepLostCitiesAttachedBlocks() {
+        return enabledOrUnloaded(COMMON_SPEC, KEEP_LOSTCITIES_ATTACHED_BLOCKS);
+    }
+
+    public static boolean vanillaLostCitiesConnections() {
+        return enabledOrUnloaded(COMMON_SPEC, VANILLA_LOSTCITIES_CONNECTIONS);
     }
 
     public static boolean letPickupMobsDespawn() {
