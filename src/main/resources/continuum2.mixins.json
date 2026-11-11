@@ -54,6 +54,7 @@
     "compat.hephaestustools.ItemStackKeepBrokenToolMixin",
     "compat.hephaestustools.ToolBuildHandlerDurabilityMixin",
     "compat.immersiveengineering.CokeOvenCreosoteMixin",
+    "compat.industrialforegoing.LatexProcessingUnitResinMixin",
     "compat.integrateddynamics.OmniDirectionalGroupsMixin",
     "compat.integrateddynamics.OmniDirectionalStateMixin",
     "compat.integratedterminals.TerminalStoragePortableMixin",
