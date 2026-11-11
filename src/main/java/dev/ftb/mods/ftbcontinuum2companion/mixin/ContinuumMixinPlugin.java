@@ -29,6 +29,7 @@ public final class ContinuumMixinPlugin implements IMixinConfigPlugin {
             Map.entry("immersiveengineering", "immersiveengineering"),
             Map.entry("integrateddynamics", "integrateddynamics"),
             Map.entry("integratedterminals", "integratedterminals"),
+            Map.entry("iris", "iris"),
             Map.entry("irregularimplements", "irregular_implements"),
             Map.entry("jade", "jade"),
             Map.entry("jei", "jei"),
