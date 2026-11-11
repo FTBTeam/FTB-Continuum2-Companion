@@ -87,7 +87,11 @@ public record MachineSet(
         }
 
         public Option withoutEnergy() {
-            return new Option(machine, with, Optional.empty(), false, false);
+            List<ResourceLocation> unpowered = with.stream()
+                    .filter(id -> !id.getNamespace().equals("continuum2")
+                            || !id.getPath().startsWith("verifier/power/"))
+                    .toList();
+            return new Option(machine, unpowered, Optional.empty(), false, false);
         }
 
         public static final Codec<Option> CODEC = RecordCodecBuilder.create(instance -> instance.group(
