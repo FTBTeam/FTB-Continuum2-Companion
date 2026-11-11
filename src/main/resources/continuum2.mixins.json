@@ -7,6 +7,7 @@
   "mixins": [
     "BaseFlowingFluidAccessor",
     "BeardifierTerrainExemptMixin",
+    "BuildingInfoTerrainCapMixin",
     "ChunkDriverMixin",
     "ChunkFixerMixin",
     "ChunkFluidPostProcessMixin",
