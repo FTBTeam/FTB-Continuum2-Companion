@@ -44,6 +44,7 @@
     "compat.create.KineticNetworkCouplerCapMixin",
     "compat.createtiers.BeltExtendShaftSourceMixin",
     "compat.createtiers.TieredGearboxDirectionMixin",
+    "compat.enderio.LimitedItemFilterCodecMixin",
     "compat.excessiveutilities.DivisionSigilActivationMixin",
     "compat.excessiveutilities.WirelessFeNetworkMixin",
     "compat.excessiveutilities.WirelessFeTransmitterCapabilityMixin",
