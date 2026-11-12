@@ -13,6 +13,7 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -28,8 +29,10 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.BlockItemStateProperties;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
@@ -108,6 +111,24 @@ public class TimeVaultBlock extends BaseEntityBlock {
         level.playSound(null, pos, SoundEvents.DYE_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
         serverPlayer.displayClientMessage(
                 Component.translatable("continuum2.time_vault.frequency.set", frequency.displayName()), true);
+    }
+
+    @Override
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
+        return withFrequency(super.getCloneItemStack(level, pos, state), state.getValue(FREQUENCY));
+    }
+
+    public static ItemStack withFrequency(ItemStack stack, TimeVaultFrequency frequency) {
+        if (frequency != TimeVaultFrequency.BLUE) {
+            stack.set(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(FREQUENCY, frequency));
+        }
+        return stack;
+    }
+
+    public static TimeVaultFrequency frequencyOf(ItemStack stack) {
+        BlockItemStateProperties properties = stack.get(DataComponents.BLOCK_STATE);
+        TimeVaultFrequency frequency = properties == null ? null : properties.get(FREQUENCY);
+        return frequency == null ? TimeVaultFrequency.BLUE : frequency;
     }
 
     @Override

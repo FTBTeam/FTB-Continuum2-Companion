@@ -11,13 +11,17 @@ import dev.ftb.mods.ftbcontinuum2companion.client.variant.VariantRenderTypes;
 import dev.ftb.mods.ftbcontinuum2companion.client.variant.VariantRenderer;
 import dev.ftb.mods.ftbcontinuum2companion.dino.Dinosaurs;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.TimeVault;
+import dev.ftb.mods.ftbcontinuum2companion.timevault.TimeVaultBlock;
 import dev.ftb.mods.ftbcontinuum2companion.tori.Tori;
 import dev.ftb.mods.ftbcontinuum2companion.tori.client.MeteorRenderer;
 import dev.ftb.mods.ftbcontinuum2companion.tori.client.ToriRenderer;
 import dev.ftb.mods.ftbcontinuum2companion.tori.client.ToriScreen;
 import dev.ftb.mods.ftbcontinuum2companion.variant.Variants;
+import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
@@ -27,6 +31,7 @@ public final class CompanionClient {
     public static void init(IEventBus modBus) {
         modBus.addListener(CompanionClient::registerScreens);
         modBus.addListener(CompanionClient::registerRenderers);
+        modBus.addListener(CompanionClient::registerItemProperties);
         modBus.addListener(VariantRenderTypes::registerShaders);
         modBus.addListener(FutureHubSky::registerShaders);
         modBus.addListener(FutureHubSky::registerEffects);
@@ -42,6 +47,19 @@ public final class CompanionClient {
         event.register(TimeVault.TIME_VAULT_MENU.get(), TimeVaultScreen::new);
         event.register(AdminSuperCoil.MENU.get(), AdminSuperCoilScreen::new);
         event.register(Tori.MENU.get(), ToriScreen::new);
+    }
+
+    private static void registerItemProperties(FMLClientSetupEvent event) {
+        ResourceLocation frequency = ResourceLocation.fromNamespaceAndPath("continuum2", "frequency");
+        event.enqueueWork(() -> TimeVault.VAULT_ITEMS
+                .values()
+                .forEach(item -> ItemProperties.register(
+                        item.get(), frequency, (stack, level, entity, seed) -> switch (TimeVaultBlock.frequencyOf(
+                                stack)) {
+                            case BLUE -> 0.0F;
+                            case GREEN -> 0.5F;
+                            case RED -> 1.0F;
+                        })));
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
