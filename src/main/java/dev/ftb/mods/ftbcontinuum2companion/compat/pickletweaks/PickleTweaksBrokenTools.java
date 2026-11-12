@@ -29,6 +29,17 @@ public final class PickleTweaksBrokenTools {
         }
     }
 
+    public static boolean isProtectedTool(ItemStack stack) {
+        if (stack.isEmpty() || !stack.isDamageableItem() || !resolve()) {
+            return false;
+        }
+        try {
+            return enabled.get() && (boolean) validTool.invokeExact(stack.getItem());
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
     private static synchronized boolean resolve() {
         if (!resolved) {
             resolved = true;
