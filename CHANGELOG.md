@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Joining generated track to the Create graph no longer starts from a piece of track whose neighbouring chunks are not loaded. Create then loaded those chunks on the spot, which dropped the server to about 1 TPS while a train drove into new ground
 - Every Lost Cities railway line carries two tracks, on rows 5 and 9; the single-track middle stretch between two splits used to sit on row 7 and was cut off from the rest of the network. The `ftb:tunnel_down2` ramp is swapped for `_s12` or `_s18` when the street is 12 or 18 blocks above its base, and Lost Cities' ramp rail pass treats Create track as track
 - Lost Cities junctions are real Create junctions. At a three-way split both main tracks and the cross line run straight through on diamond crossings, and four turnouts branch off them: the north track to the cross line northward, the south track to it southward, from both sides. At a bend the single-track line runs straight on and a turnout leads off each way onto the double track, and the plain tunnel next to every junction gets a crossover between its two tracks. The floor under a curve is cleared so its rails show. `/continuum2 rails graph` counts junction nodes
+- Lost Cities places no building, park or fountain on a ramp chunk, so an open-cut ramp is never roofed over or flooded
 
 ### Changed
 
