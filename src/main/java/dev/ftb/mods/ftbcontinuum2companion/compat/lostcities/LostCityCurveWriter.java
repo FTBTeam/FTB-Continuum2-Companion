@@ -10,6 +10,8 @@ import dev.ftb.mods.ftbcontinuum2companion.compat.lostcities.LostCityRailSites.E
 import dev.ftb.mods.ftbcontinuum2companion.compat.lostcities.LostCityRailSites.Inspection;
 import dev.ftb.mods.ftbcontinuum2companion.compat.lostcities.LostCityRailSites.Site;
 import dev.ftb.mods.ftbcontinuum2companion.compat.lostcities.LostCityRailSites.State;
+import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
@@ -19,6 +21,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalLong;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -53,6 +56,7 @@ public final class LostCityCurveWriter {
     private static final String MATERIAL = "create:andesite";
     private static final int[][] REACH = {{0, 0}, {1, 0}, {-1, 0}, {0, 1}, {0, -1}};
     private static final Map<ResourceKey<Level>, LongLinkedOpenHashSet> QUEUE = new HashMap<>();
+    private static final Map<ResourceKey<Level>, Long2ObjectMap<LongSet>> WAITING = new HashMap<>();
 
     public record Result(int curves, int skipped, int removed, int carved) {}
 
@@ -84,6 +88,7 @@ public final class LostCityCurveWriter {
         synchronized (QUEUE) {
             QUEUE.clear();
         }
+        WAITING.clear();
     }
 
     private static void onServerTick(ServerTickEvent.Post event) {
@@ -121,37 +126,65 @@ public final class LostCityCurveWriter {
     private static int visit(ServerLevel level, long key, LongSet tried) {
         int cx = ChunkPos.getX(key);
         int cz = ChunkPos.getZ(key);
-        if (level.getChunkSource().getChunkNow(cx, cz) == null
-                || LostCityRails.cell(level, cx, cz).isEmpty()) {
+        if (level.getChunkSource().getChunkNow(cx, cz) == null) {
             return 0;
         }
         LostCityTrackLinks links = LostCityTrackLinks.get(level);
         int written = 0;
+        Long2ObjectMap<LongSet> waiting = WAITING.get(level.dimension());
+        LongSet woken = waiting == null ? null : waiting.remove(key);
+        if (woken != null) {
+            for (long site : woken) {
+                written += attempt(level, links, site);
+            }
+        }
+        if (LostCityRails.cell(level, cx, cz).isEmpty()) {
+            return written;
+        }
         for (int[] offset : REACH) {
             long site = ChunkPos.asLong(cx + offset[0], cz + offset[1]);
-            if (!tried.add(site) || links.isWritten(site)) {
-                continue;
+            if (tried.add(site)) {
+                written += attempt(level, links, site);
             }
-            Optional<Site> planned = LostCityRailSites.plan(level, ChunkPos.getX(site), ChunkPos.getZ(site));
-            if (planned.isEmpty() || !allLoaded(level, planned.get())) {
-                continue;
-            }
-            write(level, planned.get());
-            links.markWritten(site);
-            written++;
         }
         return written;
     }
 
-    private static boolean allLoaded(ServerLevel level, Site site) {
+    private static int attempt(ServerLevel level, LostCityTrackLinks links, long site) {
+        if (links.isWritten(site)) {
+            return 0;
+        }
+        Optional<Site> planned = LostCityRailSites.plan(level, ChunkPos.getX(site), ChunkPos.getZ(site));
+        if (planned.isEmpty()) {
+            return 0;
+        }
+        OptionalLong missing = missingChunk(level, planned.get());
+        if (missing.isPresent()) {
+            WAITING.computeIfAbsent(level.dimension(), k -> new Long2ObjectOpenHashMap<>())
+                    .computeIfAbsent(missing.getAsLong(), k -> new LongOpenHashSet())
+                    .add(site);
+            return 0;
+        }
+        write(level, planned.get());
+        links.markWritten(site);
+        return 1;
+    }
+
+    private static OptionalLong missingChunk(ServerLevel level, Site site) {
         for (Curve curve : site.curves()) {
             for (long chunk : curve.chunks()) {
-                if (level.getChunkSource().getChunkNow(ChunkPos.getX(chunk), ChunkPos.getZ(chunk)) == null) {
-                    return false;
+                for (int dx = -1; dx <= 1; dx++) {
+                    for (int dz = -1; dz <= 1; dz++) {
+                        int x = ChunkPos.getX(chunk) + dx;
+                        int z = ChunkPos.getZ(chunk) + dz;
+                        if (level.getChunkSource().getChunkNow(x, z) == null) {
+                            return OptionalLong.of(ChunkPos.asLong(x, z));
+                        }
+                    }
                 }
             }
         }
-        return true;
+        return OptionalLong.empty();
     }
 
     public static Result write(ServerLevel level, Site site) {

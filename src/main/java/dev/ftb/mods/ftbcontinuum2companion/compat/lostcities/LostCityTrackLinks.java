@@ -37,6 +37,10 @@ public final class LostCityTrackLinks extends SavedData {
         return false;
     }
 
+    public boolean isPending(long chunk) {
+        return pending.contains(chunk);
+    }
+
     public int pendingCount() {
         return pending.size();
     }

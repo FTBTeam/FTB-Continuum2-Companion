@@ -70,7 +70,7 @@ public final class LostCityTrackLinker {
                 for (int dz = -MARGIN; dz <= MARGIN; dz += 2 * MARGIN) {
                     int cx = SectionPos.blockToSectionCoord(pos.getX() + dx);
                     int cz = SectionPos.blockToSectionCoord(pos.getZ() + dz);
-                    if (!cache.hasChunk(cx, cz)) {
+                    if (cache.getChunkNow(cx, cz) == null) {
                         if (unloaded == null) {
                             unloaded = new LongOpenHashSet();
                         }
@@ -82,15 +82,42 @@ public final class LostCityTrackLinker {
         if (unloaded == null || !LostCityRails.isLostCityLevel(level)) {
             return false;
         }
-        boolean stop = false;
+        LostCityTrackLinks links = LostCityTrackLinks.get(level);
+        boolean waitsOnGround = false;
         for (long chunk : unloaded) {
             if (LostCityRails.cell(level, ChunkPos.getX(chunk), ChunkPos.getZ(chunk))
                     .isPresent()) {
-                LostCityTrackLinks.get(level).addPending(chunk);
-                stop = true;
+                links.addPending(chunk);
+            } else {
+                waitsOnGround = true;
             }
         }
-        return stop;
+        if (waitsOnGround) {
+            BlockPos anchor = location.allAdjacent().iterator().next();
+            links.addPending(ChunkPos.asLong(
+                    SectionPos.blockToSectionCoord(anchor.getX()), SectionPos.blockToSectionCoord(anchor.getZ())));
+        }
+        return true;
+    }
+
+    private static void wakePendingNeighbours(ServerLevel level, int cx, int cz) {
+        LostCityTrackLinks links = LostCityTrackLinks.get(level);
+        if (links.pendingCount() == 0) {
+            return;
+        }
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                long key = ChunkPos.asLong(cx + dx, cz + dz);
+                if ((dx != 0 || dz != 0)
+                        && links.isPending(key)
+                        && level.getChunkSource().getChunkNow(cx + dx, cz + dz) != null) {
+                    synchronized (QUEUE) {
+                        QUEUE.computeIfAbsent(level.dimension(), k -> new LongLinkedOpenHashSet())
+                                .add(key);
+                    }
+                }
+            }
+        }
     }
 
     private static void onChunkLoad(ChunkEvent.Load event) {
@@ -146,7 +173,11 @@ public final class LostCityTrackLinker {
         int cx = ChunkPos.getX(key);
         int cz = ChunkPos.getZ(key);
         LevelChunk chunk = level.getChunkSource().getChunkNow(cx, cz);
-        if (chunk == null || LostCityRails.cell(level, cx, cz).isEmpty()) {
+        if (chunk == null) {
+            return false;
+        }
+        if (LostCityRails.cell(level, cx, cz).isEmpty()) {
+            wakePendingNeighbours(level, cx, cz);
             return false;
         }
         boolean pending = LostCityTrackLinks.get(level).takePending(key);
@@ -183,9 +214,10 @@ public final class LostCityTrackLinker {
             boolean loaded = true;
             for (int dx = -MARGIN; dx <= MARGIN && loaded; dx += 2 * MARGIN) {
                 for (int dz = -MARGIN; dz <= MARGIN && loaded; dz += 2 * MARGIN) {
-                    loaded = cache.hasChunk(
-                            SectionPos.blockToSectionCoord(pos.getX() + dx),
-                            SectionPos.blockToSectionCoord(pos.getZ() + dz));
+                    loaded = cache.getChunkNow(
+                                    SectionPos.blockToSectionCoord(pos.getX() + dx),
+                                    SectionPos.blockToSectionCoord(pos.getZ() + dz))
+                            != null;
                 }
             }
             if (loaded) {
