@@ -59,6 +59,8 @@ public final class CompanionConfig {
     private static final ModConfigSpec.BooleanValue RECALC_LOSTCITIES_SECTION_COUNTS;
     private static final ModConfigSpec.BooleanValue KEEP_LOSTCITIES_ATTACHED_BLOCKS;
     private static final ModConfigSpec.BooleanValue VANILLA_LOSTCITIES_CONNECTIONS;
+    private static final ModConfigSpec.DoubleValue PARKED_TRAIN_STATION_CHANCE;
+    private static final ModConfigSpec.DoubleValue PARKED_TRAIN_TUNNEL_CHANCE;
     private static final ModConfigSpec.BooleanValue KEEP_MEMORY_CARD_OWNER;
     private static final ModConfigSpec.ConfigValue<List<? extends String>> BIOLITH_OVERWORLD_DIMENSIONS;
     private static final ModConfigSpec.ConfigValue<List<? extends String>> DIVISION_RITUAL_DIMENSIONS;
@@ -149,6 +151,12 @@ public final class CompanionConfig {
         VANILLA_LOSTCITIES_CONNECTIONS = common.comment(
                         "Connect fences, bars, panes and walls that Lost Cities places the way vanilla does: to full blocks and to other fences, walls and gates. Lost Cities' own rule connects them to anything that is not air or leaves, so they reached into ferns, bottom slabs, signs and chests")
                 .define("vanilla_connections", true);
+        PARKED_TRAIN_STATION_CHANCE = common.comment(
+                        "Chance that an underground Lost Cities station chunk gets a parked Create train on one of its tracks, from the templates in data/<namespace>/structure/parked_train/. The train is glued but not assembled: a player places a Train Station and assembles it. 0 turns parked trains off at stations")
+                .defineInRange("parked_train_station_chance", 0.06, 0.0, 1.0);
+        PARKED_TRAIN_TUNNEL_CHANCE = common.comment(
+                        "Chance that a straight Lost Cities railway tunnel chunk gets a parked Create train. 0 turns them off in tunnels")
+                .defineInRange("parked_train_tunnel_chance", 0.004, 0.0, 1.0);
         common.pop();
 
         common.push("ore_veins");
@@ -521,6 +529,14 @@ public final class CompanionConfig {
 
     public static boolean vanillaLostCitiesConnections() {
         return enabledOrUnloaded(COMMON_SPEC, VANILLA_LOSTCITIES_CONNECTIONS);
+    }
+
+    public static double parkedTrainStationChance() {
+        return COMMON_SPEC.isLoaded() ? PARKED_TRAIN_STATION_CHANCE.get() : PARKED_TRAIN_STATION_CHANCE.getDefault();
+    }
+
+    public static double parkedTrainTunnelChance() {
+        return COMMON_SPEC.isLoaded() ? PARKED_TRAIN_TUNNEL_CHANCE.get() : PARKED_TRAIN_TUNNEL_CHANCE.getDefault();
     }
 
     public static boolean letPickupMobsDespawn() {
