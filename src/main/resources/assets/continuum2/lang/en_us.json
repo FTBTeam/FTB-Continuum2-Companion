@@ -305,5 +305,6 @@
   "continuum2.time_vault.team_frequency": "%s (%s)",
   "commands.continuum2.timevault.pool_header_frequency": "Pool %s, %s frequency",
   "jade.continuum2.time_vault.frequency": "Frequency: %s",
-  "config.jade.plugin_continuum2.time_vault_frequency": "Time Vault Frequency"
+  "config.jade.plugin_continuum2.time_vault_frequency": "Time Vault Frequency",
+  "continuum2.travel.dimension_blocked": "That place is closed. Nothing can travel there."
 }

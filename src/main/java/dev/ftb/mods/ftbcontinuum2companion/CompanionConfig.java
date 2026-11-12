@@ -37,6 +37,8 @@ public final class CompanionConfig {
     private static final ModConfigSpec.ConfigValue<List<? extends String>> TRAVEL_EXEMPT_DIMENSION_TYPES;
     private static final ModConfigSpec.ConfigValue<List<? extends String>> TRAVEL_ESCAPE_EXEMPT_DIMENSIONS;
     private static final ModConfigSpec.BooleanValue CREATIVE_BYPASSES_ERA_GUARD;
+    private static final ModConfigSpec.ConfigValue<List<? extends String>> BLOCKED_DIMENSIONS;
+    private static final ModConfigSpec.ConfigValue<List<? extends String>> ANOMALY_HOST_DIMENSIONS;
     private static final ModConfigSpec.ConfigValue<List<? extends String>> DIMENSION_VIEW_DISTANCES;
 
     private static final ModConfigSpec.BooleanValue STUB_CONDITION_DISABLED_FEATURES;
@@ -334,6 +336,17 @@ public final class CompanionConfig {
                         "Creative and spectator already sit outside the progression rules the era model exists to protect, and being unable to reach another era is the difference between usable and useless for building, testing and moderation",
                         "This only covers the player who is in creative or spectator. Entities they are riding or that are following them are still governed by the era rules")
                 .define("creative_bypasses_era_guard", true);
+        BLOCKED_DIMENSIONS = server.comment(
+                        "Dimensions no entity may ever travel into, whatever the era rules, game mode or other exemptions say",
+                        "nuclearcraft:wasteland is cut from the pack: its portal recipes are disabled, and this stops any other way in, from a generated portal to a teleporter or /tp")
+                .defineListAllowEmpty("blocked_dimensions", List.of("nuclearcraft:wasteland"), NAMESPACED_ID);
+        server.pop();
+
+        server.push("anomalies");
+        ANOMALY_HOST_DIMENSIONS = server.comment(
+                        "Dimensions where NuclearCraft spawns its anomalies, in addition to its own Wasteland dimension",
+                        "Outside the Wasteland dimension an anomaly only spawns where the surface biome is nuclearcraft:wasteland, so these dimensions get anomalies inside their wasteland regions and nowhere else")
+                .defineListAllowEmpty("anomaly_host_dimensions", List.of("ftb:modern"), NAMESPACED_ID);
         server.pop();
 
         server.push("view_distance");
@@ -661,6 +674,14 @@ public final class CompanionConfig {
 
     public static boolean crossEraTravelGuard() {
         return enabledOrUnloaded(SERVER_SPEC, CROSS_ERA_TRAVEL_GUARD);
+    }
+
+    public static List<? extends String> anomalyHostDimensions() {
+        return listOrEmpty(SERVER_SPEC, ANOMALY_HOST_DIMENSIONS);
+    }
+
+    public static List<? extends String> blockedDimensions() {
+        return listOrEmpty(SERVER_SPEC, BLOCKED_DIMENSIONS);
     }
 
     public static List<? extends String> travelExemptDimensionTypes() {
