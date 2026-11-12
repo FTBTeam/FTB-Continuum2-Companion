@@ -61,6 +61,7 @@ public final class CompanionConfig {
     private static final ModConfigSpec.BooleanValue VANILLA_LOSTCITIES_CONNECTIONS;
     private static final ModConfigSpec.DoubleValue PARKED_TRAIN_STATION_CHANCE;
     private static final ModConfigSpec.DoubleValue PARKED_TRAIN_TUNNEL_CHANCE;
+    private static final ModConfigSpec.IntValue RAILWAY_CITY_REACH;
     private static final ModConfigSpec.BooleanValue KEEP_MEMORY_CARD_OWNER;
     private static final ModConfigSpec.ConfigValue<List<? extends String>> BIOLITH_OVERWORLD_DIMENSIONS;
     private static final ModConfigSpec.ConfigValue<List<? extends String>> DIVISION_RITUAL_DIMENSIONS;
@@ -157,6 +158,9 @@ public final class CompanionConfig {
         PARKED_TRAIN_TUNNEL_CHANCE = common.comment(
                         "Chance that a straight Lost Cities railway tunnel chunk gets a parked Create train. 0 turns them off in tunnels")
                 .defineInRange("parked_train_tunnel_chance", 0.004, 0.0, 1.0);
+        RAILWAY_CITY_REACH = common.comment(
+                        "With railwaysCanEnd on, Lost Cities lays a railway node only when a city is one railway spacing away, so two cities further apart, or across a sea, never get a line between them. A node also gets its line when there is a city within this many railway spacings on both sides of it, so lines run between cities up to twice this far apart and still end one node past the last city. 0 keeps Lost Cities' own rule")
+                .defineInRange("railway_city_reach", 6, 0, 32);
         common.pop();
 
         common.push("ore_veins");
@@ -537,6 +541,10 @@ public final class CompanionConfig {
 
     public static double parkedTrainTunnelChance() {
         return COMMON_SPEC.isLoaded() ? PARKED_TRAIN_TUNNEL_CHANCE.get() : PARKED_TRAIN_TUNNEL_CHANCE.getDefault();
+    }
+
+    public static int railwayCityReach() {
+        return COMMON_SPEC.isLoaded() ? RAILWAY_CITY_REACH.get() : RAILWAY_CITY_REACH.getDefault();
     }
 
     public static boolean letPickupMobsDespawn() {
