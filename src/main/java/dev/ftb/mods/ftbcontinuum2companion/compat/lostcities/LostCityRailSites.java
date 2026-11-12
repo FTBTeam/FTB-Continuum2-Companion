@@ -160,7 +160,7 @@ public final class LostCityRailSites {
             for (int d : arms) {
                 String label = (v < 0 ? "north" : "south") + " turn " + (d > 0 ? "east" : "west");
                 boolean outside = split && d == s;
-                Optional<String> problem = vertical.or(() -> outside ? across : Optional.empty());
+                Optional<String> problem = vertical.or(() -> outside ? across : missingBeside(level, cell, d));
                 if (problem.isPresent()) {
                     skipped.add(label + ": " + problem.get());
                     continue;
@@ -258,6 +258,13 @@ public final class LostCityRailSites {
             }
         }
         return reach;
+    }
+
+    private static Optional<String> missingBeside(Level level, RailCell cell, int side) {
+        int x = cell.chunkX() + side;
+        return LostCityRails.cell(level, x, cell.chunkZ()).isPresent()
+                ? Optional.empty()
+                : Optional.of("no rail in chunk " + x + "," + cell.chunkZ() + ", the hall is closed there");
     }
 
     private static Optional<String> neighbourProblem(

@@ -109,6 +109,30 @@ public final class LostCityRails {
 
     private LostCityRails() {}
 
+    public static String closedSides(Level level, RailCell cell) {
+        boolean split = cell.kind() == Kind.THREE_SPLIT;
+        if (!split && cell.kind() != Kind.DOUBLE_BEND) {
+            return "";
+        }
+        int east = cell.mirrored() ? -1 : 1;
+        int x = cell.chunkX();
+        int z = cell.chunkZ();
+        StringBuilder closed = new StringBuilder();
+        if (cell(level, x, z - 1).isEmpty()) {
+            closed.append('n');
+        }
+        if (cell(level, x, z + 1).isEmpty()) {
+            closed.append('s');
+        }
+        if (split && cell(level, x + east, z).isEmpty()) {
+            closed.append('e');
+        }
+        if (cell(level, x - east, z).isEmpty()) {
+            closed.append('w');
+        }
+        return closed.toString();
+    }
+
     public static boolean available() {
         return resolve() != null;
     }

@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
+import dev.ftb.mods.ftbcontinuum2companion.compat.lostcities.LostCityRailEnds;
 import dev.ftb.mods.ftbcontinuum2companion.compat.lostcities.LostCityTunnels;
 import java.util.List;
 import java.util.Set;
@@ -34,6 +35,34 @@ public abstract class RailwaysTunnelMixin {
             @Local(argsOnly = true) BuildingInfo info,
             @Local(argsOnly = true) Railway.RailChunkInfo railInfo) {
         return LostCityTunnels.rampParts(parts, info.cityLevel, railInfo.getLevel());
+    }
+
+    @ModifyExpressionValue(
+            method = "generateRailways",
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target =
+                                    "Lmcjty/lostcities/worldgen/lost/regassets/data/RailwayParts;rails3Split()Ljava/util/List;"))
+    private static List<String> continuum2$closedSplit(
+            List<String> parts,
+            @Local(argsOnly = true) BuildingInfo info,
+            @Local(argsOnly = true) Railway.RailChunkInfo railInfo) {
+        return LostCityRailEnds.hallParts(parts, LostCityRailEnds.SPLIT, info, railInfo);
+    }
+
+    @ModifyExpressionValue(
+            method = "generateRailways",
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target =
+                                    "Lmcjty/lostcities/worldgen/lost/regassets/data/RailwayParts;railsBend()Ljava/util/List;"))
+    private static List<String> continuum2$closedBend(
+            List<String> parts,
+            @Local(argsOnly = true) BuildingInfo info,
+            @Local(argsOnly = true) Railway.RailChunkInfo railInfo) {
+        return LostCityRailEnds.hallParts(parts, LostCityRailEnds.BEND, info, railInfo);
     }
 
     @WrapOperation(

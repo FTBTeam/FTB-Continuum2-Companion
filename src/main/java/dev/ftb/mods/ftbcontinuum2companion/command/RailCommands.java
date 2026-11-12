@@ -84,7 +84,7 @@ final class RailCommands {
         StringBuilder[] rows = new StringBuilder[radius * 2 + 1];
         Path file = source.getServer().getServerDirectory().resolve(FILE_NAME);
         int written = CommandIo.writeTsv(source, file, out -> {
-            out.write("chunk_x\tchunk_z\ttype\tlevel\ty\n");
+            out.write("chunk_x\tchunk_z\ttype\tlevel\ty\tdirection\tclosed\n");
             int lines = 0;
             for (int dz = -radius; dz <= radius; dz++) {
                 StringBuilder row = new StringBuilder();
@@ -98,7 +98,7 @@ final class RailCommands {
                     row.append(c.kind().symbol());
                     counts.merge(c.kind(), 1, Integer::sum);
                     out.write(c.chunkX() + "\t" + c.chunkZ() + "\t" + c.kind().name() + "\t" + c.level() + "\t" + c.y()
-                            + "\n");
+                            + "\t" + c.direction() + "\t" + LostCityRails.closedSides(level, c) + "\n");
                     lines++;
                 }
                 rows[dz + radius] = row;
