@@ -111,6 +111,7 @@
     "compat.createtiers.TieredItemColorAlphaMixin",
     "compat.createtiers.TieredKineticRendererAxisMixin",
     "compat.fossilslegacy.ArticulatedFossilSubtypeInterpreterMixin",
+    "compat.guideme.ContentTooltipViewportMixin",
     "compat.iris.BlockMaterialMappingMixin",
     "compat.jei.CodecHelperRecipeManagerMixin",
     "compat.jade.OverlayRendererMixin",

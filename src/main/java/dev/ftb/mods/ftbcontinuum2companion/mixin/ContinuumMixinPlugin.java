@@ -26,6 +26,7 @@ public final class ContinuumMixinPlugin implements IMixinConfigPlugin {
             Map.entry("farmersdelight", "farmersdelight"),
             Map.entry("fluxnetworks", "fluxnetworks"),
             Map.entry("fossilslegacy", "fossilslegacy"),
+            Map.entry("guideme", "guideme"),
             Map.entry("hephaestustools", "hephaestus_tools"),
             Map.entry("immersiveengineering", "immersiveengineering"),
             Map.entry("industrialforegoing", "industrialforegoing"),
