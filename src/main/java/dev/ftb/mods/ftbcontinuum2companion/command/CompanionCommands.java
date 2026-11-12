@@ -30,6 +30,9 @@ public final class CompanionCommands {
         if (ModList.get().isLoaded("oritech")) {
             root.then(AugmentCommands.build());
         }
+        if (ModList.get().isLoaded("lostcities")) {
+            root.then(RailCommands.build());
+        }
         dispatcher.register(root);
     }
 }

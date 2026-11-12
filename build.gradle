@@ -137,6 +137,7 @@ repositories {
 		content {
 			includeGroup("dev.engine-room.flywheel")
 			includeGroup("net.createmod.ponder")
+			includeGroup("com.simibubi.create")
 		}
 	}
 
@@ -206,6 +207,7 @@ dependencies {
 	compileOnly "dev.technici4n:GrandPower:${grandpower_version}"
 	compileOnly("dev.engine-room.flywheel:flywheel-neoforge-1.21.1:1.0.6") { transitive = false }
 	compileOnly("net.createmod.ponder:ponder-neoforge:1.0.82+mc1.21.1") { transitive = false }
+	compileOnly("com.simibubi.create:create-1.21.1:6.0.10-281:slim") { transitive = false }
 	localRuntime "org.appliedenergistics:guideme:21.1.5"
 	compileOnly "maven.modrinth:jade:15.10.0+neoforge"
 	localRuntime "maven.modrinth:jade:15.10.0+neoforge"

@@ -17,7 +17,9 @@ import dev.ftb.mods.ftbcontinuum2companion.compat.ftbeconomy.ExoticMatterCurrenc
 import dev.ftb.mods.ftbcontinuum2companion.compat.ftbquests.QuestRewardEraGate;
 import dev.ftb.mods.ftbcontinuum2companion.compat.hostilenetworks.SpawnerModelImprint;
 import dev.ftb.mods.ftbcontinuum2companion.compat.hostilenetworks.TrainedModelFilter;
+import dev.ftb.mods.ftbcontinuum2companion.compat.lostcities.LostCityCurveWriter;
 import dev.ftb.mods.ftbcontinuum2companion.compat.lostcities.LostCitySeamConnections;
+import dev.ftb.mods.ftbcontinuum2companion.compat.lostcities.LostCityTrackLinker;
 import dev.ftb.mods.ftbcontinuum2companion.compat.modernindustrialization.ContinuumTierContent;
 import dev.ftb.mods.ftbcontinuum2companion.compat.modernindustrialization.MiWrenchTool;
 import dev.ftb.mods.ftbcontinuum2companion.compat.replication.ParadoxMatter;
@@ -123,6 +125,11 @@ public class FTBContinuum2Companion {
 
         if (ModList.get().isLoaded("champions")) {
             ChampionsSpawnFilter.init();
+        }
+
+        if (ModList.get().isLoaded("create") && ModList.get().isLoaded("lostcities")) {
+            LostCityTrackLinker.init();
+            LostCityCurveWriter.init();
         }
 
         if (ModList.get().isLoaded("lostcities")) {
