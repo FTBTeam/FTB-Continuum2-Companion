@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "continuum2:block/time_vault_front_green",
+    "side": "continuum2:block/time_vault_side_green",
+    "top": "continuum2:block/time_vault_top_green"
+  }
+}

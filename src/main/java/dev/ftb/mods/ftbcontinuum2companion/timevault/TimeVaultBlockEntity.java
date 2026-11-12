@@ -33,6 +33,13 @@ public class TimeVaultBlockEntity extends BlockEntity {
         return getBlockState().getBlock() instanceof TimeVaultBlock vault ? vault.tier() : TimeVaultTier.MK1;
     }
 
+    public TimeVaultFrequency frequency() {
+        BlockState state = getBlockState();
+        return state.hasProperty(TimeVaultBlock.FREQUENCY)
+                ? state.getValue(TimeVaultBlock.FREQUENCY)
+                : TimeVaultFrequency.BLUE;
+    }
+
     @Nullable
     public UUID ownerTeam() {
         return placer == null ? null : TeamLookup.poolKeyFor(placer).orElse(null);

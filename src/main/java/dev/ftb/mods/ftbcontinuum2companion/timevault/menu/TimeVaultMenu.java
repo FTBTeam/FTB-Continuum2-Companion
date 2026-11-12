@@ -2,6 +2,7 @@ package dev.ftb.mods.ftbcontinuum2companion.timevault.menu;
 
 import dev.ftb.mods.ftbcontinuum2companion.timevault.TimeVault;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.TimeVaultBlock;
+import dev.ftb.mods.ftbcontinuum2companion.timevault.TimeVaultFrequency;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.TimeVaultSounds;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.TimeVaultTier;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.VaultRules;
@@ -71,6 +72,7 @@ public class TimeVaultMenu extends AbstractContainerMenu {
             Inventory playerInventory,
             MinecraftServer server,
             UUID teamId,
+            TimeVaultFrequency frequency,
             TimeVaultTier tier,
             Component teamName,
             @Nullable String vaultEraId,
@@ -82,7 +84,7 @@ public class TimeVaultMenu extends AbstractContainerMenu {
                 teamName,
                 vaultEraId,
                 TimeVaultEras.all(),
-                new TimeVaultViewContainer(server, teamId, tier.capacity(), vaultEraId),
+                new TimeVaultViewContainer(server, teamId, frequency, tier.capacity(), vaultEraId),
                 access);
     }
 

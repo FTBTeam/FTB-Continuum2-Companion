@@ -1,18 +1,48 @@
 {
   "variants": {
-    "facing=north": {
+    "facing=north,frequency=blue": {
       "model": "continuum2:block/time_vault_3"
     },
-    "facing=south": {
+    "facing=north,frequency=green": {
+      "model": "continuum2:block/time_vault_green"
+    },
+    "facing=north,frequency=red": {
+      "model": "continuum2:block/time_vault_red"
+    },
+    "facing=south,frequency=blue": {
       "model": "continuum2:block/time_vault_3",
       "y": 180
     },
-    "facing=west": {
+    "facing=south,frequency=green": {
+      "model": "continuum2:block/time_vault_green",
+      "y": 180
+    },
+    "facing=south,frequency=red": {
+      "model": "continuum2:block/time_vault_red",
+      "y": 180
+    },
+    "facing=west,frequency=blue": {
       "model": "continuum2:block/time_vault_3",
       "y": 270
     },
-    "facing=east": {
+    "facing=west,frequency=green": {
+      "model": "continuum2:block/time_vault_green",
+      "y": 270
+    },
+    "facing=west,frequency=red": {
+      "model": "continuum2:block/time_vault_red",
+      "y": 270
+    },
+    "facing=east,frequency=blue": {
       "model": "continuum2:block/time_vault_3",
+      "y": 90
+    },
+    "facing=east,frequency=green": {
+      "model": "continuum2:block/time_vault_green",
+      "y": 90
+    },
+    "facing=east,frequency=red": {
+      "model": "continuum2:block/time_vault_red",
       "y": 90
     }
   }

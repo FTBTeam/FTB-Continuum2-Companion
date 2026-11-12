@@ -92,6 +92,7 @@ public final class TimeVault {
         NeoForge.EVENT_BUS.addListener(TimeVault::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(TimeVault::onEntityJoinLevel);
         NeoForge.EVENT_BUS.addListener(TimeVault::onItemStackedOnOther);
+        NeoForge.EVENT_BUS.addListener(TimeVaultBlock::onRightClickBlock);
     }
 
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {

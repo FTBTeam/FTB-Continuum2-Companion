@@ -39,7 +39,7 @@ public class TimeVaultItemHandler implements IItemHandler {
         if (server == null || team == null) {
             return null;
         }
-        return TimeVaultStorage.get(server).pool(team);
+        return TimeVaultStorage.get(server).pool(team, blockEntity.frequency());
     }
 
     private int capacity() {

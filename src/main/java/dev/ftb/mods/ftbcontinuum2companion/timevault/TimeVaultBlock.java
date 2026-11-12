@@ -9,12 +9,14 @@ import dev.ftb.mods.ftbcontinuum2companion.timevault.era.TimeVaultEras;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.menu.TimeVaultMenu;
 import dev.ftb.mods.ftbteams.api.Team;
 import java.util.Optional;
+import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.InteractionResult;
@@ -24,6 +26,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
@@ -37,10 +40,14 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 public class TimeVaultBlock extends BaseEntityBlock {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
+    public static final EnumProperty<TimeVaultFrequency> FREQUENCY =
+            EnumProperty.create("frequency", TimeVaultFrequency.class);
 
     public static final MapCodec<TimeVaultBlock> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                     ExtraCodecs.intRange(1, 7).fieldOf("tier").forGetter(block -> block.tier.number()),
@@ -54,7 +61,8 @@ public class TimeVaultBlock extends BaseEntityBlock {
     public TimeVaultBlock(TimeVaultTier tier, Properties properties) {
         super(properties);
         this.tier = tier;
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
+        registerDefaultState(
+                stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(FREQUENCY, TimeVaultFrequency.BLUE));
     }
 
     public TimeVaultTier tier() {
@@ -65,6 +73,43 @@ public class TimeVaultBlock extends BaseEntityBlock {
         level.playSound(null, pos, sound, SoundSource.BLOCKS, 0.6F, 1.0F);
     }
 
+    public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
+        Player player = event.getEntity();
+        if (!player.isShiftKeyDown() || !(event.getItemStack().getItem() instanceof DyeItem dye)) {
+            return;
+        }
+        TimeVaultFrequency frequency = TimeVaultFrequency.byDye(dye.getDyeColor());
+        Level level = event.getLevel();
+        BlockPos pos = event.getPos();
+        BlockState state = level.getBlockState(pos);
+        if (frequency == null || !(state.getBlock() instanceof TimeVaultBlock)) {
+            return;
+        }
+        event.setCanceled(true);
+        event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide));
+        if (!(player instanceof ServerPlayer serverPlayer)
+                || !(level.getBlockEntity(pos) instanceof TimeVaultBlockEntity vault)) {
+            return;
+        }
+        UUID owner = vault.ownerTeam();
+        if (owner == null || !owner.equals(TeamLookup.poolKey(serverPlayer).orElse(null))) {
+            serverPlayer.displayClientMessage(
+                    Component.translatable("continuum2.time_vault.frequency.not_owner"), true);
+            playVaultSound(level, pos, TimeVaultSounds.DENIED.get());
+            return;
+        }
+        if (state.getValue(FREQUENCY) == frequency) {
+            serverPlayer.displayClientMessage(
+                    Component.translatable("continuum2.time_vault.frequency.already", frequency.displayName()), true);
+            return;
+        }
+        level.setBlock(pos, state.setValue(FREQUENCY, frequency), Block.UPDATE_ALL);
+        level.invalidateCapabilities(pos);
+        level.playSound(null, pos, SoundEvents.DYE_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
+        serverPlayer.displayClientMessage(
+                Component.translatable("continuum2.time_vault.frequency.set", frequency.displayName()), true);
+    }
+
     @Override
     protected MapCodec<TimeVaultBlock> codec() {
         return CODEC;
@@ -72,7 +117,7 @@ public class TimeVaultBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
+        builder.add(FACING, FREQUENCY);
     }
 
     @Override
@@ -148,7 +193,9 @@ public class TimeVaultBlock extends BaseEntityBlock {
             playVaultSound(level, pos, TimeVaultSounds.DENIED.get());
             return InteractionResult.CONSUME;
         }
-        Component teamName = team.get().getName();
+        TimeVaultFrequency frequency = state.getValue(FREQUENCY);
+        Component teamName = Component.translatable(
+                "continuum2.time_vault.team_frequency", team.get().getName(), frequency.displayName());
         String eraId = TimeVaultEras.eraFor(level).map(Era::id).orElse(null);
         if (eraId == null) {
             serverPlayer.displayClientMessage(Component.translatable("continuum2.time_vault.unanchored"), true);
@@ -167,6 +214,7 @@ public class TimeVaultBlock extends BaseEntityBlock {
                                 inventory,
                                 serverPlayer.server,
                                 team.get().getId(),
+                                frequency,
                                 tier,
                                 teamName,
                                 eraId,

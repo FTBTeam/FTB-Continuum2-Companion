@@ -4,7 +4,6 @@ import dev.ftb.mods.ftbteams.api.FTBTeamsAPI;
 import dev.ftb.mods.ftbteams.api.Team;
 import dev.ftb.mods.ftbteams.api.event.TeamEvent;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -29,8 +28,7 @@ public final class TimeVaultTeams {
             return;
         }
         TimeVaultStorage storage = TimeVaultStorage.get(server);
-        TimeVaultPool pool = storage.peekPool(team.getId());
-        if (pool == null || pool.isEmpty()) {
+        if (storage.peekPools(team.getId()).values().stream().allMatch(TimeVaultPool::isEmpty)) {
             return;
         }
         LOGGER.warn(
@@ -48,10 +46,10 @@ public final class TimeVaultTeams {
         Set<UUID> live = FTBTeamsAPI.api().getManager().getTeams().stream()
                 .map(Team::getId)
                 .collect(Collectors.toSet());
-        return TimeVaultStorage.get(server).pools().entrySet().stream()
-                .filter(entry -> !live.contains(entry.getKey()))
-                .filter(entry -> !entry.getValue().isEmpty())
-                .map(Map.Entry::getKey)
+        TimeVaultStorage storage = TimeVaultStorage.get(server);
+        return storage.teams().stream()
+                .filter(teamId -> !live.contains(teamId))
+                .filter(teamId -> storage.peekPools(teamId).values().stream().anyMatch(pool -> !pool.isEmpty()))
                 .sorted()
                 .toList();
     }

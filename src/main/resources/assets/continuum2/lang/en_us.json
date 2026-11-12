@@ -295,5 +295,15 @@
   "continuum2.hnn.spawner_imprinted": "The spawner breaks down into the model: %s, plus %s kills of training.",
   "continuum2.hnn.spawner_empty": "This spawner has no creature to read.",
   "continuum2.hnn.spawner_no_model": "No data model can learn from a %s.",
-  "continuum2.hnn.learner_empty": "Put a data model in the Deep Learner first."
+  "continuum2.hnn.learner_empty": "Put a data model in the Deep Learner first.",
+  "continuum2.time_vault.frequency.blue": "Blue",
+  "continuum2.time_vault.frequency.green": "Green",
+  "continuum2.time_vault.frequency.red": "Red",
+  "continuum2.time_vault.frequency.set": "Vault frequency set to %s",
+  "continuum2.time_vault.frequency.already": "This vault is already on the %s frequency",
+  "continuum2.time_vault.frequency.not_owner": "Only the team that placed this vault can change its frequency",
+  "continuum2.time_vault.team_frequency": "%s (%s)",
+  "commands.continuum2.timevault.pool_header_frequency": "Pool %s, %s frequency",
+  "jade.continuum2.time_vault.frequency": "Frequency: %s",
+  "config.jade.plugin_continuum2.time_vault_frequency": "Time Vault Frequency"
 }
