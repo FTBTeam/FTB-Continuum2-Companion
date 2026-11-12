@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The recipe tree verifier models NuclearCraft's particle accelerators. Beams are `particle:<species>` nodes: a Linear Accelerator with an ion source port, an RF amplifier and an electromagnet starts one from any item or fluid in NuclearCraft's particle source catalog, including sources a pack registers through KubeJS. Target, decay and collision chamber recipes take their beam species as an input and give their particle outputs as nodes, so a beam made in one chamber can feed the next. Energy windows are not modelled, because chained linear accelerators add their gain and a ring reaches any window. `/continuum2 verify why particle <species> <era>` traces a beam
 - A `continuum2:first_loot` global loot modifier adds a fixed list of items to the first loot table a player rolls that matches its conditions, then gives the player the entity tag named in its `stage` field so it happens only once. The pack uses it for the first Lost Cities chest each player opens in the Modern era
+- Create train network for Lost Cities railways: generated track joins a Create track graph as its chunks load, curves are written at every bend, three-way split and ramp, and junctions are built from diamond crossings, turnouts and crossovers
+- Parked Create trains in Lost Cities underground stations and tunnels, from any `parked_train/` structure template (`parked_train_station_chance`, `parked_train_tunnel_chance`)
+- `/continuum2 rails map`, `rails sites` and `rails graph`, which report the Lost Cities railway layout, planned curve sites and Create track graphs
 
 ### Changed
 
@@ -20,6 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Gallimimus is an omnivore now: tame, heal, breed and lure it with anything in the new `#continuum2:omnivore_foods` tag, which holds every vegetable (`#c:foods/vegetable`) and raw meat (`#c:foods/raw_meat`), instead of beef and Golden Steak
 - Gallimimus jumps no longer give slow falling, so they land in a normal arc. Fall damage only counts the drop below where it jumped from: a jump on flat ground or uphill never hurts, and jumping off a cliff hurts as much as walking off it
 - Gallimimus can drop 5 blocks before taking fall damage, up from 3
+- Lost Cities railway lines run between cities up to `railway_city_reach` railway spacings apart (6 by default)
+- A Lost Cities junction or bend with no line on one side uses the pack's `<part>_closed_<sides>` variant of its part when there is one
+- No building, park or fountain is placed on a Lost Cities ramp chunk
 
 ### Fixed
 
@@ -31,7 +37,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The recipe tree verifier asked every Entangled Fabricator Mk III recipe for an energy hatch, including recipes carrying `miei:no_energy`, which run with no power at all. The coke oven, Steam Blast Furnace, LV Energy Hatch and Time Steel are made that way, so the verifier reported all four, and steel with them, blocked in every era. A `miei:no_energy` recipe now needs its machine, anything listed with the machine and its other conditions, but no energy hatch, machine hull or EU ceiling
 - The recipe tree verifier read every NuclearCraft Target Chamber recipe as needing only the chamber controller, with no beam at all, and could not read the decay and collision chambers or the 23 target chamber recipes that make only particles. Copernicium-291 read as reachable although its calcium-48 beam has no source item that can be made
 - The recipe tree verifier counted an Advanced Rocketry machine as built as soon as its controller could be made, whatever its structure asked for, so the Rolling Machine, Warp Core and Observatory read reachable while their structures wanted blocks the pack hides. It now reads each structure from Advanced Rocketry's own multiblock data and needs a block for every position, for machines and for a verifier seed's gated groups alike, and the run log names any position no block with an item can fill
-- Chests, barrels, lecterns, signs and spawners in a Lost Cities building came up empty when it stood in open air or over the sea, such as an offshore platform deck
+- Wall signs, buttons and other wall-hung blocks missing from Lost Cities buildings
+- Lost Cities fences, bars, panes and walls connecting to anything beside them, and not joining across chunk borders
+- Jagged ridges in the ground beside Lost Cities at chunk borders
+- Empty chests, barrels, lecterns, signs and spawners in Lost Cities buildings standing over open air or the sea
 
 ## [21.1.35]
 
