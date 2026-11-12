@@ -124,6 +124,9 @@ public final class LostCitySeamConnections {
                         continue;
                     }
                     cursor.set(x, baseY + dy, z);
+                    if (!neighboursLoaded(level, cursor)) {
+                        continue;
+                    }
                     BlockState updated = Block.updateFromNeighbourShapes(state, level, cursor);
                     if (updated != state) {
                         level.setBlock(cursor, updated, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
@@ -131,6 +134,17 @@ public final class LostCitySeamConnections {
                 }
             }
         }
+    }
+
+    private static boolean neighboursLoaded(ServerLevel level, BlockPos pos) {
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            int x = pos.getX() + side.getStepX();
+            int z = pos.getZ() + side.getStepZ();
+            if (level.getChunkSource().getChunkNow(x >> 4, z >> 4) == null) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static boolean connects(BlockState state) {
