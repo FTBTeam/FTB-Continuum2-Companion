@@ -10,6 +10,7 @@ import dev.ftb.mods.ftbcontinuum2companion.compat.lostcities.LostCityRailSites.S
 import dev.ftb.mods.ftbcontinuum2companion.compat.lostcities.LostCityRails;
 import dev.ftb.mods.ftbcontinuum2companion.compat.lostcities.LostCityRails.Kind;
 import dev.ftb.mods.ftbcontinuum2companion.compat.lostcities.LostCityRails.RailCell;
+import dev.ftb.mods.ftbcontinuum2companion.compat.lostcities.LostCityRoadStubs;
 import dev.ftb.mods.ftbcontinuum2companion.compat.lostcities.LostCityTrackLinker;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -29,6 +30,7 @@ final class RailCommands {
     private static final int CHAT_ROWS = 33;
     private static final String FILE_NAME = "continuum2_rails_map.tsv";
     private static final String SITES_FILE_NAME = "continuum2_rails_sites.tsv";
+    private static final String STREETS_FILE_NAME = "continuum2_streets_map.tsv";
     private static final int CHAT_SITES = 40;
 
     private RailCommands() {}
@@ -44,6 +46,17 @@ final class RailCommands {
                                 .then(Commands.argument("x", IntegerArgumentType.integer())
                                         .then(Commands.argument("z", IntegerArgumentType.integer())
                                                 .executes(ctx -> map(
+                                                        ctx.getSource(),
+                                                        new BlockPos(
+                                                                IntegerArgumentType.getInteger(ctx, "x"),
+                                                                0,
+                                                                IntegerArgumentType.getInteger(ctx, "z")),
+                                                        IntegerArgumentType.getInteger(ctx, "chunk_radius")))))))
+                .then(Commands.literal("streets")
+                        .then(Commands.argument("chunk_radius", IntegerArgumentType.integer(0, MAX_RADIUS))
+                                .then(Commands.argument("x", IntegerArgumentType.integer())
+                                        .then(Commands.argument("z", IntegerArgumentType.integer())
+                                                .executes(ctx -> streets(
                                                         ctx.getSource(),
                                                         new BlockPos(
                                                                 IntegerArgumentType.getInteger(ctx, "x"),
@@ -119,6 +132,26 @@ final class RailCommands {
                 (kind, n) -> summary.append(kind.name()).append(' ').append(n).append("  "));
         String text = written + " rail chunk(s) around chunk " + cx + "," + cz + ": "
                 + summary.toString().trim() + " (" + file.getFileName() + ")";
+        source.sendSuccess(() -> Component.literal(text), false);
+        return written;
+    }
+
+    private static int streets(CommandSourceStack source, BlockPos centre, int radius) {
+        ServerLevel level = source.getLevel();
+        if (!LostCityRails.available() || !LostCityRails.isLostCityLevel(level)) {
+            source.sendFailure(
+                    Component.literal("No Lost Cities in " + level.dimension().location()));
+            return 0;
+        }
+        Path file = source.getServer().getServerDirectory().resolve(STREETS_FILE_NAME);
+        int written = CommandIo.writeTsv(
+                source,
+                file,
+                out -> LostCityRoadStubs.writeStreets(level, centre.getX() >> 4, centre.getZ() >> 4, radius, out));
+        if (written < 0) {
+            return 0;
+        }
+        String text = written + " chunk(s) written to " + file.getFileName();
         source.sendSuccess(() -> Component.literal(text), false);
         return written;
     }
