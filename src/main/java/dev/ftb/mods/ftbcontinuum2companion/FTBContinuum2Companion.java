@@ -25,6 +25,7 @@ import dev.ftb.mods.ftbcontinuum2companion.compat.modernindustrialization.MiWren
 import dev.ftb.mods.ftbcontinuum2companion.compat.replication.ParadoxMatter;
 import dev.ftb.mods.ftbcontinuum2companion.dino.Dinosaurs;
 import dev.ftb.mods.ftbcontinuum2companion.efab.EfabUpgrades;
+import dev.ftb.mods.ftbcontinuum2companion.explore.ExplorerMaps;
 import dev.ftb.mods.ftbcontinuum2companion.firepit.FirepitRegistries;
 import dev.ftb.mods.ftbcontinuum2companion.paradox.ParadoxItems;
 import dev.ftb.mods.ftbcontinuum2companion.shells.TeamShellPurge;
@@ -69,6 +70,7 @@ public class FTBContinuum2Companion {
         Tori.init(eventBus);
         EfabUpgrades.init(eventBus);
         Dinosaurs.init(eventBus);
+        ExplorerMaps.init(eventBus);
         ParadoxItems.init(eventBus);
         Variants.init(eventBus);
         CrossEraTravelGuard.init();
