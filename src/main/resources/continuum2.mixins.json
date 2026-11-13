@@ -116,6 +116,8 @@
     "client.ChannelAccessFailureMixin",
     "client.SoundEngineDecodeFailureMixin",
     "compat.ae2.MeteoriteCompassFirstPersonMixin",
+    "compat.archiesdinomod.KeyMappingClickAccessor",
+    "compat.archiesdinomod.KeyMappingModifierMixin",
     "compat.createtiers.TieredGearboxVisualDirectionMixin",
     "compat.createtiers.TieredItemColorAlphaMixin",
     "compat.createtiers.TieredKineticRendererAxisMixin",
