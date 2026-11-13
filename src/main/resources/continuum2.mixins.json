@@ -53,6 +53,7 @@
     "compat.createtiers.TieredGearboxDirectionMixin",
     "compat.enderio.LimitedItemFilterCodecMixin",
     "compat.excessiveutilities.DivisionSigilActivationMixin",
+    "compat.excessiveutilities.ReversingHoeAreaMixin",
     "compat.excessiveutilities.WirelessFeNetworkMixin",
     "compat.excessiveutilities.WirelessFeTransmitterCapabilityMixin",
     "compat.excessiveutilities.WirelessFeTransmitterMixin",
