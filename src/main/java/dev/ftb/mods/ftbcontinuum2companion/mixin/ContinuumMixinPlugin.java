@@ -41,6 +41,7 @@ public final class ContinuumMixinPlugin implements IMixinConfigPlugin {
             Map.entry("mekanism", "mekanism"),
             Map.entry("modernindustrialization", "modern_industrialization"),
             Map.entry("modularrouters", "modularrouters"),
+            Map.entry("naturescompass", "naturescompass"),
             Map.entry("nautec", "nautec"),
             Map.entry("nuclearcraft", "nuclearcraft"),
             Map.entry("oritech", "oritech"),

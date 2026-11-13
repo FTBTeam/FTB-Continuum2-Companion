@@ -126,6 +126,7 @@
     "compat.iris.BlockMaterialMappingMixin",
     "compat.jei.CodecHelperRecipeManagerMixin",
     "compat.jade.OverlayRendererMixin",
+    "compat.naturescompass.BiomeSearchListScrollbarMixin",
     "compat.oritech.PlayerModifierScreenMixin",
     "compat.replication.MatterTooltipAlwaysMixin",
     "compat.replication.MatterTooltipExactValueMixin",
