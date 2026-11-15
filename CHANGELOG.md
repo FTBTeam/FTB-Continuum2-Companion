@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Hoppers and pipes can put a cast into a Hephaestus Seared Casting Table and an item into a Seared Casting Basin, one at a time when the block is empty, and only items some casting recipe takes (FTBTesting/Testing-Issues#5084)
 - Replication matter values show in item tooltips without holding Shift
 - The Cooking for Blockheads Sink no longer offers its water to pipes or machines. It still gives the kitchen unlimited water for its recipes, but it cannot be used as an infinite water source for automation
 - A dungeon spawner placed in an era with a `continuum2:dungeon_mobs/<era>` entity tag spawns a mob from that tag instead of a zombie, skeleton or spider. It keeps the vanilla rule of spawning only in the dark, so a torch still stops it. Eras without the tag keep vanilla dungeons (FTBTesting/Testing-Issues#4859)

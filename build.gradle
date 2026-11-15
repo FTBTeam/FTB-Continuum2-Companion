@@ -193,7 +193,7 @@ dependencies {
 	compileOnly "aztech:Modern-Industrialization:${mi_version}"
 	compileOnly "dev.ftb.mods:ftb-chunks-neoforge:${ftb_chunks_version}"
 	compileOnly fileTree(dir: providers.gradleProperty("pack_mods_dir").orElse(providers.environmentVariable("CONTINUUM2_PACK_MODS")).getOrElse("libs"), include: "advancedrocketry-*.jar")
-	compileOnly fileTree(dir: providers.gradleProperty("pack_mods_dir").orElse(providers.environmentVariable("CONTINUUM2_PACK_MODS")).getOrElse("libs"), include: ["HostileNeuralNetworks-*.jar", "Placebo-*.jar", "ftb-filter-system-neoforge-*.jar", "fossilslegacy-*.jar", "guideme-*.jar", "lostcities-*.jar"])
+	compileOnly fileTree(dir: providers.gradleProperty("pack_mods_dir").orElse(providers.environmentVariable("CONTINUUM2_PACK_MODS")).getOrElse("libs"), include: ["HostileNeuralNetworks-*.jar", "hephaestus-neoforge-*.jar", "Placebo-*.jar", "ftb-filter-system-neoforge-*.jar", "fossilslegacy-*.jar", "guideme-*.jar", "lostcities-*.jar"])
 	compileOnly "curse.maven:replication-638351:${replication_file}"
 	compileOnly "curse.maven:titanium-287342:${titanium_file}"
 	compileOnly "curse.maven:oritech-1030830:${oritech_file}"

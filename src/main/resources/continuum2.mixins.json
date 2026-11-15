@@ -62,6 +62,8 @@
     "compat.cookingforblockheads.SinkFluidCapabilityMixin",
     "compat.farmersdelight.CuttingBoardBrokenToolMixin",
     "compat.fluxnetworks.ServerFluxNetworkMixin",
+    "compat.hephaestus.CastingBasinInsertMixin",
+    "compat.hephaestus.CastingTableInsertMixin",
     "compat.hephaestustools.ToolBuildHandlerDurabilityMixin",
     "compat.immersiveengineering.CokeOvenCreosoteMixin",
     "compat.industrialforegoing.LatexProcessingUnitResinMixin",
