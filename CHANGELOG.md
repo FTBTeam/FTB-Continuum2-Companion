@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Hephaestus Tools Skip Cinematics also skips the Forge Table enter and exit camera move (FTBTesting/Testing-Issues#5096)
 - Hephaestus tools gain one tool XP for each point of durability spent on a right click use, such as making paths, stripping logs, or working another mod's block like a chopping block, anvil or cutting board (FTBTesting/Testing-Issues#5092)
 - Hoppers and pipes can put a cast into a Hephaestus Seared Casting Table and an item into a Seared Casting Basin, one at a time when the block is empty, and only items some casting recipe takes (FTBTesting/Testing-Issues#5084)
 - Replication matter values show in item tooltips without holding Shift
@@ -31,6 +32,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Utilitarian Fluid Hoppers expose their tank, so they chain into each other and pipes can fill and drain them, and one with fluid in it keeps pulling the same fluid from a tank above (FTBTesting/Testing-Issues#5097)
+- The Hephaestus Broad Axe fells a whole tree whose logs are different blocks of one species, such as Menril and Enriched Menril logs (FTBTesting/Testing-Issues#5099)
 - A bucket or other fluid container used on a full Excessive Utilities drum no longer empties into the world (FTBTesting/Testing-Issues#5098)
 - A bucket or other fluid container used on a full Hephaestus seared tank no longer empties into the world (FTBTesting/Testing-Issues#5088)
 - The Oritech augment research screen scrolls vertically, so its bottom row is no longer cut off. Dragging moves the canvas both ways; the mouse wheel scrolls up and down and Shift with the wheel scrolls sideways

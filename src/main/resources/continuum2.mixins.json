@@ -66,6 +66,7 @@
     "compat.hephaestus.CastingBasinInsertMixin",
     "compat.hephaestus.CastingTableInsertMixin",
     "compat.hephaestus.SmelteryTankFullBucketMixin",
+    "compat.hephaestustools.IAoeToolTreeSpeciesMixin",
     "compat.hephaestustools.ModifiableItemUseXpMixin",
     "compat.hephaestustools.ToolBuildHandlerDurabilityMixin",
     "compat.hephaestustools.ToolDurabilityAccessor",
@@ -108,6 +109,8 @@
     "compat.rftoolsstorage.StorageControlScreenModuleMixin",
     "compat.scannable.ScannableConfigUnloadMixin",
     "compat.sophisticatedcore.ContentsPayloadSizeMixin",
+    "compat.utilitarian.FluidHopperCapabilityMixin",
+    "compat.utilitarian.FluidHopperPullMatchMixin",
     "compat.modernindustrialization.ForgeHammerBlockToolDropMixin",
     "compat.modernindustrialization.ForgeHammerKeepBrokenToolMixin",
     "compat.modernindustrialization.ForgeHammerToolPersistenceMixin",
@@ -120,6 +123,7 @@
     "defaultRequire": 1
   },
   "client": [
+    "compat.hephaestustools.WorkbenchSessionSkipMixin",
     "client.ChannelAccessFailureMixin",
     "client.SoundEngineDecodeFailureMixin",
     "compat.ae2.MeteoriteCompassFirstPersonMixin",
