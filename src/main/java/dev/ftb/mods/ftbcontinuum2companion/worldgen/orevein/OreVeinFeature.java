@@ -23,7 +23,6 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SnowyDirtBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -365,7 +364,7 @@ public final class OreVeinFeature extends Feature<NoneFeatureConfiguration> {
         if (!ground.is(Blocks.SNOW_BLOCK) && !ground.is(Blocks.POWDER_SNOW)) {
             return false;
         }
-        level.setBlock(support, Blocks.GRASS_BLOCK.defaultBlockState().setValue(SnowyDirtBlock.SNOWY, true), 2);
+        level.setBlock(support, Blocks.GRASS_BLOCK.defaultBlockState(), 2);
         if (state.canSurvive(level, target)) {
             return true;
         }
