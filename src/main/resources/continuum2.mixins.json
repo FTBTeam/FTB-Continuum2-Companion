@@ -64,6 +64,7 @@
     "compat.fluxnetworks.ServerFluxNetworkMixin",
     "compat.hephaestus.CastingBasinInsertMixin",
     "compat.hephaestus.CastingTableInsertMixin",
+    "compat.hephaestus.SmelteryTankFullBucketMixin",
     "compat.hephaestustools.ToolBuildHandlerDurabilityMixin",
     "compat.immersiveengineering.CokeOvenCreosoteMixin",
     "compat.industrialforegoing.LatexProcessingUnitResinMixin",

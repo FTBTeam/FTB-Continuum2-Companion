@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A bucket or other fluid container used on a full Hephaestus seared tank no longer empties into the world (FTBTesting/Testing-Issues#5088)
 - Grass under an ore vein indicator that replaced a snow block was left snowy, so it showed the snowy side texture until the plant was broken (FTBTesting/Testing-Issues#5082)
 - Toggling JEI's search of advanced tooltips in a world crashed the client with a stack overflow: NEI Addon's hotkey tips asked JEI for the hovered ingredient while building a tooltip, JEI rebuilt its search index, which builds tooltips, and so on. A nested lookup now returns nothing (FTBTesting/Testing-Issues#5081)
 - A Hephaestus tool damaged by something other than its own mining or attacking, such as a Farmer's Delight Cutting Board, could be used past Broken until it was deleted. It now stops at Broken like it does everywhere else, and a Cutting Board refuses a broken tool (FTBTesting/Testing-Issues#4856)
