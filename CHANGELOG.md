@@ -29,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Toggling JEI's search of advanced tooltips in a world crashed the client with a stack overflow: NEI Addon's hotkey tips asked JEI for the hovered ingredient while building a tooltip, JEI rebuilt its search index, which builds tooltips, and so on. A nested lookup now returns nothing (FTBTesting/Testing-Issues#5081)
 - A Hephaestus tool damaged by something other than its own mining or attacking, such as a Farmer's Delight Cutting Board, could be used past Broken until it was deleted. It now stops at Broken like it does everywhere else, and a Cutting Board refuses a broken tool (FTBTesting/Testing-Issues#4856)
 - Create Tiers shafts, powered shafts, encased shafts and cogwheels always drew upright or flat whichever way they were placed when Flywheel was off, as it is under Iris shaders. They now face their axis
 - Create Tiers gearboxes turned every side the same way as the input instead of reversing like Create's gearbox (FTBTesting/Testing-Issues#4829)
