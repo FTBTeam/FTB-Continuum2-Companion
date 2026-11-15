@@ -57,6 +57,7 @@
     "compat.excessiveutilities.ReversingHoeAreaMixin",
     "compat.excessiveutilities.WirelessFeNetworkMixin",
     "compat.excessiveutilities.WirelessFeTransmitterCapabilityMixin",
+    "compat.excessiveutilities.DrumFullBucketMixin",
     "compat.excessiveutilities.WirelessFeTransmitterMixin",
     "compat.cookingforblockheads.SinkCapabilityRegistrationMixin",
     "compat.cookingforblockheads.SinkFluidCapabilityMixin",
