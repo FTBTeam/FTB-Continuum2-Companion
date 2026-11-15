@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Items pulled by the Hephaestus Magnetic trait hop when a step or block edge stops them, so they climb up to the player (FTBTesting/Testing-Issues#5100)
 - Hephaestus Tools Skip Cinematics also skips the Forge Table enter and exit camera move (FTBTesting/Testing-Issues#5096)
 - Hephaestus tools gain one tool XP for each point of durability spent on a right click use, such as making paths, stripping logs, or working another mod's block like a chopping block, anvil or cutting board (FTBTesting/Testing-Issues#5092)
 - Hoppers and pipes can put a cast into a Hephaestus Seared Casting Table and an item into a Seared Casting Basin, one at a time when the block is empty, and only items some casting recipe takes (FTBTesting/Testing-Issues#5084)

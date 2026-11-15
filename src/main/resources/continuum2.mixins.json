@@ -68,6 +68,7 @@
     "compat.hephaestus.SmelteryTankFullBucketMixin",
     "compat.hephaestustools.IAoeToolTreeSpeciesMixin",
     "compat.hephaestustools.ModifiableItemUseXpMixin",
+    "compat.hephaestustools.PullItemsEffectClimbMixin",
     "compat.hephaestustools.ToolBuildHandlerDurabilityMixin",
     "compat.hephaestustools.ToolDurabilityAccessor",
     "compat.immersiveengineering.CokeOvenCreosoteMixin",
