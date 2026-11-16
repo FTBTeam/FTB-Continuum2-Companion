@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Lost Cities railway lines run between cities up to `railway_city_reach` railway spacings apart (6 by default)
 - A Lost Cities junction or bend with no line on one side uses the pack's `<part>_closed_<sides>` variant of its part when there is one
 - No building, park or fountain is placed on a Lost Cities ramp chunk
+- The Immersive Engineering Lightning Rod refuses to form, like the Diesel Generator, because it makes power without a Modern Industrialization generator
 
 ### Fixed
 
