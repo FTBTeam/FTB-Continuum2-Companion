@@ -31,6 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Server lag spikes while Lost Cities railways join the Create train network, and when Create track is placed, which got worse the more track the world had
 - Holding CTRL no longer stops A, S and D from moving you. A Ctrl binding on the same letter, such as the quest editor's Ctrl+A, only takes over the key where it actually works, in its own screen
 - The Oritech augment research screen scrolls vertically, so its bottom row is no longer cut off. Dragging moves the canvas both ways; the mouse wheel scrolls up and down and Shift with the wheel scrolls sideways
 - Grass under an ore vein indicator that replaced a snow block was left snowy, so it showed the snowy side texture until the plant was broken (FTBTesting/Testing-Issues#5082)

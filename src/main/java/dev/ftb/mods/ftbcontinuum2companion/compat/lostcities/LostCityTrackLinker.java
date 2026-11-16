@@ -42,6 +42,7 @@ public final class LostCityTrackLinker {
     private static final int MARGIN = 2;
     private static final int MAX_EXAMINED_PER_TICK = 256;
     private static final int MAX_LINKED_PER_TICK = 4;
+    private static final long MAX_NANOS_PER_TICK = 3_000_000L;
     private static final double NODE_REACH_SQR = 2.25;
     private static final Map<ResourceKey<Level>, LongLinkedOpenHashSet> QUEUE = new HashMap<>();
 
@@ -139,6 +140,7 @@ public final class LostCityTrackLinker {
     private static void onServerTick(ServerTickEvent.Post event) {
         int examined = 0;
         int linked = 0;
+        long deadline = System.nanoTime() + MAX_NANOS_PER_TICK;
         for (ServerLevel level : event.getServer().getAllLevels()) {
             LongLinkedOpenHashSet queue;
             synchronized (QUEUE) {
@@ -153,7 +155,9 @@ public final class LostCityTrackLinker {
                 }
                 continue;
             }
-            while (examined < MAX_EXAMINED_PER_TICK && linked < MAX_LINKED_PER_TICK) {
+            while (examined < MAX_EXAMINED_PER_TICK
+                    && linked < MAX_LINKED_PER_TICK
+                    && (examined == 0 || System.nanoTime() < deadline)) {
                 long key;
                 synchronized (QUEUE) {
                     if (queue.isEmpty()) {
