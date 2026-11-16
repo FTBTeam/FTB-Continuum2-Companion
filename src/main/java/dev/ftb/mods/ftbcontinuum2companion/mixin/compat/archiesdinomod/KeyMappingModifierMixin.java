@@ -63,15 +63,13 @@ public abstract class KeyMappingModifierMixin {
 
     @Unique
     private static boolean continuum2$shouldFire(KeyMapping mapping, List<KeyMapping> bound) {
-        KeyModifier modifier = mapping.getKeyModifier();
-        if (modifier != KeyModifier.NONE) {
-            return modifier.isActive(mapping.getKeyConflictContext());
+        if (mapping.getKeyModifier() != KeyModifier.NONE) {
+            return mapping.isConflictContextAndModifierActive();
         }
         for (KeyMapping other : bound) {
-            KeyModifier otherModifier = other.getKeyModifier();
             if (other != mapping
-                    && otherModifier != KeyModifier.NONE
-                    && otherModifier.isActive(other.getKeyConflictContext())) {
+                    && other.getKeyModifier() != KeyModifier.NONE
+                    && other.isConflictContextAndModifierActive()) {
                 return false;
             }
         }
