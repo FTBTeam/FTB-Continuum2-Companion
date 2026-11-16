@@ -366,10 +366,6 @@
       ],
       "modern_industrialization:quarry": [
         {
-          "machine": "modern_industrialization:steam_quarry",
-          "max_eu": 4
-        },
-        {
           "machine": "modern_industrialization:electric_quarry",
           "hatches": true,
           "with": [
