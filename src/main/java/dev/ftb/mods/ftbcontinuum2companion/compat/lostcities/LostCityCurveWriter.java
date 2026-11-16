@@ -49,6 +49,7 @@ public final class LostCityCurveWriter {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int MAX_EXAMINED_PER_TICK = 256;
     private static final int MAX_WRITTEN_PER_TICK = 2;
+    private static final long MAX_NANOS_PER_TICK = 4_000_000L;
     private static final int CLEARANCE = 3;
     private static final double HALF_WIDTH = 1.5;
     private static final double BED_WIDTH = 0.9;
@@ -94,6 +95,7 @@ public final class LostCityCurveWriter {
     private static void onServerTick(ServerTickEvent.Post event) {
         int examined = 0;
         int written = 0;
+        long deadline = System.nanoTime() + MAX_NANOS_PER_TICK;
         for (ServerLevel level : event.getServer().getAllLevels()) {
             LongLinkedOpenHashSet queue;
             synchronized (QUEUE) {
@@ -109,7 +111,9 @@ public final class LostCityCurveWriter {
                 continue;
             }
             LongSet tried = new LongOpenHashSet();
-            while (examined < MAX_EXAMINED_PER_TICK && written < MAX_WRITTEN_PER_TICK) {
+            while (examined < MAX_EXAMINED_PER_TICK
+                    && written < MAX_WRITTEN_PER_TICK
+                    && (examined == 0 || System.nanoTime() < deadline)) {
                 long key;
                 synchronized (QUEUE) {
                     if (queue.isEmpty()) {
