@@ -20,7 +20,9 @@ public final class ImmersiveMultiblockGate {
             ResourceLocation.fromNamespaceAndPath("immersiveengineering", "multiblocks/bucket_wheel"),
             "ftb.immersiveengineering.no_mineral_veins",
             ResourceLocation.fromNamespaceAndPath("immersiveengineering", "multiblocks/diesel_generator"),
-            "ftb.immersiveengineering.no_diesel_generator");
+            "ftb.immersiveengineering.no_diesel_generator",
+            ResourceLocation.fromNamespaceAndPath("immersiveengineering", "multiblocks/lightning_rod"),
+            "ftb.immersiveengineering.no_lightning_rod");
 
     private ImmersiveMultiblockGate() {}
 

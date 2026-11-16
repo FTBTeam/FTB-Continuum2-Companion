@@ -31,9 +31,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Lost Cities railway lines run between cities up to `railway_city_reach` railway spacings apart (6 by default)
 - A Lost Cities junction or bend with no line on one side uses the pack's `<part>_closed_<sides>` variant of its part when there is one
 - No building, park or fountain is placed on a Lost Cities ramp chunk
+- The Immersive Engineering Lightning Rod refuses to form, like the Diesel Generator, because it makes power without a Modern Industrialization generator
 
 ### Fixed
 
+- Holding CTRL no longer stops A, S and D from moving you. A Ctrl binding on the same letter, such as the quest editor's Ctrl+A, only takes over the key where it actually works, in its own screen
+- The Oritech augment research screen scrolls vertically, so its bottom row is no longer cut off. Dragging moves the canvas both ways; the mouse wheel scrolls up and down and Shift with the wheel scrolls sideways
 - Utilitarian Fluid Hoppers expose their tank, so they chain into each other and pipes can fill and drain them, and one with fluid in it keeps pulling the same fluid from a tank above (FTBTesting/Testing-Issues#5097)
 - The Hephaestus Broad Axe fells a whole tree whose logs are different blocks of one species, such as Menril and Enriched Menril logs (FTBTesting/Testing-Issues#5099)
 - A bucket or other fluid container used on a full Excessive Utilities drum no longer empties into the world (FTBTesting/Testing-Issues#5098)
