@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The recipe tree verifier credits Oritech's grinding recipes to the Fragment Forge, and drops the Pulverizer, Assembler, Centrifuge, Refinery and Cooler, which the pack removes
 - Items pulled by the Hephaestus Magnetic trait hop when a step or block edge stops them, so they climb up to the player (FTBTesting/Testing-Issues#5100)
 - Hephaestus Tools Skip Cinematics also skips the Forge Table enter and exit camera move (FTBTesting/Testing-Issues#5096)
 - Hephaestus tools gain one tool XP for each point of durability spent on a right click use, such as making paths, stripping logs, or working another mod's block like a chopping block, anvil or cutting board (FTBTesting/Testing-Issues#5092)
