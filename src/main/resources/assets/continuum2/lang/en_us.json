@@ -121,6 +121,7 @@
   "entity.continuum2.gallimimus": "Gallimimus",
   "ftb.immersiveengineering.no_mineral_veins": "This pack replaced Immersive Engineering mineral veins with its own ore veins, so an Excavator would have nothing to dig.",
   "ftb.immersiveengineering.no_diesel_generator": "The Diesel Generator is disabled in this pack. Burn diesel in a Modern Industrialization Diesel Generator instead.",
+  "ftb.immersiveengineering.no_lightning_rod": "The Lightning Rod is disabled in this pack. Power comes from Modern Industrialization generators.",
   "item.continuum2.bio_resin_bucket": "Bio Resin Bucket",
   "item.continuum2.firepit": "Firepit",
   "item.continuum2.future_hub_marker": "Future Hub Marker",
