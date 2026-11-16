@@ -7,23 +7,11 @@
     "nuclearcraft:analyzer": [
       "nuclearcraft:analyzer"
     ],
-    "nuclearcraft:assembler": [
-      "nuclearcraft:assembler"
-    ],
-    "nuclearcraft:centrifuge": [
-      "nuclearcraft:centrifuge"
-    ],
-    "nuclearcraft:chemical_reactor": [
-      "nuclearcraft:chemical_reactor"
-    ],
     "nuclearcraft:crystallizer": [
       "nuclearcraft:crystallizer"
     ],
     "nuclearcraft:decay_hastener": [
       "nuclearcraft:decay_hastener"
-    ],
-    "nuclearcraft:electrolyzer": [
-      "nuclearcraft:electrolyzer"
     ],
     "nuclearcraft:fission_reactor": [
       "nuclearcraft:fission_reactor_controller"

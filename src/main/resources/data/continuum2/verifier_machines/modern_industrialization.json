@@ -1,5 +1,5 @@
 {
-  "reason": "Modern Industrialization machine recipe types with the EU tiers MI Energy Tiers enforces. A recipe is runnable only on an option whose max_eu covers its eu: bronze machines stop at 2 EU/t, steel at 4, and a hull-upgradable electric machine needs a hull whose tier covers the recipe once it passes 32. Electric multiblocks take their tier from an energy input hatch; one hatch of the tier below can bootstrap the next, so an LV hatch covers MV recipes. The blast furnace's ceiling is its coil, one rung per energy tier: cupronickel 32, kanthal 128, nichrome 512, platinum 2048, tungsten steel 8192, superconductor 32768. forge_hammer is absent on purpose: it is a hand-operated block with no power requirement and its recipes are early-era by design. Every electric option, the hull-upgradable machines and the multiblocks that take an energy hatch, also needs an EU source, continuum2:verifier/power/eu from the eu generators in power.json, so an era that can build an electric machine but cannot generate EU does not run it.",
+  "reason": "Modern Industrialization machine recipe types with the EU tiers MI Energy Tiers enforces. A recipe is runnable only on an option whose max_eu covers its eu: bronze machines stop at 2 EU/t, steel at 4, and a hull-upgradable electric machine needs a hull whose tier covers the recipe once it passes 32. Electric multiblocks take their tier from an energy input hatch; one hatch of the tier below can bootstrap the next, so an LV hatch covers MV recipes. The blast furnace's ceiling is its coil, one rung per energy tier: cupronickel 32, kanthal 128, nichrome 1024, platinum 8192, tungsten steel 32768, superconductor 128000000, the same ceilings as the cable tiers. forge_hammer is absent on purpose: it is a hand-operated block with no power requirement and its recipes are early-era by design. Every electric option, the hull-upgradable machines and the multiblocks that take an energy hatch, also needs an EU source, continuum2:verifier/power/eu from the eu generators in power.json, so an era that can build an electric machine but cannot generate EU does not run it.",
   "eu": {
     "tiers": [
       {
@@ -114,7 +114,7 @@
             "modern_industrialization:nichrome_coil",
             "continuum2:verifier/power/eu"
           ],
-          "max_eu": 512,
+          "max_eu": 1024,
           "hatches": true
         },
         {
@@ -123,7 +123,7 @@
             "modern_industrialization:platinum_coil",
             "continuum2:verifier/power/eu"
           ],
-          "max_eu": 2048,
+          "max_eu": 8192,
           "hatches": true
         },
         {
@@ -132,7 +132,7 @@
             "modern_industrialization:tungsten_steel_coil",
             "continuum2:verifier/power/eu"
           ],
-          "max_eu": 8192,
+          "max_eu": 32768,
           "hatches": true
         },
         {
@@ -141,7 +141,7 @@
             "modern_industrialization:superconductor_coil",
             "continuum2:verifier/power/eu"
           ],
-          "max_eu": 32768,
+          "max_eu": 128000000,
           "hatches": true
         }
       ],
