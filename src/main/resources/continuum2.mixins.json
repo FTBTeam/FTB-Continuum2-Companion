@@ -21,6 +21,7 @@
     "LivingEntityWallClimbMixin",
     "LoggerChunkProgressListenerMixin",
     "LostCityTerrainFluidMixin",
+    "LostCityScatteredOilMixin",
     "MobPickupDespawnMixin",
     "MonsterRoomEraMobMixin",
     "MobEffectInstanceAccessor",
