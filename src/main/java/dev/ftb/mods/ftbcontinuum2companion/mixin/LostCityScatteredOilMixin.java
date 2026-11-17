@@ -25,6 +25,6 @@ public abstract class LostCityScatteredOilMixin {
             String supportPartName,
             Transform transform,
             CallbackInfo ci) {
-        LostCityOilReservoirs.place(feature, info, building, lowestLevel);
+        LostCityOilReservoirs.place(feature, info, building, lowestLevel, transform);
     }
 }
