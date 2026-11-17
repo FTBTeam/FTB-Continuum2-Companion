@@ -95,6 +95,7 @@
     "compat.modernindustrialization.MultiblockHatchesMixin",
     "compat.modularrouters.CompiledModuleMixin",
     "compat.modularrouters.CompiledPlayerModuleMixin",
+    "compat.mozaik.ShardStackMixin",
     "compat.nuclearcraft.AnomalyHostDimensionMixin",
     "compat.nuclearcraft.RecipeInfoEnergyGateMixin",
     "compat.nautec.ExtradimensionalStorageStatusMixin",
