@@ -4,19 +4,26 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.ftb.mods.ftbcontinuum2companion.CompanionConfig;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.SectionPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CrossCollisionBlock;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.WallBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.chunk.status.ChunkType;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -86,6 +93,7 @@ public abstract class ChunkDriverMixin {
             return;
         }
         continuum2$dropOrphanBlockEntities(chunk);
+        continuum2$createMissingBlockEntities(chunk);
         if (CompanionConfig.recalcLostCitiesSectionCounts()) {
             continuum2$recalc(chunk);
         }
@@ -98,6 +106,52 @@ public abstract class ChunkDriverMixin {
                 chunk.removeBlockEntity(pos);
             }
         }
+    }
+
+    @Unique
+    private static void continuum2$createMissingBlockEntities(ChunkAccess chunk) {
+        Set<BlockPos> existing = chunk.getBlockEntitiesPos();
+        LevelChunkSection[] sections = chunk.getSections();
+        int minX = chunk.getPos().getMinBlockX();
+        int minZ = chunk.getPos().getMinBlockZ();
+        for (int index = 0; index < sections.length; index++) {
+            LevelChunkSection section = sections[index];
+            if (section == null || !section.maybeHas(BlockBehaviour.BlockStateBase::hasBlockEntity)) {
+                continue;
+            }
+            int minY = SectionPos.sectionToBlockCoord(chunk.getSectionYFromSectionIndex(index));
+            for (int y = 0; y < 16; y++) {
+                for (int z = 0; z < 16; z++) {
+                    for (int x = 0; x < 16; x++) {
+                        BlockState state = section.getBlockState(x, y, z);
+                        if (!state.hasBlockEntity()) {
+                            continue;
+                        }
+                        BlockPos pos = new BlockPos(minX + x, minY + y, minZ + z);
+                        if (!existing.contains(pos)) {
+                            continuum2$addBlockEntity(chunk, pos, state);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Unique
+    private static void continuum2$addBlockEntity(ChunkAccess chunk, BlockPos pos, BlockState state) {
+        if (chunk.getPersistedStatus().getChunkType() == ChunkType.LEVELCHUNK) {
+            BlockEntity blockEntity = ((EntityBlock) state.getBlock()).newBlockEntity(pos, state);
+            if (blockEntity != null) {
+                chunk.setBlockEntity(blockEntity);
+            }
+            return;
+        }
+        CompoundTag tag = new CompoundTag();
+        tag.putInt("x", pos.getX());
+        tag.putInt("y", pos.getY());
+        tag.putInt("z", pos.getZ());
+        tag.putString("id", "DUMMY");
+        chunk.setBlockEntityNbt(tag);
     }
 
     @Unique
