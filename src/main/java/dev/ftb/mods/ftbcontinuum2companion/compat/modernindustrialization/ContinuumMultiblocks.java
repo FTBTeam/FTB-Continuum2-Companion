@@ -145,7 +145,7 @@ public final class ContinuumMultiblocks {
         ReiMachineRecipes.registerMultiblockShape("efab_mk2", mk2);
         ReiMachineRecipes.registerMultiblockShape("efab_mk3", mk3);
 
-        rei("Entangled Fabricator Mk I", "efab_mk1", EFAB_MK1, 4, true);
+        rei("Entangled Fabricator Mk I", "efab_mk1", EFAB_MK1, 6, true);
         rei("Entangled Fabricator Mk II", "efab_mk2", EFAB_MK2, 6, false);
         rei("Entangled Fabricator Mk III", "efab_mk3", EFAB_MK3, 9, false);
         MultiblockOnlyRecipes.register();

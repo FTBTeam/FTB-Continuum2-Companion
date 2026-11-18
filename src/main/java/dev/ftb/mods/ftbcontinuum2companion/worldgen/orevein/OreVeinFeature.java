@@ -2,6 +2,7 @@ package dev.ftb.mods.ftbcontinuum2companion.worldgen.orevein;
 
 import com.mojang.serialization.Codec;
 import dev.ftb.mods.ftbcontinuum2companion.CompanionConfig;
+import dev.ftb.mods.ftbcontinuum2companion.CompanionRegistries;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -10,11 +11,14 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
@@ -23,6 +27,7 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.WaterlilyBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -40,6 +45,11 @@ public final class OreVeinFeature extends Feature<NoneFeatureConfiguration> {
     private static final int GROUND_ATTEMPTS = 16;
 
     private static volatile boolean auditing = false;
+
+    private static final TagKey<Block> INDICATOR_GROUND = BlockTags.create(
+            ResourceLocation.fromNamespaceAndPath(CompanionRegistries.NAMESPACE, "vein_indicator_ground"));
+    private static final TagKey<Block> INDICATOR_STONE = BlockTags.create(
+            ResourceLocation.fromNamespaceAndPath(CompanionRegistries.NAMESPACE, "vein_indicator_stone"));
 
     public static void startAudit() {
         PLACEMENT_AUDIT.clear();
@@ -350,26 +360,47 @@ public final class OreVeinFeature extends Feature<NoneFeatureConfiguration> {
         }
         BlockState state = placement.indicator().block().defaultBlockState();
         if (!state.canSurvive(level, target)
-                && !(placement.indicator().placement() == IndicatorDefinition.Placement.SURFACE
-                        && groundSnowForIndicator(level, target, state))) {
+                && !(placement.indicator().placement() != IndicatorDefinition.Placement.BELOW
+                        && swapGroundForIndicator(level, target, state))) {
             return false;
         }
         level.setBlock(target, state, 2);
         return true;
     }
 
-    private static boolean groundSnowForIndicator(WorldGenLevel level, BlockPos target, BlockState state) {
+    private static boolean swapGroundForIndicator(WorldGenLevel level, BlockPos target, BlockState state) {
         BlockPos support = target.below();
         BlockState ground = level.getBlockState(support);
-        if (!ground.is(Blocks.SNOW_BLOCK) && !ground.is(Blocks.POWDER_SNOW)) {
+        BlockState replacement = groundReplacement(level, support, ground, state);
+        if (replacement == null) {
             return false;
         }
-        level.setBlock(support, Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+        level.setBlock(support, replacement, 2);
         if (state.canSurvive(level, target)) {
             return true;
         }
         level.setBlock(support, ground, 2);
         return false;
+    }
+
+    private static BlockState groundReplacement(
+            WorldGenLevel level, BlockPos support, BlockState ground, BlockState state) {
+        boolean stone = ground.is(INDICATOR_STONE);
+        if (!stone && !ground.is(INDICATOR_GROUND)) {
+            return null;
+        }
+        if (!(state.getBlock() instanceof WaterlilyBlock)) {
+            return stone ? Blocks.MOSS_BLOCK.defaultBlockState() : Blocks.GRASS_BLOCK.defaultBlockState();
+        }
+        if (!stone || !level.getBlockState(support.below()).isSolid()) {
+            return null;
+        }
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            if (!level.getBlockState(support.relative(side)).isSolid()) {
+                return null;
+            }
+        }
+        return Blocks.WATER.defaultBlockState();
     }
 
     private static BlockPos findSurfaceTarget(WorldGenLevel level, BlockPos column) {
