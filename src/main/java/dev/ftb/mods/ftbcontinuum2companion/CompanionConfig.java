@@ -27,6 +27,9 @@ public final class CompanionConfig {
     private static final ModConfigSpec.BooleanValue JUSTDIRETHINGS_ERA_GATE;
     private static final ModConfigSpec.BooleanValue IRREGULAR_IMPLEMENTS_ERA_GATE;
     private static final ModConfigSpec.DoubleValue GOLDEN_CHICKEN_BREED_CHANCE;
+    private static final ModConfigSpec.BooleanValue CONTRAPTION_TOOL_STRESS;
+    private static final ModConfigSpec.DoubleValue HARVESTER_STRESS_IMPACT;
+    private static final ModConfigSpec.BooleanValue BLOCK_TOOLS_ON_CARTS_AND_TRAINS;
     private static final ModConfigSpec.BooleanValue EXCESSIVE_UTILITIES_ERA_GATE;
     private static final ModConfigSpec.BooleanValue RFTOOLS_BUILDER_ERA_GATE;
     private static final ModConfigSpec.BooleanValue NAUTEC_ERA_GATE;
@@ -390,6 +393,20 @@ public final class CompanionConfig {
                 .defineInRange("call_cooldown_seconds", 0, 0, 86400);
         server.pop();
 
+        server.push("create");
+        CONTRAPTION_TOOL_STRESS = server.comment(
+                        "Charge a Create contraption's mover for the tools it carries. Create charges a bearing, piston, pulley or gantry shaft a flat stress whatever is mounted on it, so a contraption full of drills cost the same as an empty one",
+                        "With this on, every tool on the contraption adds its own stress impact from Create's config to the block moving it, per RPM of that block")
+                .define("contraption_tool_stress", true);
+        HARVESTER_STRESS_IMPACT = server.comment(
+                        "Stress impact per RPM a Mechanical Harvester adds to the block moving its contraption. Create gives the harvester no stress value of its own because it only works on a contraption")
+                .defineInRange("harvester_stress_impact", 32.0, 0.0, 4096.0);
+        BLOCK_TOOLS_ON_CARTS_AND_TRAINS = server.comment(
+                        "Stop Mechanical Drills, Saws and Harvesters working on minecart and train contraptions. Those contraptions take no rotation, so there is no stress to charge them and the tools would work for nothing",
+                        "Ploughs, rollers, deployers and storage on carts and trains are left alone")
+                .define("block_tools_on_carts_and_trains", true);
+        server.pop();
+
         server.push("bone_whistle");
         BONE_WHISTLE_COOLDOWN = server.comment("Cooldown after using the Bone Whistle, in ticks")
                 .defineInRange("cooldown", 40, 0, 6000);
@@ -646,6 +663,18 @@ public final class CompanionConfig {
 
     public static boolean justDireThingsEraGate() {
         return enabledOrUnloaded(SERVER_SPEC, JUSTDIRETHINGS_ERA_GATE);
+    }
+
+    public static boolean contraptionToolStress() {
+        return enabledOrUnloaded(SERVER_SPEC, CONTRAPTION_TOOL_STRESS);
+    }
+
+    public static boolean blockToolsOnCartsAndTrains() {
+        return enabledOrUnloaded(SERVER_SPEC, BLOCK_TOOLS_ON_CARTS_AND_TRAINS);
+    }
+
+    public static double harvesterStressImpact() {
+        return serverValue(HARVESTER_STRESS_IMPACT);
     }
 
     public static double goldenChickenBreedChance() {
