@@ -346,6 +346,9 @@ public final class RecipeGraph {
                     liquifying.outputs());
             modelled++;
         }
+        List<GraphRecipe> installing = MekanismTierInstallers.recipes();
+        parsed.addAll(installing);
+        modelled += installing.size();
         List<NautecBacteria.Step> bacteriaSteps = bacteria == null ? List.of() : bacteria.synthetic(worldNeeds);
         Map<Node, Integer> worldOrders = WorldConditions.resolve(server, worldNeeds);
         Set<Node> strains = Set.of();
