@@ -18,6 +18,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -49,7 +50,22 @@ public final class ContainerItems {
     private static final Map<String, String> INVENTORY_COMPONENTS = Map.of(
             "mcjtylib:item_inventory", "items",
             "pneumaticcraft:saved_inv", "",
-            "pneumaticcraft:smartchest_saved_inv", "inventory");
+            "pneumaticcraft:smartchest_saved_inv", "inventory",
+            "sophisticatedcore:lenient_container", "",
+            "sophisticatedcore:cooking_inventory", "",
+            "sophisticatedcore:input_item", "",
+            "sophisticatedcore:result_item", "");
+
+    private static final Set<String> FLUID_COMPONENTS =
+            Set.of("sophisticatedcore:fluid_contents", "framedblocks:tank_contents");
+
+    private static final String FRAMED_CAMO_COMPONENT = "framedblocks:camo_list";
+
+    private static final String FRAMED_EMPTY_CAMO = "framedblocks:empty";
+
+    private static final String FRAMED_FLOWER_COMPONENT = "framedblocks:potted_flower";
+
+    private static final String AIR = "minecraft:air";
 
     private static final Set<DataComponentType<?>> VANILLA_ENTITY_CARRIERS =
             Set.of(DataComponents.ENTITY_DATA, DataComponents.CUSTOM_DATA);
@@ -294,7 +310,10 @@ public final class ContainerItems {
             String key = id.toString();
             boolean foreign = FOREIGN_ITEM_COMPONENTS.contains(key);
             String field = INVENTORY_COMPONENTS.get(key);
-            if (!foreign && field == null) {
+            boolean fluid = FLUID_COMPONENTS.contains(key);
+            boolean camo = FRAMED_CAMO_COMPONENT.equals(key);
+            boolean flower = FRAMED_FLOWER_COMPONENT.equals(key);
+            if (!foreign && field == null && !fluid && !camo && !flower) {
                 continue;
             }
             Tag part = encode(entry.getKey(), entry.getValue().get());
@@ -312,8 +331,31 @@ public final class ContainerItems {
                     return "component:" + key;
                 }
             }
+            if (fluid && holdsFluid(part, 0)) {
+                return "component:" + key;
+            }
+            if (camo && holdsCamo(part)) {
+                return "component:" + key;
+            }
+            if (flower && part instanceof StringTag name && !AIR.equals(name.getAsString())) {
+                return "component:" + key;
+            }
         }
         return null;
+    }
+
+    private static boolean holdsCamo(Tag tag) {
+        if (!(tag instanceof ListTag list)) {
+            return false;
+        }
+        for (Tag element : list) {
+            if (element instanceof CompoundTag camo
+                    && !camo.isEmpty()
+                    && !FRAMED_EMPTY_CAMO.equals(camo.getString("type"))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean holdsStack(Tag tag, int depth) {
