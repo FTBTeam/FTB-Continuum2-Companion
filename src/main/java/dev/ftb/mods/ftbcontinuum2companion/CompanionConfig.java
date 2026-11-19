@@ -65,6 +65,9 @@ public final class CompanionConfig {
     private static final ModConfigSpec.ConfigValue<List<? extends String>> TERRAIN_ADAPTATION_EXEMPT_TEMPLATES;
     private static final ModConfigSpec.BooleanValue PREVENT_LOSTCITIES_LIT_CHUNK_WRITES;
     private static final ModConfigSpec.BooleanValue RECALC_LOSTCITIES_SECTION_COUNTS;
+    private static final ModConfigSpec.BooleanValue CREATE_LOSTCITIES_BLOCK_ENTITIES;
+    private static final ModConfigSpec.BooleanValue DEBUG_LOSTCITIES_LOOT;
+    private static final ModConfigSpec.BooleanValue KEEP_LOSTCITIES_QUEUED_STEPS;
     private static final ModConfigSpec.BooleanValue KEEP_LOSTCITIES_ATTACHED_BLOCKS;
     private static final ModConfigSpec.BooleanValue VANILLA_LOSTCITIES_CONNECTIONS;
     private static final ModConfigSpec.DoubleValue PARKED_TRAIN_STATION_CHANCE;
@@ -154,6 +157,15 @@ public final class CompanionConfig {
         RECALC_LOSTCITIES_SECTION_COUNTS = common.comment(
                         "Recalculate LevelChunkSection block counters after Lost Cities finishes writing a chunk. Its SectionCache writes sections from worldgen threads via setBlockState(.., false), and the nonEmptyBlockCount short is mutated outside that lock, so concurrent writes lose increments. A section whose counter reaches 0 reports air for every block it holds: invisible, no collision, no interaction, until a relog reloads it from disk and recalculates")
                 .define("recalc_section_counts", true);
+        CREATE_LOSTCITIES_BLOCK_ENTITIES = common.comment(
+                        "Give every block Lost Cities places that needs a block entity one, so beds, banners, signs, skulls and plain chests render")
+                .define("create_missing_block_entities", true);
+        DEBUG_LOSTCITIES_LOOT = common.comment(
+                        "Log where Lost Cities sets chest loot and anything that later removes or replaces a chest block entity holding a loot table")
+                .define("debug_loot", false);
+        KEEP_LOSTCITIES_QUEUED_STEPS = common.comment(
+                        "Run the steps Lost Cities queues while generating a chunk (chest loot, saplings, spawners) on the same building data they were queued on. Without it, a chunk whose building data Lost Cities does not cache loses them all")
+                .define("keep_queued_steps", true);
         KEEP_LOSTCITIES_ATTACHED_BLOCKS = common.comment(
                         "Keep signs, buttons, levers and other wall-attached blocks that Lost Cities places before the block they hang on. It updates a block's neighbours before writing the block itself, so a wall sign placed earlier in a part sees air behind it and breaks, which removed every wall sign facing north or west in a part's own frame. Ladders were already exempt in Lost Cities itself")
                 .define("keep_attached_blocks", true);
@@ -571,6 +583,18 @@ public final class CompanionConfig {
 
     public static boolean preventLostCitiesLitChunkWrites() {
         return enabledOrUnloaded(COMMON_SPEC, PREVENT_LOSTCITIES_LIT_CHUNK_WRITES);
+    }
+
+    public static boolean keepLostCitiesQueuedSteps() {
+        return enabledOrUnloaded(COMMON_SPEC, KEEP_LOSTCITIES_QUEUED_STEPS);
+    }
+
+    public static boolean debugLostCitiesLoot() {
+        return COMMON_SPEC.isLoaded() && DEBUG_LOSTCITIES_LOOT.get();
+    }
+
+    public static boolean createLostCitiesBlockEntities() {
+        return enabledOrUnloaded(COMMON_SPEC, CREATE_LOSTCITIES_BLOCK_ENTITIES);
     }
 
     public static boolean recalcLostCitiesSectionCounts() {

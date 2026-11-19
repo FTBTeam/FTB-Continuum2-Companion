@@ -93,7 +93,9 @@ public abstract class ChunkDriverMixin {
             return;
         }
         continuum2$dropOrphanBlockEntities(chunk);
-        continuum2$createMissingBlockEntities(chunk);
+        if (CompanionConfig.createLostCitiesBlockEntities()) {
+            continuum2$createMissingBlockEntities(chunk);
+        }
         if (CompanionConfig.recalcLostCitiesSectionCounts()) {
             continuum2$recalc(chunk);
         }
