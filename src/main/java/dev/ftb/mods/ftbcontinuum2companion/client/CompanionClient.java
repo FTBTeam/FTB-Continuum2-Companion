@@ -41,6 +41,9 @@ public final class CompanionClient {
         if (ModList.get().isLoaded("oritech")) {
             AugmentClient.init(modBus);
         }
+        if (ModList.get().isLoaded("neosync")) {
+            SyncCameraInputGuard.init();
+        }
     }
 
     private static void registerScreens(RegisterMenuScreensEvent event) {
