@@ -136,6 +136,7 @@
     "compat.modernindustrialization.ForgeHammerToolPersistenceMixin",
     "compat.fossilslegacy.DinosaurOwnerMessagesMixin",
     "compat.fossilslegacy.EggGallimimusHatchMixin",
+    "compat.fossilslegacy.RiderLocalPlayerCheckMixin",
     "compat.fossilslegacy.VelociraptorOwnerMessagesMixin",
     "compat.squatgrow.SquatActionMixin"
   ],
