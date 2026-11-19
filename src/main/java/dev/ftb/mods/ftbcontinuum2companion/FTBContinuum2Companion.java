@@ -27,6 +27,7 @@ import dev.ftb.mods.ftbcontinuum2companion.dino.Dinosaurs;
 import dev.ftb.mods.ftbcontinuum2companion.efab.EfabUpgrades;
 import dev.ftb.mods.ftbcontinuum2companion.explore.ExplorerMaps;
 import dev.ftb.mods.ftbcontinuum2companion.firepit.FirepitRegistries;
+import dev.ftb.mods.ftbcontinuum2companion.fluidlink.FluidLink;
 import dev.ftb.mods.ftbcontinuum2companion.paradox.ParadoxItems;
 import dev.ftb.mods.ftbcontinuum2companion.shells.TeamShellPurge;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.TimeVault;
@@ -67,6 +68,7 @@ public class FTBContinuum2Companion {
         GameRuleDefaults.init();
         TimeVault.init(eventBus);
         AdminSuperCoil.init(eventBus);
+        FluidLink.init(eventBus);
         Tori.init(eventBus);
         EfabUpgrades.init(eventBus);
         Dinosaurs.init(eventBus);
