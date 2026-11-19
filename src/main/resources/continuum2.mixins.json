@@ -65,6 +65,7 @@
     "compat.create.TrackPropagatorGuardMixin",
     "compat.createtiers.BeltExtendShaftSourceMixin",
     "compat.createtiers.TieredGearboxDirectionMixin",
+    "compat.enderio.InternalTankTasksFillMixin",
     "compat.enderio.LimitedItemFilterCodecMixin",
     "compat.excessiveutilities.DivisionSigilActivationMixin",
     "compat.excessiveutilities.ReversingHoeAreaMixin",
