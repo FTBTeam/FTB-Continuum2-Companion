@@ -109,6 +109,7 @@
     "compat.mozaik.ShardStackMixin",
     "compat.neosync.IdentifierUtilMixin",
     "compat.nuclearcraft.AnomalyHostDimensionMixin",
+    "compat.nuclearcraft.GasColorMixin",
     "compat.nuclearcraft.RecipeInfoEnergyGateMixin",
     "compat.nautec.CisternStoreMixin",
     "compat.nautec.ExtradimensionalStorageStatusMixin",
