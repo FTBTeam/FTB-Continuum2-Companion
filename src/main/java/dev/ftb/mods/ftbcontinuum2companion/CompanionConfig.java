@@ -412,7 +412,7 @@ public final class CompanionConfig {
                 .define("contraption_tool_stress", true);
         HARVESTER_STRESS_IMPACT = server.comment(
                         "Stress impact per RPM a Mechanical Harvester adds to the block moving its contraption. Create gives the harvester no stress value of its own because it only works on a contraption")
-                .defineInRange("harvester_stress_impact", 32.0, 0.0, 4096.0);
+                .defineInRange("harvester_stress_impact", 8.0, 0.0, 4096.0);
         BLOCK_TOOLS_ON_CARTS_AND_TRAINS = server.comment(
                         "Stop Mechanical Drills, Saws and Harvesters working on minecart and train contraptions. Those contraptions take no rotation, so there is no stress to charge them and the tools would work for nothing",
                         "Ploughs, rollers, deployers and storage on carts and trains are left alone")
