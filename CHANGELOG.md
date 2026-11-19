@@ -35,6 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Ender IO Fluid Tanks not emptying buckets put in the input slot (FTBTesting/Testing-Issues#5192)
 - Server lag spikes while Lost Cities railways join the Create train network, and when Create track is placed, which got worse the more track the world had
 - The Oritech augment research screen scrolls vertically, so its bottom row is no longer cut off. Dragging moves the canvas both ways; the mouse wheel scrolls up and down and Shift with the wheel scrolls sideways
 - Utilitarian Fluid Hoppers expose their tank, so they chain into each other and pipes can fill and drain them, and one with fluid in it keeps pulling the same fluid from a tank above (FTBTesting/Testing-Issues#5097)
