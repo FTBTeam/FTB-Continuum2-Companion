@@ -105,6 +105,7 @@
     "compat.modularrouters.CompiledModuleMixin",
     "compat.modularrouters.CompiledPlayerModuleMixin",
     "compat.mozaik.ShardStackMixin",
+    "compat.neosync.IdentifierUtilMixin",
     "compat.nuclearcraft.AnomalyHostDimensionMixin",
     "compat.nuclearcraft.RecipeInfoEnergyGateMixin",
     "compat.nautec.ExtradimensionalStorageStatusMixin",
