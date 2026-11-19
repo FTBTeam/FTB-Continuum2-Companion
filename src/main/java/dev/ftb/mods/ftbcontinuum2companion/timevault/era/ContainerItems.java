@@ -47,6 +47,12 @@ public final class ContainerItems {
 
     private static final Set<String> FOREIGN_ITEM_COMPONENTS = Set.of("mekanism:items");
 
+    private static final Set<String> REMOTE_STORAGE_COMPONENTS = Set.of(
+            "sophisticatedcore:storage_uuid",
+            "sophisticatedcore:linked_storage_endpoint",
+            "sophisticatedcore:linked_storage_primary_endpoint",
+            "sophisticatedcore:ender_linker_target");
+
     private static final Map<String, String> INVENTORY_COMPONENTS = Map.of(
             "mcjtylib:item_inventory", "items",
             "pneumaticcraft:saved_inv", "",
@@ -308,6 +314,9 @@ public final class ContainerItems {
                 continue;
             }
             String key = id.toString();
+            if (REMOTE_STORAGE_COMPONENTS.contains(key)) {
+                return "component:" + key;
+            }
             boolean foreign = FOREIGN_ITEM_COMPONENTS.contains(key);
             String field = INVENTORY_COMPONENTS.get(key);
             boolean fluid = FLUID_COMPONENTS.contains(key);
