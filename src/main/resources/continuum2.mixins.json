@@ -157,6 +157,7 @@
     "compat.iris.BlockMaterialMappingMixin",
     "compat.jei.CodecHelperRecipeManagerMixin",
     "compat.jade.OverlayRendererMixin",
+    "compat.sophisticatedstorage.DisplayItemOffsetMixin",
     "compat.naturescompass.BiomeSearchListScrollbarMixin",
     "compat.neiaddon.HotkeyTipsReentryMixin",
     "compat.oritech.PlayerModifierScreenMixin",
