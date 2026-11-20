@@ -1,5 +1,6 @@
 {
   "parent": "minecraft:block/cube_bottom_top",
+  "render_type": "minecraft:cutout",
   "textures": {
     "side": "modern_industrialization:block/steel_tank",
     "top": "minecraft:block/end_portal_frame_top",

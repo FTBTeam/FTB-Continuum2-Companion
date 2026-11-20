@@ -10,6 +10,8 @@ import dev.ftb.mods.ftbcontinuum2companion.client.sky.FutureHubSky;
 import dev.ftb.mods.ftbcontinuum2companion.client.variant.VariantRenderTypes;
 import dev.ftb.mods.ftbcontinuum2companion.client.variant.VariantRenderer;
 import dev.ftb.mods.ftbcontinuum2companion.dino.Dinosaurs;
+import dev.ftb.mods.ftbcontinuum2companion.fluidlink.FluidLink;
+import dev.ftb.mods.ftbcontinuum2companion.fluidlink.client.FluidLinkRenderer;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.TimeVault;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.TimeVaultBlock;
 import dev.ftb.mods.ftbcontinuum2companion.tori.Tori;
@@ -68,6 +70,7 @@ public final class CompanionClient {
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(Tori.METEOR_ENTITY.get(), MeteorRenderer::new);
         event.registerBlockEntityRenderer(Tori.BLOCK_ENTITY.get(), ToriRenderer::new);
+        event.registerBlockEntityRenderer(FluidLink.BLOCK_ENTITY.get(), FluidLinkRenderer::new);
         event.registerEntityRenderer(Dinosaurs.GALLIMIMUS.get(), GallimimusRenderer::new);
         event.registerEntityRenderer(Variants.MULTIDIMENSIONAL_VARIANT.get(), VariantRenderer::new);
     }

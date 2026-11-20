@@ -22,7 +22,8 @@ public final class FluidLink {
                     .mapColor(MapColor.METAL)
                     .strength(3.5F, 6.0F)
                     .requiresCorrectToolForDrops()
-                    .sound(SoundType.METAL)));
+                    .sound(SoundType.METAL)
+                    .noOcclusion()));
 
     public static final DeferredItem<BlockItem> ITEM = CompanionRegistries.ITEMS.registerSimpleBlockItem(BLOCK);
 
