@@ -32,6 +32,8 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.SimpleFluidContent;
 import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.slf4j.Logger;
@@ -72,6 +74,8 @@ public final class ContainerItems {
     private static final String FRAMED_FLOWER_COMPONENT = "framedblocks:potted_flower";
 
     private static final String AIR = "minecraft:air";
+
+    private static final ResourceLocation FLUID_EMPTY = ResourceLocation.withDefaultNamespace("empty");
 
     private static final Set<DataComponentType<?>> VANILLA_ENTITY_CARRIERS =
             Set.of(DataComponents.ENTITY_DATA, DataComponents.CUSTOM_DATA);
@@ -182,6 +186,42 @@ public final class ContainerItems {
                 || hasNestedFluid(stack.get(DataComponents.CUSTOM_DATA))) {
             return "fluid_data";
         }
+        return fluidComponentReason(stack);
+    }
+
+    @Nullable
+    private static String fluidComponentReason(ItemStack stack) {
+        DataComponentPatch patch = stack.getComponentsPatch();
+        if (patch.isEmpty()) {
+            return null;
+        }
+        for (Map.Entry<DataComponentType<?>, Optional<?>> entry : patch.entrySet()) {
+            if (entry.getValue().isEmpty()) {
+                continue;
+            }
+            Object value = entry.getValue().get();
+            DataComponentType<?> type = entry.getKey();
+            ResourceLocation id = BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(type);
+            String name = id == null ? "unknown" : id.toString();
+            if (value instanceof SimpleFluidContent content) {
+                if (!content.isEmpty()) {
+                    return "fluid_component:" + name;
+                }
+                continue;
+            }
+            if (value instanceof FluidStack fluid) {
+                if (!fluid.isEmpty()) {
+                    return "fluid_component:" + name;
+                }
+                continue;
+            }
+            if (id == null || ResourceLocation.DEFAULT_NAMESPACE.equals(id.getNamespace())) {
+                continue;
+            }
+            if (holdsFluid(encode(type, value), 0)) {
+                return "fluid_component:" + name;
+            }
+        }
         return null;
     }
 
@@ -216,11 +256,17 @@ public final class ContainerItems {
         boolean current = tag.contains("id", Tag.TAG_STRING)
                 && tag.contains("amount", Tag.TAG_ANY_NUMERIC)
                 && !tag.contains("count", Tag.TAG_ANY_NUMERIC)
-                && tag.getLong("amount") > 0;
+                && tag.getLong("amount") > 0
+                && isFluidId(tag.getString("id"));
         boolean legacy = tag.contains("FluidName", Tag.TAG_STRING)
                 && tag.contains("Amount", Tag.TAG_ANY_NUMERIC)
                 && tag.getLong("Amount") > 0;
         return current || legacy;
+    }
+
+    private static boolean isFluidId(String raw) {
+        ResourceLocation id = ResourceLocation.tryParse(raw);
+        return id != null && BuiltInRegistries.FLUID.containsKey(id) && !FLUID_EMPTY.equals(id);
     }
 
     @Nullable
