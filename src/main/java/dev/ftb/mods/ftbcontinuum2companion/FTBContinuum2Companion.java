@@ -8,6 +8,7 @@ import dev.ftb.mods.ftbcontinuum2companion.compat.ChampionsSpawnFilter;
 import dev.ftb.mods.ftbcontinuum2companion.compat.GoldenChickenBreeding;
 import dev.ftb.mods.ftbcontinuum2companion.compat.ImmersiveMultiblockGate;
 import dev.ftb.mods.ftbcontinuum2companion.compat.ShellAugmentRefresh;
+import dev.ftb.mods.ftbcontinuum2companion.compat.SmelteryFloorSpawns;
 import dev.ftb.mods.ftbcontinuum2companion.compat.TempadEraLock;
 import dev.ftb.mods.ftbcontinuum2companion.compat.WildHostility;
 import dev.ftb.mods.ftbcontinuum2companion.compat.ae2.AeCellItems;
@@ -81,6 +82,7 @@ public class FTBContinuum2Companion {
         CompanionCommands.init();
         RecipeGraphCache.init();
         WildHostility.init();
+        SmelteryFloorSpawns.init();
 
         if (ModList.get().isLoaded("oritech")) {
             AugmentSystem.init(eventBus);
