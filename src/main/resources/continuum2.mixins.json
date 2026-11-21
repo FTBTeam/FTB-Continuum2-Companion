@@ -65,6 +65,7 @@
     "compat.create.TrackPropagatorGuardMixin",
     "compat.createtiers.BeltExtendShaftSourceMixin",
     "compat.createtiers.TieredGearboxDirectionMixin",
+    "compat.cyberspace.CyberspaceProtectionArrivalMixin",
     "compat.draconicevolution.DragonHeartDropMixin",
     "compat.enderio.InternalTankTasksFillMixin",
     "compat.enderio.LimitedItemFilterCodecMixin",

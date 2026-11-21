@@ -28,6 +28,8 @@ public final class ContinuumTierContent {
     public static final DeferredItem<Item> IV_UPGRADE = CompanionRegistries.ITEMS.registerSimpleItem("iv_upgrade");
 
     public static final DeferredItem<Item> IV_CIRCUIT = CompanionRegistries.ITEMS.registerSimpleItem("iv_circuit");
+    public static final DeferredItem<Item> ENDERIC_PROCESSOR =
+            CompanionRegistries.ITEMS.registerSimpleItem("enderic_processor");
 
     private ContinuumTierContent() {}
 
@@ -40,6 +42,7 @@ public final class ContinuumTierContent {
             event.accept(IV_MACHINE_HULL_ITEM.get());
             event.accept(IV_UPGRADE.get());
             event.accept(IV_CIRCUIT.get());
+            event.accept(ENDERIC_PROCESSOR.get());
         }
     }
 }

@@ -21,6 +21,7 @@ public final class ContinuumMixinPlugin implements IMixinConfigPlugin {
             Map.entry("cookingforblockheads", "cookingforblockheads"),
             Map.entry("create", "create"),
             Map.entry("createtiers", "createtiers"),
+            Map.entry("cyberspace", "cyberspace"),
             Map.entry("draconicevolution", "draconicevolution"),
             Map.entry("enderio", "enderio"),
             Map.entry("excessiveutilities", "excessive_utilities"),
