@@ -31,7 +31,7 @@
             },
             {
               "type": "minecraft:item",
-              "name": "nuclearcraft:raw_boron",
+              "name": "modern_industrialization:raw_boron",
               "functions": [
                 {
                   "function": "minecraft:apply_bonus",
