@@ -108,6 +108,7 @@
     "compat.mekanism.QuantumEntangloporterMixin",
     "compat.modernindustrialization.CableTierMixin",
     "compat.modernindustrialization.CuttingMachineStonecuttingMixin",
+    "compat.modernindustrialization.CrafterFluidQuestMixin",
     "compat.modernindustrialization.ElectricQuarryFluidHatchMixin",
     "compat.modernindustrialization.ItemTooltipDataMapMixin",
     "compat.modernindustrialization.MIFluidsMixin",
