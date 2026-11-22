@@ -14,6 +14,7 @@ import dev.ftb.mods.ftbcontinuum2companion.compat.WildHostility;
 import dev.ftb.mods.ftbcontinuum2companion.compat.ae2.AeCellItems;
 import dev.ftb.mods.ftbcontinuum2companion.compat.ae2.MeteoriteCompass;
 import dev.ftb.mods.ftbcontinuum2companion.compat.cyberspace.CyberspaceArrivalGrace;
+import dev.ftb.mods.ftbcontinuum2companion.compat.cyberspace.TeamSpaces;
 import dev.ftb.mods.ftbcontinuum2companion.compat.ftbeconomy.ExoticMatterCurrency;
 import dev.ftb.mods.ftbcontinuum2companion.compat.ftbquests.QuestRewardEraGate;
 import dev.ftb.mods.ftbcontinuum2companion.compat.hostilenetworks.SpawnerModelImprint;
@@ -95,6 +96,7 @@ public class FTBContinuum2Companion {
 
         if (ModList.get().isLoaded("cyberspace")) {
             CyberspaceArrivalGrace.init();
+            TeamSpaces.init();
         }
 
         if (ModList.get().isLoaded("irregular_implements")) {

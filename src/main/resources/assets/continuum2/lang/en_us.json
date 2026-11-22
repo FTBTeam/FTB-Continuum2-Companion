@@ -329,5 +329,13 @@
   "commands.continuum2.timevault.pool_header_frequency": "Pool %s, %s frequency",
   "jade.continuum2.time_vault.frequency": "Frequency: %s",
   "config.jade.plugin_continuum2.time_vault_frequency": "Time Vault Frequency",
-  "continuum2.travel.dimension_blocked": "That place is closed. Nothing can travel there."
+  "continuum2.travel.dimension_blocked": "That place is closed. Nothing can travel there.",
+  "continuum2.cyberspace.teammate": "%s is on your team and already shares your Cyberspace.",
+  "continuum2.cyberspace.reset": "Reset the Cyberspace of %s. Their next visit starts a new empty area.",
+  "continuum2.cyberspace.reset.none": "%s has no Cyberspace to reset.",
+  "continuum2.cyberspace.reset.notice": "An operator reset this Cyberspace.",
+  "continuum2.cyberspace.claim": "The Cyberspace of %s is now their team's. The area the team had is kept as that player's own.",
+  "continuum2.cyberspace.claim.no_team": "%s is not on a team.",
+  "continuum2.cyberspace.claim.none": "%s has no Cyberspace of their own.",
+  "continuum2.cyberspace.claim.notice": "An operator changed who owns this Cyberspace."
 }

@@ -210,6 +210,7 @@ dependencies {
 	compileOnly "curse.maven:irons-artifice-1650193:${irons_artifice_file}"
 	compileOnly "curse.maven:irons-lib-1492763:${irons_lib_file}"
 	compileOnly "curse.maven:neosync-1521718:${neosync_file}"
+	compileOnly "curse.maven:cyberspace-1206890:${cyberspace_file}"
 	compileOnly("com.breakinblocks.nautec:nautec:${nautec_version}") { transitive = false }
 	compileOnly("dev.ftb.mods:ftb-economy:${ftb_economy_version}") { transitive = false }
 	compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
