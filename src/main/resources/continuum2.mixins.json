@@ -159,6 +159,7 @@
     "compat.hephaestustools.WorkbenchSessionSkipMixin",
     "client.ChannelAccessFailureMixin",
     "client.SoundEngineDecodeFailureMixin",
+    "compat.cyberspace.MatrixParticleToggleMixin",
     "compat.ae2.MeteoriteCompassFirstPersonMixin",
     "compat.createtiers.TieredGearboxVisualDirectionMixin",
     "compat.createtiers.TieredItemColorAlphaMixin",

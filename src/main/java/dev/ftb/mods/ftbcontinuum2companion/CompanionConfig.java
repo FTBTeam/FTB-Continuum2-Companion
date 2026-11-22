@@ -12,6 +12,9 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 public final class CompanionConfig {
     public static final ModConfigSpec COMMON_SPEC;
     public static final ModConfigSpec SERVER_SPEC;
+    public static final ModConfigSpec CLIENT_SPEC;
+
+    private static final ModConfigSpec.BooleanValue CYBERSPACE_MATRIX_PARTICLES;
 
     private static final String DEFAULT_UNTAGGED_ITEM_ERA = "future";
     private static final ModConfigSpec.ConfigValue<String> UNTAGGED_ITEM_ERA;
@@ -425,6 +428,13 @@ public final class CompanionConfig {
         server.pop();
 
         SERVER_SPEC = server.build();
+
+        ModConfigSpec.Builder client = new ModConfigSpec.Builder();
+        client.push("cyberspace");
+        CYBERSPACE_MATRIX_PARTICLES = client.comment("Show the floating numbers in the private Cyberspace")
+                .define("matrix_particles", true);
+        client.pop();
+        CLIENT_SPEC = client.build();
     }
 
     private CompanionConfig() {}
@@ -432,6 +442,7 @@ public final class CompanionConfig {
     public static void register(ModContainer container) {
         container.registerConfig(ModConfig.Type.COMMON, COMMON_SPEC);
         container.registerConfig(ModConfig.Type.SERVER, SERVER_SPEC);
+        container.registerConfig(ModConfig.Type.CLIENT, CLIENT_SPEC);
     }
 
     private static boolean enabledOrUnloaded(ModConfigSpec spec, ModConfigSpec.BooleanValue value) {
@@ -555,6 +566,10 @@ public final class CompanionConfig {
             }
         }
         return 0;
+    }
+
+    public static boolean cyberspaceMatrixParticles() {
+        return enabledOrUnloaded(CLIENT_SPEC, CYBERSPACE_MATRIX_PARTICLES);
     }
 
     public static boolean oreVeinIndicators() {
