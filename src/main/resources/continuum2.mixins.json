@@ -85,6 +85,7 @@
     "compat.cookingforblockheads.SinkCapabilityRegistrationMixin",
     "compat.cookingforblockheads.SinkFluidCapabilityMixin",
     "compat.farmersdelight.CuttingBoardBrokenToolMixin",
+    "compat.findme.FindMeModForgeMixin",
     "compat.fluxnetworks.ServerFluxNetworkMixin",
     "compat.hephaestus.CastingBasinInsertMixin",
     "compat.hephaestus.CastingTableInsertMixin",
