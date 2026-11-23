@@ -24,7 +24,6 @@ public class FluidLinkBlockEntity extends BlockEntity {
     @Nullable
     private UUID owner;
 
-    private DyeColor channel = DyeColor.WHITE;
     private FluidStack displayed = FluidStack.EMPTY;
 
     public FluidLinkBlockEntity(BlockPos pos, BlockState state) {
@@ -37,7 +36,7 @@ public class FluidLinkBlockEntity extends BlockEntity {
     }
 
     public DyeColor channel() {
-        return channel;
+        return getBlockState().getValue(FluidLinkBlock.CHANNEL);
     }
 
     public FluidStack displayed() {
@@ -51,10 +50,10 @@ public class FluidLinkBlockEntity extends BlockEntity {
     }
 
     public void setChannel(DyeColor channel) {
-        if (this.channel == channel) {
+        if (level == null || channel() == channel) {
             return;
         }
-        this.channel = channel;
+        level.setBlock(worldPosition, getBlockState().setValue(FluidLinkBlock.CHANNEL, channel), Block.UPDATE_ALL);
         invalidateCapabilities();
         setChanged();
     }
@@ -68,7 +67,7 @@ public class FluidLinkBlockEntity extends BlockEntity {
         if (!(level instanceof ServerLevel server) || !works()) {
             return null;
         }
-        return FluidLinkStorage.get(server.getServer()).tank(owner, channel);
+        return FluidLinkStorage.get(server.getServer()).tank(owner, channel());
     }
 
     @Nullable
@@ -106,14 +105,12 @@ public class FluidLinkBlockEntity extends BlockEntity {
         if (owner != null) {
             tag.putUUID("Owner", owner);
         }
-        tag.putString("Channel", channel.getSerializedName());
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         owner = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;
-        channel = DyeColor.byName(tag.getString("Channel"), DyeColor.WHITE);
         if (tag.contains("Display")) {
             displayed = FluidStack.parseOptional(registries, tag.getCompound("Display"));
         }
@@ -122,7 +119,6 @@ public class FluidLinkBlockEntity extends BlockEntity {
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = super.getUpdateTag(registries);
-        tag.putString("Channel", channel.getSerializedName());
         if (level != null && !level.isClientSide) {
             displayed = current();
         }

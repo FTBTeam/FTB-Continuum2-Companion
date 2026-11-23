@@ -11,6 +11,7 @@ import dev.ftb.mods.ftbcontinuum2companion.client.variant.VariantRenderTypes;
 import dev.ftb.mods.ftbcontinuum2companion.client.variant.VariantRenderer;
 import dev.ftb.mods.ftbcontinuum2companion.dino.Dinosaurs;
 import dev.ftb.mods.ftbcontinuum2companion.fluidlink.FluidLink;
+import dev.ftb.mods.ftbcontinuum2companion.fluidlink.FluidLinkBlock;
 import dev.ftb.mods.ftbcontinuum2companion.fluidlink.client.FluidLinkRenderer;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.TimeVault;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.TimeVaultBlock;
@@ -25,6 +26,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
 public final class CompanionClient {
@@ -34,6 +36,8 @@ public final class CompanionClient {
         modBus.addListener(CompanionClient::registerScreens);
         modBus.addListener(CompanionClient::registerRenderers);
         modBus.addListener(CompanionClient::registerItemProperties);
+        modBus.addListener(CompanionClient::registerBlockColors);
+        modBus.addListener(CompanionClient::registerItemColors);
         modBus.addListener(VariantRenderTypes::registerShaders);
         modBus.addListener(FutureHubSky::registerShaders);
         modBus.addListener(FutureHubSky::registerEffects);
@@ -65,6 +69,21 @@ public final class CompanionClient {
                             case GREEN -> 0.5F;
                             case RED -> 1.0F;
                         })));
+    }
+
+    private static void registerBlockColors(RegisterColorHandlersEvent.Block event) {
+        event.register(
+                (state, level, pos, tintIndex) -> tintIndex == 0 && state.hasProperty(FluidLinkBlock.CHANNEL)
+                        ? state.getValue(FluidLinkBlock.CHANNEL).getTextureDiffuseColor()
+                        : -1,
+                FluidLink.BLOCK.get());
+    }
+
+    private static void registerItemColors(RegisterColorHandlersEvent.Item event) {
+        event.register(
+                (stack, tintIndex) ->
+                        tintIndex == 0 ? FluidLinkBlock.channelOf(stack).getTextureDiffuseColor() : -1,
+                FluidLink.ITEM.get());
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {

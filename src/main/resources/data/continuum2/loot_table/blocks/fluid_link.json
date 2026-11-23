@@ -3,8 +3,26 @@
   "pools": [
     {
       "rolls": 1,
-      "entries": [{ "type": "minecraft:item", "name": "continuum2:fluid_link" }],
-      "conditions": [{ "condition": "minecraft:survives_explosion" }]
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "continuum2:fluid_link",
+          "functions": [
+            {
+              "function": "minecraft:copy_state",
+              "block": "continuum2:fluid_link",
+              "properties": [
+                "channel"
+              ]
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
     }
   ]
 }
