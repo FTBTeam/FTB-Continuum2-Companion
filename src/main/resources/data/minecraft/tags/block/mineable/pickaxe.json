@@ -6,6 +6,11 @@
     "continuum2:nether_boron_ore",
     "continuum2:nether_salt_ore",
     "continuum2:temporal_lattice",
-    "continuum2:tori"
+    "continuum2:tori",
+    "continuum2:penrose_lattice",
+    "continuum2:reality_casing",
+    "continuum2:reality_glass",
+    "continuum2:chronon_coil",
+    "continuum2:penrose_conduit"
   ]
 }

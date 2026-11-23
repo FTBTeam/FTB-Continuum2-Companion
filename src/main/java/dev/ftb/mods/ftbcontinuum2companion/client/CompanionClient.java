@@ -9,6 +9,7 @@ import dev.ftb.mods.ftbcontinuum2companion.client.gui.TimeVaultScreen;
 import dev.ftb.mods.ftbcontinuum2companion.client.sky.FutureHubSky;
 import dev.ftb.mods.ftbcontinuum2companion.client.variant.VariantRenderTypes;
 import dev.ftb.mods.ftbcontinuum2companion.client.variant.VariantRenderer;
+import dev.ftb.mods.ftbcontinuum2companion.compat.modernindustrialization.client.RealityFabricatorClient;
 import dev.ftb.mods.ftbcontinuum2companion.dino.Dinosaurs;
 import dev.ftb.mods.ftbcontinuum2companion.fluidlink.FluidLink;
 import dev.ftb.mods.ftbcontinuum2companion.fluidlink.FluidLinkBlock;
@@ -36,6 +37,9 @@ public final class CompanionClient {
         modBus.addListener(CompanionClient::registerScreens);
         modBus.addListener(CompanionClient::registerRenderers);
         modBus.addListener(CompanionClient::registerItemProperties);
+        if (ModList.get().isLoaded("modern_industrialization")) {
+            modBus.addListener(CompanionClient::registerMachineRenderers);
+        }
         modBus.addListener(CompanionClient::registerBlockColors);
         modBus.addListener(CompanionClient::registerItemColors);
         modBus.addListener(VariantRenderTypes::registerShaders);
@@ -69,6 +73,10 @@ public final class CompanionClient {
                             case GREEN -> 0.5F;
                             case RED -> 1.0F;
                         })));
+    }
+
+    private static void registerMachineRenderers(FMLClientSetupEvent event) {
+        event.enqueueWork(RealityFabricatorClient::register);
     }
 
     private static void registerBlockColors(RegisterColorHandlersEvent.Block event) {

@@ -234,6 +234,13 @@
         {
           "machine": "modern_industrialization:efab_mk1",
           "max_eu": 4
+        },
+        {
+          "machine": "modern_industrialization:efab_mk4",
+          "hatches": true,
+          "with": [
+            "continuum2:verifier/power/eu"
+          ]
         }
       ],
       "modern_industrialization:efab_mk2": [
@@ -243,11 +250,34 @@
           "with": [
             "continuum2:verifier/power/eu"
           ]
+        },
+        {
+          "machine": "modern_industrialization:efab_mk4",
+          "hatches": true,
+          "with": [
+            "continuum2:verifier/power/eu"
+          ]
         }
       ],
       "modern_industrialization:efab_mk3": [
         {
           "machine": "modern_industrialization:efab_mk3",
+          "hatches": true,
+          "with": [
+            "continuum2:verifier/power/eu"
+          ]
+        },
+        {
+          "machine": "modern_industrialization:efab_mk4",
+          "hatches": true,
+          "with": [
+            "continuum2:verifier/power/eu"
+          ]
+        }
+      ],
+      "modern_industrialization:efab_mk4": [
+        {
+          "machine": "modern_industrialization:efab_mk4",
           "hatches": true,
           "with": [
             "continuum2:verifier/power/eu"

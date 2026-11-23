@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "continuum2:block/reality_glass"
+  },
+  "render_type": "minecraft:translucent"
+}

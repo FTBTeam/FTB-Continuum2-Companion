@@ -28,6 +28,7 @@ import dev.ftb.mods.ftbcontinuum2companion.compat.modernindustrialization.MiWren
 import dev.ftb.mods.ftbcontinuum2companion.compat.replication.ParadoxMatter;
 import dev.ftb.mods.ftbcontinuum2companion.dino.Dinosaurs;
 import dev.ftb.mods.ftbcontinuum2companion.efab.EfabUpgrades;
+import dev.ftb.mods.ftbcontinuum2companion.endgame.EndgameContent;
 import dev.ftb.mods.ftbcontinuum2companion.explore.ExplorerMaps;
 import dev.ftb.mods.ftbcontinuum2companion.firepit.FirepitRegistries;
 import dev.ftb.mods.ftbcontinuum2companion.fluidlink.FluidLink;
@@ -74,6 +75,7 @@ public class FTBContinuum2Companion {
         FluidLink.init(eventBus);
         Tori.init(eventBus);
         EfabUpgrades.init(eventBus);
+        EndgameContent.init(eventBus);
         Dinosaurs.init(eventBus);
         ExplorerMaps.init(eventBus);
         ParadoxItems.init(eventBus);
