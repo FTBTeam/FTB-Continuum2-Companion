@@ -38,6 +38,7 @@ public final class ContinuumMultiblocks {
     public static final ResourceLocation PENROSE_LATTICE = ResourceLocation.parse("continuum2:penrose_lattice");
     public static final ResourceLocation EFAB_MK4_ID = MI.id("efab_mk4");
     private static final ResourceLocation REALITY_CASING = ResourceLocation.parse("continuum2:reality_casing");
+    private static final ResourceLocation REALITY_CASING_MODEL = MI.id("reality_casing");
     public static final int MK4_RADIUS = 5;
     public static final int MK4_DEPTH = 15;
     public static final int[] MK4_COIL_LAYERS = {3, 7, 11};
@@ -163,7 +164,7 @@ public final class ContinuumMultiblocks {
                 .forEach(hatches::add);
 
         MachineCasing realityCasing =
-                MachineCasings.createBlockImitation(REALITY_CASING, EndgameContent.REALITY_CASING);
+                MachineCasings.createBlockImitation(REALITY_CASING_MODEL, EndgameContent.REALITY_CASING);
         ShapeTemplate mk1 = shape(
                 "bronze",
                 MK1,
