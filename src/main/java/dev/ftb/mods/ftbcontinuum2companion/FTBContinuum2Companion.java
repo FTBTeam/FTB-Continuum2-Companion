@@ -24,6 +24,7 @@ import dev.ftb.mods.ftbcontinuum2companion.compat.lostcities.LostCityParkedTrain
 import dev.ftb.mods.ftbcontinuum2companion.compat.lostcities.LostCitySeamConnections;
 import dev.ftb.mods.ftbcontinuum2companion.compat.lostcities.LostCityTrackLinker;
 import dev.ftb.mods.ftbcontinuum2companion.compat.modernindustrialization.ContinuumTierContent;
+import dev.ftb.mods.ftbcontinuum2companion.compat.modernindustrialization.FeReceiverBridge;
 import dev.ftb.mods.ftbcontinuum2companion.compat.modernindustrialization.MiWrenchTool;
 import dev.ftb.mods.ftbcontinuum2companion.compat.replication.ParadoxMatter;
 import dev.ftb.mods.ftbcontinuum2companion.dino.Dinosaurs;
@@ -63,6 +64,7 @@ public class FTBContinuum2Companion {
         ContinuumTierContent.init(eventBus);
         NetherOres.init(eventBus);
         MiWrenchTool.init(eventBus);
+        FeReceiverBridge.init(eventBus);
         DimensionMarkers.init();
         FirepitRegistries.register(eventBus);
         XycraftBioResin.init(eventBus);
