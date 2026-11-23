@@ -113,6 +113,8 @@
     "compat.modernindustrialization.CuttingMachineStonecuttingMixin",
     "compat.modernindustrialization.CrafterFluidQuestMixin",
     "compat.modernindustrialization.ElectricQuarryFluidHatchMixin",
+    "compat.modernindustrialization.FluidItemConsumerAccessor",
+    "compat.modernindustrialization.LargeGeneratorBonusMixin",
     "compat.modernindustrialization.ItemTooltipDataMapMixin",
     "compat.modernindustrialization.MIFluidsMixin",
     "compat.modernindustrialization.MIMachineRecipeTypesMixin",
