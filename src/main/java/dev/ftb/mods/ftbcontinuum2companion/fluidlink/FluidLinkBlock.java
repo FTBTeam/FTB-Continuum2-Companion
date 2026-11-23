@@ -122,7 +122,7 @@ public class FluidLinkBlock extends BaseEntityBlock {
         }
     }
 
-    private static UUID ownerFor(ServerPlayer player) {
+    public static UUID ownerFor(ServerPlayer player) {
         if (FTBTeamsAPI.api().isManagerLoaded()) {
             return FTBTeamsAPI.api()
                     .getManager()
@@ -201,7 +201,7 @@ public class FluidLinkBlock extends BaseEntityBlock {
                 tank.getFluid().getHoverName());
     }
 
-    private static Component channelName(DyeColor color) {
+    public static Component channelName(DyeColor color) {
         return Component.translatable("color.minecraft." + color.getName());
     }
 
