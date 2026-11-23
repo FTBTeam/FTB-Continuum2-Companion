@@ -15,6 +15,7 @@ public final class CompanionConfig {
     public static final ModConfigSpec CLIENT_SPEC;
 
     private static final ModConfigSpec.BooleanValue CYBERSPACE_MATRIX_PARTICLES;
+    private static final ModConfigSpec.BooleanValue FIREPIT_BUILD_PREVIEW;
 
     private static final String DEFAULT_UNTAGGED_ITEM_ERA = "future";
     private static final ModConfigSpec.ConfigValue<String> UNTAGGED_ITEM_ERA;
@@ -434,6 +435,11 @@ public final class CompanionConfig {
         CYBERSPACE_MATRIX_PARTICLES = client.comment("Show the floating numbers in the private Cyberspace")
                 .define("matrix_particles", true);
         client.pop();
+        client.push("firepit");
+        FIREPIT_BUILD_PREVIEW = client.comment(
+                        "Show ghost blocks where an unlit Firepit still needs hull, floor and chamber blocks")
+                .define("build_preview", true);
+        client.pop();
         CLIENT_SPEC = client.build();
     }
 
@@ -570,6 +576,10 @@ public final class CompanionConfig {
 
     public static boolean cyberspaceMatrixParticles() {
         return enabledOrUnloaded(CLIENT_SPEC, CYBERSPACE_MATRIX_PARTICLES);
+    }
+
+    public static boolean firepitBuildPreview() {
+        return enabledOrUnloaded(CLIENT_SPEC, FIREPIT_BUILD_PREVIEW);
     }
 
     public static boolean oreVeinIndicators() {

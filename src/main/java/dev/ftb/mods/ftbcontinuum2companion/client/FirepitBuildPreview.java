@@ -2,6 +2,7 @@ package dev.ftb.mods.ftbcontinuum2companion.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.ftb.mods.ftbcontinuum2companion.CompanionConfig;
 import dev.ftb.mods.ftbcontinuum2companion.firepit.FirepitBlock;
 import dev.ftb.mods.ftbcontinuum2companion.firepit.FirepitBlockEntity;
 import dev.ftb.mods.ftbcontinuum2companion.firepit.FirepitRecipe;
@@ -61,7 +62,7 @@ public final class FirepitBuildPreview {
 
     private static void tick(ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.level == null || minecraft.player == null) {
+        if (minecraft.level == null || minecraft.player == null || !CompanionConfig.firepitBuildPreview()) {
             ghosts = List.of();
             invalid = List.of();
             return;
@@ -192,13 +193,13 @@ public final class FirepitBuildPreview {
         poseStack.pushPose();
         poseStack.translate(-camera.x, -camera.y, -camera.z);
 
-        VertexConsumer translucent = new AlphaVertexConsumer(buffers.getBuffer(GHOST), 0.4F);
+        VertexConsumer translucent = new AlphaVertexConsumer(buffers.getBuffer(GHOST), 0.2F);
         for (Ghost ghost : ghosts) {
             poseStack.pushPose();
             poseStack.translate(
                     ghost.pos().getX(), ghost.pos().getY(), ghost.pos().getZ());
             poseStack.translate(0.5F, 0.5F, 0.5F);
-            poseStack.scale(0.8F, 0.8F, 0.8F);
+            poseStack.scale(0.5F, 0.5F, 0.5F);
             poseStack.translate(-0.5F, -0.5F, -0.5F);
             dispatcher
                     .getModelRenderer()
