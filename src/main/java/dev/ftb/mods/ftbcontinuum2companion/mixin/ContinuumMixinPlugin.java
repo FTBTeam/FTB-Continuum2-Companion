@@ -23,6 +23,8 @@ public final class ContinuumMixinPlugin implements IMixinConfigPlugin {
             Map.entry("createtiers", "createtiers"),
             Map.entry("cyberspace", "cyberspace"),
             Map.entry("draconicevolution", "draconicevolution"),
+            Map.entry("dwm", "dwm"),
+            Map.entry("dysoncubeproject", "dysoncubeproject"),
             Map.entry("enderio", "enderio"),
             Map.entry("excessiveutilities", "excessive_utilities"),
             Map.entry("farmersdelight", "farmersdelight"),

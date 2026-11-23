@@ -74,6 +74,9 @@
     "compat.cyberspace.CyberspaceVisitorLocationTeamMixin",
     "compat.cyberspace.CyberspaceVisitorProtectionTeamMixin",
     "compat.draconicevolution.DragonHeartDropMixin",
+    "compat.dwm.TardisStateManagerMixin",
+    "compat.dysoncubeproject.RayReceiverBlackHoleMixin",
+    "compat.dwm.TardisSystemResearchMixin",
     "compat.enderio.InternalTankTasksFillMixin",
     "compat.enderio.LimitedItemFilterCodecMixin",
     "compat.excessiveutilities.DivisionSigilActivationMixin",
@@ -160,6 +163,7 @@
   "client": [
     "compat.hephaestustools.WorkbenchSessionSkipMixin",
     "client.ChannelAccessFailureMixin",
+    "client.ClientAdvancementsAccessor",
     "client.SoundEngineDecodeFailureMixin",
     "compat.cyberspace.MatrixParticleToggleMixin",
     "compat.ae2.MeteoriteCompassFirstPersonMixin",

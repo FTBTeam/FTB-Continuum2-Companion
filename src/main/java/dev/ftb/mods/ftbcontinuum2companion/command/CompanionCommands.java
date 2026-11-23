@@ -33,6 +33,9 @@ public final class CompanionCommands {
         if (ModList.get().isLoaded("lostcities")) {
             root.then(RailCommands.build());
         }
+        if (ModList.get().isLoaded("directorscamera")) {
+            root.then(CutsceneCommands.build());
+        }
         dispatcher.register(root);
     }
 }
