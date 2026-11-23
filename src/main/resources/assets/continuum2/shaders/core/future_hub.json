@@ -6,6 +6,7 @@
   "uniforms": [
     { "name": "InverseProjection", "type": "matrix4x4", "count": 16, "values": [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] },
     { "name": "InverseView", "type": "matrix4x4", "count": 16, "values": [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] },
-    { "name": "AnimationTime", "type": "float", "count": 1, "values": [0] }
+    { "name": "AnimationTime", "type": "float", "count": 1, "values": [0] },
+    { "name": "DysonProgress", "type": "float", "count": 1, "values": [0] }
   ]
 }

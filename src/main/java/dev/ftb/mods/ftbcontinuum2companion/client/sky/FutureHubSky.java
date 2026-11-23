@@ -74,6 +74,7 @@ public final class FutureHubSky extends DimensionSpecialEffects {
             sky.safeGetUniform("InverseView").set(new Matrix4f(view).invert());
             // Game time continues at fixed celestial midnight; the disk must still rotate.
             sky.safeGetUniform("AnimationTime").set((level.getGameTime() % 1728000L + partialTick) / 20.0f);
+            sky.safeGetUniform("DysonProgress").set(DysonSwarmProgress.get(level.getGameTime()));
             var buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
             buffer.addVertex(-1, -1, 0);
             buffer.addVertex(1, -1, 0);

@@ -1,6 +1,7 @@
 #version 150
 
 uniform float AnimationTime;
+uniform float DysonProgress;
 in vec3 skyDirection;
 out vec4 fragColor;
 
@@ -54,8 +55,22 @@ void main() {
         diskLight *= (0.45 + 0.55 * grain) * ribbons;
         vec3 hot = mix(vec3(1.0, 0.25, 0.025), vec3(1.0, 0.86, 0.60), exp(-r * 3.0));
         float visible = smoothstep(horizon - 0.002, horizon + 0.002, radius);
+        float captured = smoothstep(0.75, 1.0, DysonProgress);
         color *= visible;
-        color += hot * diskLight * 1.7 * visible;
+        color += hot * diskLight * 1.7 * (1.0 - 0.4 * captured) * visible;
+        if (DysonProgress > 0.0) {
+            float swarmRadius = 1.05;
+            float width = 0.05 + 0.2 * DysonProgress;
+            float band = exp(-pow((r - swarmRadius) / width, 2.0));
+            float orbit = angle + AnimationTime * 0.04;
+            vec3 cell = vec3(floor(orbit * 140.0), floor(r * 160.0), 3.0);
+            float seed = hash(cell);
+            float glint = step(1.0 - 0.85 * DysonProgress, seed) * (0.55 + 0.45 * sin(AnimationTime * 2.5 + seed * 40.0));
+            vec3 sail = vec3(0.72, 0.84, 1.0);
+            color += sail * band * glint * 0.8 * visible;
+            color += sail * band * 0.1 * DysonProgress * visible;
+            color += vec3(1.0, 0.95, 0.85) * exp(-abs(r - swarmRadius) * 90.0) * smoothstep(0.95, 1.0, DysonProgress) * visible;
+        }
         // Bent light from the rear disk wraps over and under the event horizon.
         float halo = exp(-abs(radius - horizon * 1.12) * 65.0);
         float photon = exp(-abs(radius - horizon * 1.015) * 430.0);
