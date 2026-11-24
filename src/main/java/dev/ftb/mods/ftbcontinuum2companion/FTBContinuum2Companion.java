@@ -7,6 +7,7 @@ import dev.ftb.mods.ftbcontinuum2companion.command.CompanionCommands;
 import dev.ftb.mods.ftbcontinuum2companion.compat.ChampionsSpawnFilter;
 import dev.ftb.mods.ftbcontinuum2companion.compat.GoldenChickenBreeding;
 import dev.ftb.mods.ftbcontinuum2companion.compat.ImmersiveMultiblockGate;
+import dev.ftb.mods.ftbcontinuum2companion.compat.RemovedOutputGuard;
 import dev.ftb.mods.ftbcontinuum2companion.compat.ShellAugmentRefresh;
 import dev.ftb.mods.ftbcontinuum2companion.compat.SmelteryFloorSpawns;
 import dev.ftb.mods.ftbcontinuum2companion.compat.TempadEraLock;
@@ -153,6 +154,8 @@ public class FTBContinuum2Companion {
         if (ModList.get().isLoaded("immersiveengineering")) {
             ImmersiveMultiblockGate.init();
         }
+
+        RemovedOutputGuard.init();
 
         if (FMLEnvironment.dist == Dist.CLIENT) {
             CompanionClient.init(eventBus);
