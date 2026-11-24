@@ -13,6 +13,7 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
@@ -55,7 +56,9 @@ public final class RemovedOutputGuard {
                 if (stack.is(REMOVED)) removedOutput = id(stack);
                 else if (stack.is(HIDDEN)) hiddenOutput = id(stack);
             }
+            String removedInput = removedOutput == null ? removedInput(holder.value()) : null;
             if (removedOutput != null) dropped.put(holder.id().toString(), removedOutput);
+            else if (removedInput != null) dropped.put(holder.id().toString(), "uses " + removedInput);
             else {
                 kept.add(holder);
                 if (hiddenOutput != null) hidden.put(holder.id().toString(), hiddenOutput);
@@ -64,7 +67,7 @@ public final class RemovedOutputGuard {
         if (!dropped.isEmpty()) {
             manager.replaceRecipes(kept);
             LOGGER.warn(
-                    "[continuum2] dropped {} recipe(s) making removed items; fix them where they are added: {}",
+                    "[continuum2] dropped {} recipe(s) making or needing removed items; fix them where they are added: {}",
                     dropped.size(),
                     dropped);
         }
@@ -87,6 +90,29 @@ public final class RemovedOutputGuard {
         } catch (RuntimeException ignored) {
         }
         return result;
+    }
+
+    private static String removedInput(Recipe<?> recipe) {
+        List<Ingredient> ingredients;
+        try {
+            ingredients = recipe.getIngredients();
+        } catch (RuntimeException exception) {
+            return null;
+        }
+        for (Ingredient ingredient : ingredients) {
+            if (ingredient.isEmpty()) continue;
+            ItemStack[] options = ingredient.getItems();
+            if (options.length == 0) continue;
+            boolean onlyRemoved = true;
+            for (ItemStack option : options) {
+                if (!option.is(REMOVED)) {
+                    onlyRemoved = false;
+                    break;
+                }
+            }
+            if (onlyRemoved) return id(options[0]);
+        }
+        return null;
     }
 
     private static String id(ItemStack stack) {
