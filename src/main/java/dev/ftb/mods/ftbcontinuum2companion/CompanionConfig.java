@@ -268,7 +268,7 @@ public final class CompanionConfig {
                 .define("block_container_items", true);
         AE2_ERA_GATE = server.comment(
                         "Apply the Time Vault era model to AE2 ME networks. In an earlier era, later-era items reachable through a cross-dimensional network (quantum bridge, wireless terminal) show as aggregated Temporal Anomaly entries in terminals and refuse insertion and extraction",
-                        "The check is on the era of whoever or whatever performs the insert or extract, not on where the item ends up: it does not follow an item to a storage bus, P2P tunnel or pattern provider sitting in another era. Item P2P tunnels and pattern-provider pushes bypass the check entirely, since neither goes through NetworkStorage. Not reachable today because the quantum ring and quantum link are Future-tagged, so a cross-era link never forms")
+                        "The check is on the era of whoever or whatever performs the insert or extract, not on where the item ends up: it does not follow an item to a storage bus, P2P tunnel or pattern provider sitting in another era. Item P2P tunnels and pattern-provider pushes bypass the check entirely, since neither goes through NetworkStorage. The quantum ring and quantum link are Modern items, so a bridge between a Modern base and a Future base is the usual way to reach this")
                 .define("ae2_era_gate", true);
         QUEST_REWARD_ERA_GATE = server.comment(
                         "Refuse later-era quest item rewards through FTB Quests claim events, leaving them unclaimed until claimed in a suitable era. Rewards are no longer parked in the Time Vault",
