@@ -193,6 +193,7 @@ dependencies {
 	compileOnly "aztech:Modern-Industrialization:${mi_version}"
 	compileOnly "dev.ftb.mods:ftb-chunks-neoforge:${ftb_chunks_version}"
 	compileOnly fileTree(dir: providers.gradleProperty("pack_mods_dir").orElse(providers.environmentVariable("CONTINUUM2_PACK_MODS")).getOrElse("libs"), include: "advancedrocketry-*.jar")
+	compileOnly fileTree(dir: providers.gradleProperty("pack_mods_dir").orElse(providers.environmentVariable("CONTINUUM2_PACK_MODS")).getOrElse("libs"), include: "via_romana-*.jar")
 	compileOnly fileTree(dir: providers.gradleProperty("pack_mods_dir").orElse(providers.environmentVariable("CONTINUUM2_PACK_MODS")).getOrElse("libs"), include: "DoctorWhoMod-*.jar")
 	compileOnly fileTree(dir: providers.gradleProperty("pack_mods_dir").orElse(providers.environmentVariable("CONTINUUM2_PACK_MODS")).getOrElse("libs"), include: "directorscamera-*.jar")
 	compileOnly "curse.maven:hostile-neural-networks-552574:${hostile_neural_networks_file}"

@@ -153,6 +153,7 @@
     "compat.sophisticatedcore.ContentsPayloadSizeMixin",
     "compat.utilitarian.FluidHopperCapabilityMixin",
     "compat.utilitarian.FluidHopperPullMatchMixin",
+    "compat.viaromana.ServerTeleportHandlerMixin",
     "compat.modernindustrialization.ForgeHammerBlockToolDropMixin",
     "compat.modernindustrialization.ForgeHammerKeepBrokenToolMixin",
     "compat.modernindustrialization.ForgeHammerToolPersistenceMixin",
