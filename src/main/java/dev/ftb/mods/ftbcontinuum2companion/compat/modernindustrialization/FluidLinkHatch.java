@@ -55,6 +55,10 @@ public class FluidLinkHatch extends FluidHatch {
             return super.useItemOn(player, hand, face);
         }
         if (!level.isClientSide) {
+            FluidTank previous = tank();
+            if (previous != null && link.channel != dye.getDyeColor()) {
+                push(previous, getInventory().getFluidStacks().getFirst());
+            }
             link.channel = dye.getDyeColor();
             setChanged();
             sync(false);
