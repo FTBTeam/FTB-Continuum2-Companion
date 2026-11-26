@@ -180,6 +180,7 @@
     "compat.guideme.ContentTooltipViewportMixin",
     "compat.iris.BlockMaterialMappingMixin",
     "compat.jei.CodecHelperRecipeManagerMixin",
+    "compat.jei.FocusLinkVisibilityMixin",
     "compat.jade.OverlayRendererMixin",
     "compat.sophisticatedstorage.DisplayItemOffsetMixin",
     "compat.naturescompass.BiomeSearchListScrollbarMixin",
