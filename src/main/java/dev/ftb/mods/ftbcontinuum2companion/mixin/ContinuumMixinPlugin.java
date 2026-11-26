@@ -63,7 +63,8 @@ public final class ContinuumMixinPlugin implements IMixinConfigPlugin {
             Map.entry("utilitarian", "utilitarian"),
             Map.entry("squatgrow", "squatgrow"),
             Map.entry("viaromana", "via_romana"),
-            Map.entry("xaeroworldmap", "xaeroworldmap"));
+            Map.entry("xaeroworldmap", "xaeroworldmap"),
+            Map.entry("xycraft", "xycraft_machines"));
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {

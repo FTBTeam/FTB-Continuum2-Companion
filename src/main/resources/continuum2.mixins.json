@@ -146,6 +146,7 @@
     "compat.replication.DisintegratorExactMatterMixin",
     "compat.replication.DisintegratorParadoxMixin",
     "compat.replication.ReplicationCalculationParadoxMixin",
+    "compat.replication.ReplicatorNoFailureMixin",
     "compat.rftoolsbuilder.BuilderTileEntityMixin",
     "compat.rftoolsstorage.PacketRequestItemMixin",
     "compat.rftoolsstorage.StorageControlScreenModuleMixin",
@@ -167,6 +168,7 @@
     "defaultRequire": 1
   },
   "client": [
+    "compat.xycraft.ExtractorViewerFireMixin",
     "compat.hephaestustools.WorkbenchSessionSkipMixin",
     "client.ChannelAccessFailureMixin",
     "client.ClientAdvancementsAccessor",
