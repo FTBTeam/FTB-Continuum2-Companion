@@ -91,6 +91,18 @@ public final class AeEraGate {
         return state.items().computeIfAbsent(key.getItem(), item -> ItemEraResolver.resolve(new ItemStack(item)));
     }
 
+    @Nullable
+    public static String barredReason(AEItemKey key) {
+        ItemStack stack = key.getReadOnlyStack();
+        if (ItemEraResolver.isForbidden(stack)) {
+            return "continuum2.temporal_anomaly.forbidden";
+        }
+        if (ContainerItems.holdsItems(stack)) {
+            return "continuum2.temporal_anomaly.contents";
+        }
+        return null;
+    }
+
     public static boolean isLocked(AEKey key, @Nullable Era actorEra) {
         if (!(key instanceof AEItemKey itemKey) || isUnrestricted(actorEra)) {
             return false;

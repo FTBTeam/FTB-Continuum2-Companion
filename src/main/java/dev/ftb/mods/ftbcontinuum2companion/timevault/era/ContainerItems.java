@@ -55,6 +55,11 @@ public final class ContainerItems {
             "sophisticatedcore:linked_storage_primary_endpoint",
             "sophisticatedcore:ender_linker_target");
 
+    private static final Set<String> CAPTURED_BLOCK_COMPONENTS = Set.of("mekanism:block_data");
+
+    private static final Set<String> AMOUNT_STORAGE_COMPONENTS =
+            Set.of("modern_industrialization:item_storage", "modern_industrialization:fluid_storage");
+
     private static final Map<String, String> INVENTORY_COMPONENTS = Map.of(
             "mcjtylib:item_inventory", "items",
             "pneumaticcraft:saved_inv", "",
@@ -360,8 +365,15 @@ public final class ContainerItems {
                 continue;
             }
             String key = id.toString();
-            if (REMOTE_STORAGE_COMPONENTS.contains(key)) {
+            if (REMOTE_STORAGE_COMPONENTS.contains(key) || CAPTURED_BLOCK_COMPONENTS.contains(key)) {
                 return "component:" + key;
+            }
+            if (AMOUNT_STORAGE_COMPONENTS.contains(key)) {
+                Tag stored = encode(entry.getKey(), entry.getValue().get());
+                if (!(stored instanceof CompoundTag compound) || compound.getLong("amount") > 0) {
+                    return "component:" + key;
+                }
+                continue;
             }
             boolean foreign = FOREIGN_ITEM_COMPONENTS.contains(key);
             String field = INVENTORY_COMPONENTS.get(key);
