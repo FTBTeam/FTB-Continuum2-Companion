@@ -33,7 +33,7 @@ public final class AeEraGate {
     private AeEraGate() {}
 
     public static void reportUnwrappedMenu(String menuClass, String storageClass, Era era) {
-        LOGGER.info(
+        LOGGER.debug(
                 "[ae2] {} reached broadcastChanges holding an unwrapped {}; filtering for era {} at the call site",
                 menuClass,
                 storageClass,
