@@ -61,6 +61,7 @@ public final class ContainerItems {
             Set.of("modern_industrialization:item_storage", "modern_industrialization:fluid_storage");
 
     private static final Map<String, String> INVENTORY_COMPONENTS = Map.of(
+            "ae2:crafting_inv", "",
             "mcjtylib:item_inventory", "items",
             "pneumaticcraft:saved_inv", "",
             "pneumaticcraft:smartchest_saved_inv", "inventory",
