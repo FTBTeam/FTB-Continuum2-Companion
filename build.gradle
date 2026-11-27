@@ -152,6 +152,7 @@ repositories {
 		url = "https://maven.breakinblocks.com/releases"
 		content {
 			includeGroup("com.breakinblocks.nautec")
+			includeModule("com.breakinblocks", "directorscamera")
 		}
 	}
 
@@ -193,9 +194,9 @@ dependencies {
 	compileOnly "aztech:Modern-Industrialization:${mi_version}"
 	compileOnly "dev.ftb.mods:ftb-chunks-neoforge:${ftb_chunks_version}"
 	compileOnly fileTree(dir: providers.gradleProperty("pack_mods_dir").orElse(providers.environmentVariable("CONTINUUM2_PACK_MODS")).getOrElse("libs"), include: "advancedrocketry-*.jar")
-	compileOnly fileTree(dir: providers.gradleProperty("pack_mods_dir").orElse(providers.environmentVariable("CONTINUUM2_PACK_MODS")).getOrElse("libs"), include: "via_romana-*.jar")
-	compileOnly fileTree(dir: providers.gradleProperty("pack_mods_dir").orElse(providers.environmentVariable("CONTINUUM2_PACK_MODS")).getOrElse("libs"), include: "DoctorWhoMod-*.jar")
-	compileOnly fileTree(dir: providers.gradleProperty("pack_mods_dir").orElse(providers.environmentVariable("CONTINUUM2_PACK_MODS")).getOrElse("libs"), include: "directorscamera-*.jar")
+	compileOnly("curse.maven:via-romana-1026508:${via_romana_file}") { transitive = false }
+	compileOnly("curse.maven:doctor-who-884515:${doctor_who_file}") { transitive = false }
+	compileOnly("com.breakinblocks:directorscamera:${directors_camera_version}") { transitive = false }
 	compileOnly "curse.maven:hostile-neural-networks-552574:${hostile_neural_networks_file}"
 	compileOnly "curse.maven:placebo-283644:${placebo_file}"
 	compileOnly "curse.maven:hephaestus-1542467:${hephaestus_file}"
