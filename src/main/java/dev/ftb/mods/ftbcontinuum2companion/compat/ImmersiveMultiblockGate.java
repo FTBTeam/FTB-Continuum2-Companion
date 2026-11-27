@@ -28,6 +28,8 @@ public final class ImmersiveMultiblockGate {
             ResourceLocation.fromNamespaceAndPath("immersiveengineering", "multiblocks/bottling_machine"),
             "ftb.immersiveengineering.no_bottling_machine");
 
+    private static ServerPlayer hammering;
+
     private ImmersiveMultiblockGate() {}
 
     public static void init() {
@@ -57,13 +59,21 @@ public final class ImmersiveMultiblockGate {
     }
 
     private static void onForm(MultiblockHandler.MultiblockFormEvent event) {
-        String message = REFUSED.get(event.getMultiblock().getUniqueName());
-        if (message == null) {
+        if (!REFUSED.containsKey(event.getMultiblock().getUniqueName())) {
             return;
         }
-        event.setCanceled(true);
-        if (event.getEntity() instanceof ServerPlayer player) {
-            player.displayClientMessage(Component.translatable(message), true);
+        hammering = event.getEntity() instanceof ServerPlayer player ? player : null;
+    }
+
+    public static boolean refuse(MultiblockHandler.IMultiblock multiblock) {
+        String message = REFUSED.get(multiblock.getUniqueName());
+        if (message == null) {
+            return false;
         }
+        if (hammering != null) {
+            hammering.displayClientMessage(Component.translatable(message), true);
+            hammering = null;
+        }
+        return true;
     }
 }
