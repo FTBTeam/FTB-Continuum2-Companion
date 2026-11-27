@@ -31,6 +31,10 @@ public final class FluidLinkJadePlugin implements IWailaPlugin {
         registration.registerBlockComponent(PROVIDER, FluidLinkBlock.class);
     }
 
+    public static String teamName(UUID owner) {
+        return Provider.teamName(owner);
+    }
+
     private static final class Provider implements IBlockComponentProvider, IServerDataProvider<BlockAccessor> {
         @Override
         public ResourceLocation getUid() {

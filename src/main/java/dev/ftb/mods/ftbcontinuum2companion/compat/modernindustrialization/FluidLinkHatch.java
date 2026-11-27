@@ -55,11 +55,23 @@ public class FluidLinkHatch extends FluidHatch {
             return super.useItemOn(player, hand, face);
         }
         if (!level.isClientSide) {
+            if (link.owner == null && player instanceof ServerPlayer serverPlayer) {
+                link.owner = FluidLinkBlock.ownerFor(serverPlayer);
+            }
+            ConfigurableFluidStack slot = getInventory().getFluidStacks().getFirst();
             FluidTank previous = tank();
             if (previous != null && link.channel != dye.getDyeColor()) {
-                push(previous, getInventory().getFluidStacks().getFirst());
+                push(previous, slot);
             }
             link.channel = dye.getDyeColor();
+            FluidTank next = tank();
+            if (next != null) {
+                if (input) {
+                    pull(next, slot);
+                } else {
+                    push(next, slot);
+                }
+            }
             setChanged();
             sync(false);
             player.displayClientMessage(
@@ -75,8 +87,17 @@ public class FluidLinkHatch extends FluidHatch {
     }
 
     @Nullable
+    public UUID owner() {
+        return link.owner;
+    }
+
+    public boolean works() {
+        return link.owner != null && CrossEraFluids.sharedEra(level);
+    }
+
+    @Nullable
     private FluidTank tank() {
-        if (link.owner == null || !(level instanceof ServerLevel server) || !CrossEraFluids.sharedEra(level)) {
+        if (!works() || !(level instanceof ServerLevel server)) {
             return null;
         }
         return FluidLinkStorage.get(server.getServer()).tank(link.owner, link.channel);

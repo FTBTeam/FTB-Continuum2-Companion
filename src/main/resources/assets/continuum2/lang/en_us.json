@@ -171,6 +171,8 @@
   "jade.continuum2.fluid_link.channel": "Channel: %s",
   "jade.continuum2.fluid_link.no_team": "Team: none",
   "jade.continuum2.fluid_link.team": "Team: %s",
+  "jade.continuum2.fluid_link.wrong_era": "Only links in the Modern era and the Future",
+  "config.jade.plugin_continuum2.fluid_link_hatch": "Fluid Link Hatch",
   "config.jade.plugin_continuum2.fluid_link": "Fluid Link",
   "jei.continuum2.firepit.info.duration": "Base duration (1x1): %s ticks",
   "jei.continuum2.firepit.info.intro": "Transforms each block in the chamber independently.",
