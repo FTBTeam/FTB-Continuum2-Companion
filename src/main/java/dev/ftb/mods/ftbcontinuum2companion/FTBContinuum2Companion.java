@@ -16,6 +16,7 @@ import dev.ftb.mods.ftbcontinuum2companion.compat.ae2.AeCellItems;
 import dev.ftb.mods.ftbcontinuum2companion.compat.ae2.MeteoriteCompass;
 import dev.ftb.mods.ftbcontinuum2companion.compat.cyberspace.CyberspaceArrivalGrace;
 import dev.ftb.mods.ftbcontinuum2companion.compat.cyberspace.TeamSpaces;
+import dev.ftb.mods.ftbcontinuum2companion.compat.enderio.EnderCapacitors;
 import dev.ftb.mods.ftbcontinuum2companion.compat.ftbeconomy.ExoticMatterCurrency;
 import dev.ftb.mods.ftbcontinuum2companion.compat.ftbquests.QuestRewardEraGate;
 import dev.ftb.mods.ftbcontinuum2companion.compat.hostilenetworks.SpawnerModelImprint;
@@ -65,6 +66,7 @@ public class FTBContinuum2Companion {
         ContinuumTierContent.init(eventBus);
         NetherOres.init(eventBus);
         MiWrenchTool.init(eventBus);
+        EnderCapacitors.init(eventBus);
         FeReceiverBridge.init(eventBus);
         DimensionMarkers.init();
         FirepitRegistries.register(eventBus);
