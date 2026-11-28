@@ -12,6 +12,18 @@
     "oritech:grinder": [
       "oritech:fragment_forge_block"
     ],
+    "oritech:centrifuge": [
+      "oritech:centrifuge_block"
+    ],
+    "oritech:centrifuge_fluid": [
+      "oritech:centrifuge_block"
+    ],
+    "oritech:refinery": [
+      "oritech:refinery_block"
+    ],
+    "oritech:cooler": [
+      "oritech:cooler_block"
+    ],
     "oritech:foundry": [
       "oritech:foundry_block"
     ],

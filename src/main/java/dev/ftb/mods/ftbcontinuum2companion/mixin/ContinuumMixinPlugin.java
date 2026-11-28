@@ -34,6 +34,7 @@ public final class ContinuumMixinPlugin implements IMixinConfigPlugin {
             Map.entry("guideme", "guideme"),
             Map.entry("hephaestus", "hephaestus"),
             Map.entry("hephaestustools", "hephaestus_tools"),
+            Map.entry("hostilenetworks", "hostilenetworks"),
             Map.entry("immersiveengineering", "immersiveengineering"),
             Map.entry("industrialforegoing", "industrialforegoing"),
             Map.entry("integrateddynamics", "integrateddynamics"),

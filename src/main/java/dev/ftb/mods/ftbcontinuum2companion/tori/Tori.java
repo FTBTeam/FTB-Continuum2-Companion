@@ -65,6 +65,24 @@ public final class Tori {
                     () -> BlockEntityType.Builder.of(ToriBlockEntity::new, BLOCK.get())
                             .build(null));
 
+    public static final DeferredBlock<MeteoricLodeBlock> LODE = CompanionRegistries.BLOCKS.register(
+            "meteoric_lode",
+            () -> new MeteoricLodeBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLACK)
+                    .strength(-1.0F, 3600000.0F)
+                    .noLootTable()
+                    .lightLevel(state -> 5)
+                    .sound(SoundType.ANCIENT_DEBRIS)));
+
+    public static final DeferredItem<BlockItem> LODE_ITEM =
+            CompanionRegistries.ITEMS.registerSimpleBlockItem(LODE, new Item.Properties().rarity(Rarity.RARE));
+
+    public static final Supplier<BlockEntityType<MeteoricLodeBlockEntity>> LODE_BLOCK_ENTITY =
+            CompanionRegistries.BLOCK_ENTITY_TYPES.register(
+                    "meteoric_lode",
+                    () -> BlockEntityType.Builder.of(MeteoricLodeBlockEntity::new, LODE.get())
+                            .build(null));
+
     public static final Supplier<MenuType<ToriMenu>> MENU =
             CompanionRegistries.MENU_TYPES.register("tori", () -> IMenuTypeExtension.create(ToriMenu::new));
 

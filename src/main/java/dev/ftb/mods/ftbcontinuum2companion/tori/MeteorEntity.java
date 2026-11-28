@@ -103,11 +103,12 @@ public class MeteorEntity extends Entity {
         if (!strikes.pending(strike)) {
             return;
         }
-        Tori.meteor(level.getRecipeManager(), recipe).ifPresent(holder -> impact(level, pos, holder.value(), strike));
+        Tori.meteor(level.getRecipeManager(), recipe).ifPresent(holder -> impact(level, pos, holder, strike));
         strikes.resolve(level.getServer(), strike, MeteorStrikes.State.DONE);
     }
 
-    static void impact(ServerLevel level, BlockPos pos, MeteorRecipe recipe, UUID strike) {
+    static void impact(ServerLevel level, BlockPos pos, RecipeHolder<MeteorRecipe> holder, UUID strike) {
+        MeteorRecipe recipe = holder.value();
         Vec3 center = Vec3.atCenterOf(pos);
         if (recipe.explosionPower() > 0) {
             level.explode(null, center.x, center.y, center.z, recipe.explosionPower(), Level.ExplosionInteraction.TNT);
@@ -118,6 +119,7 @@ public class MeteorEntity extends Entity {
         double limit = (radius + 0.5) * (radius + 0.5);
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
         int placed = 0;
+        int ores = 0;
         for (int dx = -radius; dx <= radius; dx++) {
             for (int dy = -radius; dy <= radius; dy++) {
                 for (int dz = -radius; dz <= radius; dz++) {
@@ -130,14 +132,21 @@ public class MeteorEntity extends Entity {
                     }
                     BlockState existing = level.getBlockState(cursor);
                     if (existing.isAir() || existing.canBeReplaced()) {
-                        level.setBlock(cursor, recipe.pick(random), 3);
+                        BlockState picked = recipe.pick(random);
+                        level.setBlock(cursor, picked, 3);
                         placed++;
+                        if (!MeteoricLodeBlockEntity.isFiller(picked)) {
+                            ores++;
+                        }
                     }
                 }
             }
         }
         if (recipe.core().isPresent() && level.isInWorldBounds(pos)) {
             level.setBlock(pos, recipe.core().get().defaultBlockState(), 3);
+            if (level.getBlockEntity(pos) instanceof MeteoricLodeBlockEntity lode) {
+                lode.fill(holder.id(), ores);
+            }
         }
         LOGGER.info(
                 "[tori] meteor landed at {} in {}, {} blocks placed",

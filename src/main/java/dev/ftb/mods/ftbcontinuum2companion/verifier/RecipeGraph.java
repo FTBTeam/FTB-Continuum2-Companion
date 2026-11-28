@@ -52,6 +52,7 @@ public final class RecipeGraph {
 
     private static final boolean CHEMICALS_PRESENT = ModList.get().isLoaded("mekanism");
     private static final boolean REPLICATION_PRESENT = ModList.get().isLoaded("replication");
+    private static final boolean HOSTILE_NETWORKS_PRESENT = ModList.get().isLoaded("hostilenetworks");
     private static final int MAX_OBJECT_DEPTH = 8;
     private static final ResourceLocation UNKNOWN_TYPE = ResourceLocation.parse("minecraft:unknown");
     private static final ResourceLocation FLUID_CONTAINER_TYPE = ResourceLocation.parse("continuum2:fluid_container");
@@ -230,7 +231,9 @@ public final class RecipeGraph {
                 inputs.add(Set.of(Node.of(Tori.CHIP.get())));
                 meteor.composition()
                         .forEach(part -> outputs.add(Node.of(part.block().asItem())));
-                meteor.core().ifPresent(core -> outputs.add(Node.of(core.asItem())));
+                meteor.core()
+                        .filter(core -> core != Tori.LODE.get())
+                        .ifPresent(core -> outputs.add(Node.of(core.asItem())));
             } else if (MULTI_OUTPUT_NAMESPACES.contains(typeId.getNamespace())) {
                 readReflectively(recipe, inputs, outputs);
             } else {
@@ -327,6 +330,9 @@ public final class RecipeGraph {
         }
 
         int modelled = LuckyFishing.addTo(parsed, server, worldNeeds);
+        if (HOSTILE_NETWORKS_PRESENT) {
+            modelled += HostileDataCenter.addTo(parsed, server);
+        }
         for (GraphRecipe source : NuclearParticles.sources()) {
             addGated(parsed, machineResolver, source.id(), source.type(), source.inputs(), source.outputs());
             modelled++;

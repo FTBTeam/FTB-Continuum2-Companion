@@ -115,7 +115,7 @@ public final class EraDelivery {
                 continue;
             }
             Optional<ItemStack> stack = BuiltInRegistries.ITEM
-                    .getOptional(node.id())
+                    .getOptional(DataModelNodes.vaultItem(node))
                     .map(ItemStack::new)
                     .filter(s -> !s.isEmpty());
             if (stack.isEmpty() || ItemEraResolver.isForbidden(stack.get()) || ContainerItems.holdsItems(stack.get())) {

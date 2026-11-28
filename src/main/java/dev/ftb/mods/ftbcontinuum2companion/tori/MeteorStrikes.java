@@ -166,7 +166,7 @@ public final class MeteorStrikes extends SavedData {
                 continue;
             }
             if (now - strike.spawnedAt > CompanionConfig.toriFlightTimeoutTicks()) {
-                MeteorEntity.impact(level, strike.target.pos(), recipe.get().value(), strike.id);
+                MeteorEntity.impact(level, strike.target.pos(), recipe.get(), strike.id);
                 resolve(server, strike.id, State.DONE);
             }
         }
