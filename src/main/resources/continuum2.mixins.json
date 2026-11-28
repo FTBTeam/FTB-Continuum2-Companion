@@ -118,6 +118,7 @@
     "compat.modernindustrialization.CrafterFluidQuestMixin",
     "compat.modernindustrialization.ElectricQuarryFluidHatchMixin",
     "compat.modernindustrialization.FluidItemConsumerAccessor",
+    "compat.modernindustrialization.HvGeneratorOutputMixin",
     "compat.modernindustrialization.LargeGeneratorBonusMixin",
     "compat.modernindustrialization.ItemTooltipDataMapMixin",
     "compat.modernindustrialization.MIFluidsMixin",
