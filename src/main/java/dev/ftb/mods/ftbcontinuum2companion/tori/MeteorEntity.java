@@ -120,6 +120,7 @@ public class MeteorEntity extends Entity {
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
         int placed = 0;
         int ores = 0;
+        int top = 0;
         for (int dx = -radius; dx <= radius; dx++) {
             for (int dy = -radius; dy <= radius; dy++) {
                 for (int dz = -radius; dz <= radius; dz++) {
@@ -138,14 +139,21 @@ public class MeteorEntity extends Entity {
                         if (!MeteoricLodeBlockEntity.isFiller(picked)) {
                             ores++;
                         }
+                        if (dx == 0 && dz == 0) {
+                            top = Math.max(top, dy);
+                        }
                     }
                 }
             }
         }
-        if (recipe.core().isPresent() && level.isInWorldBounds(pos)) {
-            level.setBlock(pos, recipe.core().get().defaultBlockState(), 3);
-            if (level.getBlockEntity(pos) instanceof MeteoricLodeBlockEntity lode) {
-                lode.fill(holder.id(), ores);
+        if (recipe.core().isPresent()) {
+            boolean lodeCore = recipe.core().get() == Tori.LODE.get();
+            BlockPos corePos = lodeCore ? pos.above(top) : pos;
+            if (level.isInWorldBounds(corePos)) {
+                level.setBlock(corePos, recipe.core().get().defaultBlockState(), 3);
+                if (level.getBlockEntity(corePos) instanceof MeteoricLodeBlockEntity lode) {
+                    lode.fill(holder.id(), ores * MeteoricLodeBlockEntity.ORE_MULTIPLIER);
+                }
             }
         }
         LOGGER.info(

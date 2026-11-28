@@ -20,6 +20,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class MeteoricLodeBlockEntity extends BlockEntity {
+    public static final int ORE_MULTIPLIER = 4;
+
     public static final TagKey<Block> FILLER =
             TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("continuum2", "meteor_filler"));
 
