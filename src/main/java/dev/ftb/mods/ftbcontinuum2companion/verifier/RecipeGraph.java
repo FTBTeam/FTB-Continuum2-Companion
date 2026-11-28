@@ -230,6 +230,7 @@ public final class RecipeGraph {
                 inputs.add(Set.of(Node.of(Tori.CHIP.get())));
                 meteor.composition()
                         .forEach(part -> outputs.add(Node.of(part.block().asItem())));
+                meteor.core().ifPresent(core -> outputs.add(Node.of(core.asItem())));
             } else if (MULTI_OUTPUT_NAMESPACES.contains(typeId.getNamespace())) {
                 readReflectively(recipe, inputs, outputs);
             } else {

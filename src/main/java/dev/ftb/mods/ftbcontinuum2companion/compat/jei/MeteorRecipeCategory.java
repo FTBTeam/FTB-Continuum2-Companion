@@ -66,6 +66,13 @@ public final class MeteorRecipeCategory implements IRecipeCategory<RecipeHolder<
                             (view, tooltip) -> tooltip.add(Component.translatable("jei.continuum2.meteor.share", share)
                                     .withStyle(ChatFormatting.GOLD)));
         }
+        recipe.core().ifPresent(core -> {
+            int i = recipe.composition().size();
+            builder.addSlot(RecipeIngredientRole.OUTPUT, 1 + (i % COLUMNS) * 18, 40 + (i / COLUMNS) * 18)
+                    .addItemStack(new ItemStack(core))
+                    .addRichTooltipCallback((view, tooltip) -> tooltip.add(
+                            Component.translatable("jei.continuum2.meteor.core").withStyle(ChatFormatting.GOLD)));
+        });
     }
 
     @Override

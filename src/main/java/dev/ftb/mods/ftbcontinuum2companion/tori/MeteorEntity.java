@@ -136,6 +136,9 @@ public class MeteorEntity extends Entity {
                 }
             }
         }
+        if (recipe.core().isPresent() && level.isInWorldBounds(pos)) {
+            level.setBlock(pos, recipe.core().get().defaultBlockState(), 3);
+        }
         LOGGER.info(
                 "[tori] meteor landed at {} in {}, {} blocks placed",
                 pos.toShortString(),
