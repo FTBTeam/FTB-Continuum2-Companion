@@ -36,6 +36,7 @@
     "RailwayCityReachMixin",
     "RailwaysTunnelMixin",
     "RegistryDataLoaderMixin",
+    "ServerAdvancementManagerDisplayMixin",
     "ServerPlayerMountTeleportMixin",
     "SinglePoolElementAccessor",
     "StructureStartPlaceGuardMixin",
