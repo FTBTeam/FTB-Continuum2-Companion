@@ -38,7 +38,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.Interaction;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
@@ -63,7 +62,6 @@ import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.slf4j.Logger;
@@ -106,7 +104,6 @@ public final class TemporalPatrols {
         NeoForge.EVENT_BUS.addListener(TemporalPatrols::onDeath);
         NeoForge.EVENT_BUS.addListener(TemporalPatrols::onDrops);
         NeoForge.EVENT_BUS.addListener(TemporalPatrols::onGriefing);
-        NeoForge.EVENT_BUS.addListener(TemporalPatrols::onInteract);
         NeoForge.EVENT_BUS.addListener(TemporalPatrols::onLogout);
         NeoForge.EVENT_BUS.addListener(TemporalPatrols::onContainerOpen);
         NeoForge.EVENT_BUS.addListener(TemporalPatrols::onSync);
@@ -258,19 +255,15 @@ public final class TemporalPatrols {
         if (level.getDifficulty() == Difficulty.PEACEFUL) {
             return false;
         }
-        boolean peaceful = false;
-        List<EntityType<?>> mobs = List.of();
-        if (!peaceful) {
-            PatrolRosters.Roster roster = PatrolRosters.forEra(era).orElse(null);
-            if (roster == null) {
-                return false;
-            }
-            mobs = roster.pick(
-                    target.getRandom(),
-                    entry -> entry.advancement() == null || hasAdvancement(server, target, entry.advancement()));
-            if (mobs.isEmpty()) {
-                return false;
-            }
+        PatrolRosters.Roster roster = PatrolRosters.forEra(era).orElse(null);
+        if (roster == null) {
+            return false;
+        }
+        List<EntityType<?>> mobs = roster.pick(
+                target.getRandom(),
+                entry -> entry.advancement() == null || hasAdvancement(server, target, entry.advancement()));
+        if (mobs.isEmpty()) {
+            return false;
         }
         if (!forced && SpawnWards.warded(level, target.blockPosition())) {
             return false;
@@ -280,7 +273,7 @@ public final class TemporalPatrols {
             return false;
         }
         float yaw = (float) (Mth.atan2(target.getZ() - spot.z, target.getX() - spot.x) * Mth.RAD_TO_DEG) - 90.0F;
-        Patrol patrol = new Patrol(UUID.randomUUID(), target.getUUID(), team, level.dimension(), era, spot, peaceful);
+        Patrol patrol = new Patrol(UUID.randomUUID(), target.getUUID(), team, level.dimension(), era, spot);
         patrol.pending.addAll(mobs);
         patrol.startTick = server.getTickCount();
         patrol.nextArrival = server.getTickCount() + 40;
@@ -289,16 +282,6 @@ public final class TemporalPatrols {
         } else {
             level.playSound(null, spot.x, spot.y, spot.z, SoundEvents.PORTAL_TRIGGER, SoundSource.HOSTILE, 0.8F, 1.4F);
         }
-        if (peaceful) {
-            Interaction seal = EntityType.INTERACTION.create(level);
-            if (seal != null) {
-                seal.moveTo(spot.x, spot.y, spot.z);
-                seal.addTag(TAG);
-                seal.addTag(TAG_PREFIX + patrol.id);
-                level.addFreshEntity(seal);
-                patrol.seal = seal.getUUID();
-            }
-        }
         PATROLS.put(team, patrol);
         Component line = Component.translatable("ftb.temporal_patrol.arrived").withStyle(ChatFormatting.DARK_AQUA);
         for (ServerPlayer nearby : level.players()) {
@@ -306,16 +289,11 @@ public final class TemporalPatrols {
                 nearby.sendSystemMessage(line);
             }
         }
-        if (peaceful) {
-            target.sendSystemMessage(
-                    Component.translatable("ftb.temporal_patrol.peaceful").withStyle(ChatFormatting.GRAY));
-        }
         LOGGER.info(
-                "Temporal Patrol started for {} in {} ({} mobs{}){}",
+                "Temporal Invasion started for {} in {} ({} mobs){}",
                 target.getScoreboardName(),
                 era,
                 mobs.size(),
-                peaceful ? ", peaceful" : "",
                 forced ? " by command" : "");
         return true;
     }
@@ -391,15 +369,6 @@ public final class TemporalPatrols {
             return;
         }
         int now = server.getTickCount();
-        if (patrol.peaceful) {
-            if (now % 20 == 0) {
-                ambience(level, patrol);
-            }
-            if (now - patrol.startTick > CompanionConfig.patrolSealSeconds() * 20) {
-                end(server, patrol, false);
-            }
-            return;
-        }
         if (level.getDifficulty() == Difficulty.PEACEFUL) {
             end(server, patrol, false);
             return;
@@ -458,18 +427,6 @@ public final class TemporalPatrols {
         }
     }
 
-    private static void ambience(ServerLevel level, Patrol patrol) {
-        Vec3 spot = patrol.spot;
-        if ("modern".equals(patrol.era)) {
-            level.playSound(null, spot.x, spot.y, spot.z, SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 0.6F, 0.7F);
-            level.sendParticles(ParticleTypes.CHERRY_LEAVES, spot.x, spot.y + 1.0, spot.z, 12, 0.6, 0.9, 0.6, 0.02);
-        } else {
-            level.playSound(
-                    null, spot.x, spot.y, spot.z, SoundEvents.IRON_GOLEM_REPAIR, SoundSource.HOSTILE, 0.6F, 0.6F);
-            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, spot.x, spot.y + 1.0, spot.z, 16, 0.5, 0.9, 0.5, 0.1);
-        }
-    }
-
     private static void payout(MinecraftServer server, ServerLevel level, Patrol patrol, Vec3 at) {
         ResourceKey<LootTable> key = ResourceKey.create(
                 Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath("ftb", "temporal_patrol/" + patrol.era));
@@ -502,7 +459,7 @@ public final class TemporalPatrols {
                     entity.discard();
                 }
             }
-            for (UUID id : new UUID[] {patrol.door, patrol.seal}) {
+            for (UUID id : new UUID[] {patrol.door}) {
                 if (id != null) {
                     Entity entity = level.getEntity(id);
                     if (entity != null) {
@@ -552,32 +509,6 @@ public final class TemporalPatrols {
     private static void onGriefing(EntityMobGriefingEvent event) {
         if (event.getEntity() != null && event.getEntity().getTags().contains(TAG)) {
             event.setCanGrief(false);
-        }
-    }
-
-    private static void onInteract(PlayerInteractEvent.EntityInteract event) {
-        if (event.getLevel().isClientSide() || !(event.getTarget() instanceof Interaction seal)) {
-            return;
-        }
-        for (Patrol patrol : new ArrayList<>(PATROLS.values())) {
-            if (seal.getUUID().equals(patrol.seal)) {
-                MinecraftServer server = event.getEntity().getServer();
-                ServerLevel level = server.getLevel(patrol.dimension);
-                if (level != null) {
-                    level.playSound(
-                            null,
-                            patrol.spot.x,
-                            patrol.spot.y,
-                            patrol.spot.z,
-                            SoundEvents.BEACON_DEACTIVATE,
-                            SoundSource.PLAYERS,
-                            1.0F,
-                            1.2F);
-                    payout(server, level, patrol, patrol.spot);
-                }
-                event.setCanceled(true);
-                return;
-            }
         }
     }
 
@@ -700,24 +631,21 @@ public final class TemporalPatrols {
         final ResourceKey<Level> dimension;
         final String era;
         final Vec3 spot;
-        final boolean peaceful;
         final List<EntityType<?>> pending = new ArrayList<>();
         final Set<UUID> alive = new HashSet<>();
         int spawned;
         int startTick;
         int nextArrival;
         UUID door;
-        UUID seal;
         Vec3 lastDeath;
 
-        Patrol(UUID id, UUID target, UUID team, ResourceKey<Level> dimension, String era, Vec3 spot, boolean peaceful) {
+        Patrol(UUID id, UUID target, UUID team, ResourceKey<Level> dimension, String era, Vec3 spot) {
             this.id = id;
             this.target = target;
             this.team = team;
             this.dimension = dimension;
             this.era = era;
             this.spot = spot;
-            this.peaceful = peaceful;
         }
     }
 }

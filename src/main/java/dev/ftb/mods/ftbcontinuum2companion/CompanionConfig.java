@@ -41,7 +41,6 @@ public final class CompanionConfig {
     private static final ModConfigSpec.IntValue PATROL_COOLDOWN_MINUTES;
     private static final ModConfigSpec.IntValue PATROL_END_DISTANCE;
     private static final ModConfigSpec.IntValue PATROL_TIMEOUT_SECONDS;
-    private static final ModConfigSpec.IntValue PATROL_SEAL_SECONDS;
     private static final ModConfigSpec.BooleanValue CONTRAPTION_TOOL_STRESS;
     private static final ModConfigSpec.DoubleValue HARVESTER_STRESS_IMPACT;
     private static final ModConfigSpec.BooleanValue BLOCK_TOOLS_ON_CARTS_AND_TRAINS;
@@ -467,8 +466,6 @@ public final class CompanionConfig {
                 .defineInRange("end_distance", 64, 16, 256);
         PATROL_TIMEOUT_SECONDS = server.comment("A patrol still running after this many seconds ends with no reward")
                 .defineInRange("timeout_seconds", 300, 30, 3600);
-        PATROL_SEAL_SECONDS = server.comment("How long a Peaceful patrol door stays open waiting to be sealed")
-                .defineInRange("seal_seconds", 30, 5, 600);
         server.pop();
 
         SERVER_SPEC = server.build();
@@ -807,10 +804,6 @@ public final class CompanionConfig {
 
     public static int patrolTimeoutSeconds() {
         return serverValue(PATROL_TIMEOUT_SECONDS);
-    }
-
-    public static int patrolSealSeconds() {
-        return serverValue(PATROL_SEAL_SECONDS);
     }
 
     public static double goldenChickenBreedChance() {
