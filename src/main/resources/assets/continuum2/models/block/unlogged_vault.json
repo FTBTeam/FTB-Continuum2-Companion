@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "continuum2:block/unlogged_vault_front",
+    "side": "continuum2:block/unlogged_vault_side",
+    "top": "continuum2:block/unlogged_vault_top"
+  }
+}
