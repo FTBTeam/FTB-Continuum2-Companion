@@ -200,7 +200,7 @@
   "item.continuum2.brittle_log_pages.tooltip": "Too far gone to read by hand. A Fabricator can recover what is left onto a disk.",
   "item.continuum2.brittle_survey_pages": "Brittle Survey Pages",
   "item.continuum2.brittle_survey_pages.tooltip": "Too far gone to read by hand. A Fabricator can recover what is left onto a disk.",
-  "block.continuum2.unlogged_vault.use": "Connected to nothing. Pointing nowhere.",
+  "block.continuum2.unlogged_vault.use": "Connected to nothing. Pointing nowhere. Origin unknown.",
   "commands.continuum2.drones.lease": "Leased %1$s %2$s on the machine at %3$s for %4$s seconds",
   "commands.continuum2.drones.lease_cleared": "Cleared every lease on the machine at %s",
   "entity.continuum2.sentinel": "Sentinel",
