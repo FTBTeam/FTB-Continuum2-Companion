@@ -35,6 +35,7 @@ import dev.ftb.mods.ftbcontinuum2companion.endgame.EndgameContent;
 import dev.ftb.mods.ftbcontinuum2companion.explore.ExplorerMaps;
 import dev.ftb.mods.ftbcontinuum2companion.firepit.FirepitRegistries;
 import dev.ftb.mods.ftbcontinuum2companion.fluidlink.FluidLink;
+import dev.ftb.mods.ftbcontinuum2companion.incursion.TemporalPatrols;
 import dev.ftb.mods.ftbcontinuum2companion.lore.LoreContent;
 import dev.ftb.mods.ftbcontinuum2companion.paradox.ParadoxItems;
 import dev.ftb.mods.ftbcontinuum2companion.shells.TeamShellPurge;
@@ -83,6 +84,7 @@ public class FTBContinuum2Companion {
         EfabUpgrades.init(eventBus);
         EndgameContent.init(eventBus);
         LoreContent.init(eventBus);
+        TemporalPatrols.init();
         Dinosaurs.init(eventBus);
         ExplorerMaps.init(eventBus);
         ParadoxItems.init(eventBus);

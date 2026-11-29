@@ -31,6 +31,17 @@ public final class CompanionConfig {
     private static final ModConfigSpec.BooleanValue JUSTDIRETHINGS_ERA_GATE;
     private static final ModConfigSpec.BooleanValue IRREGULAR_IMPLEMENTS_ERA_GATE;
     private static final ModConfigSpec.DoubleValue GOLDEN_CHICKEN_BREED_CHANCE;
+    private static final ModConfigSpec.BooleanValue PATROL_ENABLED;
+    private static final ModConfigSpec.IntValue PATROL_ROLL_MINUTES;
+    private static final ModConfigSpec.DoubleValue PATROL_BASE_CHANCE;
+    private static final ModConfigSpec.DoubleValue PATROL_READING_BONUS;
+    private static final ModConfigSpec.DoubleValue PATROL_MAX_CHANCE;
+    private static final ModConfigSpec.DoubleValue PATROL_TEMPORAL_CHANCE;
+    private static final ModConfigSpec.IntValue PATROL_TEMPORAL_WINDOW_MINUTES;
+    private static final ModConfigSpec.IntValue PATROL_COOLDOWN_MINUTES;
+    private static final ModConfigSpec.IntValue PATROL_END_DISTANCE;
+    private static final ModConfigSpec.IntValue PATROL_TIMEOUT_SECONDS;
+    private static final ModConfigSpec.IntValue PATROL_SEAL_SECONDS;
     private static final ModConfigSpec.BooleanValue CONTRAPTION_TOOL_STRESS;
     private static final ModConfigSpec.DoubleValue HARVESTER_STRESS_IMPACT;
     private static final ModConfigSpec.BooleanValue BLOCK_TOOLS_ON_CARTS_AND_TRAINS;
@@ -428,6 +439,37 @@ public final class CompanionConfig {
                 .defineInRange("cooldown", 40, 0, 6000);
         server.pop();
 
+        server.push("temporal_patrol");
+        PATROL_ENABLED = server.comment(
+                        "Temporal Patrol incursions. Off stops every roll; /temporalpatrol start still works")
+                .define("enabled", true);
+        PATROL_ROLL_MINUTES = server.comment("Minutes of a player's play time between two rolls for a patrol")
+                .defineInRange("roll_minutes", 5, 1, 120);
+        PATROL_BASE_CHANCE = server.comment("Chance a roll starts a patrol at the first incursion reading")
+                .defineInRange("base_chance", 0.10, 0.0, 1.0);
+        PATROL_READING_BONUS = server.comment(
+                        "Extra share of the base chance for each incursion reading after the first, so incursions come more often as the readings climb")
+                .defineInRange("reading_bonus", 0.15, 0.0, 5.0);
+        PATROL_MAX_CHANCE =
+                server.comment("Ceiling on the reading-scaled chance").defineInRange("max_chance", 0.25, 0.0, 1.0);
+        PATROL_TEMPORAL_CHANCE = server.comment(
+                        "Chance a roll starts a patrol when the player opened a Time Vault or synced to another era within the window below")
+                .defineInRange("temporal_action_chance", 0.50, 0.0, 1.0);
+        PATROL_TEMPORAL_WINDOW_MINUTES = server.comment(
+                        "How long a temporal action keeps the higher chance, in minutes")
+                .defineInRange("temporal_action_window_minutes", 10, 0, 120);
+        PATROL_COOLDOWN_MINUTES = server.comment(
+                        "Minutes of team play time between the end of one patrol and the next roll that can start one")
+                .defineInRange("cooldown_minutes", 60, 0, 1440);
+        PATROL_END_DISTANCE = server.comment(
+                        "A patrol ends with no reward when its target goes this many blocks from the door")
+                .defineInRange("end_distance", 64, 16, 256);
+        PATROL_TIMEOUT_SECONDS = server.comment("A patrol still running after this many seconds ends with no reward")
+                .defineInRange("timeout_seconds", 300, 30, 3600);
+        PATROL_SEAL_SECONDS = server.comment("How long a Peaceful patrol door stays open waiting to be sealed")
+                .defineInRange("seal_seconds", 30, 5, 600);
+        server.pop();
+
         SERVER_SPEC = server.build();
 
         ModConfigSpec.Builder client = new ModConfigSpec.Builder();
@@ -724,6 +766,50 @@ public final class CompanionConfig {
 
     public static double harvesterStressImpact() {
         return serverValue(HARVESTER_STRESS_IMPACT);
+    }
+
+    public static boolean patrolEnabled() {
+        return serverValue(PATROL_ENABLED);
+    }
+
+    public static int patrolRollMinutes() {
+        return serverValue(PATROL_ROLL_MINUTES);
+    }
+
+    public static double patrolBaseChance() {
+        return serverValue(PATROL_BASE_CHANCE);
+    }
+
+    public static double patrolReadingBonus() {
+        return serverValue(PATROL_READING_BONUS);
+    }
+
+    public static double patrolMaxChance() {
+        return serverValue(PATROL_MAX_CHANCE);
+    }
+
+    public static double patrolTemporalChance() {
+        return serverValue(PATROL_TEMPORAL_CHANCE);
+    }
+
+    public static int patrolTemporalWindowMinutes() {
+        return serverValue(PATROL_TEMPORAL_WINDOW_MINUTES);
+    }
+
+    public static int patrolCooldownMinutes() {
+        return serverValue(PATROL_COOLDOWN_MINUTES);
+    }
+
+    public static int patrolEndDistance() {
+        return serverValue(PATROL_END_DISTANCE);
+    }
+
+    public static int patrolTimeoutSeconds() {
+        return serverValue(PATROL_TIMEOUT_SECONDS);
+    }
+
+    public static int patrolSealSeconds() {
+        return serverValue(PATROL_SEAL_SECONDS);
     }
 
     public static double goldenChickenBreedChance() {
