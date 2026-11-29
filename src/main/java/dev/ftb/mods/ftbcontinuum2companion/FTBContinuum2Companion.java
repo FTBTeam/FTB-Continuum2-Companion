@@ -86,6 +86,7 @@ public class FTBContinuum2Companion {
         EndgameContent.init(eventBus);
         LoreContent.init(eventBus);
         TemporalPatrols.init();
+        dev.ftb.mods.ftbcontinuum2companion.incursion.IncursionContent.init(eventBus);
         Drones.init(eventBus);
         Dinosaurs.init(eventBus);
         ExplorerMaps.init(eventBus);

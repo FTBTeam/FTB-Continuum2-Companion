@@ -214,6 +214,11 @@ public abstract class AbstractDrone extends PathfinderMob implements GeoEntity {
     }
 
     @Override
+    public boolean shouldDespawnInPeaceful() {
+        return !isHacked();
+    }
+
+    @Override
     public boolean removeWhenFarAway(double distanceToClosestPlayer) {
         return false;
     }

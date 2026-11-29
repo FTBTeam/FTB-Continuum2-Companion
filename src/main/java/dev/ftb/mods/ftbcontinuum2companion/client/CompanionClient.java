@@ -102,5 +102,8 @@ public final class CompanionClient {
         event.registerEntityRenderer(Variants.MULTIDIMENSIONAL_VARIANT.get(), VariantRenderer::new);
         dev.ftb.mods.ftbcontinuum2companion.client.drone.DroneRenderers.register(event);
         dev.ftb.mods.ftbcontinuum2companion.client.drone.RobotRenderers.register(event);
+        event.registerEntityRenderer(
+                dev.ftb.mods.ftbcontinuum2companion.incursion.IncursionContent.TEMPORAL_VARIANT.get(),
+                dev.ftb.mods.ftbcontinuum2companion.client.variant.TemporalVariantRenderer::new);
     }
 }

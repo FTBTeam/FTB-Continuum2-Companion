@@ -97,5 +97,6 @@ public final class DroneConfig {
 
         b.pop();
         dev.ftb.mods.ftbcontinuum2companion.robot.Robots.define(b);
+        dev.ftb.mods.ftbcontinuum2companion.incursion.variant.VariantConfig.define(b);
     }
 }

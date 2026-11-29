@@ -154,10 +154,13 @@ public final class TemporalPatrols {
         if (!eligible(server, player)) {
             return;
         }
-        boolean patrolOk = CompanionConfig.patrolEnabled()
-                && ERAS.containsKey(player.level().dimension());
-        boolean droneOk = DroneEvents.enabled() && DroneEvents.allowedIn(player);
         ServerLevel level = player.serverLevel();
+        if (level.getDifficulty() == Difficulty.PEACEFUL) {
+            return;
+        }
+        boolean patrolOk = CompanionConfig.patrolEnabled() && ERAS.containsKey(level.dimension());
+        boolean droneOk = DroneEvents.enabled() && DroneEvents.allowedIn(player);
+        boolean swarmOk = VariantSwarms.enabled() && ERAS.containsKey(level.dimension());
         if (droneOk) {
             DroneEvents.naturalSpawn(player, pos -> claimed(level, pos) || SpawnWards.warded(level, pos));
         }
@@ -165,30 +168,48 @@ public final class TemporalPatrols {
                 player,
                 id -> hasAdvancement(server, player, id),
                 pos -> claimed(level, pos) || SpawnWards.warded(level, pos));
-        if (!patrolOk && !droneOk) {
+        List<String> kinds = new ArrayList<>();
+        if (patrolOk) {
+            kinds.add("patrol");
+        }
+        if (droneOk) {
+            kinds.add("drone");
+        }
+        if (swarmOk) {
+            kinds.add("swarm");
+        }
+        if (kinds.isEmpty()) {
             return;
         }
         UUID team = teamOf(player);
-        boolean drone = droneOk && (!patrolOk || player.getRandom().nextBoolean());
-        long cooldown = (drone ? DroneEvents.cooldownMinutes() : CompanionConfig.patrolCooldownMinutes()) * 60L;
+        String kind = kinds.get(player.getRandom().nextInt(kinds.size()));
+        long cooldown =
+                (kind.equals("drone") ? DroneEvents.cooldownMinutes() : CompanionConfig.patrolCooldownMinutes()) * 60L;
         if (!PatrolData.get(server).cooledDown(team, cooldown)) {
             return;
         }
         if (player.getRandom().nextDouble() >= chance(server, player)) {
             return;
         }
-        if (drone) {
-            if (!SpawnWards.warded(level, player.blockPosition())
-                    && DroneEvents.start(
-                            server,
-                            player,
-                            team,
-                            id -> hasAdvancement(server, player, id),
-                            pos -> claimed(level, pos) || SpawnWards.warded(level, pos))) {
-                PatrolData.get(server).markEnded(team);
+        boolean warded = SpawnWards.warded(level, player.blockPosition());
+        switch (kind) {
+            case "drone" -> {
+                if (!warded
+                        && DroneEvents.start(
+                                server,
+                                player,
+                                team,
+                                id -> hasAdvancement(server, player, id),
+                                pos -> claimed(level, pos) || SpawnWards.warded(level, pos))) {
+                    PatrolData.get(server).markEnded(team);
+                }
             }
-        } else {
-            start(server, player, false);
+            case "swarm" -> {
+                if (!warded && VariantSwarms.start(server, player, false)) {
+                    PatrolData.get(server).markEnded(team);
+                }
+            }
+            default -> start(server, player, false);
         }
     }
 
@@ -234,7 +255,10 @@ public final class TemporalPatrols {
             return false;
         }
         ServerLevel level = target.serverLevel();
-        boolean peaceful = level.getDifficulty() == Difficulty.PEACEFUL;
+        if (level.getDifficulty() == Difficulty.PEACEFUL) {
+            return false;
+        }
+        boolean peaceful = false;
         List<EntityType<?>> mobs = List.of();
         if (!peaceful) {
             PatrolRosters.Roster roster = PatrolRosters.forEra(era).orElse(null);
@@ -296,7 +320,11 @@ public final class TemporalPatrols {
         return true;
     }
 
-    private static Vec3 findDoorSpot(ServerLevel level, ServerPlayer target, boolean forced) {
+    static boolean tempad() {
+        return tempad;
+    }
+
+    static Vec3 findDoorSpot(ServerLevel level, ServerPlayer target, boolean forced) {
         RandomSource random = target.getRandom();
         Vec3 eye = target.getEyePosition();
         for (int attempt = 0; attempt < 48; attempt++) {
@@ -616,6 +644,23 @@ public final class TemporalPatrols {
                                                     () -> Component.translatable(
                                                             started
                                                                     ? "ftb.temporal_patrol.command.started"
+                                                                    : "ftb.temporal_patrol.command.not_started",
+                                                            player.getDisplayName()),
+                                                    true);
+                                    return started ? 1 : 0;
+                                })))
+                .then(Commands.literal("swarm")
+                        .requires(source -> source.hasPermission(2))
+                        .then(Commands.argument("player", EntityArgument.player())
+                                .executes(ctx -> {
+                                    ServerPlayer player = EntityArgument.getPlayer(ctx, "player");
+                                    boolean started =
+                                            VariantSwarms.start(ctx.getSource().getServer(), player, true);
+                                    ctx.getSource()
+                                            .sendSuccess(
+                                                    () -> Component.translatable(
+                                                            started
+                                                                    ? "ftb.temporal_patrol.command.swarm_started"
                                                                     : "ftb.temporal_patrol.command.not_started",
                                                             player.getDisplayName()),
                                                     true);

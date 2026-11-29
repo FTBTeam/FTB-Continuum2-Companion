@@ -20,6 +20,11 @@ public class CorruptedChicken extends Chicken implements Corrupted {
     }
 
     @Override
+    public boolean shouldDespawnInPeaceful() {
+        return true;
+    }
+
+    @Override
     protected void registerGoals() {
         CorruptedAi.goals(this);
     }

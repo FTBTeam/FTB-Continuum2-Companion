@@ -21,6 +21,11 @@ public class CorruptedSheep extends Sheep implements Corrupted {
     }
 
     @Override
+    public boolean shouldDespawnInPeaceful() {
+        return true;
+    }
+
+    @Override
     protected void registerGoals() {
         CorruptedAi.goals(this);
     }
