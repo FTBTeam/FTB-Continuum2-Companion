@@ -82,7 +82,7 @@ public class FTBContinuum2Companion {
         Tori.init(eventBus);
         EfabUpgrades.init(eventBus);
         EndgameContent.init(eventBus);
-        LoreContent.init();
+        LoreContent.init(eventBus);
         Dinosaurs.init(eventBus);
         ExplorerMaps.init(eventBus);
         ParadoxItems.init(eventBus);
