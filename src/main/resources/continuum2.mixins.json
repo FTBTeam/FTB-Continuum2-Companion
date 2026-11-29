@@ -150,6 +150,7 @@
     "compat.oritech.ModifierAugmentAccessor",
     "compat.oritech.RefineryNoDoublingMixin",
     "compat.pneumaticcraft.AerialInterfaceMixin",
+    "compat.projectvibrantjourneys.RocksGroundcoverAvoidMixin",
     "compat.replication.DisintegratorExactMatterMixin",
     "compat.replication.DisintegratorParadoxMixin",
     "compat.replication.ReplicationCalculationParadoxMixin",
