@@ -56,6 +56,7 @@ public abstract class AbstractDrone extends PathfinderMob implements GeoEntity {
     private int workTicks;
     private int idleTicks;
     private boolean crafted;
+    private int progression;
 
     protected AbstractDrone(EntityType<? extends AbstractDrone> type, Level level) {
         super(type, level);
@@ -142,7 +143,41 @@ public abstract class AbstractDrone extends PathfinderMob implements GeoEntity {
         home = pos;
     }
 
+    public int progression() {
+        return progression;
+    }
+
+    public double scale() {
+        return 1.0 + DroneConfig.PROGRESSION_STEP.get() * progression;
+    }
+
+    protected void applyScaledHealth(double base) {
+        net.minecraft.world.entity.ai.attributes.AttributeInstance max =
+                getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+        double value = base * scale();
+        if (max != null && max.getBaseValue() != value) {
+            float fraction = getHealth() / getMaxHealth();
+            max.setBaseValue(value);
+            setHealth(Math.max(1.0F, fraction * getMaxHealth()));
+        }
+    }
+
+    @Override
+    public net.minecraft.world.entity.SpawnGroupData finalizeSpawn(
+            net.minecraft.world.level.ServerLevelAccessor level,
+            net.minecraft.world.DifficultyInstance difficulty,
+            net.minecraft.world.entity.MobSpawnType spawnType,
+            net.minecraft.world.entity.SpawnGroupData data) {
+        if (level().getNearestPlayer(this, 64) instanceof net.minecraft.server.level.ServerPlayer player) {
+            progression = dev.ftb.mods.ftbcontinuum2companion.incursion.IncursionProgress.readingsBeyondFirst(player);
+        }
+        return super.finalizeSpawn(level, difficulty, spawnType, data);
+    }
+
     public void hack(Player by) {
+        if (by instanceof net.minecraft.server.level.ServerPlayer player) {
+            progression = dev.ftb.mods.ftbcontinuum2companion.incursion.IncursionProgress.readingsBeyondFirst(player);
+        }
         onHacked(by);
         entityData.set(HACKED, true);
         owner = by == null ? null : by.getUUID();
@@ -293,6 +328,7 @@ public abstract class AbstractDrone extends PathfinderMob implements GeoEntity {
         tag.putBoolean("Hacked", isHacked());
         tag.putBoolean("Crafted", crafted);
         tag.putInt("WorkTicks", workTicks);
+        tag.putInt("Progression", progression);
         if (owner != null) {
             tag.putUUID("Owner", owner);
         }
@@ -312,6 +348,7 @@ public abstract class AbstractDrone extends PathfinderMob implements GeoEntity {
         entityData.set(HACKED, tag.getBoolean("Hacked"));
         crafted = tag.getBoolean("Crafted");
         workTicks = tag.getInt("WorkTicks");
+        progression = tag.getInt("Progression");
         owner = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;
         targetEntityUuid = tag.hasUUID("TargetEntity") ? tag.getUUID("TargetEntity") : null;
         setTargetPos(NbtUtils.readBlockPos(tag, "TargetPos").orElse(null));

@@ -64,7 +64,7 @@ public class ParasiteEntity extends AbstractDrone {
     public void onAddedToLevel() {
         super.onAddedToLevel();
         if (!level().isClientSide()) {
-            getAttribute(Attributes.MAX_HEALTH).setBaseValue(DroneConfig.PARASITE_HEALTH.get());
+            applyScaledHealth(DroneConfig.PARASITE_HEALTH.get());
         }
     }
 
@@ -143,7 +143,7 @@ public class ParasiteEntity extends AbstractDrone {
         setDeltaMovement(Vec3.ZERO);
         getNavigation().stop();
         setYRot(host.getYRot());
-        if (++infectTicks >= DroneConfig.PARASITE_INFECT_TICKS.get()) {
+        if (++infectTicks >= Math.max(20, (int) (DroneConfig.PARASITE_INFECT_TICKS.get() / scale()))) {
             CorruptedMobs.turn(server, host);
             infectTicks = 0;
             setTargetEntity(null);
@@ -228,7 +228,7 @@ public class ParasiteEntity extends AbstractDrone {
                         && e.getHealth() < e.getMaxHealth()
                         && (e instanceof Animal || (e instanceof TamableAnimal t && t.isTame()))
                         && !(e instanceof Enemy))) {
-            e.heal(4.0F);
+            e.heal((float) (4.0 * scale()));
         }
     }
 

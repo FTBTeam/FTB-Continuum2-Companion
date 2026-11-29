@@ -113,7 +113,7 @@ public class SaboteurEntity extends AbstractDrone {
     public void onAddedToLevel() {
         super.onAddedToLevel();
         if (!level().isClientSide()) {
-            getAttribute(Attributes.MAX_HEALTH).setBaseValue(DroneConfig.SABOTEUR_HEALTH.get());
+            applyScaledHealth(DroneConfig.SABOTEUR_HEALTH.get());
         }
     }
 
@@ -143,7 +143,7 @@ public class SaboteurEntity extends AbstractDrone {
     @Override
     protected void onHacked(Player by) {
         dropStolen();
-        buffer = DroneConfig.SABOTEUR_ENERGY_BUFFER.get();
+        buffer = (long) (DroneConfig.SABOTEUR_ENERGY_BUFFER.get() * scale());
     }
 
     @Override
@@ -274,13 +274,14 @@ public class SaboteurEntity extends AbstractDrone {
                 long max = DroneMachines.maxInput(machine);
                 if (isHacked()) {
                     if (buffer < 0) {
-                        buffer = DroneConfig.SABOTEUR_ENERGY_BUFFER.get();
+                        buffer = (long) (DroneConfig.SABOTEUR_ENERGY_BUFFER.get() * scale());
                     }
                     if (buffer > 0) {
                         buffer -= DroneMachines.insert(machine, Math.min(buffer, max), DroneMachines.tier(machine));
                     }
                 } else {
-                    DroneMachines.drain(machine, (long) Math.ceil(max * DroneConfig.SABOTEUR_DRAIN_FRACTION.get()));
+                    DroneMachines.drain(machine, (long)
+                            Math.ceil(max * Math.min(0.9, DroneConfig.SABOTEUR_DRAIN_FRACTION.get() * scale())));
                 }
             }
             case SPEED -> {
@@ -290,8 +291,8 @@ public class SaboteurEntity extends AbstractDrone {
                             pos,
                             MachineLeases.Kind.SPEED,
                             isHacked()
-                                    ? DroneConfig.SABOTEUR_HELPER_SPEED_MULTIPLIER.get()
-                                    : DroneConfig.SABOTEUR_SPEED_MULTIPLIER.get());
+                                    ? DroneConfig.SABOTEUR_HELPER_SPEED_MULTIPLIER.get() * scale()
+                                    : DroneConfig.SABOTEUR_SPEED_MULTIPLIER.get() / scale());
                 }
             }
             case OUTPUT -> {
@@ -301,15 +302,15 @@ public class SaboteurEntity extends AbstractDrone {
                                 server,
                                 pos,
                                 MachineLeases.Kind.EXTRA_OUTPUT,
-                                DroneConfig.SABOTEUR_EXTRA_OUTPUT_CHANCE.get());
+                                Math.min(1.0, DroneConfig.SABOTEUR_EXTRA_OUTPUT_CHANCE.get() * scale()));
                     }
-                } else if (tickCount % DroneConfig.SABOTEUR_STEAL_INTERVAL.get() == 0) {
+                } else if (tickCount % Math.max(1, (int) (DroneConfig.SABOTEUR_STEAL_INTERVAL.get() / scale())) == 0) {
                     steal(machine);
                 }
             }
             case VOLTAGE -> {
                 if (buffer < 0) {
-                    buffer = DroneConfig.SABOTEUR_ENERGY_BUFFER.get();
+                    buffer = (long) (DroneConfig.SABOTEUR_ENERGY_BUFFER.get() * scale());
                 }
                 aztech.modern_industrialization.api.energy.CableTier installed = DroneMachines.tier(machine);
                 aztech.modern_industrialization.api.energy.CableTier boosted =

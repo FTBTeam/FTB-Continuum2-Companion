@@ -75,9 +75,6 @@ public final class TemporalPatrols {
     private static final ResourceLocation RIFT = ResourceLocation.fromNamespaceAndPath("ftb", "lore/rift");
     private static final ResourceLocation FIRST_INCURSION =
             ResourceLocation.fromNamespaceAndPath("ftb", "lore/first_incursion");
-    private static final String[] READINGS = {
-        "lore/reading_2", "lore/reading_3", "lore/reading_4", "lore/reading_5", "lore/reading_6", "lore/reading_7"
-    };
     private static final Map<ResourceKey<Level>, String> ERAS = Map.of(
             ResourceKey.create(Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath("ftb", "modern")),
             "modern",
@@ -217,18 +214,8 @@ public final class TemporalPatrols {
             return CompanionConfig.patrolTemporalChance();
         }
         double scaled = CompanionConfig.patrolBaseChance()
-                * (1.0 + CompanionConfig.patrolReadingBonus() * readingsBeyondFirst(server, player));
+                * (1.0 + CompanionConfig.patrolReadingBonus() * IncursionProgress.readingsBeyondFirst(player));
         return Math.min(CompanionConfig.patrolMaxChance(), scaled);
-    }
-
-    private static int readingsBeyondFirst(MinecraftServer server, ServerPlayer player) {
-        int count = 0;
-        for (String path : READINGS) {
-            if (hasAdvancement(server, player, ResourceLocation.fromNamespaceAndPath("ftb", path))) {
-                count++;
-            }
-        }
-        return count;
     }
 
     private static boolean eligible(MinecraftServer server, ServerPlayer player) {

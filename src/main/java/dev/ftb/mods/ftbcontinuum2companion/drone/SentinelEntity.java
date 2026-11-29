@@ -63,10 +63,10 @@ public class SentinelEntity extends AbstractDrone {
     public void onAddedToLevel() {
         super.onAddedToLevel();
         if (!level().isClientSide()) {
-            getAttribute(Attributes.MAX_HEALTH).setBaseValue(DroneConfig.SENTINEL_HEALTH.get());
+            applyScaledHealth(DroneConfig.SENTINEL_HEALTH.get());
             getAttribute(Attributes.ARMOR).setBaseValue(DroneConfig.SENTINEL_ARMOR.get());
             getAttribute(Attributes.FLYING_SPEED).setBaseValue(DroneConfig.SENTINEL_SPEED.get());
-            getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(DroneConfig.SENTINEL_DAMAGE.get());
+            getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(DroneConfig.SENTINEL_DAMAGE.get() * scale());
             getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(DroneConfig.SENTINEL_FOLLOW_RANGE.get());
         }
     }

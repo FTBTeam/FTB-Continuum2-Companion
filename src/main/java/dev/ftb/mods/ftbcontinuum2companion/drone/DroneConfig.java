@@ -32,6 +32,7 @@ public final class DroneConfig {
 
     public static ModConfigSpec.IntValue WORK_TICKS;
     public static ModConfigSpec.IntValue IDLE_DESPAWN_TICKS;
+    public static ModConfigSpec.DoubleValue PROGRESSION_STEP;
 
     public static ModConfigSpec.BooleanValue EVENTS_ENABLED;
     public static ModConfigSpec.IntValue EVENT_COOLDOWN_MINUTES;
@@ -85,6 +86,9 @@ public final class DroneConfig {
                 b.comment("Ticks a helper works before it breaks").defineInRange("work_ticks", 12_000, 1, 1_728_000);
         IDLE_DESPAWN_TICKS = b.comment("Ticks an unattached hostile drone lasts with no player within 128 blocks")
                 .defineInRange("idle_despawn_ticks", 6000, 1, 1_728_000);
+        PROGRESSION_STEP = b.comment(
+                        "How much stronger drone effects get for each incursion reading past the first: hostile health, damage, drain, slowing and infection speed, and helper speed, power and output")
+                .defineInRange("progression_step", 0.15, 0.0, 2.0);
         b.pop();
 
         b.push("spawning");
