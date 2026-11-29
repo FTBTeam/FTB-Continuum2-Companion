@@ -163,7 +163,6 @@
     "compat.rftoolsstorage.StorageControlScreenModuleMixin",
     "compat.scannable.ScannableConfigUnloadMixin",
     "compat.sophisticatedcore.ContentsPayloadSizeMixin",
-    "compat.utilitarian.FluidHopperCapabilityMixin",
     "compat.utilitarian.FluidHopperPullMatchMixin",
     "compat.viaromana.ServerTeleportHandlerMixin",
     "compat.modernindustrialization.ForgeHammerBlockToolDropMixin",
