@@ -28,7 +28,8 @@ public final class CompanionCommands {
                 .then(WorldgenCommands.build())
                 .then(ToriCommands.build())
                 .then(dev.ftb.mods.ftbcontinuum2companion.incursion.TemporalPatrols.debugCommands())
-                .then(dev.ftb.mods.ftbcontinuum2companion.drone.DroneCommands.build());
+                .then(dev.ftb.mods.ftbcontinuum2companion.drone.DroneCommands.build())
+                .then(dev.ftb.mods.ftbcontinuum2companion.virus.MachineVirus.debugCommands());
         if (ModList.get().isLoaded("oritech")) {
             root.then(AugmentCommands.build());
         }

@@ -27,7 +27,8 @@ public final class MachineLeases {
     public enum Kind {
         SPEED,
         EXTRA_OUTPUT,
-        VOLTAGE
+        VOLTAGE,
+        VIRUS
     }
 
     private static final class Lease {
@@ -36,6 +37,8 @@ public final class MachineLeases {
         double extraChance;
         long extraUntil;
         long voltageUntil;
+        double virusSpeed = 1.0;
+        long virusUntil;
     }
 
     public static void renew(Level level, BlockPos pos, Kind kind, double value) {
@@ -61,6 +64,10 @@ public final class MachineLeases {
                 lease.extraUntil = until;
             }
             case VOLTAGE -> lease.voltageUntil = until;
+            case VIRUS -> {
+                lease.virusSpeed = value;
+                lease.virusUntil = until;
+            }
         }
     }
 
@@ -76,7 +83,9 @@ public final class MachineLeases {
         if (lease == null || !(behavior instanceof BlockEntity be) || be.getLevel() == null) {
             return 1.0;
         }
-        return be.getLevel().getGameTime() <= lease.speedUntil ? lease.speed : 1.0;
+        long now = be.getLevel().getGameTime();
+        double speed = now <= lease.speedUntil ? lease.speed : 1.0;
+        return now <= lease.virusUntil ? speed * lease.virusSpeed : speed;
     }
 
     public static double extraChance(Object behavior) {
@@ -115,7 +124,10 @@ public final class MachineLeases {
         Iterator<Lease> it = byPos.values().iterator();
         while (it.hasNext()) {
             Lease lease = it.next();
-            if (now > lease.speedUntil && now > lease.extraUntil && now > lease.voltageUntil) {
+            if (now > lease.speedUntil
+                    && now > lease.extraUntil
+                    && now > lease.voltageUntil
+                    && now > lease.virusUntil) {
                 it.remove();
                 count--;
             }

@@ -9,6 +9,7 @@ import dev.ftb.mods.ftbcontinuum2companion.CompanionConfig;
 import dev.ftb.mods.ftbcontinuum2companion.drone.DroneEvents;
 import dev.ftb.mods.ftbcontinuum2companion.robot.Robots;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.menu.TimeVaultMenu;
+import dev.ftb.mods.ftbcontinuum2companion.virus.MachineVirus;
 import dev.ftb.mods.ftblibrary.math.ChunkDimPos;
 import dev.ftb.mods.ftbteams.api.FTBTeamsAPI;
 import java.util.ArrayList;
@@ -140,6 +141,7 @@ public final class TemporalPatrols {
             if (seconds >= rollSeconds) {
                 PLAY_SECONDS.put(player.getUUID(), 0);
                 roll(server, player);
+                rollVirus(server, player);
             }
         }
         teams.forEach(data::tickTeam);
@@ -206,6 +208,24 @@ public final class TemporalPatrols {
             }
             default -> start(server, player, false);
         }
+    }
+
+    private static void rollVirus(MinecraftServer server, ServerPlayer player) {
+        GameType mode = player.gameMode.getGameModeForPlayer();
+        if (!player.isAlive() || (mode != GameType.SURVIVAL && mode != GameType.ADVENTURE)) {
+            return;
+        }
+        if (!hasAdvancement(server, player, RIFT)) {
+            return;
+        }
+        if (!ERAS.containsKey(player.level().dimension()) && !DroneEvents.allowedIn(player)) {
+            return;
+        }
+        if (player.getRandom().nextDouble() >= chance(server, player)) {
+            return;
+        }
+        UUID team = teamOf(player);
+        MachineVirus.outbreak(server, player, team, PatrolData.get(server).playSeconds(team));
     }
 
     static double chance(MinecraftServer server, ServerPlayer player) {

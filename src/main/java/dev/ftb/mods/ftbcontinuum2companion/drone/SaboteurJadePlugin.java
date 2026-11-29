@@ -23,6 +23,11 @@ public final class SaboteurJadePlugin implements IWailaPlugin {
         registration.registerBlockComponent(new Provider(), MachineBlock.class);
     }
 
+    private static String time(long ticks) {
+        long seconds = ticks / 20;
+        return String.format("%d:%02d", seconds / 60, seconds % 60);
+    }
+
     private static final class Provider implements IBlockComponentProvider {
         @Override
         public ResourceLocation getUid() {
@@ -32,6 +37,20 @@ public final class SaboteurJadePlugin implements IWailaPlugin {
         @Override
         public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
             BlockPos pos = accessor.getPosition();
+            long now = accessor.getLevel().getGameTime();
+            Long infected = dev.ftb.mods.ftbcontinuum2companion.virus.VirusSync.clientInfected()
+                    .get(pos.asLong());
+            if (infected != null && infected > now) {
+                tooltip.add(Component.translatable("jade.continuum2.virus", time(infected - now))
+                        .withStyle(ChatFormatting.GREEN));
+            } else {
+                Long immune = dev.ftb.mods.ftbcontinuum2companion.virus.VirusSync.clientImmune()
+                        .get(pos.asLong());
+                if (immune != null && immune > now) {
+                    tooltip.add(Component.translatable("jade.continuum2.virus_immune", time(immune - now))
+                            .withStyle(ChatFormatting.AQUA));
+                }
+            }
             for (SaboteurEntity drone :
                     accessor.getLevel().getEntitiesOfClass(SaboteurEntity.class, new AABB(pos).inflate(1.5))) {
                 if (drone.droneState() == AbstractDrone.State.ATTACHED

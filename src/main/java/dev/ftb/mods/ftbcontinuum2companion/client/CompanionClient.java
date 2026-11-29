@@ -47,6 +47,9 @@ public final class CompanionClient {
         modBus.addListener(FutureHubSky::registerEffects);
         RiderLean.init();
         FirepitBuildPreview.init();
+        modBus.addListener(dev.ftb.mods.ftbcontinuum2companion.client.virus.VirusOverlay::registerShaders);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
+                dev.ftb.mods.ftbcontinuum2companion.client.virus.VirusOverlay::render);
         IndicatorTooltips.init();
         if (ModList.get().isLoaded("oritech")) {
             AugmentClient.init(modBus);

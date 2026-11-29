@@ -87,6 +87,7 @@ public class FTBContinuum2Companion {
         LoreContent.init(eventBus);
         TemporalPatrols.init();
         dev.ftb.mods.ftbcontinuum2companion.incursion.IncursionContent.init(eventBus);
+        dev.ftb.mods.ftbcontinuum2companion.virus.MachineVirus.init(eventBus);
         Drones.init(eventBus);
         Dinosaurs.init(eventBus);
         ExplorerMaps.init(eventBus);
