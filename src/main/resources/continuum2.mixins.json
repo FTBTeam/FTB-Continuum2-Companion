@@ -194,6 +194,7 @@
     "compat.jade.OverlayRendererMixin",
     "compat.sophisticatedstorage.DisplayItemOffsetMixin",
     "compat.naturescompass.BiomeSearchListScrollbarMixin",
+    "compat.neiaddon.CollapsibleSearchExpandMixin",
     "compat.neiaddon.HotkeyTipsReentryMixin",
     "compat.oritech.PlayerModifierScreenMixin",
     "compat.replication.MatterTooltipAlwaysMixin",
