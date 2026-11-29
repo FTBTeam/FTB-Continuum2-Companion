@@ -220,7 +220,10 @@ public final class TemporalPatrols {
                 return false;
             }
         }
-        Vec3 spot = findDoorSpot(level, target);
+        if (!forced && SpawnWards.warded(level, target.blockPosition())) {
+            return false;
+        }
+        Vec3 spot = findDoorSpot(level, target, forced);
         if (spot == null) {
             return false;
         }
@@ -265,7 +268,7 @@ public final class TemporalPatrols {
         return true;
     }
 
-    private static Vec3 findDoorSpot(ServerLevel level, ServerPlayer target) {
+    private static Vec3 findDoorSpot(ServerLevel level, ServerPlayer target, boolean forced) {
         RandomSource random = target.getRandom();
         Vec3 eye = target.getEyePosition();
         for (int attempt = 0; attempt < 48; attempt++) {
@@ -278,7 +281,7 @@ public final class TemporalPatrols {
                 if (!fits(level, ground)) {
                     continue;
                 }
-                if (claimed(level, ground)) {
+                if (claimed(level, ground) || (!forced && SpawnWards.warded(level, ground.above()))) {
                     break;
                 }
                 Vec3 spot = Vec3.atBottomCenterOf(ground.above());
