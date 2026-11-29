@@ -26,7 +26,9 @@ public final class CompanionCommands {
                 .then(TimeVaultCommands.build())
                 .then(VerifierCommands.build())
                 .then(WorldgenCommands.build())
-                .then(ToriCommands.build());
+                .then(ToriCommands.build())
+                .then(dev.ftb.mods.ftbcontinuum2companion.incursion.TemporalPatrols.debugCommands())
+                .then(dev.ftb.mods.ftbcontinuum2companion.drone.DroneCommands.build());
         if (ModList.get().isLoaded("oritech")) {
             root.then(AugmentCommands.build());
         }

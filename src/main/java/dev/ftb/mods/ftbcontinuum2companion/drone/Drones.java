@@ -13,7 +13,6 @@ public final class Drones {
         CorruptedMobs.init(modBus);
         MachineLeases.init();
         DroneMachines.initTierBridge();
-        DroneCommands.init();
         DroneEvents.init();
         DroneRecipes.init();
         dev.ftb.mods.ftbcontinuum2companion.robot.Robots.init(modBus);

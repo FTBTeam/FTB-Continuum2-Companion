@@ -441,7 +441,7 @@ public final class CompanionConfig {
 
         server.push("temporal_patrol");
         PATROL_ENABLED = server.comment(
-                        "Temporal Patrol incursions. Off stops every roll; /temporalpatrol start still works")
+                        "Temporal Invasion incursions. Off stops every roll; /continuum2 incursion start still works")
                 .define("enabled", true);
         PATROL_ROLL_MINUTES = server.comment("Minutes of a player's play time between two rolls for a patrol")
                 .defineInRange("roll_minutes", 5, 1, 120);

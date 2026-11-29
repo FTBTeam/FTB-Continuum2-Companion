@@ -2,6 +2,7 @@ package dev.ftb.mods.ftbcontinuum2companion.incursion;
 
 import com.breakinblocks.neosync.api.event.PlayerSyncEvents;
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.logging.LogUtils;
 import dev.ftb.mods.ftbchunks.api.FTBChunksAPI;
 import dev.ftb.mods.ftbcontinuum2companion.CompanionConfig;
@@ -550,7 +551,11 @@ public final class TemporalPatrols {
     private static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("temporalpatrol")
                 .then(Commands.literal("off").executes(ctx -> toggle(ctx.getSource(), true)))
-                .then(Commands.literal("on").executes(ctx -> toggle(ctx.getSource(), false)))
+                .then(Commands.literal("on").executes(ctx -> toggle(ctx.getSource(), false))));
+    }
+
+    public static LiteralArgumentBuilder<CommandSourceStack> debugCommands() {
+        return Commands.literal("incursion")
                 .then(Commands.literal("start")
                         .requires(source -> source.hasPermission(2))
                         .then(Commands.argument("player", EntityArgument.player())
@@ -597,7 +602,7 @@ public final class TemporalPatrols {
                                             () -> Component.translatable("ftb.temporal_patrol.command.stopped", count),
                                             true);
                             return count;
-                        })));
+                        }));
     }
 
     private static int toggle(CommandSourceStack source, boolean optOut) {

@@ -1,8 +1,8 @@
 package dev.ftb.mods.ftbcontinuum2companion.drone;
 
-import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import dev.ftb.mods.ftbcontinuum2companion.drone.machine.MachineLeases;
 import net.minecraft.commands.CommandSourceStack;
@@ -10,23 +10,12 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
-final class DroneCommands {
+public final class DroneCommands {
     private DroneCommands() {}
 
-    static void init() {
-        NeoForge.EVENT_BUS.addListener(DroneCommands::onCommands);
-    }
-
-    private static void onCommands(RegisterCommandsEvent event) {
-        register(event.getDispatcher());
-    }
-
-    private static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        dispatcher.register(Commands.literal("drones")
-                .requires(source -> source.hasPermission(2))
+    public static LiteralArgumentBuilder<CommandSourceStack> build() {
+        return Commands.literal("drones")
                 .then(Commands.literal("lease")
                         .then(Commands.argument("pos", BlockPosArgument.blockPos())
                                 .then(Commands.literal("speed")
@@ -37,7 +26,7 @@ final class DroneCommands {
                                         .then(Commands.argument("value", DoubleArgumentType.doubleArg(0.0, 1.0))
                                                 .then(Commands.argument("seconds", IntegerArgumentType.integer(1, 3600))
                                                         .executes(ctx -> lease(ctx, MachineLeases.Kind.EXTRA_OUTPUT)))))
-                                .then(Commands.literal("clear").executes(DroneCommands::clear)))));
+                                .then(Commands.literal("clear").executes(DroneCommands::clear))));
     }
 
     private static int lease(CommandContext<CommandSourceStack> ctx, MachineLeases.Kind kind) {
