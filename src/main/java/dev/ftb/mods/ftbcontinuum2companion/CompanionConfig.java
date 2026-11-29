@@ -262,6 +262,7 @@ public final class CompanionConfig {
                 .define("mounts_follow_teleports", true);
         common.pop();
 
+        dev.ftb.mods.ftbcontinuum2companion.drone.DroneConfig.define(common);
         COMMON_SPEC = common.build();
 
         ModConfigSpec.Builder server = new ModConfigSpec.Builder();

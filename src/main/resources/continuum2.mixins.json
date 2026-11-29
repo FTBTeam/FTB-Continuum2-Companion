@@ -117,6 +117,8 @@
     "compat.modernindustrialization.LargeTankCapacityMixin",
     "compat.modernindustrialization.CuttingMachineStonecuttingMixin",
     "compat.modernindustrialization.CrafterFluidQuestMixin",
+    "compat.modernindustrialization.CrafterComponentDroneMixin",
+    "compat.tesseract.ModularCrafterDroneMixin",
     "compat.modernindustrialization.ElectricQuarryFluidHatchMixin",
     "compat.modernindustrialization.FluidItemConsumerAccessor",
     "compat.modernindustrialization.HvGeneratorOutputMixin",

@@ -5,6 +5,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.logging.LogUtils;
 import dev.ftb.mods.ftbchunks.api.FTBChunksAPI;
 import dev.ftb.mods.ftbcontinuum2companion.CompanionConfig;
+import dev.ftb.mods.ftbcontinuum2companion.drone.DroneEvents;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.menu.TimeVaultMenu;
 import dev.ftb.mods.ftblibrary.math.ChunkDimPos;
 import dev.ftb.mods.ftbteams.api.FTBTeamsAPI;
@@ -149,10 +150,39 @@ public final class TemporalPatrols {
     }
 
     private static void roll(MinecraftServer server, ServerPlayer player) {
-        if (!CompanionConfig.patrolEnabled() || !eligible(server, player)) {
+        if (!eligible(server, player)) {
             return;
         }
-        if (player.getRandom().nextDouble() < chance(server, player)) {
+        boolean patrolOk = CompanionConfig.patrolEnabled()
+                && ERAS.containsKey(player.level().dimension());
+        boolean droneOk = DroneEvents.enabled() && DroneEvents.allowedIn(player);
+        ServerLevel level = player.serverLevel();
+        if (droneOk) {
+            DroneEvents.naturalSpawn(player, pos -> claimed(level, pos) || SpawnWards.warded(level, pos));
+        }
+        if (!patrolOk && !droneOk) {
+            return;
+        }
+        UUID team = teamOf(player);
+        boolean drone = droneOk && (!patrolOk || player.getRandom().nextBoolean());
+        long cooldown = (drone ? DroneEvents.cooldownMinutes() : CompanionConfig.patrolCooldownMinutes()) * 60L;
+        if (!PatrolData.get(server).cooledDown(team, cooldown)) {
+            return;
+        }
+        if (player.getRandom().nextDouble() >= chance(server, player)) {
+            return;
+        }
+        if (drone) {
+            if (!SpawnWards.warded(level, player.blockPosition())
+                    && DroneEvents.start(
+                            server,
+                            player,
+                            team,
+                            id -> hasAdvancement(server, player, id),
+                            pos -> claimed(level, pos) || SpawnWards.warded(level, pos))) {
+                PatrolData.get(server).markEnded(team);
+            }
+        } else {
             start(server, player, false);
         }
     }
@@ -183,17 +213,10 @@ public final class TemporalPatrols {
         if (!player.isAlive() || (mode != GameType.SURVIVAL && mode != GameType.ADVENTURE)) {
             return false;
         }
-        if (!ERAS.containsKey(player.level().dimension())) {
-            return false;
-        }
         if (player.getPersistentData().getBoolean(OPT_OUT) || !hasAdvancement(server, player, RIFT)) {
             return false;
         }
-        UUID team = teamOf(player);
-        if (PATROLS.containsKey(team)) {
-            return false;
-        }
-        return PatrolData.get(server).cooledDown(team, CompanionConfig.patrolCooldownMinutes() * 60L);
+        return !PATROLS.containsKey(teamOf(player));
     }
 
     static boolean start(MinecraftServer server, ServerPlayer target, boolean forced) {

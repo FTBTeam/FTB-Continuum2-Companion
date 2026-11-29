@@ -194,6 +194,8 @@ dependencies {
 	compileOnly "aztech:Modern-Industrialization:${mi_version}"
 	compileOnly "dev.ftb.mods:ftb-chunks-neoforge:${ftb_chunks_version}"
 	compileOnly fileTree(dir: providers.gradleProperty("pack_mods_dir").orElse(providers.environmentVariable("CONTINUUM2_PACK_MODS")).getOrElse("libs"), include: "advancedrocketry-*.jar")
+	compileOnly fileTree(dir: providers.gradleProperty("pack_mods_dir").orElse(providers.environmentVariable("CONTINUUM2_PACK_MODS")).getOrElse("libs"), include: "tesseract-api-*.jar")
+	compileOnly fileTree(dir: providers.gradleProperty("pack_mods_dir").orElse(providers.environmentVariable("CONTINUUM2_PACK_MODS")).getOrElse("libs"), include: "mi_energy_tiers-*.jar")
 	compileOnly("curse.maven:via-romana-1026508:${via_romana_file}") { transitive = false }
 	compileOnly("curse.maven:doctor-who-884515:${doctor_who_file}") { transitive = false }
 	compileOnly("com.breakinblocks:directorscamera:${directors_camera_version}") { transitive = false }

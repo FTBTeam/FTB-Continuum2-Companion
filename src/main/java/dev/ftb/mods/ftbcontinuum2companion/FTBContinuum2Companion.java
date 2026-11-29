@@ -30,6 +30,7 @@ import dev.ftb.mods.ftbcontinuum2companion.compat.modernindustrialization.FeRece
 import dev.ftb.mods.ftbcontinuum2companion.compat.modernindustrialization.MiWrenchTool;
 import dev.ftb.mods.ftbcontinuum2companion.compat.replication.ParadoxMatter;
 import dev.ftb.mods.ftbcontinuum2companion.dino.Dinosaurs;
+import dev.ftb.mods.ftbcontinuum2companion.drone.Drones;
 import dev.ftb.mods.ftbcontinuum2companion.efab.EfabUpgrades;
 import dev.ftb.mods.ftbcontinuum2companion.endgame.EndgameContent;
 import dev.ftb.mods.ftbcontinuum2companion.explore.ExplorerMaps;
@@ -85,6 +86,7 @@ public class FTBContinuum2Companion {
         EndgameContent.init(eventBus);
         LoreContent.init(eventBus);
         TemporalPatrols.init();
+        Drones.init(eventBus);
         Dinosaurs.init(eventBus);
         ExplorerMaps.init(eventBus);
         ParadoxItems.init(eventBus);

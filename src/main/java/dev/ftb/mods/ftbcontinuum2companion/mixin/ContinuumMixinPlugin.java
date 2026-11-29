@@ -64,6 +64,7 @@ public final class ContinuumMixinPlugin implements IMixinConfigPlugin {
             Map.entry("sophisticatedstorage", "sophisticatedstorage"),
             Map.entry("utilitarian", "utilitarian"),
             Map.entry("squatgrow", "squatgrow"),
+            Map.entry("tesseract", "tesseract_api"),
             Map.entry("viaromana", "via_romana"),
             Map.entry("xaeroworldmap", "xaeroworldmap"),
             Map.entry("xycraft", "xycraft_machines"));
