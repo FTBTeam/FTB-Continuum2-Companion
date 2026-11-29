@@ -2,8 +2,11 @@ package dev.ftb.mods.ftbcontinuum2companion.endgame;
 
 import java.util.List;
 import net.minecraft.ChatFormatting;
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -15,6 +18,10 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
 public final class ParadoxResonatorItem extends Item {
+    private static final ResourceLocation ATTUNEMENT_ADVANCEMENT =
+            ResourceLocation.fromNamespaceAndPath("ftb", "lore/attunement");
+    private static final String ATTUNEMENT_CRITERION = "attuned";
+
     public ParadoxResonatorItem(Properties properties) {
         super(properties);
     }
@@ -46,6 +53,13 @@ public final class ParadoxResonatorItem extends Item {
                     null, player.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.0F, 0.5F);
             player.sendSystemMessage(Component.translatable("continuum2.paradox_resonator.attuned")
                     .withStyle(ChatFormatting.LIGHT_PURPLE));
+            if (player instanceof ServerPlayer serverPlayer) {
+                AdvancementHolder attunement =
+                        server.getServer().getAdvancements().get(ATTUNEMENT_ADVANCEMENT);
+                if (attunement != null) {
+                    serverPlayer.getAdvancements().award(attunement, ATTUNEMENT_CRITERION);
+                }
+            }
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
     }
