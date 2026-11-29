@@ -549,7 +549,7 @@ public final class TemporalPatrols {
     }
 
     private static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        dispatcher.register(Commands.literal("temporalpatrol")
+        dispatcher.register(Commands.literal("temporalinvasion")
                 .then(Commands.literal("off").executes(ctx -> toggle(ctx.getSource(), true)))
                 .then(Commands.literal("on").executes(ctx -> toggle(ctx.getSource(), false))));
     }
