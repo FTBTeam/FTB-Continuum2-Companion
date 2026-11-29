@@ -16,5 +16,6 @@ public final class Drones {
         DroneCommands.init();
         DroneEvents.init();
         DroneRecipes.init();
+        dev.ftb.mods.ftbcontinuum2companion.robot.Robots.init(modBus);
     }
 }

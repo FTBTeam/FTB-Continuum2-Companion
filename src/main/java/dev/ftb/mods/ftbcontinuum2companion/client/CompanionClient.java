@@ -101,5 +101,6 @@ public final class CompanionClient {
         event.registerEntityRenderer(Dinosaurs.GALLIMIMUS.get(), GallimimusRenderer::new);
         event.registerEntityRenderer(Variants.MULTIDIMENSIONAL_VARIANT.get(), VariantRenderer::new);
         dev.ftb.mods.ftbcontinuum2companion.client.drone.DroneRenderers.register(event);
+        dev.ftb.mods.ftbcontinuum2companion.client.drone.RobotRenderers.register(event);
     }
 }

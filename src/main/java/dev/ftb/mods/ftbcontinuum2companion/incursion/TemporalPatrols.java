@@ -6,6 +6,7 @@ import com.mojang.logging.LogUtils;
 import dev.ftb.mods.ftbchunks.api.FTBChunksAPI;
 import dev.ftb.mods.ftbcontinuum2companion.CompanionConfig;
 import dev.ftb.mods.ftbcontinuum2companion.drone.DroneEvents;
+import dev.ftb.mods.ftbcontinuum2companion.robot.Robots;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.menu.TimeVaultMenu;
 import dev.ftb.mods.ftblibrary.math.ChunkDimPos;
 import dev.ftb.mods.ftbteams.api.FTBTeamsAPI;
@@ -160,6 +161,10 @@ public final class TemporalPatrols {
         if (droneOk) {
             DroneEvents.naturalSpawn(player, pos -> claimed(level, pos) || SpawnWards.warded(level, pos));
         }
+        Robots.naturalSpawn(
+                player,
+                id -> hasAdvancement(server, player, id),
+                pos -> claimed(level, pos) || SpawnWards.warded(level, pos));
         if (!patrolOk && !droneOk) {
             return;
         }
