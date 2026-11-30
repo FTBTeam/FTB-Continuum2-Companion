@@ -125,7 +125,7 @@ public class TemporalVariant extends Monster {
             entityData.set(SKIN_VALUE, textures.value());
             entityData.set(SKIN_SIGNATURE, textures.signature() == null ? "" : textures.signature());
         }
-        setCustomName(Component.translatable("entity.continuum2.temporal_variant.named", name));
+        setCustomName(Component.translatable("entity.continuum2.temporal_variant"));
     }
 
     public Optional<UUID> sourceId() {
