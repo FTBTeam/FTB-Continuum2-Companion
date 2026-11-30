@@ -12,7 +12,7 @@ final class DysonSwarmProgress {
     private static final String PREFIX = "main/em_railejector_controller/";
     private static final int REFRESH_TICKS = 40;
 
-    private static long lastRefresh = Long.MIN_VALUE;
+    private static long lastRefresh = -REFRESH_TICKS;
     private static float target;
     private static float shown;
 
