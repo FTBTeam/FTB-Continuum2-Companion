@@ -1,6 +1,7 @@
 package dev.ftb.mods.ftbcontinuum2companion.compat.jei;
 
 import dev.ftb.mods.ftbcontinuum2companion.CompanionConfig;
+import dev.ftb.mods.ftbcontinuum2companion.drone.DroneRecipes;
 import dev.ftb.mods.ftbcontinuum2companion.firepit.FirepitRecipe;
 import dev.ftb.mods.ftbcontinuum2companion.firepit.FirepitRegistries;
 import dev.ftb.mods.ftbcontinuum2companion.tori.MeteorRecipe;
@@ -8,6 +9,7 @@ import dev.ftb.mods.ftbcontinuum2companion.tori.Tori;
 import java.util.List;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.constants.RecipeTypes;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
@@ -46,6 +48,7 @@ public final class Continuum2JeiPlugin implements IModPlugin {
                 minecraft.level.getRecipeManager().getAllRecipesFor(FirepitRegistries.FIREPIT_RECIPE_TYPE.get());
         registration.addRecipes(FIREPIT_RECIPE_TYPE, recipes);
         registration.addRecipes(METEOR_RECIPE_TYPE, Tori.meteors(minecraft.level.getRecipeManager()));
+        registration.addRecipes(RecipeTypes.CRAFTING, DroneRecipes.displayRecipes());
         registration.addItemStackInfo(
                 FirepitRegistries.FIREPIT_ITEM.get().getDefaultInstance(),
                 Component.translatable("jei.continuum2.firepit.info.intro"),

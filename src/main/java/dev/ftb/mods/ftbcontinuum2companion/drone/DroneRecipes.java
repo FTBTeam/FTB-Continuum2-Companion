@@ -1,8 +1,11 @@
 package dev.ftb.mods.ftbcontinuum2companion.drone;
 
 import dev.ftb.mods.ftbcontinuum2companion.CompanionRegistries;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -10,8 +13,12 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.CustomRecipe;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.ShapelessRecipe;
 import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
 import net.minecraft.world.level.Level;
 
@@ -25,6 +32,46 @@ public final class DroneRecipes {
     private DroneRecipes() {}
 
     static void init() {}
+
+    public static List<RecipeHolder<CraftingRecipe>> displayRecipes() {
+        List<RecipeHolder<CraftingRecipe>> out = new ArrayList<>();
+        for (Item broken : List.of(
+                DroneContent.BROKEN_SENTINEL.get(),
+                DroneContent.BROKEN_SABOTEUR.get(),
+                DroneContent.BROKEN_PARASITE.get())) {
+            Ingredient scrap = Ingredient.of(DroneContent.DRONE_SCRAP.get());
+            out.add(display(
+                    "repair/" + BuiltInRegistries.ITEM.getKey(broken).getPath(),
+                    new ItemStack(repaired(broken)),
+                    Ingredient.of(broken),
+                    scrap,
+                    scrap,
+                    Ingredient.of(circuitFor(broken))));
+        }
+        addInstalls(out, DroneContent.SABOTEUR_ITEM.get(), DroneContent.SABOTEUR_MODULES);
+        addInstalls(out, DroneContent.PARASITE_ITEM.get(), DroneContent.PARASITE_MODULES);
+        return out;
+    }
+
+    private static void addInstalls(List<RecipeHolder<CraftingRecipe>> out, Item drone, List<String> modules) {
+        for (String effect : modules) {
+            ItemStack result = new ItemStack(drone);
+            CompoundTag module = new CompoundTag();
+            module.putString("Effect", effect);
+            DroneModules.write(result, module);
+            out.add(display(
+                    "install/" + BuiltInRegistries.ITEM.getKey(drone).getPath() + "/" + effect,
+                    result,
+                    Ingredient.of(drone),
+                    Ingredient.of(DroneContent.MODULES.get(effect).get())));
+        }
+    }
+
+    private static RecipeHolder<CraftingRecipe> display(String path, ItemStack result, Ingredient... inputs) {
+        return new RecipeHolder<>(
+                ResourceLocation.fromNamespaceAndPath(CompanionRegistries.NAMESPACE, "jei/drone/" + path),
+                new ShapelessRecipe("", CraftingBookCategory.MISC, result, NonNullList.of(Ingredient.EMPTY, inputs)));
+    }
 
     private static boolean takesModule(Item drone, String effect) {
         if (drone == DroneContent.SABOTEUR_ITEM.get()) {
