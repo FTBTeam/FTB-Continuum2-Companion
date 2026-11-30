@@ -7,6 +7,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -26,6 +27,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.pathfinder.PathfindingContext;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.phys.Vec3;
@@ -122,42 +124,55 @@ public final class BoneWhistleCalls {
     }
 
     private static boolean summon(Mob mount, ServerPlayer player) {
-        if (mount.level() != player.level()) {
-            mount.stopRiding();
-            Entity moved = mount.changeDimension(new DimensionTransition(
-                    player.serverLevel(),
-                    player.position(),
-                    Vec3.ZERO,
-                    player.getYRot(),
-                    0.0F,
-                    DimensionTransition.DO_NOTHING));
-            if (!(moved instanceof Mob arrived)) {
-                return false;
-            }
-            mount = arrived;
+        ServerLevel level = player.serverLevel();
+        PathfindingContext context = pathContext(level, mount);
+        if (context == null) {
+            return false;
         }
         BlockPos origin = player.blockPosition();
+        BlockPos spot = null;
         for (BlockPos pos : BlockPos.withinManhattan(origin, SEARCH_RADIUS, SEARCH_HEIGHT, SEARCH_RADIUS)) {
             if (Math.abs(pos.getX() - origin.getX()) < MIN_DISTANCE
                     && Math.abs(pos.getZ() - origin.getZ()) < MIN_DISTANCE) {
                 continue;
             }
-            if (canStandAt(mount, pos)) {
-                double x = pos.getX() + 0.5;
-                double z = pos.getZ() + 0.5;
-                float yaw = (float) (Mth.atan2(player.getZ() - z, player.getX() - x) * Mth.RAD_TO_DEG) - 90.0F;
-                mount.stopRiding();
-                mount.moveTo(x, pos.getY(), z, yaw, 0.0F);
-                mount.setYHeadRot(yaw);
-                mount.setYBodyRot(yaw);
-                mount.getNavigation().stop();
-                mount.resetFallDistance();
-                resync(mount);
-                mount.playAmbientSound();
-                return true;
+            if (canStandAt(level, context, mount, pos)) {
+                spot = pos.immutable();
+                break;
             }
         }
-        return false;
+        if (spot == null) {
+            return false;
+        }
+        double x = spot.getX() + 0.5;
+        double z = spot.getZ() + 0.5;
+        float yaw = (float) (Mth.atan2(player.getZ() - z, player.getX() - x) * Mth.RAD_TO_DEG) - 90.0F;
+        if (mount.level() != level) {
+            mount.stopRiding();
+            Entity moved = mount.changeDimension(new DimensionTransition(
+                    level, new Vec3(x, spot.getY(), z), Vec3.ZERO, yaw, 0.0F, DimensionTransition.DO_NOTHING));
+            if (!(moved instanceof Mob arrived)) {
+                return false;
+            }
+            mount = arrived;
+        }
+        mount.stopRiding();
+        mount.moveTo(x, spot.getY(), z, yaw, 0.0F);
+        mount.setYHeadRot(yaw);
+        mount.setYBodyRot(yaw);
+        mount.getNavigation().stop();
+        mount.resetFallDistance();
+        resync(mount);
+        mount.playAmbientSound();
+        return true;
+    }
+
+    @Nullable
+    private static PathfindingContext pathContext(ServerLevel level, Mob mount) {
+        if (mount.level() == level) {
+            return new PathfindingContext(level, mount);
+        }
+        return mount.getType().create(level) instanceof Mob probe ? new PathfindingContext(level, probe) : null;
     }
 
     private static void resync(Mob mount) {
@@ -168,9 +183,8 @@ public final class BoneWhistleCalls {
         }
     }
 
-    private static boolean canStandAt(Mob mount, BlockPos pos) {
-        Level level = mount.level();
-        if (WalkNodeEvaluator.getPathTypeStatic(mount, pos) != PathType.WALKABLE) {
+    private static boolean canStandAt(Level level, PathfindingContext context, Mob mount, BlockPos pos) {
+        if (WalkNodeEvaluator.getPathTypeStatic(context, pos.mutable()) != PathType.WALKABLE) {
             return false;
         }
         if (level.getBlockState(pos.below()).getBlock() instanceof LeavesBlock) {
