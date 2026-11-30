@@ -1,5 +1,6 @@
 package dev.ftb.mods.ftbcontinuum2companion.tori;
 
+import java.util.Optional;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -31,6 +32,8 @@ public class MeteorEntity extends Entity {
     private static final EntityDataAccessor<ItemStack> ICON =
             SynchedEntityData.defineId(MeteorEntity.class, EntityDataSerializers.ITEM_STACK);
     private static final int MAX_AGE = 20 * 60;
+    static final double GRAVITY = 0.04;
+    static final double SPEED = 1.6;
 
     @Nullable
     private UUID strike;
@@ -78,7 +81,7 @@ public class MeteorEntity extends Entity {
             return;
         }
         setPos(to);
-        setDeltaMovement(motion.add(0, -0.04, 0));
+        setDeltaMovement(motion.add(0, -GRAVITY, 0));
     }
 
     private void trail(Vec3 pos) {
@@ -100,11 +103,12 @@ public class MeteorEntity extends Entity {
             return;
         }
         MeteorStrikes strikes = MeteorStrikes.get(level.getServer());
-        if (!strikes.pending(strike)) {
-            return;
+        Optional<RecipeHolder<MeteorRecipe>> holder = Tori.meteor(level.getRecipeManager(), recipe);
+        if (holder.isPresent()) {
+            strikes.land(level, strike, pos, holder.get());
+        } else {
+            strikes.resolve(level.getServer(), strike, MeteorStrikes.State.DONE);
         }
-        Tori.meteor(level.getRecipeManager(), recipe).ifPresent(holder -> impact(level, pos, holder, strike));
-        strikes.resolve(level.getServer(), strike, MeteorStrikes.State.DONE);
     }
 
     static void impact(ServerLevel level, BlockPos pos, RecipeHolder<MeteorRecipe> holder, UUID strike) {
