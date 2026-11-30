@@ -49,22 +49,22 @@ public final class FluidSettleQueue {
     }
 
     private static void onServerTick(ServerTickEvent.Post event) {
+        if (QUEUE.isEmpty()) {
+            warnedFull = false;
+            return;
+        }
         int budget = CompanionConfig.chunkFluidDrainPerTick();
         int drained = 0;
-        while (drained < budget) {
+        int visits = Math.min(QUEUE.size(), budget * 4);
+        while (drained < budget && visits-- > 0) {
             Pending pending = QUEUE.poll();
-            if (pending == null) {
-                warnedFull = false;
-                return;
-            }
-            drained++;
-
             ServerLevel level = pending.level();
             BlockPos pos = pending.pos();
             if (!level.isLoaded(pos)) {
                 QUEUE.add(pending);
                 continue;
             }
+            drained++;
             FluidState state = level.getFluidState(pos);
             if (!state.isEmpty()) {
                 state.tick(level, pos);
