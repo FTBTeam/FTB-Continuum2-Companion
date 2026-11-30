@@ -70,6 +70,12 @@ public final class DroneEvents {
         return DroneConfig.EVENT_COOLDOWN_MINUTES.get();
     }
 
+    public static List<String> entryIds(ServerPlayer player) {
+        return rosters.getOrDefault(player.level().dimension().location(), List.of()).stream()
+                .map(Entry::id)
+                .toList();
+    }
+
     public static int hostileNear(ServerPlayer player) {
         return player.serverLevel()
                 .getEntitiesOfClass(
@@ -85,11 +91,22 @@ public final class DroneEvents {
             UUID team,
             Predicate<ResourceLocation> hasAdvancement,
             Predicate<BlockPos> blocked) {
+        return start(server, player, team, hasAdvancement, blocked, null);
+    }
+
+    public static boolean start(
+            MinecraftServer server,
+            ServerPlayer player,
+            UUID team,
+            Predicate<ResourceLocation> hasAdvancement,
+            Predicate<BlockPos> blocked,
+            String forcedEntry) {
         List<Entry> roster = rosters.get(player.level().dimension().location());
         if (roster == null) {
             return false;
         }
-        int room = DroneConfig.MAX_HOSTILE_PER_PLAYER.get() - hostileNear(player);
+        boolean forced = forcedEntry != null;
+        int room = forced ? Integer.MAX_VALUE : DroneConfig.MAX_HOSTILE_PER_PLAYER.get() - hostileNear(player);
         if (room <= 0) {
             return false;
         }
@@ -97,10 +114,13 @@ public final class DroneEvents {
         List<Entry> allowed = new ArrayList<>();
         int total = 0;
         for (Entry entry : roster) {
-            if (entry.advancement() != null && !hasAdvancement.test(entry.advancement())) {
+            if (forced) {
+                if (!forcedEntry.isEmpty() && !entry.id().equals(forcedEntry)) {
+                    continue;
+                }
+            } else if (entry.advancement() != null && !hasAdvancement.test(entry.advancement())) {
                 continue;
-            }
-            if (roster.size() > 1 && entry.id().equals(last)) {
+            } else if (roster.size() > 1 && entry.id().equals(last)) {
                 continue;
             }
             allowed.add(entry);

@@ -2,7 +2,10 @@ package dev.ftb.mods.ftbcontinuum2companion.incursion;
 
 import com.breakinblocks.neosync.api.event.PlayerSyncEvents;
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
 import dev.ftb.mods.ftbchunks.api.FTBChunksAPI;
 import dev.ftb.mods.ftbcontinuum2companion.CompanionConfig;
@@ -24,6 +27,7 @@ import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -613,6 +617,14 @@ public final class TemporalPatrols {
                                                     true);
                                     return started ? 1 : 0;
                                 })))
+                .then(Commands.literal("drones")
+                        .requires(source -> source.hasPermission(2))
+                        .then(Commands.argument("player", EntityArgument.player())
+                                .executes(ctx -> drones(ctx, ""))
+                                .then(Commands.argument("event", StringArgumentType.word())
+                                        .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
+                                                DroneEvents.entryIds(EntityArgument.getPlayer(ctx, "player")), builder))
+                                        .executes(ctx -> drones(ctx, StringArgumentType.getString(ctx, "event"))))))
                 .then(Commands.literal("stop")
                         .requires(source -> source.hasPermission(2))
                         .executes(ctx -> {
@@ -627,6 +639,22 @@ public final class TemporalPatrols {
                                             true);
                             return count;
                         }));
+    }
+
+    private static int drones(CommandContext<CommandSourceStack> ctx, String event) throws CommandSyntaxException {
+        ServerPlayer player = EntityArgument.getPlayer(ctx, "player");
+        boolean started = player.serverLevel().getDifficulty() != Difficulty.PEACEFUL
+                && DroneEvents.start(
+                        ctx.getSource().getServer(), player, teamOf(player), id -> true, pos -> false, event);
+        ctx.getSource()
+                .sendSuccess(
+                        () -> Component.translatable(
+                                started
+                                        ? "ftb.temporal_patrol.command.drones_started"
+                                        : "ftb.temporal_patrol.command.drones_not_started",
+                                player.getDisplayName()),
+                        true);
+        return started ? 1 : 0;
     }
 
     private static int toggle(CommandSourceStack source, boolean optOut) {
