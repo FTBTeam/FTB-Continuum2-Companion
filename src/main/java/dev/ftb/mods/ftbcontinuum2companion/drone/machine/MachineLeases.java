@@ -28,7 +28,8 @@ public final class MachineLeases {
         SPEED,
         EXTRA_OUTPUT,
         VOLTAGE,
-        VIRUS
+        VIRUS,
+        SKIP
     }
 
     private static final class Lease {
@@ -39,6 +40,8 @@ public final class MachineLeases {
         long voltageUntil;
         double virusSpeed = 1.0;
         long virusUntil;
+        double skipChance;
+        long skipUntil;
     }
 
     public static void renew(Level level, BlockPos pos, Kind kind, double value) {
@@ -68,6 +71,10 @@ public final class MachineLeases {
                 lease.virusSpeed = value;
                 lease.virusUntil = until;
             }
+            case SKIP -> {
+                lease.skipChance = value;
+                lease.skipUntil = until;
+            }
         }
     }
 
@@ -94,6 +101,15 @@ public final class MachineLeases {
             return 0.0;
         }
         return be.getLevel().getGameTime() <= lease.extraUntil ? lease.extraChance : 0.0;
+    }
+
+    public static boolean skipTick(BlockEntity be) {
+        Lease lease = lease(be);
+        if (lease == null) {
+            return false;
+        }
+        Level level = be.getLevel();
+        return level.getGameTime() <= lease.skipUntil && level.random.nextDouble() < lease.skipChance;
     }
 
     public static boolean voltage(Object behavior) {
@@ -127,7 +143,8 @@ public final class MachineLeases {
             if (now > lease.speedUntil
                     && now > lease.extraUntil
                     && now > lease.voltageUntil
-                    && now > lease.virusUntil) {
+                    && now > lease.virusUntil
+                    && now > lease.skipUntil) {
                 it.remove();
                 count--;
             }

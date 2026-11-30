@@ -16,6 +16,7 @@
     "ContainerLootDebugMixin",
     "ChunkFluidPostProcessMixin",
     "HandleMoveVehicleBoundingBoxMixin",
+    "BlockEntityTickSkipMixin",
     "InvalidBlockEntityLoadGuardMixin",
     "LostCityLootDebugMixin",
     "LostCityPostTodoCaptureMixin",

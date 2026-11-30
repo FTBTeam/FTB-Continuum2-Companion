@@ -18,6 +18,7 @@ public final class DroneConfig {
     public static ModConfigSpec.IntValue SABOTEUR_SEARCH_RANGE;
     public static ModConfigSpec.DoubleValue SABOTEUR_DRAIN_FRACTION;
     public static ModConfigSpec.DoubleValue SABOTEUR_SPEED_MULTIPLIER;
+    public static ModConfigSpec.DoubleValue SABOTEUR_SKIP_TICK_CHANCE;
     public static ModConfigSpec.DoubleValue SABOTEUR_HELPER_SPEED_MULTIPLIER;
     public static ModConfigSpec.IntValue SABOTEUR_STEAL_INTERVAL;
     public static ModConfigSpec.IntValue SABOTEUR_MAX_STOLEN_TYPES;
@@ -66,6 +67,9 @@ public final class DroneConfig {
         SABOTEUR_DRAIN_FRACTION = b.comment("Share of the machine's maximum input drained each tick")
                 .defineInRange("drain_fraction", 0.5, 0.0, 1.0);
         SABOTEUR_SPEED_MULTIPLIER = b.defineInRange("speed_multiplier", 0.5, 0.05, 1.0);
+        SABOTEUR_SKIP_TICK_CHANCE = b.comment(
+                        "Chance that each update of a machine a hostile Saboteur is attached to is skipped, whatever the Saboteur's job")
+                .defineInRange("skip_tick_chance", 0.5, 0.0, 0.95);
         SABOTEUR_HELPER_SPEED_MULTIPLIER = b.defineInRange("helper_speed_multiplier", 2.0, 1.0, 8.0);
         SABOTEUR_STEAL_INTERVAL = b.defineInRange("steal_interval", 100, 1, 24000);
         SABOTEUR_MAX_STOLEN_TYPES = b.defineInRange("max_stolen_types", 8, 1, 27);

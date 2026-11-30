@@ -268,6 +268,13 @@ public class SaboteurEntity extends AbstractDrone {
             if (paused) {
                 return;
             }
+            if (tickCount % 5 == 0) {
+                MachineLeases.renew(
+                        server,
+                        pos,
+                        MachineLeases.Kind.SKIP,
+                        Math.min(0.95, DroneConfig.SABOTEUR_SKIP_TICK_CHANCE.get() * scale()));
+            }
         }
         switch (effect()) {
             case ENERGY -> {
