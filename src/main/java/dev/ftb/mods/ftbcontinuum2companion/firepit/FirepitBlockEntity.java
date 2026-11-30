@@ -22,6 +22,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class FirepitBlockEntity extends BlockEntity {
     private static final int MIN_SIZE = FirepitStructure.MIN_SIZE;
     private static final int MAX_SIZE = FirepitStructure.MAX_SIZE;
+    private static final int VALIDATE_INTERVAL = 10;
     private boolean running;
     private int selectedWidth;
     private int selectedDepth;
@@ -97,17 +98,21 @@ public final class FirepitBlockEntity extends BlockEntity {
             cancel();
             return;
         }
-        List<RecipeHolder<FirepitRecipe>> recipes =
-                serverLevel.getRecipeManager().getAllRecipesFor(FirepitRegistries.FIREPIT_RECIPE_TYPE.get());
-        if (!isStructureValid(serverLevel, selectedWidth, selectedDepth, selectedHeight, recipes)
-                || !scanInputs(serverLevel, selectedWidth, selectedDepth, selectedHeight)
-                        .equals(occupiedInputs)
-                || elapsed >= totalDuration) {
+        if (elapsed >= totalDuration) {
             cancel();
             return;
         }
+        if (elapsed % VALIDATE_INTERVAL == 0) {
+            List<RecipeHolder<FirepitRecipe>> recipes = FirepitStructure.recipes(serverLevel);
+            if (!isStructureValid(serverLevel, selectedWidth, selectedDepth, selectedHeight, recipes)
+                    || !scanInputs(serverLevel, selectedWidth, selectedDepth, selectedHeight)
+                            .equals(occupiedInputs)) {
+                cancel();
+                return;
+            }
+        }
         elapsed++;
-        if (elapsed >= totalDuration) complete(serverLevel, recipes);
+        if (elapsed >= totalDuration) complete(serverLevel, FirepitStructure.recipes(serverLevel));
         else if (elapsed % 20 == 0) setChanged();
     }
 
