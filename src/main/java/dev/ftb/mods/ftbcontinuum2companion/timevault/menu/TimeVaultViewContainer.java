@@ -109,6 +109,14 @@ public class TimeVaultViewContainer implements Container {
         }
     }
 
+    public UUID teamId() {
+        return teamId;
+    }
+
+    public TimeVaultFrequency frequency() {
+        return frequency;
+    }
+
     public Optional<Era> vaultEra() {
         return TimeVaultEras.byId(vaultEraId);
     }
