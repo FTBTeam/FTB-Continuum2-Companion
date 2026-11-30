@@ -37,6 +37,9 @@ public final class MachineVirus {
         NeoForge.EVENT_BUS.addListener(MachineVirus::onLevelTick);
         NeoForge.EVENT_BUS.addListener(MachineVirus::onLogin);
         NeoForge.EVENT_BUS.addListener(MachineVirus::onDimension);
+        NeoForge.EVENT_BUS.addListener(VirusSync::onLevelTick);
+        NeoForge.EVENT_BUS.addListener(VirusSync::onChunkWatch);
+        NeoForge.EVENT_BUS.addListener(VirusSync::onServerStopped);
         VirusContent.init(modBus);
     }
 
@@ -104,7 +107,7 @@ public final class MachineVirus {
         data.nextSpread.put(pos.asLong(), now + VirusConfig.SPREAD_INTERVAL.get());
         data.setDirty();
         level.playSound(null, pos, SoundEvents.SCULK_CLICKING, SoundSource.BLOCKS, 1.0F, 0.6F);
-        VirusSync.send(level, null);
+        VirusSync.markDirty(level);
     }
 
     public static boolean cure(ServerLevel level, BlockPos pos) {
@@ -113,7 +116,7 @@ public final class MachineVirus {
         data.nextSpread.remove(pos.asLong());
         data.immune.put(pos.asLong(), level.getGameTime() + VirusConfig.IMMUNITY_TICKS.get());
         data.setDirty();
-        VirusSync.send(level, null);
+        VirusSync.markDirty(level);
         return was;
     }
 
@@ -163,7 +166,7 @@ public final class MachineVirus {
         }
         if (changed) {
             data.setDirty();
-            VirusSync.send(level, null);
+            VirusSync.markDirty(level);
         }
     }
 
@@ -253,13 +256,13 @@ public final class MachineVirus {
 
     private static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            VirusSync.send(player.serverLevel(), player);
+            VirusSync.sendTo(player);
         }
     }
 
     private static void onDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            VirusSync.send(player.serverLevel(), player);
+            VirusSync.sendTo(player);
         }
     }
 }
