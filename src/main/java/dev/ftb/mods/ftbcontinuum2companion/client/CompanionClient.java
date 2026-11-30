@@ -47,6 +47,7 @@ public final class CompanionClient {
         modBus.addListener(FutureHubSky::registerEffects);
         RiderLean.init();
         FirepitBuildPreview.init();
+        dev.ftb.mods.ftbcontinuum2companion.client.variant.HologramSkins.init();
         modBus.addListener(dev.ftb.mods.ftbcontinuum2companion.client.virus.VirusOverlay::registerShaders);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
                 dev.ftb.mods.ftbcontinuum2companion.client.virus.VirusOverlay::render);

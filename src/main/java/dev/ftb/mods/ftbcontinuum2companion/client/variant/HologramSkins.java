@@ -13,9 +13,11 @@ import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import org.lwjgl.opengl.GL11;
 
-final class HologramSkins {
+public final class HologramSkins {
     static final int FRAMES = 4;
 
     enum Tint {
@@ -42,13 +44,30 @@ final class HologramSkins {
 
     private HologramSkins() {}
 
+    public static void init() {
+        NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, event -> release());
+    }
+
+    private static void release() {
+        TextureManager textures = Minecraft.getInstance().getTextureManager();
+        for (Map<ResourceLocation, ResourceLocation[]> bySkin : CACHE.values()) {
+            for (ResourceLocation[] frames : bySkin.values()) {
+                for (ResourceLocation frame : frames) {
+                    textures.release(frame);
+                }
+            }
+        }
+        CACHE.clear();
+    }
+
     @Nullable
     static ResourceLocation frame(ResourceLocation skin, int frame, Tint tint) {
         ResourceLocation[] frames =
                 CACHE.computeIfAbsent(tint, t -> new HashMap<>()).computeIfAbsent(skin, s -> build(s, tint));
-        return frames.length == 0 ? null : frames[Math.floorMod(frame, frames.length)];
+        return frames == null ? null : frames[Math.floorMod(frame, frames.length)];
     }
 
+    @Nullable
     private static ResourceLocation[] build(ResourceLocation skin, Tint tint) {
         TextureManager textures = Minecraft.getInstance().getTextureManager();
         AbstractTexture source = textures.getTexture(skin);
@@ -56,7 +75,7 @@ final class HologramSkins {
         int width = GlStateManager._getTexLevelParameter(GL11.GL_TEXTURE_2D, 0, GL11.GL_TEXTURE_WIDTH);
         int height = GlStateManager._getTexLevelParameter(GL11.GL_TEXTURE_2D, 0, GL11.GL_TEXTURE_HEIGHT);
         if (width <= 0 || height <= 0) {
-            return new ResourceLocation[0];
+            return null;
         }
         try (NativeImage pixels = new NativeImage(width, height, false)) {
             pixels.downloadTexture(0, false);
