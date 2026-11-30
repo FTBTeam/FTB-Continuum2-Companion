@@ -29,21 +29,21 @@ public final class DroneContent {
     public static final Supplier<EntityType<SentinelEntity>> SENTINEL = ENTITY_TYPES.register(
             "sentinel",
             () -> EntityType.Builder.of(SentinelEntity::new, MobCategory.MISC)
-                    .sized(0.9F, 0.7F)
+                    .sized(1.0F, 1.3F)
                     .eyeHeight(0.45F)
                     .clientTrackingRange(10)
                     .build(CompanionRegistries.NAMESPACE + ":sentinel"));
     public static final Supplier<EntityType<SaboteurEntity>> SABOTEUR = ENTITY_TYPES.register(
             "saboteur",
             () -> EntityType.Builder.of(SaboteurEntity::new, MobCategory.MISC)
-                    .sized(0.45F, 0.45F)
+                    .sized(0.6F, 0.75F)
                     .eyeHeight(0.25F)
                     .clientTrackingRange(10)
                     .build(CompanionRegistries.NAMESPACE + ":saboteur"));
     public static final Supplier<EntityType<ParasiteEntity>> PARASITE = ENTITY_TYPES.register(
             "parasite",
             () -> EntityType.Builder.of(ParasiteEntity::new, MobCategory.MISC)
-                    .sized(0.6F, 0.3F)
+                    .sized(1.2F, 0.65F)
                     .eyeHeight(0.15F)
                     .clientTrackingRange(10)
                     .build(CompanionRegistries.NAMESPACE + ":parasite"));
