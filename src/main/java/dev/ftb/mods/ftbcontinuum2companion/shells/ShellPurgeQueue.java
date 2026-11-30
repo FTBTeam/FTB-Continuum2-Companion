@@ -39,6 +39,10 @@ public final class ShellPurgeQueue extends SavedData {
         return true;
     }
 
+    public boolean contains(UUID playerId) {
+        return pending.contains(playerId);
+    }
+
     public boolean isEmpty() {
         return pending.isEmpty();
     }
