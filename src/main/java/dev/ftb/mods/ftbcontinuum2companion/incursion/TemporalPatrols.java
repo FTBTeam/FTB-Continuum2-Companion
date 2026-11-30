@@ -6,6 +6,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.logging.LogUtils;
 import dev.ftb.mods.ftbchunks.api.FTBChunksAPI;
 import dev.ftb.mods.ftbcontinuum2companion.CompanionConfig;
+import dev.ftb.mods.ftbcontinuum2companion.compat.fossilslegacy.DinosaurGrowth;
 import dev.ftb.mods.ftbcontinuum2companion.drone.DroneEvents;
 import dev.ftb.mods.ftbcontinuum2companion.robot.Robots;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.menu.TimeVaultMenu;
@@ -416,6 +417,9 @@ public final class TemporalPatrols {
         entity.addTag(TAG_PREFIX + patrol.id);
         if (entity instanceof Mob mob) {
             mob.finalizeSpawn(level, level.getCurrentDifficultyAt(mob.blockPosition()), MobSpawnType.EVENT, null);
+            if (ModList.get().isLoaded("fossilslegacy")) {
+                DinosaurGrowth.growUp(mob);
+            }
             mob.setPersistenceRequired();
             mob.setTarget(target);
         }
