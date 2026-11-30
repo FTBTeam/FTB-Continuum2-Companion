@@ -43,6 +43,7 @@ public final class AugmentClient {
             wasGrounded = true;
             jumpsUsed = 0;
             dashesUsed = 0;
+            dashReadyAt = 0L;
             while (AIR_DASH.consumeClick()) {}
             return;
         }
