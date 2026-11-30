@@ -23,6 +23,7 @@ import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 
 public class ExplorerMapItem extends Item {
     private static final int SEARCH_RADIUS_CHUNKS = 100;
+    private static final int MISS_COOLDOWN_TICKS = 100;
 
     private final TagKey<Structure> target;
     private final String name;
@@ -46,6 +47,7 @@ public class ExplorerMapItem extends Item {
                     Component.translatable("continuum2.explorer_map.none", Component.translatable(structureKey()))
                             .withStyle(ChatFormatting.RED),
                     true);
+            player.getCooldowns().addCooldown(this, MISS_COOLDOWN_TICKS);
             return InteractionResultHolder.fail(stack);
         }
         ItemStack map = MapItem.create(serverLevel, found.getX(), found.getZ(), (byte) 2, true, true);
