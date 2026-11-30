@@ -103,7 +103,6 @@
     "compat.hephaestustools.ToolDurabilityAccessor",
     "compat.immersiveengineering.CokeOvenCreosoteMixin",
     "compat.immersiveengineering.TemplateMultiblockGateMixin",
-    "compat.industrialforegoing.LatexProcessingUnitResinMixin",
     "compat.integrateddynamics.OmniDirectionalGroupsMixin",
     "compat.integrateddynamics.OmniDirectionalStateMixin",
     "compat.integratedterminals.TerminalStoragePortableMixin",
