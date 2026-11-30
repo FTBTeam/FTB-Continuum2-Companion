@@ -98,6 +98,10 @@ public final class MeteorStrikes extends SavedData {
         if (strike == null || strike.state != State.PENDING) {
             return;
         }
+        finish(server, strike, state);
+    }
+
+    private void finish(MinecraftServer server, Strike strike, State state) {
         strike.state = state;
         strike.resolvedAt = server.overworld().getGameTime();
         release(server, strike);
@@ -150,18 +154,13 @@ public final class MeteorStrikes extends SavedData {
             ServerLevel level = server.getLevel(strike.target.dimension());
             Optional<RecipeHolder<MeteorRecipe>> recipe = Tori.meteor(server.getRecipeManager(), strike.recipe);
             if (level == null || recipe.isEmpty()) {
-                strike.state = State.CANCELLED;
-                strike.resolvedAt = now;
-                setDirty();
+                finish(server, strike, State.CANCELLED);
                 continue;
             }
             Optional<Component> blocked = MeteorClaims.blockedBy(
                     level, strike.target.pos(), reach(recipe.get().value()), strike.operator);
             if (blocked.isPresent()) {
-                strike.state = State.BLOCKED;
-                strike.resolvedAt = now;
-                release(server, strike);
-                setDirty();
+                finish(server, strike, State.BLOCKED);
                 continue;
             }
             if (!strike.ticketed) {
