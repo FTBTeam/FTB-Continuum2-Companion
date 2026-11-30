@@ -122,6 +122,7 @@ public final class RecipeTreeVerifier {
             }
         }
         pending.addAll(gated);
+        Map<Node, List<GraphRecipe>> producers = indexProducers(pending);
         List<GraphRecipe> usable = new ArrayList<>();
         int passes = 0;
         Set<Node> vaulted = new LinkedHashSet<>();
@@ -166,8 +167,6 @@ public final class RecipeTreeVerifier {
                 }
             }
         }
-
-        Map<Node, List<GraphRecipe>> producers = indexProducers(graph);
 
         List<Blocked> blocked = new ArrayList<>();
         List<Node> unseeded = new ArrayList<>();
@@ -233,8 +232,12 @@ public final class RecipeTreeVerifier {
     }
 
     public static Map<Node, List<GraphRecipe>> indexProducers(RecipeGraph graph) {
+        return indexProducers(graph.recipes());
+    }
+
+    private static Map<Node, List<GraphRecipe>> indexProducers(Iterable<GraphRecipe> recipes) {
         Map<Node, List<GraphRecipe>> producers = new HashMap<>();
-        for (GraphRecipe recipe : graph.recipes()) {
+        for (GraphRecipe recipe : recipes) {
             for (Node output : recipe.outputs()) {
                 producers.computeIfAbsent(output, key -> new ArrayList<>()).add(recipe);
             }
