@@ -336,6 +336,7 @@
   "continuum2.variant.already_here": "One of your variants is already here.",
   "continuum2.variant.cooldown": "The call has not settled yet. Try again in %s seconds.",
   "continuum2.variant.unknown": "No variant answers to %s.",
+  "continuum2.variant.failed": "The call did not reach anyone. No chronons were spent.",
   "continuum2.variant.no_chronons": "The call needs %s chronons. Carry a charged Chronon Cell or Battery.",
   "continuum2.variant.not_yours": "This variant only trades with %s.",
   "continuum2.variant.shop_missing": "This variant has nothing to trade. Tell an admin.",
