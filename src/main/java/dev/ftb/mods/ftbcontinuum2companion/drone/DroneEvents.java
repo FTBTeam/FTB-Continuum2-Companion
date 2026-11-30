@@ -3,6 +3,7 @@ package dev.ftb.mods.ftbcontinuum2companion.drone;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.logging.LogUtils;
+import dev.ftb.mods.ftbcontinuum2companion.drone.corrupted.CorruptedMobs;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -28,6 +29,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -76,6 +78,22 @@ public final class DroneEvents {
                 .toList();
     }
 
+    private static boolean needsHosts(Entry entry) {
+        return entry.groups().stream().anyMatch(group -> group.type() == DroneContent.PARASITE.get());
+    }
+
+    private static boolean hostsNear(ServerPlayer player) {
+        return !player.serverLevel()
+                .getEntitiesOfClass(
+                        Mob.class,
+                        player.getBoundingBox().inflate(DroneConfig.PARASITE_SEARCH_RANGE.get()),
+                        m -> m.isAlive()
+                                && m.getType().is(ParasiteEntity.INFECTABLE)
+                                && !ParasiteEntity.isPet(m)
+                                && CorruptedMobs.canTurn(m))
+                .isEmpty();
+    }
+
     public static int hostileNear(ServerPlayer player) {
         return player.serverLevel()
                 .getEntitiesOfClass(
@@ -113,7 +131,16 @@ public final class DroneEvents {
         String last = Data.get(server).last(team);
         List<Entry> allowed = new ArrayList<>();
         int total = 0;
+        Boolean hosts = null;
         for (Entry entry : roster) {
+            if (!(forced && !forcedEntry.isEmpty()) && needsHosts(entry)) {
+                if (hosts == null) {
+                    hosts = hostsNear(player);
+                }
+                if (!hosts) {
+                    continue;
+                }
+            }
             if (forced) {
                 if (!forcedEntry.isEmpty() && !entry.id().equals(forcedEntry)) {
                     continue;
