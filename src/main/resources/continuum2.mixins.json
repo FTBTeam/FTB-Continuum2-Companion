@@ -197,6 +197,7 @@
     "compat.naturescompass.BiomeSearchListScrollbarMixin",
     "compat.neiaddon.CollapsibleSearchExpandMixin",
     "compat.neiaddon.HotkeyTipsReentryMixin",
+    "compat.neiaddon.JeiIngredientsReentryMixin",
     "compat.oritech.PlayerModifierScreenMixin",
     "compat.replication.MatterTooltipAlwaysMixin",
     "compat.replication.MatterTooltipExactValueMixin",
