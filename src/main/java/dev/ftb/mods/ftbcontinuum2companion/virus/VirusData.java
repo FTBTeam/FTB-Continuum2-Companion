@@ -2,6 +2,7 @@ package dev.ftb.mods.ftbcontinuum2companion.virus;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -17,6 +18,7 @@ final class VirusData extends SavedData {
     final Map<Long, Long> infected = new HashMap<>();
     final Map<Long, Long> nextSpread = new HashMap<>();
     final Map<Long, Long> immune = new HashMap<>();
+    final Map<UUID, Long> lastOutbreak = new HashMap<>();
 
     static VirusData get(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(FACTORY, NAME);
@@ -27,6 +29,10 @@ final class VirusData extends SavedData {
         read(tag.getList("Infected", Tag.TAG_COMPOUND), data.infected);
         read(tag.getList("NextSpread", Tag.TAG_COMPOUND), data.nextSpread);
         read(tag.getList("Immune", Tag.TAG_COMPOUND), data.immune);
+        for (Tag t : tag.getList("LastOutbreak", Tag.TAG_COMPOUND)) {
+            CompoundTag c = (CompoundTag) t;
+            data.lastOutbreak.put(c.getUUID("Team"), c.getLong("PlaySeconds"));
+        }
         return data;
     }
 
@@ -53,6 +59,14 @@ final class VirusData extends SavedData {
         tag.put("Infected", write(infected));
         tag.put("NextSpread", write(nextSpread));
         tag.put("Immune", write(immune));
+        ListTag outbreaks = new ListTag();
+        lastOutbreak.forEach((team, seconds) -> {
+            CompoundTag c = new CompoundTag();
+            c.putUUID("Team", team);
+            c.putLong("PlaySeconds", seconds);
+            outbreaks.add(c);
+        });
+        tag.put("LastOutbreak", outbreaks);
         return tag;
     }
 }

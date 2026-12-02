@@ -3,7 +3,6 @@ package dev.ftb.mods.ftbcontinuum2companion.virus;
 import aztech.modern_industrialization.api.machine.holder.CrafterComponentHolder;
 import dev.ftb.mods.ftbcontinuum2companion.drone.machine.MachineLeases;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -28,7 +27,6 @@ import org.joml.Vector3f;
 
 public final class MachineVirus {
     private static final DustParticleOptions SPORE = new DustParticleOptions(new Vector3f(0.3F, 1.0F, 0.35F), 0.8F);
-    private static final Map<UUID, Long> LAST_OUTBREAK = new HashMap<>();
 
     private MachineVirus() {}
 
@@ -59,7 +57,8 @@ public final class MachineVirus {
         if (level.getDifficulty() == Difficulty.PEACEFUL) {
             return false;
         }
-        Long last = LAST_OUTBREAK.get(team);
+        VirusData global = VirusData.get(server.overworld());
+        Long last = global.lastOutbreak.get(team);
         if (last != null && teamPlaySeconds - last < VirusConfig.COOLDOWN_MINUTES.get() * 60L) {
             return false;
         }
@@ -89,7 +88,8 @@ public final class MachineVirus {
         }
         BlockEntity first = candidates.get(player.getRandom().nextInt(candidates.size()));
         infect(level, first.getBlockPos());
-        LAST_OUTBREAK.put(team, teamPlaySeconds);
+        global.lastOutbreak.put(team, teamPlaySeconds);
+        global.setDirty();
         Component line =
                 Component.translatable("message.continuum2.virus.outbreak").withStyle(ChatFormatting.GREEN);
         for (ServerPlayer near : level.players()) {
@@ -142,6 +142,9 @@ public final class MachineVirus {
             if (e.getValue() <= now || !isMachine(be)) {
                 it.remove();
                 data.nextSpread.remove(e.getKey());
+                if (isMachine(be)) {
+                    data.immune.put(e.getKey(), now + VirusConfig.BURNOUT_IMMUNITY_TICKS.get());
+                }
                 changed = true;
                 continue;
             }
@@ -239,7 +242,9 @@ public final class MachineVirus {
                                 .executes(ctx -> {
                                     ServerPlayer player =
                                             net.minecraft.commands.arguments.EntityArgument.getPlayer(ctx, "player");
-                                    LAST_OUTBREAK.remove(player.getUUID());
+                                    VirusData global = VirusData.get(
+                                            ctx.getSource().getServer().overworld());
+                                    global.lastOutbreak.remove(player.getUUID());
                                     boolean started =
                                             outbreak(ctx.getSource().getServer(), player, player.getUUID(), 0L);
                                     ctx.getSource()
