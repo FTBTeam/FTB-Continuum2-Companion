@@ -198,6 +198,7 @@ dependencies {
 	compileOnly fileTree(dir: providers.gradleProperty("pack_mods_dir").orElse(providers.environmentVariable("CONTINUUM2_PACK_MODS")).getOrElse("libs"), include: "mi_energy_tiers-*.jar")
 	compileOnly("curse.maven:via-romana-1026508:${via_romana_file}") { transitive = false }
 	compileOnly("curse.maven:doctor-who-884515:${doctor_who_file}") { transitive = false }
+	compileOnly("curse.maven:alexs-caves-1420348:${alexs_caves_file}") { transitive = false }
 	compileOnly("com.breakinblocks:directorscamera:${directors_camera_version}") { transitive = false }
 	compileOnly "curse.maven:hostile-neural-networks-552574:${hostile_neural_networks_file}"
 	compileOnly "curse.maven:placebo-283644:${placebo_file}"

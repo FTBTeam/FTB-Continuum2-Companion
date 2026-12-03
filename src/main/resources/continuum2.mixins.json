@@ -53,6 +53,7 @@
     "compat.ae2.QuantumBridgeUpkeepMixin",
     "compat.alexscaves.AcWorldSeedHolderAccessor",
     "compat.alexscaves.MultiNoiseBiomeSourceMixin",
+    "compat.alexscaves.ServerLevelDimensionMixin",
     "compat.bucketlib.BucketLibEnchantmentMixin",
     "compat.champions.ChampionSpawnHandlerMixin",
     "compat.create.AllSoundEventsPrepareMixin",
