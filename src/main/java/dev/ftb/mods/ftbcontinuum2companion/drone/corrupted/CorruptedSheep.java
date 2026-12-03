@@ -31,6 +31,13 @@ public class CorruptedSheep extends Sheep implements Corrupted {
     }
 
     @Override
+    protected void customServerAiStep() {
+        if (getAge() != 0) {
+            resetLove();
+        }
+    }
+
+    @Override
     public void shear(SoundSource source) {
         level().playSound(null, this, SoundEvents.SHEEP_SHEAR, source, 1.0F, 1.0F);
         setSheared(true);
