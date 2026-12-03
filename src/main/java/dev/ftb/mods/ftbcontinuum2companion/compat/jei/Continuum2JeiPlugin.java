@@ -8,7 +8,6 @@ import dev.ftb.mods.ftbcontinuum2companion.firepit.FirepitRecipe;
 import dev.ftb.mods.ftbcontinuum2companion.firepit.FirepitRegistries;
 import dev.ftb.mods.ftbcontinuum2companion.tori.MeteorRecipe;
 import dev.ftb.mods.ftbcontinuum2companion.tori.Tori;
-
 import dev.shadowsoffire.hostilenetworks.Hostile;
 import dev.shadowsoffire.hostilenetworks.data.DataModel;
 import dev.shadowsoffire.hostilenetworks.data.DataModelRegistry;
