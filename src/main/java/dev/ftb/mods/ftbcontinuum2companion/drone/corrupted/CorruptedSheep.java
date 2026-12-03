@@ -66,6 +66,14 @@ public class CorruptedSheep extends Sheep implements Corrupted {
     }
 
     @Override
+    public boolean canFallInLove() {
+        return false;
+    }
+
+    @Override
+    public void setInLove(Player player) {}
+
+    @Override
     public boolean isFood(ItemStack stack) {
         return false;
     }

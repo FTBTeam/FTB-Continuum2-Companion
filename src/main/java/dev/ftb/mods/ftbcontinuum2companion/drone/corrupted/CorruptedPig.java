@@ -41,6 +41,14 @@ public class CorruptedPig extends Pig implements Corrupted {
     }
 
     @Override
+    public boolean canFallInLove() {
+        return false;
+    }
+
+    @Override
+    public void setInLove(Player player) {}
+
+    @Override
     public boolean isFood(ItemStack stack) {
         return false;
     }
