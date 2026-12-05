@@ -23,10 +23,8 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.MilkBucketItem;
 import net.minecraft.world.item.component.BundleContents;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemContainerContents;
@@ -169,9 +167,6 @@ public final class ContainerItems {
     @Nullable
     private static String fluidReason(ItemStack stack) {
         Item item = stack.getItem();
-        if (item instanceof BucketItem || item instanceof MilkBucketItem) {
-            return null;
-        }
         try {
             IFluidHandlerItem handler = stack.getCapability(Capabilities.FluidHandler.ITEM);
             if (handler != null) {
