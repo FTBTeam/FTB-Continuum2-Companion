@@ -14,7 +14,7 @@ item_ids:
   <ItemImage id="minecraft:flint_and_steel" scale="1.5"/>
 </Column>
 
-The Firepit transforms each occupied chamber block independently. Different input blocks can be mixed in the same chamber, and empty positions are ignored.
+The Firepit sits on top of a closed chamber. The spaces inside the chamber, directly under the Firepit, are where the blocks you want fired go: logs, sand, clay and the rest. Different blocks can share one chamber, and empty spaces are ignored.
 
 For a visual comparison of every supported structure size, see [Firepit Sizes](firepit_sizes.md).
 
@@ -28,11 +28,14 @@ For a visual comparison of every supported structure size, see [Firepit Sizes](f
   <Block id="continuum2:firepit" x="1" y="2" z="1"/>
   <IsometricCamera yaw="225" pitch="30"/>
   <BoxAnnotation min="0 0 0" max="3 1 3" color="#00ff00">
-    Floor: firepit_floor tag
+    Floor: Bricks
   </BoxAnnotation>
-  <BoxAnnotation min="0 1 0" max="3 2 3" color="#ffd700">
-    Chamber: firepit_hull perimeter and inputs
-  </BoxAnnotation>
+  <BlockAnnotation x="0" y="1" z="0" color="#ffd700">
+    Wall: Bricks, Dirt or Grass Blocks around the chamber
+  </BlockAnnotation>
+  <BlockAnnotation x="1" y="1" z="1" color="#ff9900">
+    Chamber: put the block to fire here, under the Firepit
+  </BlockAnnotation>
   <BlockAnnotation x="1" y="2" z="1" color="#ff0000">
     Place the Firepit here
   </BlockAnnotation>

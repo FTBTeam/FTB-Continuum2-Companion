@@ -31,6 +31,7 @@ import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
@@ -48,6 +49,10 @@ public final class VariantCalls {
         NeoForge.EVENT_BUS.addListener(VariantCalls::registerCommands);
         NeoForge.EVENT_BUS.addListener(VariantCalls::addReloadListeners);
         NeoForge.EVENT_BUS.addListener(ServerStartedEvent.class, event -> VariantShops.syncAll());
+        NeoForge.EVENT_BUS.addListener(ServerStoppedEvent.class, event -> {
+            LIVE.clear();
+            LAST_CALL.clear();
+        });
         NeoForge.EVENT_BUS.addListener(VariantCalls::onDatapackSync);
     }
 
@@ -114,12 +119,24 @@ public final class VariantCalls {
             return 0;
         }
         VariantDefinition definition = found.get();
+        MultidimensionalVariant variant =
+                Variants.MULTIDIMENSIONAL_VARIANT.get().create(player.serverLevel());
+        if (variant == null) {
+            player.sendSystemMessage(Component.translatable("continuum2.variant.failed"));
+            return 0;
+        }
         if (!drawChronons(player, definition.chrononCost())) {
             player.sendSystemMessage(
                     Component.translatable("continuum2.variant.no_chronons", definition.chrononCost()));
             return 0;
         }
-        summon(player, definition);
+        if (!summon(player, definition, variant)) {
+            if (TEMPAD) {
+                TempadChronons.refund(player, definition.chrononCost());
+            }
+            player.sendSystemMessage(Component.translatable("continuum2.variant.failed"));
+            return 0;
+        }
         return 1;
     }
 
@@ -135,8 +152,11 @@ public final class VariantCalls {
             return Optional.of(Component.translatable("continuum2.variant.future_only"));
         }
         MultidimensionalVariant live = LIVE.get(player.getUUID());
-        if (live != null && live.isAlive() && !live.isRemoved()) {
-            return Optional.of(Component.translatable("continuum2.variant.already_here"));
+        if (live != null) {
+            if (live.isAlive() && !live.isRemoved()) {
+                return Optional.of(Component.translatable("continuum2.variant.already_here"));
+            }
+            LIVE.remove(player.getUUID());
         }
         Long last = LAST_CALL.get(player.getUUID());
         int cooldown = CompanionConfig.variantCallCooldownTicks();
@@ -162,13 +182,8 @@ public final class VariantCalls {
         return !TEMPAD || TempadChronons.draw(player, cost);
     }
 
-    private static void summon(ServerPlayer player, VariantDefinition definition) {
+    private static boolean summon(ServerPlayer player, VariantDefinition definition, MultidimensionalVariant variant) {
         ServerLevel level = player.serverLevel();
-        MultidimensionalVariant variant =
-                Variants.MULTIDIMENSIONAL_VARIANT.get().create(level);
-        if (variant == null) {
-            return;
-        }
         Vec3 look = player.getLookAngle().multiply(1.0, 0.0, 1.0);
         Vec3 ahead = look.lengthSqr() < 1.0E-4 ? Vec3.ZERO : look.normalize().scale(2.5);
         Vec3 pos = player.position().add(ahead);
@@ -177,10 +192,13 @@ public final class VariantCalls {
         variant.setYHeadRot(yaw);
         variant.setYBodyRot(yaw);
         variant.setup(player, definition.shop(), CompanionConfig.variantLifetimeTicks());
-        level.addFreshEntity(variant);
+        if (!level.addFreshEntity(variant)) {
+            return false;
+        }
         level.sendParticles(ParticleTypes.PORTAL, pos.x, pos.y + 1.0, pos.z, 80, 0.3, 0.9, 0.3, 0.6);
         level.playSound(null, variant.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.NEUTRAL, 0.8F, 1.6F);
         LIVE.put(player.getUUID(), variant);
         LAST_CALL.put(player.getUUID(), level.getGameTime());
+        return true;
     }
 }

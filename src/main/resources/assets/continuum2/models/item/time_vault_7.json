@@ -1,3 +1,17 @@
 {
-  "parent": "continuum2:block/time_vault_7"
+  "parent": "continuum2:block/time_vault_7",
+  "overrides": [
+    {
+      "predicate": {
+        "continuum2:frequency": 0.5
+      },
+      "model": "continuum2:block/time_vault_green"
+    },
+    {
+      "predicate": {
+        "continuum2:frequency": 1.0
+      },
+      "model": "continuum2:block/time_vault_red"
+    }
+  ]
 }

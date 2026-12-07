@@ -2,6 +2,7 @@ package dev.ftb.mods.ftbcontinuum2companion.command;
 
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import dev.ftb.mods.ftbcontinuum2companion.timevault.TimeVaultFrequency;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.data.TeamLookup;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.data.TimeVaultPool;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.data.TimeVaultStorage;
@@ -48,9 +49,11 @@ final class TimeVaultCommands {
     }
 
     @Nullable
-    private static TimeVaultPool poolWithFeedback(CommandSourceStack source, UUID teamId, boolean requireContents) {
-        TimeVaultPool pool = TimeVaultStorage.get(source.getServer()).peekPool(teamId);
-        if (pool == null || (requireContents && pool.isEmpty())) {
+    private static Map<TimeVaultFrequency, TimeVaultPool> poolsWithFeedback(
+            CommandSourceStack source, UUID teamId, boolean requireContents) {
+        Map<TimeVaultFrequency, TimeVaultPool> pools =
+                TimeVaultStorage.get(source.getServer()).peekPools(teamId);
+        if (pools.isEmpty() || (requireContents && pools.values().stream().allMatch(TimeVaultPool::isEmpty))) {
             source.sendFailure(Component.translatable(
                     requireContents
                             ? "commands.continuum2.timevault.no_pool_contents"
@@ -58,7 +61,7 @@ final class TimeVaultCommands {
                     teamId.toString()));
             return null;
         }
-        return pool;
+        return pools;
     }
 
     private static int info(CommandSourceStack source) throws CommandSyntaxException {
@@ -74,8 +77,8 @@ final class TimeVaultCommands {
             source.sendFailure(Component.translatable("commands.continuum2.timevault.no_team"));
             return 0;
         }
-        TimeVaultPool pool = storage.peekPool(team.get());
-        if (pool == null) {
+        Map<TimeVaultFrequency, TimeVaultPool> pools = storage.peekPools(team.get());
+        if (pools.isEmpty()) {
             source.sendSuccess(
                     () -> Component.translatable(
                                     "commands.continuum2.timevault.no_pool_yet",
@@ -84,10 +87,15 @@ final class TimeVaultCommands {
                     false);
             return 0;
         }
-        return describe(source, team.get(), pool);
+        int used = 0;
+        for (Map.Entry<TimeVaultFrequency, TimeVaultPool> entry : pools.entrySet()) {
+            used += describe(source, team.get(), entry.getKey(), entry.getValue());
+        }
+        return used;
     }
 
-    private static int describe(CommandSourceStack source, UUID teamId, TimeVaultPool pool) {
+    private static int describe(
+            CommandSourceStack source, UUID teamId, TimeVaultFrequency frequency, TimeVaultPool pool) {
         List<Era> eras = TimeVaultEras.all();
         Set<String> knownEras = eras.stream().map(Era::id).collect(Collectors.toSet());
         Map<String, Integer> perEra = new HashMap<>();
@@ -115,7 +123,10 @@ final class TimeVaultCommands {
         int finalUsed = used;
         int finalUnresolved = unresolved;
         source.sendSuccess(
-                () -> Component.translatable("commands.continuum2.timevault.pool_header", teamId.toString())
+                () -> Component.translatable(
+                                "commands.continuum2.timevault.pool_header_frequency",
+                                teamId.toString(),
+                                frequency.displayName())
                         .withStyle(ChatFormatting.AQUA),
                 false);
         source.sendSuccess(
@@ -165,11 +176,12 @@ final class TimeVaultCommands {
                 false);
         TimeVaultStorage storage = TimeVaultStorage.get(source.getServer());
         for (UUID id : orphaned) {
-            TimeVaultPool pool = storage.peekPool(id);
             int used = 0;
-            for (int slot = 0; slot < TimeVaultPool.SIZE; slot++) {
-                if (pool != null && (!pool.getStack(slot).isEmpty() || pool.isUnresolved(slot))) {
-                    used++;
+            for (TimeVaultPool pool : storage.peekPools(id).values()) {
+                for (int slot = 0; slot < TimeVaultPool.SIZE; slot++) {
+                    if (!pool.getStack(slot).isEmpty() || pool.isUnresolved(slot)) {
+                        used++;
+                    }
                 }
             }
             int finalUsed = used;
@@ -187,30 +199,32 @@ final class TimeVaultCommands {
 
     private static int dump(CommandSourceStack source, UUID teamId, ServerPlayer target) {
         MinecraftServer server = source.getServer();
-        TimeVaultPool pool = poolWithFeedback(source, teamId, true);
-        if (pool == null) {
+        Map<TimeVaultFrequency, TimeVaultPool> pools = poolsWithFeedback(source, teamId, true);
+        if (pools == null) {
             return 0;
         }
 
         int moved = 0;
         int locked = 0;
-        for (int slot = 0; slot < TimeVaultPool.SIZE; slot++) {
-            if (pool.isUnresolved(slot)) {
-                locked++;
-                continue;
+        for (TimeVaultPool pool : pools.values()) {
+            for (int slot = 0; slot < TimeVaultPool.SIZE; slot++) {
+                if (pool.isUnresolved(slot)) {
+                    locked++;
+                    continue;
+                }
+                ItemStack stack = pool.getStack(slot);
+                if (stack.isEmpty()) {
+                    continue;
+                }
+                ItemStack copy = stack.copy();
+                if (!pool.setStack(slot, ItemStack.EMPTY, null)) {
+                    continue;
+                }
+                if (!target.getInventory().add(copy)) {
+                    target.drop(copy, false);
+                }
+                moved++;
             }
-            ItemStack stack = pool.getStack(slot);
-            if (stack.isEmpty()) {
-                continue;
-            }
-            ItemStack copy = stack.copy();
-            if (!pool.setStack(slot, ItemStack.EMPTY, null)) {
-                continue;
-            }
-            if (!target.getInventory().add(copy)) {
-                target.drop(copy, false);
-            }
-            moved++;
         }
         if (moved > 0) {
             TimeVaultStorage.get(server).markChanged(server);
@@ -239,19 +253,21 @@ final class TimeVaultCommands {
 
     private static int rebase(CommandSourceStack source, UUID teamId) {
         MinecraftServer server = source.getServer();
-        TimeVaultPool pool = poolWithFeedback(source, teamId, false);
-        if (pool == null) {
+        Map<TimeVaultFrequency, TimeVaultPool> pools = poolsWithFeedback(source, teamId, false);
+        if (pools == null) {
             return 0;
         }
 
         int changed = 0;
-        for (int slot = 0; slot < TimeVaultPool.SIZE; slot++) {
-            if (pool.isUnresolved(slot) || pool.getStack(slot).isEmpty()) {
-                continue;
-            }
-            String current = ItemEraResolver.resolveId(pool.getStack(slot));
-            if (!Objects.equals(current, pool.originEra(slot)) && pool.setOriginEra(slot, current)) {
-                changed++;
+        for (TimeVaultPool pool : pools.values()) {
+            for (int slot = 0; slot < TimeVaultPool.SIZE; slot++) {
+                if (pool.isUnresolved(slot) || pool.getStack(slot).isEmpty()) {
+                    continue;
+                }
+                String current = ItemEraResolver.resolveId(pool.getStack(slot));
+                if (!Objects.equals(current, pool.originEra(slot)) && pool.setOriginEra(slot, current)) {
+                    changed++;
+                }
             }
         }
         if (changed > 0) {

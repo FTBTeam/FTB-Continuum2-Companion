@@ -94,5 +94,80 @@
       { "name": "minecraft:mob/camel/eat4" },
       { "name": "minecraft:mob/camel/eat5" }
     ]
+  },
+  "sentinel.ambient": {
+    "subtitle": "subtitles.continuum2.sentinel.ambient",
+    "sounds": [
+      {"name": "minecraft:mob/blaze/breathe1", "pitch": 0.55, "volume": 0.6},
+      {"name": "minecraft:mob/blaze/breathe2", "pitch": 0.55, "volume": 0.6}
+    ]
+  },
+  "sentinel.hurt": {
+    "subtitle": "subtitles.continuum2.sentinel.hurt",
+    "sounds": [
+      {"name": "minecraft:mob/irongolem/hit1", "pitch": 1.4},
+      {"name": "minecraft:mob/irongolem/hit2", "pitch": 1.4}
+    ]
+  },
+  "sentinel.death": {
+    "subtitle": "subtitles.continuum2.sentinel.death",
+    "sounds": [
+      {"name": "minecraft:mob/irongolem/death", "pitch": 1.5}
+    ]
+  },
+  "sentinel.attach": {
+    "subtitle": "subtitles.continuum2.sentinel.attach",
+    "sounds": [
+      {"name": "minecraft:block/conduit/attack1", "pitch": 0.8}
+    ]
+  },
+  "saboteur.ambient": {
+    "subtitle": "subtitles.continuum2.saboteur.ambient",
+    "sounds": [
+      {"name": "minecraft:mob/silverfish/say1", "pitch": 0.7, "volume": 0.6},
+      {"name": "minecraft:mob/silverfish/say2", "pitch": 0.7, "volume": 0.6}
+    ]
+  },
+  "saboteur.hurt": {
+    "subtitle": "subtitles.continuum2.saboteur.hurt",
+    "sounds": [
+      {"name": "minecraft:mob/silverfish/hit1", "pitch": 0.8}
+    ]
+  },
+  "saboteur.death": {
+    "subtitle": "subtitles.continuum2.saboteur.death",
+    "sounds": [
+      {"name": "minecraft:mob/silverfish/kill", "pitch": 0.8}
+    ]
+  },
+  "saboteur.attach": {
+    "subtitle": "subtitles.continuum2.saboteur.attach",
+    "sounds": [
+      {"name": "minecraft:random/anvil_land", "pitch": 1.8, "volume": 0.3}
+    ]
+  },
+  "parasite.ambient": {
+    "subtitle": "subtitles.continuum2.parasite.ambient",
+    "sounds": [
+      {"name": "minecraft:mob/bee/aggressive1", "pitch": 0.6, "volume": 0.5}
+    ]
+  },
+  "parasite.hurt": {
+    "subtitle": "subtitles.continuum2.parasite.hurt",
+    "sounds": [
+      {"name": "minecraft:mob/bat/hurt1", "pitch": 0.6}
+    ]
+  },
+  "parasite.death": {
+    "subtitle": "subtitles.continuum2.parasite.death",
+    "sounds": [
+      {"name": "minecraft:mob/bat/death", "pitch": 0.6}
+    ]
+  },
+  "parasite.attach": {
+    "subtitle": "subtitles.continuum2.parasite.attach",
+    "sounds": [
+      {"name": "minecraft:mob/silverfish/step1", "pitch": 0.6}
+    ]
   }
 }

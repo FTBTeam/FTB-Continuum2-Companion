@@ -1,5 +1,6 @@
 package dev.ftb.mods.ftbcontinuum2companion.tori;
 
+import java.util.Optional;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -31,6 +32,8 @@ public class MeteorEntity extends Entity {
     private static final EntityDataAccessor<ItemStack> ICON =
             SynchedEntityData.defineId(MeteorEntity.class, EntityDataSerializers.ITEM_STACK);
     private static final int MAX_AGE = 20 * 60;
+    static final double GRAVITY = 0.04;
+    static final double SPEED = 1.6;
 
     @Nullable
     private UUID strike;
@@ -78,7 +81,7 @@ public class MeteorEntity extends Entity {
             return;
         }
         setPos(to);
-        setDeltaMovement(motion.add(0, -0.04, 0));
+        setDeltaMovement(motion.add(0, -GRAVITY, 0));
     }
 
     private void trail(Vec3 pos) {
@@ -100,14 +103,16 @@ public class MeteorEntity extends Entity {
             return;
         }
         MeteorStrikes strikes = MeteorStrikes.get(level.getServer());
-        if (!strikes.pending(strike)) {
-            return;
+        Optional<RecipeHolder<MeteorRecipe>> holder = Tori.meteor(level.getRecipeManager(), recipe);
+        if (holder.isPresent()) {
+            strikes.land(level, strike, pos, holder.get());
+        } else {
+            strikes.resolve(level.getServer(), strike, MeteorStrikes.State.DONE);
         }
-        Tori.meteor(level.getRecipeManager(), recipe).ifPresent(holder -> impact(level, pos, holder.value(), strike));
-        strikes.resolve(level.getServer(), strike, MeteorStrikes.State.DONE);
     }
 
-    static void impact(ServerLevel level, BlockPos pos, MeteorRecipe recipe, UUID strike) {
+    static void impact(ServerLevel level, BlockPos pos, RecipeHolder<MeteorRecipe> holder, UUID strike) {
+        MeteorRecipe recipe = holder.value();
         Vec3 center = Vec3.atCenterOf(pos);
         if (recipe.explosionPower() > 0) {
             level.explode(null, center.x, center.y, center.z, recipe.explosionPower(), Level.ExplosionInteraction.TNT);
@@ -118,6 +123,8 @@ public class MeteorEntity extends Entity {
         double limit = (radius + 0.5) * (radius + 0.5);
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
         int placed = 0;
+        int ores = 0;
+        int top = 0;
         for (int dx = -radius; dx <= radius; dx++) {
             for (int dy = -radius; dy <= radius; dy++) {
                 for (int dz = -radius; dz <= radius; dz++) {
@@ -130,9 +137,26 @@ public class MeteorEntity extends Entity {
                     }
                     BlockState existing = level.getBlockState(cursor);
                     if (existing.isAir() || existing.canBeReplaced()) {
-                        level.setBlock(cursor, recipe.pick(random), 3);
+                        BlockState picked = recipe.pick(random);
+                        level.setBlock(cursor, picked, 3);
                         placed++;
+                        if (!MeteoricLodeBlockEntity.isFiller(picked)) {
+                            ores++;
+                        }
+                        if (dx == 0 && dz == 0) {
+                            top = Math.max(top, dy);
+                        }
                     }
+                }
+            }
+        }
+        if (recipe.core().isPresent()) {
+            boolean lodeCore = recipe.core().get() == Tori.LODE.get();
+            BlockPos corePos = lodeCore ? pos.above(top) : pos;
+            if (level.isInWorldBounds(corePos)) {
+                level.setBlock(corePos, recipe.core().get().defaultBlockState(), 3);
+                if (level.getBlockEntity(corePos) instanceof MeteoricLodeBlockEntity lode) {
+                    lode.fill(holder.id(), ores * MeteoricLodeBlockEntity.ORE_MULTIPLIER);
                 }
             }
         }

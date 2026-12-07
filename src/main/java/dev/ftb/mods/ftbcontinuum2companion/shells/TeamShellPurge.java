@@ -4,16 +4,20 @@ import dev.ftb.mods.ftbteams.api.FTBTeamsAPI;
 import dev.ftb.mods.ftbteams.api.Team;
 import dev.ftb.mods.ftbteams.api.event.PlayerLeftPartyTeamEvent;
 import dev.ftb.mods.ftbteams.api.event.TeamEvent;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.Map;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -23,14 +27,22 @@ public final class TeamShellPurge {
     private static final String PERSISTED = "PlayerPersisted";
     private static final String[] ERA_KEYS = {"ftb_era_return", "ftb_era_anchor"};
 
+    private static final Map<UUID, Deferred> DEFERRED = new HashMap<>();
+
     private static boolean basesLoaded;
+    private static boolean neosyncLoaded;
+
+    private record Deferred(String reason, int dueTick) {}
 
     private TeamShellPurge() {}
 
     public static void init() {
         basesLoaded = ModList.get().isLoaded("ftbteambases");
+        neosyncLoaded = ModList.get().isLoaded("neosync");
         TeamEvent.PLAYER_LEFT_PARTY.register(TeamShellPurge::onPlayerLeftParty);
         NeoForge.EVENT_BUS.addListener(TeamShellPurge::onPlayerLoggedIn);
+        NeoForge.EVENT_BUS.addListener(TeamShellPurge::onServerTick);
+        NeoForge.EVENT_BUS.addListener(ServerStoppedEvent.class, event -> DEFERRED.clear());
     }
 
     private static void onPlayerLeftParty(PlayerLeftPartyTeamEvent event) {
@@ -62,6 +74,7 @@ public final class TeamShellPurge {
         if (basesLoaded) {
             LobbyReturn.grantTravel(player);
         }
+        ShellPurgeQueue.get(server).enqueue(playerId);
         defer(server, playerId, "leaving their team");
     }
 
@@ -75,29 +88,54 @@ public final class TeamShellPurge {
         }
 
         ShellPurgeQueue queue = ShellPurgeQueue.get(server);
-        if (queue.isEmpty() || !queue.take(player.getUUID())) {
+        if (queue.isEmpty() || !queue.contains(player.getUUID())) {
             return;
         }
         defer(server, player.getUUID(), "logging in after being removed from a team");
     }
 
     private static void defer(MinecraftServer server, UUID playerId, String reason) {
-        server.tell(new TickTask(server.getTickCount() + SETTLE_TICKS, () -> {
-            ServerPlayer player = server.getPlayerList().getPlayer(playerId);
-            if (player == null || player.isRemoved()) {
-                ShellPurgeQueue.get(server).enqueue(playerId);
-                LOGGER.info("[shells] {} went offline before their shell wipe ran; re-queued for next login", playerId);
-                return;
-            }
-            purgeAll(server, player, reason);
-            clearEraTravelData(player);
-            if (basesLoaded) {
-                LobbyReturn.ensureInLobby(player);
-            }
-        }));
+        DEFERRED.put(playerId, new Deferred(reason, server.getTickCount() + SETTLE_TICKS));
     }
 
-    private static void purgeAll(MinecraftServer server, ServerPlayer player, String reason) {
+    private static void onServerTick(ServerTickEvent.Post event) {
+        if (DEFERRED.isEmpty()) {
+            return;
+        }
+        MinecraftServer server = event.getServer();
+        int now = server.getTickCount();
+        Iterator<Map.Entry<UUID, Deferred>> it = DEFERRED.entrySet().iterator();
+        while (it.hasNext()) {
+            Map.Entry<UUID, Deferred> entry = it.next();
+            if (entry.getValue().dueTick() > now) {
+                continue;
+            }
+            it.remove();
+            run(server, entry.getKey(), entry.getValue().reason());
+        }
+    }
+
+    private static void run(MinecraftServer server, UUID playerId, String reason) {
+        ServerPlayer player = server.getPlayerList().getPlayer(playerId);
+        if (player == null || player.isRemoved()) {
+            LOGGER.info("[shells] {} went offline before their shell wipe ran; it will run on next login", playerId);
+            return;
+        }
+        if (purgeAll(server, player, reason)) {
+            ShellPurgeQueue.get(server).take(playerId);
+        } else {
+            LOGGER.warn("[shells] {}'s shell wipe stays queued and will be retried on next login", playerId);
+        }
+        clearEraTravelData(player);
+        if (basesLoaded) {
+            LobbyReturn.ensureInLobby(player);
+        }
+    }
+
+    private static boolean purgeAll(MinecraftServer server, ServerPlayer player, String reason) {
+        if (!neosyncLoaded) {
+            return true;
+        }
         CommandSourceStack source =
                 server.createCommandSourceStack().withPermission(4).withSuppressedOutput();
 
@@ -111,10 +149,11 @@ public final class TeamShellPurge {
                     player.getScoreboardName(),
                     reason,
                     e.toString());
-            return;
+            return false;
         }
 
         LOGGER.info("[shells] wiped {} shell(s) belonging to {} after {}", purged, player.getScoreboardName(), reason);
+        return true;
     }
 
     private static void clearEraTravelData(ServerPlayer player) {

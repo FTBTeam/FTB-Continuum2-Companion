@@ -43,7 +43,7 @@ public record OreVeinRecipe(
     }
 
     public String nameKey() {
-        return "ore_vein." + id.getNamespace() + "." + id.getPath();
+        return "ore_vein." + id.getNamespace() + "." + id.getPath().replace('/', '.');
     }
 
     public int lowestTier() {

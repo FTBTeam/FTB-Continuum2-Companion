@@ -9,14 +9,8 @@
     "oritech:reactor"
   ],
   "machines": {
-    "oritech:pulverizer": [
-      "oritech:pulverizer_block"
-    ],
     "oritech:grinder": [
-      "oritech:pulverizer_block"
-    ],
-    "oritech:assembler": [
-      "oritech:assembler_block"
+      "oritech:fragment_forge_block"
     ],
     "oritech:centrifuge": [
       "oritech:centrifuge_block"
@@ -24,20 +18,20 @@
     "oritech:centrifuge_fluid": [
       "oritech:centrifuge_block"
     ],
-    "oritech:foundry": [
-      "oritech:foundry_block"
-    ],
     "oritech:refinery": [
       "oritech:refinery_block"
+    ],
+    "oritech:cooler": [
+      "oritech:cooler_block"
+    ],
+    "oritech:foundry": [
+      "oritech:foundry_block"
     ],
     "oritech:atomic_forge": [
       "oritech:atomic_forge_block"
     ],
     "oritech:deep_drill": [
       "oritech:deep_drill_block"
-    ],
-    "oritech:cooler": [
-      "oritech:cooler_block"
     ],
     "oritech:laser": [
       "oritech:laser_arm_block"

@@ -86,6 +86,14 @@ public record MachineSet(
             return new Option(machine, List.copyOf(extended), maxEu, hulls, hatches);
         }
 
+        public Option withoutEnergy() {
+            List<ResourceLocation> unpowered = with.stream()
+                    .filter(id -> !id.getNamespace().equals("continuum2")
+                            || !id.getPath().startsWith("verifier/power/"))
+                    .toList();
+            return new Option(machine, unpowered, Optional.empty(), false, false);
+        }
+
         public static final Codec<Option> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                         ResourceLocation.CODEC.fieldOf("machine").forGetter(Option::machine),
                         ResourceLocation.CODEC
@@ -125,6 +133,7 @@ public record MachineSet(
         public static final String HATCH = "hatch";
         public static final String UPGRADE_SLOT = "upgrade_slot";
         public static final String FREE = "free";
+        public static final String NO_ENERGY = "no_energy";
         public static final String STAGE = "stage";
 
         public static ConditionRule ofHatches(List<ResourceLocation> hatches) {

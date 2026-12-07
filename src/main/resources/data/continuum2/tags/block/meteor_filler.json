@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:basalt",
+    {
+      "id": "ftb:ash",
+      "required": false
+    }
+  ]
+}

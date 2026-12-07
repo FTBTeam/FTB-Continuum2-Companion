@@ -1,13 +1,16 @@
 package dev.ftb.mods.ftbcontinuum2companion.timevault.data;
 
+import dev.ftb.mods.ftbcontinuum2companion.timevault.TimeVaultFrequency;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.ItemEraResolver;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.TimeVaultEras;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.HolderLookup;
@@ -35,7 +38,7 @@ public final class TimeVaultStorage extends SavedData {
             new SavedData.Factory<>(() -> new TimeVaultStorage(false), TimeVaultStorage::load, null);
 
     private final boolean sealed;
-    private final Map<UUID, TimeVaultPool> pools = new HashMap<>();
+    private final Map<UUID, EnumMap<TimeVaultFrequency, TimeVaultPool>> pools = new HashMap<>();
     private final ListTag unreadable = new ListTag();
     private boolean backedUp;
     private int reconciledGeneration;
@@ -75,9 +78,11 @@ public final class TimeVaultStorage extends SavedData {
         }
         reconciledGeneration = generation;
         boolean changed = false;
-        for (TimeVaultPool pool : pools.values()) {
-            changed |= pool.reconcileEras(
-                    (recorded, stack) -> TimeVaultEras.minEra(recorded, ItemEraResolver.resolveId(stack)));
+        for (Map<TimeVaultFrequency, TimeVaultPool> team : pools.values()) {
+            for (TimeVaultPool pool : team.values()) {
+                changed |= pool.reconcileEras(
+                        (recorded, stack) -> TimeVaultEras.minEra(recorded, ItemEraResolver.resolveId(stack)));
+            }
         }
         if (changed) {
             LOGGER.info("[timevault] reconciled recorded item eras against era generation {}", generation);
@@ -90,20 +95,33 @@ public final class TimeVaultStorage extends SavedData {
     }
 
     @Nullable
-    public TimeVaultPool pool(UUID teamId) {
+    public TimeVaultPool pool(UUID teamId, TimeVaultFrequency frequency) {
         if (sealed) {
             return null;
         }
-        return pools.computeIfAbsent(teamId, id -> new TimeVaultPool());
+        return pools.computeIfAbsent(teamId, id -> new EnumMap<>(TimeVaultFrequency.class))
+                .computeIfAbsent(frequency, f -> new TimeVaultPool());
     }
 
-    public Map<UUID, TimeVaultPool> pools() {
-        return Map.copyOf(pools);
+    public Set<UUID> teams() {
+        return Set.copyOf(pools.keySet());
     }
 
     @Nullable
-    public TimeVaultPool peekPool(UUID teamId) {
-        return sealed ? null : pools.get(teamId);
+    public TimeVaultPool peekPool(UUID teamId, TimeVaultFrequency frequency) {
+        if (sealed) {
+            return null;
+        }
+        Map<TimeVaultFrequency, TimeVaultPool> team = pools.get(teamId);
+        return team == null ? null : team.get(frequency);
+    }
+
+    public Map<TimeVaultFrequency, TimeVaultPool> peekPools(UUID teamId) {
+        if (sealed) {
+            return Map.of();
+        }
+        Map<TimeVaultFrequency, TimeVaultPool> team = pools.get(teamId);
+        return team == null ? Map.of() : new EnumMap<>(team);
     }
 
     public void markChanged(MinecraftServer server) {
@@ -156,15 +174,18 @@ public final class TimeVaultStorage extends SavedData {
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider provider) {
         ListTag list = new ListTag();
-        pools.forEach((teamId, pool) -> {
+        pools.forEach((teamId, team) -> team.forEach((frequency, pool) -> {
             if (pool.isEmpty()) {
                 return;
             }
             CompoundTag entry = new CompoundTag();
             entry.putUUID("Team", teamId);
+            if (frequency != TimeVaultFrequency.BLUE) {
+                entry.putString("Frequency", frequency.getSerializedName());
+            }
             entry.put("Pool", pool.save(provider));
             list.add(entry);
-        });
+        }));
         list.addAll(unreadable);
         tag.put("Pools", list);
         return tag;
@@ -176,7 +197,15 @@ public final class TimeVaultStorage extends SavedData {
         for (int i = 0; i < list.size(); i++) {
             CompoundTag entry = list.getCompound(i);
             try {
-                storage.pools.put(entry.getUUID("Team"), TimeVaultPool.load(entry.getCompound("Pool"), provider));
+                TimeVaultFrequency frequency = entry.contains("Frequency")
+                        ? TimeVaultFrequency.byName(entry.getString("Frequency"))
+                        : TimeVaultFrequency.BLUE;
+                if (frequency == null) {
+                    throw new IllegalArgumentException("unknown frequency " + entry.getString("Frequency"));
+                }
+                storage.pools
+                        .computeIfAbsent(entry.getUUID("Team"), id -> new EnumMap<>(TimeVaultFrequency.class))
+                        .put(frequency, TimeVaultPool.load(entry.getCompound("Pool"), provider));
             } catch (Exception e) {
                 storage.unreadable.add(entry.copy());
                 LOGGER.error(

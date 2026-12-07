@@ -53,7 +53,8 @@ public class VariantRenderer
         if (!shaderPack) {
             return VariantRenderTypes.hologram(skin);
         }
-        ResourceLocation frame = HologramSkins.frame(skin, variant.tickCount / TICKS_PER_SCANLINE_STEP);
+        ResourceLocation frame =
+                HologramSkins.frame(skin, variant.tickCount / TICKS_PER_SCANLINE_STEP, HologramSkins.Tint.BLUE);
         return RenderType.entityTranslucent(frame == null ? skin : frame);
     }
 }

@@ -14,6 +14,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.function.IntPredicate;
+import java.util.function.Predicate;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -77,30 +79,35 @@ public final class VerifierSeeds extends SimpleJsonResourceReloadListener {
 
     public static Set<Node> resolve(String era, boolean peaceful, List<String> missingEras) {
         Optional<Era> target = TimeVaultEras.byId(era);
-        List<SeedSet> applicable = new ArrayList<>();
-
         if (target.isPresent()) {
             int order = target.get().order();
-            for (Era candidate : TimeVaultEras.all()) {
-                if (candidate.order() > order) {
-                    continue;
-                }
-                SeedSet set = byEra.get(candidate.id());
-                if (set == null) {
-                    missingEras.add(candidate.id());
-                } else {
-                    applicable.add(set);
-                }
+            return resolve(candidate -> candidate <= order, peaceful, missingEras);
+        }
+        SeedSet set = byEra.get(era);
+        if (set == null) {
+            missingEras.add(era);
+            return new LinkedHashSet<>();
+        }
+        return contribute(List.of(set), peaceful);
+    }
+
+    public static Set<Node> resolve(IntPredicate scope, boolean peaceful, List<String> missingEras) {
+        List<SeedSet> applicable = new ArrayList<>();
+        for (Era candidate : TimeVaultEras.all()) {
+            if (!scope.test(candidate.order())) {
+                continue;
             }
-        } else {
-            SeedSet set = byEra.get(era);
+            SeedSet set = byEra.get(candidate.id());
             if (set == null) {
-                missingEras.add(era);
+                missingEras.add(candidate.id());
             } else {
                 applicable.add(set);
             }
         }
+        return contribute(applicable, peaceful);
+    }
 
+    private static Set<Node> contribute(List<SeedSet> applicable, boolean peaceful) {
         Set<Node> seeds = new LinkedHashSet<>();
         for (SeedSet set : applicable) {
             Set<Node> contributed = new LinkedHashSet<>();
@@ -115,20 +122,30 @@ public final class VerifierSeeds extends SimpleJsonResourceReloadListener {
 
     public static List<GraphRecipe> gatedRecipes(String era) {
         Optional<Era> target = TimeVaultEras.byId(era);
+        if (target.isPresent()) {
+            int order = target.get().order();
+            return gatedRecipes(candidate -> candidate <= order);
+        }
+        return gatedFor(entry -> entry.equals(era));
+    }
+
+    public static List<GraphRecipe> gatedRecipes(IntPredicate scope) {
+        return gatedFor(entry -> TimeVaultEras.byId(entry)
+                .map(candidate -> scope.test(candidate.order()))
+                .orElse(Boolean.FALSE));
+    }
+
+    private static List<GraphRecipe> gatedFor(Predicate<String> applies) {
         List<GraphRecipe> recipes = new ArrayList<>();
         for (Map.Entry<String, SeedSet> entry : byEra.entrySet()) {
-            Optional<Era> candidate = TimeVaultEras.byId(entry.getKey());
-            boolean applies = target.isPresent()
-                    ? candidate.isPresent()
-                            && candidate.get().order() <= target.get().order()
-                    : entry.getKey().equals(era);
-            if (!applies) {
+            if (!applies.test(entry.getKey())) {
                 continue;
             }
             for (SeedSet.Gated gated : entry.getValue().gated()) {
                 List<Set<Node>> inputs = new ArrayList<>();
                 for (ResourceLocation id : gated.requires()) {
                     inputs.add(Set.of(Node.item(id)));
+                    inputs.addAll(RocketryStructures.groups(id));
                 }
                 Set<Node> outputs = new LinkedHashSet<>();
                 for (ResourceLocation id : gated.items()) {

@@ -1,12 +1,12 @@
 package dev.ftb.mods.ftbcontinuum2companion.timevault;
 
 public enum TimeVaultTier {
-    MK1(1, 2, false),
-    MK2(2, 5, false),
-    MK3(3, 9, true),
-    MK4(4, 18, true),
-    MK5(5, 36, true),
-    MK6(6, 63, true),
+    MK1(1, 9, false),
+    MK2(2, 18, false),
+    MK3(3, 5, true),
+    MK4(4, 9, true),
+    MK5(5, 27, true),
+    MK6(6, 54, true),
     MK7(7, 108, true);
 
     private final int number;

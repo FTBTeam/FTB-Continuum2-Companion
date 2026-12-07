@@ -1,6 +1,7 @@
 package dev.ftb.mods.ftbcontinuum2companion.mixin.compat.farmersdelight;
 
 import dev.ftb.mods.ftbcontinuum2companion.compat.hephaestustools.HephaestusBrokenTools;
+import dev.ftb.mods.ftbcontinuum2companion.compat.pickletweaks.PickleTweaksBrokenTools;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
@@ -19,7 +20,7 @@ public abstract class CuttingBoardBrokenToolMixin {
             cancellable = true,
             require = 1)
     private void continuum2$refuseBrokenTool(ItemStack tool, Player player, CallbackInfoReturnable<Boolean> cir) {
-        if (HephaestusBrokenTools.isBroken(tool)) {
+        if (HephaestusBrokenTools.isBroken(tool) || PickleTweaksBrokenTools.isBroken(tool)) {
             cir.setReturnValue(false);
         }
     }

@@ -19,6 +19,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.function.IntPredicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
@@ -51,6 +52,7 @@ public final class RecipeGraph {
 
     private static final boolean CHEMICALS_PRESENT = ModList.get().isLoaded("mekanism");
     private static final boolean REPLICATION_PRESENT = ModList.get().isLoaded("replication");
+    private static final boolean HOSTILE_NETWORKS_PRESENT = ModList.get().isLoaded("hostilenetworks");
     private static final int MAX_OBJECT_DEPTH = 8;
     private static final ResourceLocation UNKNOWN_TYPE = ResourceLocation.parse("minecraft:unknown");
     private static final ResourceLocation FLUID_CONTAINER_TYPE = ResourceLocation.parse("continuum2:fluid_container");
@@ -98,6 +100,10 @@ public final class RecipeGraph {
         return WorldConditions.availableIn(worldOrders, era);
     }
 
+    public Set<Node> worldNodes(IntPredicate scope) {
+        return WorldConditions.availableIn(worldOrders, scope);
+    }
+
     public List<GraphRecipe> recipes() {
         return recipes;
     }
@@ -126,6 +132,7 @@ public final class RecipeGraph {
     public static RecipeGraph build(MinecraftServer server) {
         COMPONENT_COLLAPSED.clear();
         VerifierMachines.resetUngated();
+        RocketryStructures.load(server.registryAccess());
         HolderLookup.Provider registries = server.registryAccess();
         List<GraphRecipe> parsed = new ArrayList<>();
         Map<String, Integer> unreadable = new TreeMap<>();
@@ -140,6 +147,7 @@ public final class RecipeGraph {
         int count = 0;
         NautecBacteria bacteria = NautecBacteria.snapshot(server);
         int bacteriaExtra = 0;
+        int particleRecipes = 0;
         int strainerExtra = 0;
         ReplicationMatter matter = REPLICATION_PRESENT ? new ReplicationMatter() : null;
         ArchieTrades trades = new ArchieTrades(server);
@@ -223,6 +231,9 @@ public final class RecipeGraph {
                 inputs.add(Set.of(Node.of(Tori.CHIP.get())));
                 meteor.composition()
                         .forEach(part -> outputs.add(Node.of(part.block().asItem())));
+                meteor.core()
+                        .filter(core -> core != Tori.LODE.get())
+                        .ifPresent(core -> outputs.add(Node.of(core.asItem())));
             } else if (MULTI_OUTPUT_NAMESPACES.contains(typeId.getNamespace())) {
                 readReflectively(recipe, inputs, outputs);
             } else {
@@ -230,6 +241,10 @@ public final class RecipeGraph {
                 if (!VANILLA_NAMESPACE.equals(typeId.getNamespace())) {
                     readReflectively(recipe, null, outputs);
                 }
+            }
+
+            if (NuclearParticles.handles(typeId) && NuclearParticles.addParticles(recipe, inputs, outputs)) {
+                particleRecipes++;
             }
 
             boolean hadInputs = !inputs.isEmpty();
@@ -269,7 +284,8 @@ public final class RecipeGraph {
                             plan.carries(multiblocks),
                             multiblocks.workstations(typeId),
                             workstation -> MachineConditions.accepts(workstation, recipe),
-                            multiblocks::takesEnergy));
+                            multiblocks::takesEnergy,
+                            plan.energyFree()));
                     if (machines.isEmpty()) {
                         machines.add(MachineConditions.noCarrier(typeId));
                         VerifierMachines.noteBlockedByCondition(
@@ -279,7 +295,7 @@ public final class RecipeGraph {
                             Set.copyOf(machines),
                             plan.summary() + ": a multiblock that runs " + typeId + " and can carry it"));
                 } else {
-                    machines.addAll(machineResolver.machinesFor(gateId, machineEu(recipe)));
+                    machines.addAll(machineResolver.machinesFor(gateId, machineEu(recipe), plan.energyFree()));
                 }
                 if (machines.isEmpty()) {
                     VerifierMachines.noteUngated(gateId);
@@ -314,6 +330,18 @@ public final class RecipeGraph {
         }
 
         int modelled = LuckyFishing.addTo(parsed, server, worldNeeds);
+        if (HOSTILE_NETWORKS_PRESENT) {
+            modelled += HostileDataCenter.addTo(parsed, server);
+        }
+        for (GraphRecipe source : NuclearParticles.sources()) {
+            addGated(parsed, machineResolver, source.id(), source.type(), source.inputs(), source.outputs());
+            modelled++;
+        }
+        if (particleRecipes > 0) {
+            LOGGER.info(
+                    "[verifier] {} NuclearCraft chamber recipe(s) read with their particle inputs and outputs",
+                    particleRecipes);
+        }
         GraphRecipe liquifying = NutritionalLiquifier.recipe();
         if (liquifying != null) {
             addGated(
@@ -325,6 +353,9 @@ public final class RecipeGraph {
                     liquifying.outputs());
             modelled++;
         }
+        List<GraphRecipe> installing = MekanismTierInstallers.recipes();
+        parsed.addAll(installing);
+        modelled += installing.size();
         List<NautecBacteria.Step> bacteriaSteps = bacteria == null ? List.of() : bacteria.synthetic(worldNeeds);
         Map<Node, Integer> worldOrders = WorldConditions.resolve(server, worldNeeds);
         Set<Node> strains = Set.of();

@@ -1,7 +1,9 @@
 package dev.ftb.mods.ftbcontinuum2companion.firepit;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -22,7 +24,36 @@ public final class FirepitStructure {
 
     public record Size(int width, int depth, int height) {}
 
+    private record Template(Size size, int[] cells, Requirement[] requirements) {}
+
+    private static final int SPAN = MAX_SIZE;
+    private static final int SPAN_MIN = -(MAX_SIZE / 2);
+    private static final List<Template> TEMPLATES = buildTemplates();
+
     private FirepitStructure() {}
+
+    private static List<Template> buildTemplates() {
+        List<Template> templates = new ArrayList<>();
+        for (int width = MIN_SIZE; width <= MAX_SIZE; width++)
+            for (int depth = MIN_SIZE; depth <= MAX_SIZE; depth++)
+                for (int height = MIN_SIZE; height <= MAX_SIZE; height++) {
+                    Size size = new Size(width, depth, height);
+                    List<Slot> slots = slots(BlockPos.ZERO, size);
+                    int[] cells = new int[slots.size()];
+                    Requirement[] requirements = new Requirement[slots.size()];
+                    for (int i = 0; i < slots.size(); i++) {
+                        BlockPos pos = slots.get(i).pos();
+                        cells[i] = cell(pos.getX(), pos.getY(), pos.getZ());
+                        requirements[i] = slots.get(i).requirement();
+                    }
+                    templates.add(new Template(size, cells, requirements));
+                }
+        return List.copyOf(templates);
+    }
+
+    private static int cell(int x, int y, int z) {
+        return ((x - SPAN_MIN) * SPAN + (z - SPAN_MIN)) * SPAN - y;
+    }
 
     public static List<RecipeHolder<FirepitRecipe>> recipes(Level level) {
         return level.getRecipeManager().getAllRecipesFor(FirepitRegistries.FIREPIT_RECIPE_TYPE.get());
@@ -79,32 +110,39 @@ public final class FirepitStructure {
     }
 
     public static Size bestCandidate(Level level, BlockPos origin, List<RecipeHolder<FirepitRecipe>> recipes) {
+        BlockState[] states = new BlockState[SPAN * SPAN * SPAN];
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (int x = SPAN_MIN; x < SPAN_MIN + SPAN; x++)
+            for (int z = SPAN_MIN; z < SPAN_MIN + SPAN; z++)
+                for (int y = 0; y > -SPAN; y--)
+                    states[cell(x, y, z)] = level.getBlockState(cursor.setWithOffset(origin, x, y, z));
+        List<Map<BlockState, Boolean>> memo = new ArrayList<>();
+        for (int i = 0; i < Requirement.values().length; i++) memo.add(new HashMap<>());
         Size best = new Size(MIN_SIZE, MIN_SIZE, MIN_SIZE);
         int bestScore = Integer.MIN_VALUE;
-        for (int width = MIN_SIZE; width <= MAX_SIZE; width++)
-            for (int depth = MIN_SIZE; depth <= MAX_SIZE; depth++)
-                for (int height = MIN_SIZE; height <= MAX_SIZE; height++) {
-                    Size size = new Size(width, depth, height);
-                    int score = 0;
-                    boolean complete = true;
-                    for (Slot slot : slots(origin, size)) {
-                        BlockState state = level.getBlockState(slot.pos());
-                        boolean ok = satisfies(state, slot.requirement(), recipes);
-                        complete &= ok;
-                        if (slot.requirement() == Requirement.CHAMBER) {
-                            if (!ok) score -= 2;
-                        } else if (ok) {
-                            score++;
-                        } else if (!state.isAir()) {
-                            score -= 2;
-                        }
-                    }
-                    if (complete) score += 100_000;
-                    if (score > bestScore) {
-                        bestScore = score;
-                        best = size;
-                    }
+        for (Template template : TEMPLATES) {
+            int score = 0;
+            boolean complete = true;
+            for (int i = 0; i < template.cells().length; i++) {
+                BlockState state = states[template.cells()[i]];
+                Requirement requirement = template.requirements()[i];
+                boolean ok =
+                        memo.get(requirement.ordinal()).computeIfAbsent(state, s -> satisfies(s, requirement, recipes));
+                complete &= ok;
+                if (requirement == Requirement.CHAMBER) {
+                    if (!ok) score -= 2;
+                } else if (ok) {
+                    score++;
+                } else if (!state.isAir()) {
+                    score -= 2;
                 }
+            }
+            if (complete) score += 100_000;
+            if (score > bestScore) {
+                bestScore = score;
+                best = template.size();
+            }
+        }
         return best;
     }
 

@@ -7,6 +7,7 @@ import com.breakinblocks.nautec.content.resonance.SatelliteGrid;
 import com.breakinblocks.nautec.content.resonantstorage.ResonantStorage;
 import com.breakinblocks.nautec.utils.SavedDataType;
 import dev.ftb.mods.ftbcontinuum2companion.CompanionConfig;
+import dev.ftb.mods.ftbcontinuum2companion.compat.CrossEraFluids;
 import dev.ftb.mods.ftbcontinuum2companion.compat.EraChecks;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.TimeVaultEras;
 import java.util.ArrayList;
@@ -84,9 +85,16 @@ public final class NautecEraZones {
         return split ? SatelliteGrid.compute(arrays, nodes) : whole;
     }
 
-    public static ResonantStorage resonantStorage(MinecraftServer server, @Nullable Level level) {
+    public static boolean sharesFluidsAcrossEras(@Nullable Level level) {
+        return active() && CrossEraFluids.sharedEra(level);
+    }
+
+    public static ResonantStorage resonantStorage(MinecraftServer server, @Nullable Level level, boolean cistern) {
+        String zone = cistern && sharesFluidsAcrossEras(level)
+                ? CrossEraFluids.SHARED_ZONE
+                : EraChecks.eraOrUnanchored(level);
         SavedDataType<ResonantStorage> type = STORAGE_TYPES.computeIfAbsent(
-                EraChecks.eraOrUnanchored(level),
+                zone,
                 era -> new SavedDataType<>(
                         ResourceLocation.fromNamespaceAndPath("continuum2", "nautec_resonant_storage_" + era),
                         ResonantStorage::new,

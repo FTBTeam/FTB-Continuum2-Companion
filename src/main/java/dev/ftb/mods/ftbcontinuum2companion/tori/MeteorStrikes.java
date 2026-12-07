@@ -17,6 +17,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -97,15 +98,33 @@ public final class MeteorStrikes extends SavedData {
         if (strike == null || strike.state != State.PENDING) {
             return;
         }
+        finish(server, strike, state);
+    }
+
+    private void finish(MinecraftServer server, Strike strike, State state) {
         strike.state = state;
         strike.resolvedAt = server.overworld().getGameTime();
         release(server, strike);
         setDirty();
     }
 
-    boolean pending(UUID id) {
+    void land(ServerLevel level, UUID id, BlockPos pos, RecipeHolder<MeteorRecipe> recipe) {
         Strike strike = strikes.get(id);
-        return strike != null && strike.state == State.PENDING;
+        if (strike == null || strike.state != State.PENDING) {
+            return;
+        }
+        MinecraftServer server = level.getServer();
+        if (MeteorClaims.blockedBy(level, pos, reach(recipe.value()), strike.operator)
+                .isPresent()) {
+            resolve(server, id, State.BLOCKED);
+            return;
+        }
+        MeteorEntity.impact(level, pos, recipe, id);
+        resolve(server, id, State.DONE);
+    }
+
+    static int reach(MeteorRecipe recipe) {
+        return recipe.radius() + Math.max(2, Mth.ceil(recipe.explosionPower() * 2.4F));
     }
 
     Optional<UUID> operator(UUID id) {
@@ -135,18 +154,13 @@ public final class MeteorStrikes extends SavedData {
             ServerLevel level = server.getLevel(strike.target.dimension());
             Optional<RecipeHolder<MeteorRecipe>> recipe = Tori.meteor(server.getRecipeManager(), strike.recipe);
             if (level == null || recipe.isEmpty()) {
-                strike.state = State.CANCELLED;
-                strike.resolvedAt = now;
-                setDirty();
+                finish(server, strike, State.CANCELLED);
                 continue;
             }
-            Optional<Component> blocked =
-                    MeteorClaims.blockedBy(level, strike.target.pos(), strike.radius + 2, strike.operator);
+            Optional<Component> blocked = MeteorClaims.blockedBy(
+                    level, strike.target.pos(), reach(recipe.get().value()), strike.operator);
             if (blocked.isPresent()) {
-                strike.state = State.BLOCKED;
-                strike.resolvedAt = now;
-                release(server, strike);
-                setDirty();
+                finish(server, strike, State.BLOCKED);
                 continue;
             }
             if (!strike.ticketed) {
@@ -166,8 +180,7 @@ public final class MeteorStrikes extends SavedData {
                 continue;
             }
             if (now - strike.spawnedAt > CompanionConfig.toriFlightTimeoutTicks()) {
-                MeteorEntity.impact(level, strike.target.pos(), recipe.get().value(), strike.id);
-                resolve(server, strike.id, State.DONE);
+                land(level, strike.id, strike.target.pos(), recipe.get());
             }
         }
     }
@@ -177,8 +190,11 @@ public final class MeteorStrikes extends SavedData {
         double height = CompanionConfig.toriSpawnHeight();
         Vec3 aim = Vec3.atCenterOf(target);
         Vec3 start = aim.add(height * 0.35, height, height * 0.15);
+        double ticks = Math.max(1.0, Math.ceil(aim.distanceTo(start) / MeteorEntity.SPEED));
+        Vec3 velocity =
+                aim.subtract(start).scale(1.0 / ticks).add(0.0, MeteorEntity.GRAVITY * (ticks - 1.0) / 2.0, 0.0);
         MeteorEntity meteor = new MeteorEntity(Tori.METEOR_ENTITY.get(), level);
-        meteor.setup(strike.id, recipe, start, aim.subtract(start).normalize().scale(1.6));
+        meteor.setup(strike.id, recipe, start, velocity);
         level.addFreshEntity(meteor);
     }
 

@@ -2,6 +2,7 @@ package dev.ftb.mods.ftbcontinuum2companion.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.ftb.mods.ftbcontinuum2companion.CompanionConfig;
 import dev.ftb.mods.ftbcontinuum2companion.firepit.FirepitBlock;
 import dev.ftb.mods.ftbcontinuum2companion.firepit.FirepitBlockEntity;
 import dev.ftb.mods.ftbcontinuum2companion.firepit.FirepitRecipe;
@@ -46,7 +47,7 @@ public final class FirepitBuildPreview {
     private static final float PULSE_TICKS = 40.0F;
     private static final RenderType GHOST = RenderType.entityTranslucent(InventoryMenu.BLOCK_ATLAS);
 
-    private record Ghost(BlockPos pos, BlockState state, boolean held) {}
+    private record Ghost(BlockPos pos, BlockState state, boolean held, boolean chamber) {}
 
     private static List<Ghost> ghosts = List.of();
     private static List<BlockPos> invalid = List.of();
@@ -61,7 +62,7 @@ public final class FirepitBuildPreview {
 
     private static void tick(ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.level == null || minecraft.player == null) {
+        if (minecraft.level == null || minecraft.player == null || !CompanionConfig.firepitBuildPreview()) {
             ghosts = List.of();
             invalid = List.of();
             return;
@@ -73,7 +74,10 @@ public final class FirepitBuildPreview {
 
     private static void refresh(ClientLevel level, Player player, HitResult hit) {
         Block held = heldBlock(player);
+        List<RecipeHolder<FirepitRecipe>> recipes = FirepitStructure.recipes(level);
+        boolean heldFires = held != null && FirepitStructure.findRecipe(held.defaultBlockState(), recipes) != null;
         boolean building = holdsPreviewTool(player)
+                || heldFires
                 || held != null
                         && (held.defaultBlockState().is(FirepitRegistries.FIREPIT_HULL)
                                 || held.defaultBlockState().is(FirepitRegistries.FIREPIT_FLOOR)
@@ -89,13 +93,20 @@ public final class FirepitBuildPreview {
         List<Ghost> nextGhosts = new ArrayList<>();
         List<BlockPos> nextInvalid = new ArrayList<>();
         if (!firepits.isEmpty()) {
-            List<RecipeHolder<FirepitRecipe>> recipes = FirepitStructure.recipes(level);
+            BlockState chamberSample = heldFires ? held.defaultBlockState() : firstInput(recipes);
             for (BlockPos origin : firepits) {
                 BlockState firepit = level.getBlockState(origin);
                 if (!firepit.is(FirepitRegistries.FIREPIT.get()) || firepit.getValue(FirepitBlock.LIT)) continue;
                 FirepitStructure.Size size = FirepitStructure.bestCandidate(level, origin, recipes);
                 for (FirepitStructure.Slot slot : FirepitStructure.slots(origin, size)) {
                     BlockState state = level.getBlockState(slot.pos());
+                    if (slot.requirement() == FirepitStructure.Requirement.CHAMBER) {
+                        if (state.isAir()) {
+                            if (chamberSample != null)
+                                nextGhosts.add(new Ghost(slot.pos(), chamberSample, heldFires, true));
+                            continue;
+                        }
+                    }
                     if (FirepitStructure.satisfies(state, slot.requirement(), recipes)) continue;
                     if (slot.requirement() != FirepitStructure.Requirement.CHAMBER
                             && (state.isAir() || state.canBeReplaced())) {
@@ -105,7 +116,7 @@ public final class FirepitBuildPreview {
                         boolean matches =
                                 held != null && held.defaultBlockState().is(tag);
                         BlockState ghost = matches ? held.defaultBlockState() : firstOf(tag);
-                        if (ghost != null) nextGhosts.add(new Ghost(slot.pos(), ghost, matches));
+                        if (ghost != null) nextGhosts.add(new Ghost(slot.pos(), ghost, matches, false));
                     } else {
                         nextInvalid.add(slot.pos());
                     }
@@ -129,6 +140,16 @@ public final class FirepitBuildPreview {
             if (player.getItemInHand(hand).is(FirepitRegistries.FIREPIT_PREVIEW_TOOLS)) return true;
         }
         return false;
+    }
+
+    private static BlockState firstInput(List<RecipeHolder<FirepitRecipe>> recipes) {
+        for (RecipeHolder<FirepitRecipe> recipe : recipes) {
+            for (ItemStack stack : recipe.value().ingredient().getItems()) {
+                if (stack.getItem() instanceof BlockItem blockItem)
+                    return blockItem.getBlock().defaultBlockState();
+            }
+        }
+        return null;
     }
 
     private static BlockState firstOf(TagKey<Block> tag) {
@@ -172,13 +193,13 @@ public final class FirepitBuildPreview {
         poseStack.pushPose();
         poseStack.translate(-camera.x, -camera.y, -camera.z);
 
-        VertexConsumer translucent = new AlphaVertexConsumer(buffers.getBuffer(GHOST), 0.4F);
+        VertexConsumer translucent = new AlphaVertexConsumer(buffers.getBuffer(GHOST), 0.2F);
         for (Ghost ghost : ghosts) {
             poseStack.pushPose();
             poseStack.translate(
                     ghost.pos().getX(), ghost.pos().getY(), ghost.pos().getZ());
             poseStack.translate(0.5F, 0.5F, 0.5F);
-            poseStack.scale(0.8F, 0.8F, 0.8F);
+            poseStack.scale(0.5F, 0.5F, 0.5F);
             poseStack.translate(-0.5F, -0.5F, -0.5F);
             dispatcher
                     .getModelRenderer()
@@ -223,6 +244,11 @@ public final class FirepitBuildPreview {
                     poseStack, lines, new AABB(pos).inflate(0.005), 1.0F, 0.15F, 0.15F, 0.6F + 0.4F * pulse);
         }
         for (Ghost ghost : ghosts) {
+            if (ghost.chamber()) {
+                LevelRenderer.renderLineBox(
+                        poseStack, lines, new AABB(ghost.pos()).deflate(0.05), 1.0F, 0.6F, 0.1F, 0.4F + 0.6F * pulse);
+                continue;
+            }
             if (!ghost.held()) continue;
             LevelRenderer.renderLineBox(
                     poseStack, lines, new AABB(ghost.pos()).deflate(0.05), 0.2F, 1.0F, 0.3F, 0.25F + 0.75F * pulse);

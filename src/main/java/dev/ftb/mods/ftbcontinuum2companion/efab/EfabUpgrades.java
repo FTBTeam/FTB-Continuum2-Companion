@@ -53,6 +53,38 @@ public final class EfabUpgrades {
                         }
                     });
 
+    public static final DeferredBlock<Block> PENROSE_LATTICE = CompanionRegistries.BLOCKS.register(
+            "penrose_lattice",
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_LIGHT_BLUE)
+                    .strength(5.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .lightLevel(state -> 9)
+                    .sound(SoundType.AMETHYST)));
+
+    public static final DeferredItem<BlockItem> PENROSE_LATTICE_ITEM = CompanionRegistries.ITEMS.register(
+            "penrose_lattice", () -> new BlockItem(PENROSE_LATTICE.get(), new Item.Properties().rarity(Rarity.EPIC)) {
+                @Override
+                public void appendHoverText(
+                        ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+                    describe(this, tooltip);
+                }
+            });
+
+    public static final DeferredItem<Item> PENROSE_RESONATOR = CompanionRegistries.ITEMS.register(
+            "penrose_resonator",
+            () ->
+                    new Item(new Item.Properties()
+                            .stacksTo(1)
+                            .rarity(Rarity.EPIC)
+                            .component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true)) {
+                        @Override
+                        public void appendHoverText(
+                                ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+                            describe(this, tooltip);
+                        }
+                    });
+
     private EfabUpgrades() {}
 
     public static void init(IEventBus modBus) {
@@ -67,6 +99,8 @@ public final class EfabUpgrades {
         if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
             event.accept(TEMPORAL_LATTICE_ITEM.get());
             event.accept(MODERN_ERA_RESONATOR.get());
+            event.accept(PENROSE_LATTICE_ITEM.get());
+            event.accept(PENROSE_RESONATOR.get());
         }
     }
 }

@@ -137,6 +137,7 @@ repositories {
 		content {
 			includeGroup("dev.engine-room.flywheel")
 			includeGroup("net.createmod.ponder")
+			includeGroup("com.simibubi.create")
 		}
 	}
 
@@ -151,6 +152,7 @@ repositories {
 		url = "https://maven.breakinblocks.com/releases"
 		content {
 			includeGroup("com.breakinblocks.nautec")
+			includeModule("com.breakinblocks", "directorscamera")
 		}
 	}
 
@@ -192,12 +194,30 @@ dependencies {
 	compileOnly "aztech:Modern-Industrialization:${mi_version}"
 	compileOnly "dev.ftb.mods:ftb-chunks-neoforge:${ftb_chunks_version}"
 	compileOnly fileTree(dir: providers.gradleProperty("pack_mods_dir").orElse(providers.environmentVariable("CONTINUUM2_PACK_MODS")).getOrElse("libs"), include: "advancedrocketry-*.jar")
+	compileOnly fileTree(dir: providers.gradleProperty("pack_mods_dir").orElse(providers.environmentVariable("CONTINUUM2_PACK_MODS")).getOrElse("libs"), include: "tesseract-api-*.jar")
+	compileOnly fileTree(dir: providers.gradleProperty("pack_mods_dir").orElse(providers.environmentVariable("CONTINUUM2_PACK_MODS")).getOrElse("libs"), include: "mi_energy_tiers-*.jar")
+	compileOnly("curse.maven:via-romana-1026508:${via_romana_file}") { transitive = false }
+	compileOnly("curse.maven:doctor-who-884515:${doctor_who_file}") { transitive = false }
+	compileOnly("curse.maven:alexs-caves-1420348:${alexs_caves_file}") { transitive = false }
+	compileOnly("com.breakinblocks:directorscamera:${directors_camera_version}") { transitive = false }
+	compileOnly "curse.maven:hostile-neural-networks-552574:${hostile_neural_networks_file}"
+	compileOnly "curse.maven:placebo-283644:${placebo_file}"
+	compileOnly "curse.maven:hephaestus-1542467:${hephaestus_file}"
+	compileOnly "curse.maven:hephaestus-tools-1725286:${hephaestus_tools_file}"
+	compileOnly "curse.maven:utilitarian-929559:${utilitarian_file}"
+	compileOnly "curse.maven:ftb-filter-system-943925:${ftb_filter_system_file}"
+	compileOnly "curse.maven:fossilslegacy-409838:${fossilslegacy_file}"
+	compileOnly "curse.maven:advanced-loot-info-1205426:${advanced_loot_info_file}"
+	compileOnly "curse.maven:advanced-core-info-1661923:${advanced_core_info_file}"
+	compileOnly "curse.maven:guideme-1173950:${guideme_file}"
+	compileOnly "curse.maven:lostcities-269024:${lostcities_file}"
 	compileOnly "curse.maven:replication-638351:${replication_file}"
 	compileOnly "curse.maven:titanium-287342:${titanium_file}"
 	compileOnly "curse.maven:oritech-1030830:${oritech_file}"
 	compileOnly "curse.maven:irons-artifice-1650193:${irons_artifice_file}"
 	compileOnly "curse.maven:irons-lib-1492763:${irons_lib_file}"
 	compileOnly "curse.maven:neosync-1521718:${neosync_file}"
+	compileOnly "curse.maven:cyberspace-1206890:${cyberspace_file}"
 	compileOnly("com.breakinblocks.nautec:nautec:${nautec_version}") { transitive = false }
 	compileOnly("dev.ftb.mods:ftb-economy:${ftb_economy_version}") { transitive = false }
 	compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
@@ -205,6 +225,7 @@ dependencies {
 	compileOnly "dev.technici4n:GrandPower:${grandpower_version}"
 	compileOnly("dev.engine-room.flywheel:flywheel-neoforge-1.21.1:1.0.6") { transitive = false }
 	compileOnly("net.createmod.ponder:ponder-neoforge:1.0.82+mc1.21.1") { transitive = false }
+	compileOnly("com.simibubi.create:create-1.21.1:6.0.10-281:slim") { transitive = false }
 	localRuntime "org.appliedenergistics:guideme:21.1.5"
 	compileOnly "maven.modrinth:jade:15.10.0+neoforge"
 	localRuntime "maven.modrinth:jade:15.10.0+neoforge"

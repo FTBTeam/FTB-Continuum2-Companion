@@ -6,6 +6,7 @@ import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import rearth.oritech.api.screen.widgets.LabelWidget;
 import rearth.oritech.api.screen.widgets.ScrollWidget;
@@ -17,6 +18,17 @@ public abstract class PlayerModifierScreenMixin {
     private static final int[] BRANCH_START_UI_X = {4, 64, 114, 164};
     private static final int[] BRANCH_COLUMNS = {6, 5, 5, 5};
     private static final int COLUMN_PITCH_UI_X = 10;
+
+    @ModifyArg(
+            method = "buildAugmentCanvas",
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target =
+                                    "Lrearth/oritech/api/screen/widgets/ScrollWidget;withVerticalScroll(Z)Lrearth/oritech/api/screen/widgets/ScrollWidget;"))
+    private boolean continuum2$verticalScroll(boolean vertical) {
+        return true;
+    }
 
     @Inject(method = "buildAugmentCanvas", at = @At("TAIL"))
     private void continuum2$branchLabels(

@@ -31,6 +31,7 @@ import org.slf4j.LoggerFactory;
 public final class CrossEraTravelGuard {
     public static final String DENIED_KEY = "continuum2.travel.era_denied";
     public static final String RESPAWN_DENIED_KEY = "continuum2.travel.respawn_denied";
+    public static final String BLOCKED_KEY = "continuum2.travel.dimension_blocked";
 
     private static final Logger LOGGER = LoggerFactory.getLogger(CrossEraTravelGuard.class);
     private static final long GRANT_TTL_TICKS = 200L;
@@ -72,10 +73,6 @@ public final class CrossEraTravelGuard {
     }
 
     private static void onTravel(EntityTravelToDimensionEvent event) {
-        if (!CompanionConfig.crossEraTravelGuard()) {
-            return;
-        }
-
         Entity entity = event.getEntity();
         Level origin = entity.level();
         if (origin.isClientSide()) {
@@ -83,15 +80,32 @@ public final class CrossEraTravelGuard {
         }
 
         ResourceKey<Level> targetKey = event.getDimension();
+        if (CompanionConfig.blockedDimensions().contains(targetKey.location().toString())) {
+            event.setCanceled(true);
+            if (entity instanceof ServerPlayer player) {
+                player.sendSystemMessage(Component.translatable(BLOCKED_KEY).withStyle(ChatFormatting.RED));
+            }
+            LOGGER.info(
+                    "[travel] blocked {} from entering {}, which is closed",
+                    entity.getName().getString(),
+                    targetKey.location());
+            return;
+        }
+
+        if (!CompanionConfig.crossEraTravelGuard()) {
+            return;
+        }
+
         if (targetKey.equals(origin.dimension())) {
             return;
         }
 
         if (CompanionConfig.creativeBypassesEraGuard()
                 && entity instanceof ServerPlayer player
-                && player.isCreative()) {
+                && (player.isCreative() || player.isSpectator())) {
             LOGGER.info(
-                    "[travel] allowing creative-mode travel for {} to {}",
+                    "[travel] allowing {}-mode travel for {} to {}",
+                    player.gameMode.getGameModeForPlayer().getName(),
                     player.getName().getString(),
                     targetKey.location());
             return;
@@ -164,9 +178,10 @@ public final class CrossEraTravelGuard {
 
         if (CompanionConfig.creativeBypassesEraGuard()
                 && entity instanceof ServerPlayer player
-                && player.isCreative()) {
+                && (player.isCreative() || player.isSpectator())) {
             LOGGER.info(
-                    "[travel] allowing creative-mode respawn inventory for {} to {}",
+                    "[travel] allowing {}-mode respawn inventory for {} to {}",
+                    player.gameMode.getGameModeForPlayer().getName(),
                     player.getName().getString(),
                     target.dimension().location());
             return;

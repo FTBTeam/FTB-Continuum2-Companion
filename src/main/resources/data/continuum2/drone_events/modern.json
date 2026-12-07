@@ -1,0 +1,38 @@
+{
+  "dimension": "ftb:modern",
+  "entries": [
+    {
+      "id": "saboteurs",
+      "weight": 3,
+      "drones": [
+        {
+          "type": "continuum2:saboteur",
+          "min": 2,
+          "max": 3
+        }
+      ]
+    },
+    {
+      "id": "parasites",
+      "weight": 2,
+      "drones": [
+        {
+          "type": "continuum2:parasite",
+          "min": 1,
+          "max": 2
+        }
+      ]
+    },
+    {
+      "id": "sentinel_patrol",
+      "weight": 2,
+      "drones": [
+        {
+          "type": "continuum2:sentinel",
+          "min": 1,
+          "max": 2
+        }
+      ]
+    }
+  ]
+}

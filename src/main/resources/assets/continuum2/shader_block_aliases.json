@@ -1,0 +1,12 @@
+{
+  "aliases": [
+    {
+      "like": ["modern_industrialization:antimony_ore", "ftbmaterials:antimony_stone_ore"],
+      "blocks": ["modern_industrialization:.*_ore"]
+    },
+    {
+      "like": ["ftbmaterials:lead_nether_ore", "ftbmaterials:antimony_nether_ore"],
+      "blocks": ["modern_industrialization:netherrack_.*_ore", "continuum2:nether_.*_ore"]
+    }
+  ]
+}

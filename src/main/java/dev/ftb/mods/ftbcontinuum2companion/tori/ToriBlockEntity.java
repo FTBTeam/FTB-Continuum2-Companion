@@ -249,14 +249,16 @@ public class ToriBlockEntity extends BlockEntity {
             return;
         }
         MeteorStrikes.State state = MeteorStrikes.get(serverLevel.getServer()).take(strike);
-        if (state == null || state == MeteorStrikes.State.PENDING) {
+        if (state == MeteorStrikes.State.PENDING) {
             return;
         }
-        status = switch (state) {
-            case DONE -> ToriStatus.COMPLETE;
-            case BLOCKED -> ToriStatus.CLAIMED;
-            default -> ToriStatus.CANCELLED;
-        };
+        status = state == null
+                ? ToriStatus.CANCELLED
+                : switch (state) {
+                    case DONE -> ToriStatus.COMPLETE;
+                    case BLOCKED -> ToriStatus.CLAIMED;
+                    default -> ToriStatus.CANCELLED;
+                };
         strike = null;
         setChanged();
     }

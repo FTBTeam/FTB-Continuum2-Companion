@@ -44,14 +44,34 @@ final class TempadChronons {
         return remaining <= 0;
     }
 
-    private static List<ChrononHandler> handlers(ServerPlayer player) {
-        List<ChrononHandler> handlers = new ArrayList<>();
+    static void refund(ServerPlayer player, int amount) {
+        int remaining = amount;
+        for (ItemStack stack : stacks(player)) {
+            if (remaining <= 0) {
+                return;
+            }
+            if (stack.isEmpty()) {
+                continue;
+            }
+            ChrononHandler handler = ChrononHandler.Capabilities.getItem().getCapability(stack, null);
+            if (handler != null && handler.getCanInsert()) {
+                remaining -= handler.insert(remaining, ActionType.Execute);
+            }
+        }
+    }
+
+    private static List<ItemStack> stacks(ServerPlayer player) {
         List<ItemStack> stacks = new ArrayList<>(player.getInventory().items);
         stacks.addAll(player.getInventory().offhand);
         if (CURIOS) {
             stacks.addAll(CuriosStacks.equipped(player));
         }
-        for (ItemStack stack : stacks) {
+        return stacks;
+    }
+
+    private static List<ChrononHandler> handlers(ServerPlayer player) {
+        List<ChrononHandler> handlers = new ArrayList<>();
+        for (ItemStack stack : stacks(player)) {
             if (stack.isEmpty()) {
                 continue;
             }

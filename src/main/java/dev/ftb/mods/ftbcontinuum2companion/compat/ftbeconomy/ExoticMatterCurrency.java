@@ -59,6 +59,12 @@ public final class ExoticMatterCurrency implements CurrencyProvider {
         return Component.translatable("trade_resource_type.ftbeconomy.ftbcoin");
     }
 
+    public static void give(ServerPlayer player, long amount) {
+        if (amount > 0) {
+            account(player).depositFunds(amount);
+        }
+    }
+
     public static boolean resetWallet(ServerPlayer player) {
         PlayerAccount account = account(player);
         boolean cleared = false;

@@ -7,6 +7,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.IntPredicate;
 import java.util.function.Predicate;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -33,7 +34,8 @@ public final class RecipeTreeVerifier {
             List<Node> unseeded,
             int ignoredCount,
             Map<String, Integer> unreadableByType,
-            List<String> missingSeedEras) {
+            List<String> missingSeedEras,
+            Set<Node> vaulted) {
         public int blockedCount() {
             return blocked.size();
         }
@@ -55,8 +57,60 @@ public final class RecipeTreeVerifier {
             boolean peaceful,
             List<String> missingSeedEras,
             Predicate<GraphRecipe> keep) {
+        return run(graph, seeds, era, peaceful, missingSeedEras, keep, Map.of());
+    }
+
+    public static Report run(
+            RecipeGraph graph,
+            Set<Node> seeds,
+            String era,
+            boolean peaceful,
+            List<String> missingSeedEras,
+            Predicate<GraphRecipe> keep,
+            Map<Node, Integer> arrivals) {
+        return run(
+                graph,
+                seeds,
+                era,
+                peaceful,
+                missingSeedEras,
+                keep,
+                arrivals,
+                graph.worldNodes(era),
+                VerifierSeeds.gatedRecipes(era));
+    }
+
+    public static Report runScoped(
+            RecipeGraph graph,
+            Set<Node> seeds,
+            String label,
+            boolean peaceful,
+            List<String> missingSeedEras,
+            IntPredicate scope) {
+        return run(
+                graph,
+                seeds,
+                label,
+                peaceful,
+                missingSeedEras,
+                recipe -> true,
+                Map.of(),
+                graph.worldNodes(scope),
+                VerifierSeeds.gatedRecipes(scope));
+    }
+
+    private static Report run(
+            RecipeGraph graph,
+            Set<Node> seeds,
+            String era,
+            boolean peaceful,
+            List<String> missingSeedEras,
+            Predicate<GraphRecipe> keep,
+            Map<Node, Integer> arrivals,
+            Set<Node> world,
+            List<GraphRecipe> gated) {
         Set<Node> reachable = new LinkedHashSet<>(seeds);
-        reachable.addAll(graph.worldNodes(era));
+        reachable.addAll(world);
         Map<Node, Integer> firstPass = new HashMap<>();
         for (Node seed : reachable) {
             firstPass.put(seed, 0);
@@ -67,9 +121,14 @@ public final class RecipeTreeVerifier {
                 pending.add(recipe);
             }
         }
-        pending.addAll(VerifierSeeds.gatedRecipes(era));
+        pending.addAll(gated);
+        Map<Node, List<GraphRecipe>> producers = indexProducers(pending);
         List<GraphRecipe> usable = new ArrayList<>();
         int passes = 0;
+        Set<Node> vaulted = new LinkedHashSet<>();
+        java.util.TreeMap<Integer, List<Node>> waiting = new java.util.TreeMap<>();
+        arrivals.forEach((node, pass) ->
+                waiting.computeIfAbsent(pass, k -> new ArrayList<>()).add(node));
 
         boolean changed = true;
         while (changed) {
@@ -98,9 +157,16 @@ public final class RecipeTreeVerifier {
                     firstPass.putIfAbsent(out, passes);
                 }
             }
+            while (!changed && !waiting.isEmpty()) {
+                for (Node node : waiting.pollFirstEntry().getValue()) {
+                    if (reachable.add(node)) {
+                        vaulted.add(node);
+                        firstPass.putIfAbsent(node, passes);
+                        changed = true;
+                    }
+                }
+            }
         }
-
-        Map<Node, List<GraphRecipe>> producers = indexProducers(graph);
 
         List<Blocked> blocked = new ArrayList<>();
         List<Node> unseeded = new ArrayList<>();
@@ -151,7 +217,8 @@ public final class RecipeTreeVerifier {
                 List.copyOf(unseeded),
                 ignored,
                 graph.unreadableByType(),
-                List.copyOf(missingSeedEras));
+                List.copyOf(missingSeedEras),
+                Set.copyOf(vaulted));
     }
 
     public static List<Set<Node>> unsatisfiedGroups(GraphRecipe recipe, Set<Node> reachable) {
@@ -165,8 +232,12 @@ public final class RecipeTreeVerifier {
     }
 
     public static Map<Node, List<GraphRecipe>> indexProducers(RecipeGraph graph) {
+        return indexProducers(graph.recipes());
+    }
+
+    private static Map<Node, List<GraphRecipe>> indexProducers(Iterable<GraphRecipe> recipes) {
         Map<Node, List<GraphRecipe>> producers = new HashMap<>();
-        for (GraphRecipe recipe : graph.recipes()) {
+        for (GraphRecipe recipe : recipes) {
             for (Node output : recipe.outputs()) {
                 producers.computeIfAbsent(output, key -> new ArrayList<>()).add(recipe);
             }

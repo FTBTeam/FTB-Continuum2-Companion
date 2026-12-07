@@ -242,13 +242,17 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
         }
 
         public Set<Node> machinesFor(ResourceLocation typeId, long eu) {
+            return machinesFor(typeId, eu, false);
+        }
+
+        public Set<Node> machinesFor(ResourceLocation typeId, long eu, boolean energyFree) {
             List<MachineSet.Option> options = types.get(typeId);
             if (options == null) {
                 return VerifierMachines.machinesFor(typeId);
             }
             Set<Node> group = new LinkedHashSet<>();
             for (int index = 0; index < options.size(); index++) {
-                Node node = optionNode(typeId, String.valueOf(index), options.get(index), eu);
+                Node node = optionNode(typeId, String.valueOf(index), options.get(index), eu, energyFree);
                 if (node != null) {
                     group.add(node);
                 }
@@ -266,7 +270,8 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
                 Predicate<ResourceLocation> carries,
                 List<MiMultiblocks.Workstation> runtime,
                 Predicate<MiMultiblocks.Workstation> runs,
-                Predicate<ResourceLocation> energyInput) {
+                Predicate<ResourceLocation> energyInput,
+                boolean energyFree) {
             Set<Node> group = new LinkedHashSet<>();
             Set<ResourceLocation> listed = new LinkedHashSet<>();
             List<MachineSet.Option> options = types.get(typeId);
@@ -284,7 +289,7 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
                     if (!carries.test(option.machine())) {
                         continue;
                     }
-                    Node node = optionNode(typeId, String.valueOf(index), option, eu);
+                    Node node = optionNode(typeId, String.valueOf(index), option, eu, energyFree);
                     if (node != null) {
                         group.add(node);
                     }
@@ -297,8 +302,8 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
                 }
                 MachineSet.Option option =
                         new MachineSet.Option(machine, List.of(), Optional.empty(), false, energyInput.test(machine));
-                Node node =
-                        optionNode(typeId, "runtime/" + machine.getNamespace() + "/" + machine.getPath(), option, eu);
+                Node node = optionNode(
+                        typeId, "runtime/" + machine.getNamespace() + "/" + machine.getPath(), option, eu, energyFree);
                 if (node != null) {
                     group.add(node);
                     IMPLICIT_MACHINES.add(machine + " runs " + typeId);
@@ -308,7 +313,9 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
         }
 
         @Nullable
-        private Node optionNode(ResourceLocation typeId, String key, MachineSet.Option option, long eu) {
+        private Node optionNode(
+                ResourceLocation typeId, String key, MachineSet.Option listed, long eu, boolean energyFree) {
+            MachineSet.Option option = energyFree ? listed.withoutEnergy() : listed;
             long basic = hulls.isEmpty() ? Long.MAX_VALUE : lowestCeiling();
             if (option.maxEu().isPresent() && eu > option.maxEu().get()) {
                 return null;
@@ -322,7 +329,8 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
             if (option.hatches() && hatchGroup.isEmpty()) {
                 return null;
             }
-            if (option.with().isEmpty() && !needHull && !option.hatches()) {
+            List<Set<Node>> structure = RocketryStructures.groups(option.machine());
+            if (option.with().isEmpty() && structure.isEmpty() && !needHull && !option.hatches()) {
                 return Node.item(option.machine());
             }
             String band = option.maxEu().isPresent() || needHull || option.hatches() ? bandOf(eu) : "any";
@@ -335,6 +343,7 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
                 for (ResourceLocation extra : option.with()) {
                     inputs.add(Set.of(Node.item(extra)));
                 }
+                inputs.addAll(structure);
                 if (needHull) {
                     inputs.add(hullGroup);
                 }

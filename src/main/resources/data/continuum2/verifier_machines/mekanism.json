@@ -48,9 +48,6 @@
     "mekanism:crystallizing": [
       "mekanism:chemical_crystallizer"
     ],
-    "mekanism:separating": [
-      "mekanism:electrolytic_separator"
-    ],
     "mekanism:reaction": [
       "mekanism:pressurized_reaction_chamber"
     ],

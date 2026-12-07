@@ -3,6 +3,8 @@ package dev.ftb.mods.ftbcontinuum2companion;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.ModConfigSpec;
@@ -10,6 +12,10 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 public final class CompanionConfig {
     public static final ModConfigSpec COMMON_SPEC;
     public static final ModConfigSpec SERVER_SPEC;
+    public static final ModConfigSpec CLIENT_SPEC;
+
+    private static final ModConfigSpec.BooleanValue CYBERSPACE_MATRIX_PARTICLES;
+    private static final ModConfigSpec.BooleanValue FIREPIT_BUILD_PREVIEW;
 
     private static final String DEFAULT_UNTAGGED_ITEM_ERA = "future";
     private static final ModConfigSpec.ConfigValue<String> UNTAGGED_ITEM_ERA;
@@ -25,6 +31,19 @@ public final class CompanionConfig {
     private static final ModConfigSpec.BooleanValue JUSTDIRETHINGS_ERA_GATE;
     private static final ModConfigSpec.BooleanValue IRREGULAR_IMPLEMENTS_ERA_GATE;
     private static final ModConfigSpec.DoubleValue GOLDEN_CHICKEN_BREED_CHANCE;
+    private static final ModConfigSpec.BooleanValue PATROL_ENABLED;
+    private static final ModConfigSpec.IntValue PATROL_ROLL_MINUTES;
+    private static final ModConfigSpec.DoubleValue PATROL_BASE_CHANCE;
+    private static final ModConfigSpec.DoubleValue PATROL_READING_BONUS;
+    private static final ModConfigSpec.DoubleValue PATROL_MAX_CHANCE;
+    private static final ModConfigSpec.DoubleValue PATROL_TEMPORAL_CHANCE;
+    private static final ModConfigSpec.IntValue PATROL_TEMPORAL_WINDOW_MINUTES;
+    private static final ModConfigSpec.IntValue PATROL_COOLDOWN_MINUTES;
+    private static final ModConfigSpec.IntValue PATROL_END_DISTANCE;
+    private static final ModConfigSpec.IntValue PATROL_TIMEOUT_SECONDS;
+    private static final ModConfigSpec.BooleanValue CONTRAPTION_TOOL_STRESS;
+    private static final ModConfigSpec.DoubleValue HARVESTER_STRESS_IMPACT;
+    private static final ModConfigSpec.BooleanValue BLOCK_TOOLS_ON_CARTS_AND_TRAINS;
     private static final ModConfigSpec.BooleanValue EXCESSIVE_UTILITIES_ERA_GATE;
     private static final ModConfigSpec.BooleanValue RFTOOLS_BUILDER_ERA_GATE;
     private static final ModConfigSpec.BooleanValue NAUTEC_ERA_GATE;
@@ -35,6 +54,8 @@ public final class CompanionConfig {
     private static final ModConfigSpec.ConfigValue<List<? extends String>> TRAVEL_EXEMPT_DIMENSION_TYPES;
     private static final ModConfigSpec.ConfigValue<List<? extends String>> TRAVEL_ESCAPE_EXEMPT_DIMENSIONS;
     private static final ModConfigSpec.BooleanValue CREATIVE_BYPASSES_ERA_GUARD;
+    private static final ModConfigSpec.ConfigValue<List<? extends String>> BLOCKED_DIMENSIONS;
+    private static final ModConfigSpec.ConfigValue<List<? extends String>> ANOMALY_HOST_DIMENSIONS;
     private static final ModConfigSpec.ConfigValue<List<? extends String>> DIMENSION_VIEW_DISTANCES;
 
     private static final ModConfigSpec.BooleanValue STUB_CONDITION_DISABLED_FEATURES;
@@ -51,12 +72,21 @@ public final class CompanionConfig {
     private static final ModConfigSpec.IntValue ORE_VEIN_RANDOM_OFFSET;
     private static final ModConfigSpec.IntValue ORE_VEIN_CACHE_SIZE;
     private static final ModConfigSpec.BooleanValue ORE_VEIN_INDICATORS;
+    private static final ModConfigSpec.ConfigValue<List<? extends String>> ORE_VEIN_EMPTY_WEIGHTS;
     private static final ModConfigSpec.BooleanValue JEI_SHOW_DIMENSION_TIER;
     private static final ModConfigSpec.IntValue SPAWN_CHUNK_RADIUS;
     private static final ModConfigSpec.BooleanValue FIX_SPAWN_PROGRESS_LOG_SPAM;
     private static final ModConfigSpec.ConfigValue<List<? extends String>> TERRAIN_ADAPTATION_EXEMPT_TEMPLATES;
     private static final ModConfigSpec.BooleanValue PREVENT_LOSTCITIES_LIT_CHUNK_WRITES;
     private static final ModConfigSpec.BooleanValue RECALC_LOSTCITIES_SECTION_COUNTS;
+    private static final ModConfigSpec.BooleanValue CREATE_LOSTCITIES_BLOCK_ENTITIES;
+    private static final ModConfigSpec.BooleanValue DEBUG_LOSTCITIES_LOOT;
+    private static final ModConfigSpec.BooleanValue KEEP_LOSTCITIES_QUEUED_STEPS;
+    private static final ModConfigSpec.BooleanValue KEEP_LOSTCITIES_ATTACHED_BLOCKS;
+    private static final ModConfigSpec.BooleanValue VANILLA_LOSTCITIES_CONNECTIONS;
+    private static final ModConfigSpec.DoubleValue PARKED_TRAIN_STATION_CHANCE;
+    private static final ModConfigSpec.DoubleValue PARKED_TRAIN_TUNNEL_CHANCE;
+    private static final ModConfigSpec.IntValue RAILWAY_CITY_REACH;
     private static final ModConfigSpec.BooleanValue KEEP_MEMORY_CARD_OWNER;
     private static final ModConfigSpec.ConfigValue<List<? extends String>> BIOLITH_OVERWORLD_DIMENSIONS;
     private static final ModConfigSpec.ConfigValue<List<? extends String>> DIVISION_RITUAL_DIMENSIONS;
@@ -79,7 +109,6 @@ public final class CompanionConfig {
     private static final ModConfigSpec.IntValue VARIANT_LIFETIME;
     private static final ModConfigSpec.IntValue VARIANT_CALL_COOLDOWN;
     private static final ModConfigSpec.IntValue FIREPIT_ADDITIONAL_BLOCK_TIME;
-    private static final ModConfigSpec.ConfigValue<List<? extends String>> BONE_WHISTLE_DIMENSIONS;
     private static final ModConfigSpec.IntValue BONE_WHISTLE_COOLDOWN;
     private static final ModConfigSpec.BooleanValue LET_PICKUP_MOBS_DESPAWN;
     private static final ModConfigSpec.BooleanValue MOUNTS_FOLLOW_TELEPORTS;
@@ -142,6 +171,30 @@ public final class CompanionConfig {
         RECALC_LOSTCITIES_SECTION_COUNTS = common.comment(
                         "Recalculate LevelChunkSection block counters after Lost Cities finishes writing a chunk. Its SectionCache writes sections from worldgen threads via setBlockState(.., false), and the nonEmptyBlockCount short is mutated outside that lock, so concurrent writes lose increments. A section whose counter reaches 0 reports air for every block it holds: invisible, no collision, no interaction, until a relog reloads it from disk and recalculates")
                 .define("recalc_section_counts", true);
+        CREATE_LOSTCITIES_BLOCK_ENTITIES = common.comment(
+                        "Give every block Lost Cities places that needs a block entity one, so beds, banners, signs, skulls and plain chests render")
+                .define("create_missing_block_entities", true);
+        DEBUG_LOSTCITIES_LOOT = common.comment(
+                        "Log where Lost Cities sets chest loot and anything that later removes or replaces a chest block entity holding a loot table")
+                .define("debug_loot", false);
+        KEEP_LOSTCITIES_QUEUED_STEPS = common.comment(
+                        "Run the steps Lost Cities queues while generating a chunk (chest loot, saplings, spawners) on the same building data they were queued on. Without it, a chunk whose building data Lost Cities does not cache loses them all")
+                .define("keep_queued_steps", true);
+        KEEP_LOSTCITIES_ATTACHED_BLOCKS = common.comment(
+                        "Keep signs, buttons, levers and other wall-attached blocks that Lost Cities places before the block they hang on. It updates a block's neighbours before writing the block itself, so a wall sign placed earlier in a part sees air behind it and breaks, which removed every wall sign facing north or west in a part's own frame. Ladders were already exempt in Lost Cities itself")
+                .define("keep_attached_blocks", true);
+        VANILLA_LOSTCITIES_CONNECTIONS = common.comment(
+                        "Connect fences, bars, panes and walls that Lost Cities places the way vanilla does: to full blocks and to other fences, walls and gates. Lost Cities' own rule connects them to anything that is not air or leaves, so they reached into ferns, bottom slabs, signs and chests")
+                .define("vanilla_connections", true);
+        PARKED_TRAIN_STATION_CHANCE = common.comment(
+                        "Chance that an underground Lost Cities station chunk gets a parked Create train on one of its tracks, from the templates in data/<namespace>/structure/parked_train/. The train is glued but not assembled: a player places a Train Station and assembles it. 0 turns parked trains off at stations")
+                .defineInRange("parked_train_station_chance", 0.06, 0.0, 1.0);
+        PARKED_TRAIN_TUNNEL_CHANCE = common.comment(
+                        "Chance that a straight Lost Cities railway tunnel chunk gets a parked Create train. 0 turns them off in tunnels")
+                .defineInRange("parked_train_tunnel_chance", 0.004, 0.0, 1.0);
+        RAILWAY_CITY_REACH = common.comment(
+                        "With railwaysCanEnd on, Lost Cities lays a railway node only when a city is one railway spacing away, so two cities further apart, or across a sea, never get a line between them. A node also gets its line when there is a city within this many railway spacings on both sides of it, so lines run between cities up to twice this far apart and still end one node past the last city. 0 keeps Lost Cities' own rule")
+                .defineInRange("railway_city_reach", 6, 0, 32);
         common.pop();
 
         common.push("ore_veins");
@@ -156,6 +209,10 @@ public final class CompanionConfig {
                 .defineInRange("cache_size", 256, 16, 4096);
         ORE_VEIN_INDICATORS = common.comment("Place surface indicator blocks above veins that define them")
                 .define("indicators", true);
+        ORE_VEIN_EMPTY_WEIGHTS = common.comment(
+                        "Per-dimension weight of placing no vein in a grid cell, as dimension=weight. It rolls against the summed weight of the veins eligible in that cell, so a dimension whose veins total 100 with an empty weight of 200 fills a third of its cells",
+                        "A dimension not listed fills every cell that has an eligible vein")
+                .defineListAllowEmpty("empty_cell_weights", List.of(), DIMENSION_DISTANCE);
         common.pop();
 
         common.push("jei");
@@ -204,6 +261,7 @@ public final class CompanionConfig {
                 .define("mounts_follow_teleports", true);
         common.pop();
 
+        dev.ftb.mods.ftbcontinuum2companion.drone.DroneConfig.define(common);
         COMMON_SPEC = common.build();
 
         ModConfigSpec.Builder server = new ModConfigSpec.Builder();
@@ -221,7 +279,7 @@ public final class CompanionConfig {
                 .define("block_container_items", true);
         AE2_ERA_GATE = server.comment(
                         "Apply the Time Vault era model to AE2 ME networks. In an earlier era, later-era items reachable through a cross-dimensional network (quantum bridge, wireless terminal) show as aggregated Temporal Anomaly entries in terminals and refuse insertion and extraction",
-                        "The check is on the era of whoever or whatever performs the insert or extract, not on where the item ends up: it does not follow an item to a storage bus, P2P tunnel or pattern provider sitting in another era. Item P2P tunnels and pattern-provider pushes bypass the check entirely, since neither goes through NetworkStorage. Not reachable today because the quantum ring and quantum link are Future-tagged, so a cross-era link never forms")
+                        "The check is on the era of whoever or whatever performs the insert or extract, not on where the item ends up: it does not follow an item to a storage bus, P2P tunnel or pattern provider sitting in another era. Item P2P tunnels and pattern-provider pushes bypass the check entirely, since neither goes through NetworkStorage. The quantum ring and quantum link are Modern items, so a bridge between a Modern base and a Future base is the usual way to reach this")
                 .define("ae2_era_gate", true);
         QUEST_REWARD_ERA_GATE = server.comment(
                         "Refuse later-era quest item rewards through FTB Quests claim events, leaving them unclaimed until claimed in a suitable era. Rewards are no longer parked in the Time Vault",
@@ -257,6 +315,7 @@ public final class CompanionConfig {
                 .define("advanced_peripherals_era_gate", true);
         JUSTDIRETHINGS_ERA_GATE = server.comment(
                         "Stop a JustDireThings Player Accessor reading or writing a player's inventory across eras. This reuses the mod's own dimension-validity check, so the accessor invalidates exactly as it does for a blacklisted dimension",
+                        "Also holds a Block Swapper linked to a partner in another era to forward-only swaps: a block may go to the later era only where the later era's side is air, so nothing comes back in time, and no entity is swapped across eras. Moving the budding time crystal forward to the Future Hub still works",
                         "The mod's own player_accessor_blacklisted_dimensions list is a fixed set of dimensions and cannot express \"same era\", which is why this is a gate rather than a config entry")
                 .define("justdirethings_era_gate", true);
         IRREGULAR_IMPLEMENTS_ERA_GATE = server.comment(
@@ -303,10 +362,21 @@ public final class CompanionConfig {
                         "The vanilla overworld is the staging dimension: new players are placed there for an instant before FTB Team Bases moves them to the lobby, and the overworld lock ejects anyone found there. Both of those rescue teleports are cross-era by definition and must never be refused, or a new player is stranded at world spawn with every exit blocked")
                 .defineListAllowEmpty("escape_exempt_dimensions", List.of("minecraft:overworld"), NAMESPACED_ID);
         CREATIVE_BYPASSES_ERA_GUARD = server.comment(
-                        "Let a player in creative mode cross era boundaries freely, so /tpx and the other admin teleports keep working",
-                        "Creative already sits outside the progression rules the era model exists to protect, and being unable to reach another era is the difference between usable and useless for building, testing and moderation",
-                        "This only covers the player who is in creative. Entities they are riding or that are following them are still governed by the era rules")
+                        "Let a player in creative or spectator mode cross era boundaries freely, so /tpx and the other admin teleports keep working",
+                        "Creative and spectator already sit outside the progression rules the era model exists to protect, and being unable to reach another era is the difference between usable and useless for building, testing and moderation",
+                        "This only covers the player who is in creative or spectator. Entities they are riding or that are following them are still governed by the era rules")
                 .define("creative_bypasses_era_guard", true);
+        BLOCKED_DIMENSIONS = server.comment(
+                        "Dimensions no entity may ever travel into, whatever the era rules, game mode or other exemptions say",
+                        "nuclearcraft:wasteland is cut from the pack: its portal recipes are disabled, and this stops any other way in, from a generated portal to a teleporter or /tp")
+                .defineListAllowEmpty("blocked_dimensions", List.of("nuclearcraft:wasteland"), NAMESPACED_ID);
+        server.pop();
+
+        server.push("anomalies");
+        ANOMALY_HOST_DIMENSIONS = server.comment(
+                        "Dimensions where NuclearCraft spawns its anomalies, in addition to its own Wasteland dimension",
+                        "Outside the Wasteland dimension an anomaly only spawns where the surface biome is nuclearcraft:wasteland, so these dimensions get anomalies inside their wasteland regions and nowhere else")
+                .defineListAllowEmpty("anomaly_host_dimensions", List.of("ftb:modern"), NAMESPACED_ID);
         server.pop();
 
         server.push("view_distance");
@@ -350,15 +420,67 @@ public final class CompanionConfig {
                 .defineInRange("call_cooldown_seconds", 0, 0, 86400);
         server.pop();
 
+        server.push("create");
+        CONTRAPTION_TOOL_STRESS = server.comment(
+                        "Charge a Create contraption's mover for the tools it carries. Create charges a bearing, piston, pulley or gantry shaft a flat stress whatever is mounted on it, so a contraption full of drills cost the same as an empty one",
+                        "With this on, every tool on the contraption adds its own stress impact from Create's config to the block moving it, per RPM of that block")
+                .define("contraption_tool_stress", true);
+        HARVESTER_STRESS_IMPACT = server.comment(
+                        "Stress impact per RPM a Mechanical Harvester adds to the block moving its contraption. Create gives the harvester no stress value of its own because it only works on a contraption")
+                .defineInRange("harvester_stress_impact", 8.0, 0.0, 4096.0);
+        BLOCK_TOOLS_ON_CARTS_AND_TRAINS = server.comment(
+                        "Stop Mechanical Drills, Saws and Harvesters working on minecart and train contraptions. Those contraptions take no rotation, so there is no stress to charge them and the tools would work for nothing",
+                        "Ploughs, rollers, deployers and storage on carts and trains are left alone")
+                .define("block_tools_on_carts_and_trains", true);
+        server.pop();
+
         server.push("bone_whistle");
-        BONE_WHISTLE_DIMENSIONS = server.comment(
-                        "Dimensions where the Bone Whistle calls your tamed Gallimimus to you. Mounts are only called from the dimension you are in")
-                .defineListAllowEmpty("dimensions", List.of("ftb:prehistoric"), NAMESPACED_ID);
         BONE_WHISTLE_COOLDOWN = server.comment("Cooldown after using the Bone Whistle, in ticks")
                 .defineInRange("cooldown", 40, 0, 6000);
         server.pop();
 
+        server.push("temporal_patrol");
+        PATROL_ENABLED = server.comment(
+                        "Temporal Invasion incursions. Off stops every roll; /continuum2 incursion start still works")
+                .define("enabled", true);
+        PATROL_ROLL_MINUTES = server.comment("Minutes of a player's play time between two rolls for a patrol")
+                .defineInRange("roll_minutes", 5, 1, 120);
+        PATROL_BASE_CHANCE = server.comment("Chance a roll starts a patrol at the first incursion reading")
+                .defineInRange("base_chance", 0.10, 0.0, 1.0);
+        PATROL_READING_BONUS = server.comment(
+                        "Extra share of the base chance for each incursion reading after the first, so incursions come more often as the readings climb")
+                .defineInRange("reading_bonus", 0.15, 0.0, 5.0);
+        PATROL_MAX_CHANCE =
+                server.comment("Ceiling on the reading-scaled chance").defineInRange("max_chance", 0.25, 0.0, 1.0);
+        PATROL_TEMPORAL_CHANCE = server.comment(
+                        "Chance a roll starts a patrol when the player opened a Time Vault or synced to another era within the window below")
+                .defineInRange("temporal_action_chance", 0.50, 0.0, 1.0);
+        PATROL_TEMPORAL_WINDOW_MINUTES = server.comment(
+                        "How long a temporal action keeps the higher chance, in minutes")
+                .defineInRange("temporal_action_window_minutes", 10, 0, 120);
+        PATROL_COOLDOWN_MINUTES = server.comment(
+                        "Minutes of team play time between the end of one patrol and the next roll that can start one")
+                .defineInRange("cooldown_minutes", 60, 0, 1440);
+        PATROL_END_DISTANCE = server.comment(
+                        "A patrol ends with no reward when its target goes this many blocks from the door")
+                .defineInRange("end_distance", 64, 16, 256);
+        PATROL_TIMEOUT_SECONDS = server.comment("A patrol still running after this many seconds ends with no reward")
+                .defineInRange("timeout_seconds", 300, 30, 3600);
+        server.pop();
+
         SERVER_SPEC = server.build();
+
+        ModConfigSpec.Builder client = new ModConfigSpec.Builder();
+        client.push("cyberspace");
+        CYBERSPACE_MATRIX_PARTICLES = client.comment("Show the floating numbers in the private Cyberspace")
+                .define("matrix_particles", true);
+        client.pop();
+        client.push("firepit");
+        FIREPIT_BUILD_PREVIEW = client.comment(
+                        "Show ghost blocks where an unlit Firepit still needs hull, floor and chamber blocks")
+                .define("build_preview", true);
+        client.pop();
+        CLIENT_SPEC = client.build();
     }
 
     private CompanionConfig() {}
@@ -366,6 +488,7 @@ public final class CompanionConfig {
     public static void register(ModContainer container) {
         container.registerConfig(ModConfig.Type.COMMON, COMMON_SPEC);
         container.registerConfig(ModConfig.Type.SERVER, SERVER_SPEC);
+        container.registerConfig(ModConfig.Type.CLIENT, CLIENT_SPEC);
     }
 
     private static boolean enabledOrUnloaded(ModConfigSpec spec, ModConfigSpec.BooleanValue value) {
@@ -478,6 +601,27 @@ public final class CompanionConfig {
         return COMMON_SPEC.isLoaded() ? ORE_VEIN_CACHE_SIZE.get() : 256;
     }
 
+    public static int oreVeinEmptyWeight(ResourceKey<Level> dimension) {
+        if (!COMMON_SPEC.isLoaded()) {
+            return 0;
+        }
+        String prefix = dimension.location() + "=";
+        for (String entry : ORE_VEIN_EMPTY_WEIGHTS.get()) {
+            if (entry.startsWith(prefix)) {
+                return Integer.parseInt(entry.substring(prefix.length()));
+            }
+        }
+        return 0;
+    }
+
+    public static boolean cyberspaceMatrixParticles() {
+        return enabledOrUnloaded(CLIENT_SPEC, CYBERSPACE_MATRIX_PARTICLES);
+    }
+
+    public static boolean firepitBuildPreview() {
+        return enabledOrUnloaded(CLIENT_SPEC, FIREPIT_BUILD_PREVIEW);
+    }
+
     public static boolean oreVeinIndicators() {
         return enabledOrUnloaded(COMMON_SPEC, ORE_VEIN_INDICATORS);
     }
@@ -506,8 +650,40 @@ public final class CompanionConfig {
         return enabledOrUnloaded(COMMON_SPEC, PREVENT_LOSTCITIES_LIT_CHUNK_WRITES);
     }
 
+    public static boolean keepLostCitiesQueuedSteps() {
+        return enabledOrUnloaded(COMMON_SPEC, KEEP_LOSTCITIES_QUEUED_STEPS);
+    }
+
+    public static boolean debugLostCitiesLoot() {
+        return COMMON_SPEC.isLoaded() && DEBUG_LOSTCITIES_LOOT.get();
+    }
+
+    public static boolean createLostCitiesBlockEntities() {
+        return enabledOrUnloaded(COMMON_SPEC, CREATE_LOSTCITIES_BLOCK_ENTITIES);
+    }
+
     public static boolean recalcLostCitiesSectionCounts() {
         return enabledOrUnloaded(COMMON_SPEC, RECALC_LOSTCITIES_SECTION_COUNTS);
+    }
+
+    public static boolean keepLostCitiesAttachedBlocks() {
+        return enabledOrUnloaded(COMMON_SPEC, KEEP_LOSTCITIES_ATTACHED_BLOCKS);
+    }
+
+    public static boolean vanillaLostCitiesConnections() {
+        return enabledOrUnloaded(COMMON_SPEC, VANILLA_LOSTCITIES_CONNECTIONS);
+    }
+
+    public static double parkedTrainStationChance() {
+        return COMMON_SPEC.isLoaded() ? PARKED_TRAIN_STATION_CHANCE.get() : PARKED_TRAIN_STATION_CHANCE.getDefault();
+    }
+
+    public static double parkedTrainTunnelChance() {
+        return COMMON_SPEC.isLoaded() ? PARKED_TRAIN_TUNNEL_CHANCE.get() : PARKED_TRAIN_TUNNEL_CHANCE.getDefault();
+    }
+
+    public static int railwayCityReach() {
+        return COMMON_SPEC.isLoaded() ? RAILWAY_CITY_REACH.get() : RAILWAY_CITY_REACH.getDefault();
     }
 
     public static boolean letPickupMobsDespawn() {
@@ -578,6 +754,58 @@ public final class CompanionConfig {
         return enabledOrUnloaded(SERVER_SPEC, JUSTDIRETHINGS_ERA_GATE);
     }
 
+    public static boolean contraptionToolStress() {
+        return enabledOrUnloaded(SERVER_SPEC, CONTRAPTION_TOOL_STRESS);
+    }
+
+    public static boolean blockToolsOnCartsAndTrains() {
+        return enabledOrUnloaded(SERVER_SPEC, BLOCK_TOOLS_ON_CARTS_AND_TRAINS);
+    }
+
+    public static double harvesterStressImpact() {
+        return serverValue(HARVESTER_STRESS_IMPACT);
+    }
+
+    public static boolean patrolEnabled() {
+        return serverValue(PATROL_ENABLED);
+    }
+
+    public static int patrolRollMinutes() {
+        return serverValue(PATROL_ROLL_MINUTES);
+    }
+
+    public static double patrolBaseChance() {
+        return serverValue(PATROL_BASE_CHANCE);
+    }
+
+    public static double patrolReadingBonus() {
+        return serverValue(PATROL_READING_BONUS);
+    }
+
+    public static double patrolMaxChance() {
+        return serverValue(PATROL_MAX_CHANCE);
+    }
+
+    public static double patrolTemporalChance() {
+        return serverValue(PATROL_TEMPORAL_CHANCE);
+    }
+
+    public static int patrolTemporalWindowMinutes() {
+        return serverValue(PATROL_TEMPORAL_WINDOW_MINUTES);
+    }
+
+    public static int patrolCooldownMinutes() {
+        return serverValue(PATROL_COOLDOWN_MINUTES);
+    }
+
+    public static int patrolEndDistance() {
+        return serverValue(PATROL_END_DISTANCE);
+    }
+
+    public static int patrolTimeoutSeconds() {
+        return serverValue(PATROL_TIMEOUT_SECONDS);
+    }
+
     public static double goldenChickenBreedChance() {
         return serverValue(GOLDEN_CHICKEN_BREED_CHANCE);
     }
@@ -606,6 +834,14 @@ public final class CompanionConfig {
         return enabledOrUnloaded(SERVER_SPEC, CROSS_ERA_TRAVEL_GUARD);
     }
 
+    public static List<? extends String> anomalyHostDimensions() {
+        return listOrEmpty(SERVER_SPEC, ANOMALY_HOST_DIMENSIONS);
+    }
+
+    public static List<? extends String> blockedDimensions() {
+        return listOrEmpty(SERVER_SPEC, BLOCKED_DIMENSIONS);
+    }
+
     public static List<? extends String> travelExemptDimensionTypes() {
         return listOrEmpty(SERVER_SPEC, TRAVEL_EXEMPT_DIMENSION_TYPES);
     }
@@ -628,10 +864,6 @@ public final class CompanionConfig {
 
     public static int firepitAdditionalBlockTime() {
         return FIREPIT_ADDITIONAL_BLOCK_TIME.get();
-    }
-
-    public static List<? extends String> boneWhistleDimensions() {
-        return serverValue(BONE_WHISTLE_DIMENSIONS);
     }
 
     public static int boneWhistleCooldown() {

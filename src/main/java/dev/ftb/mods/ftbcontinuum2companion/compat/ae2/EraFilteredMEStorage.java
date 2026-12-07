@@ -52,10 +52,16 @@ public class EraFilteredMEStorage implements MEStorage {
         KeyCounter raw = new KeyCounter();
         delegate.getAvailableStacks(raw);
         Map<Era, Long> hidden = new LinkedHashMap<>();
+        Map<String, Long> barred = new LinkedHashMap<>();
         for (var entry : raw) {
             AEKey key = entry.getKey();
             long amount = entry.getLongValue();
             if (key instanceof AEItemKey itemKey && !AeEraGate.isAnomaly(key) && AeEraGate.isLocked(key, viewerEra)) {
+                String reason = AeEraGate.barredReason(itemKey);
+                if (reason != null) {
+                    barred.merge(reason, amount, Long::sum);
+                    continue;
+                }
                 Era origin = AeEraGate.itemEra(itemKey).orElse(null);
                 if (origin != null) {
                     hidden.merge(origin, amount, Long::sum);
@@ -65,6 +71,7 @@ public class EraFilteredMEStorage implements MEStorage {
             out.add(key, amount);
         }
         hidden.forEach((era, amount) -> out.add(AEItemKey.of(TemporalAnomalyItem.forEra(Optional.of(era))), amount));
+        barred.forEach((reason, amount) -> out.add(AEItemKey.of(TemporalAnomalyItem.forReason(reason)), amount));
     }
 
     @Override

@@ -35,6 +35,10 @@ public record EfabUpgradeCondition(ResourceLocation block) implements MachinePro
         if (!(blockEntity instanceof MultiblockMachineBlockEntity machine) || !machine.isShapeValid()) {
             return false;
         }
+        if (ContinuumMultiblocks.EFAB_MK4_ID.equals(
+                BuiltInRegistries.BLOCK.getKey(machine.getBlockState().getBlock()))) {
+            return true;
+        }
         Level level = context.getLevel();
         ShapeTemplate shape = machine.getActiveShape();
         Direction facing = machine.getOrientation().facingDirection;

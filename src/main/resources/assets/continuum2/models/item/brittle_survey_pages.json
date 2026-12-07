@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "continuum2:item/brittle_survey_pages"
+  }
+}

@@ -2,12 +2,15 @@ package dev.ftb.mods.ftbcontinuum2companion.timevault.menu;
 
 import dev.ftb.mods.ftbcontinuum2companion.timevault.TimeVault;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.TimeVaultBlock;
+import dev.ftb.mods.ftbcontinuum2companion.timevault.TimeVaultFrequency;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.TimeVaultSounds;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.TimeVaultTier;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.VaultRules;
+import dev.ftb.mods.ftbcontinuum2companion.timevault.data.TeamLookup;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.Era;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.ItemEraResolver;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.era.TimeVaultEras;
+import dev.ftb.mods.ftbteams.api.Team;
 import io.netty.buffer.ByteBuf;
 import java.util.List;
 import java.util.Optional;
@@ -19,6 +22,7 @@ import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -71,6 +75,7 @@ public class TimeVaultMenu extends AbstractContainerMenu {
             Inventory playerInventory,
             MinecraftServer server,
             UUID teamId,
+            TimeVaultFrequency frequency,
             TimeVaultTier tier,
             Component teamName,
             @Nullable String vaultEraId,
@@ -82,7 +87,7 @@ public class TimeVaultMenu extends AbstractContainerMenu {
                 teamName,
                 vaultEraId,
                 TimeVaultEras.all(),
-                new TimeVaultViewContainer(server, teamId, tier.capacity(), vaultEraId),
+                new TimeVaultViewContainer(server, teamId, frequency, tier.capacity(), vaultEraId),
                 access);
     }
 
@@ -295,13 +300,27 @@ public class TimeVaultMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
+        if (serverView != null && !onViewTeam(player)) {
+            return false;
+        }
         return access.evaluate(
                 (level, pos) -> level == player.level()
                         && level.isLoaded(pos)
                         && level.getBlockState(pos).getBlock() instanceof TimeVaultBlock vault
                         && vault.tier() == tier
+                        && (serverView == null
+                                || level.getBlockState(pos).getValue(TimeVaultBlock.FREQUENCY)
+                                        == serverView.frequency())
                         && player.canInteractWithBlock(pos, 4.0),
                 true);
+    }
+
+    private boolean onViewTeam(Player player) {
+        return player instanceof ServerPlayer serverPlayer
+                && TeamLookup.teamFor(serverPlayer)
+                        .map(Team::getId)
+                        .filter(serverView.teamId()::equals)
+                        .isPresent();
     }
 
     @Override

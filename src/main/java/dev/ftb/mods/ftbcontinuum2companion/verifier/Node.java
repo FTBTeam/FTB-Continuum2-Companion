@@ -11,7 +11,8 @@ public record Node(Kind kind, ResourceLocation id) implements Comparable<Node> {
         ITEM(""),
         FLUID("fluid:"),
         CHEMICAL("chemical:"),
-        BACTERIA("bacteria:");
+        BACTERIA("bacteria:"),
+        PARTICLE("particle:");
 
         private final String prefix;
 
@@ -50,6 +51,10 @@ public record Node(Kind kind, ResourceLocation id) implements Comparable<Node> {
 
     public static Node bacteria(ResourceLocation id) {
         return new Node(Kind.BACTERIA, id);
+    }
+
+    public static Node particle(ResourceLocation id) {
+        return new Node(Kind.PARTICLE, id);
     }
 
     public boolean fluid() {

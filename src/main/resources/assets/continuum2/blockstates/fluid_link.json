@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "continuum2:block/fluid_link"
+    },
+    "facing=east": {
+      "model": "continuum2:block/fluid_link",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "continuum2:block/fluid_link",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "continuum2:block/fluid_link",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "continuum2:block/fluid_link",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "continuum2:block/fluid_link",
+      "x": 90
+    }
+  }
+}

@@ -2,17 +2,23 @@ package dev.ftb.mods.ftbcontinuum2companion.worldgen.orevein;
 
 import com.mojang.serialization.Codec;
 import dev.ftb.mods.ftbcontinuum2companion.CompanionConfig;
+import dev.ftb.mods.ftbcontinuum2companion.CompanionRegistries;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
@@ -21,7 +27,7 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SnowyDirtBlock;
+import net.minecraft.world.level.block.WaterlilyBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -36,7 +42,14 @@ public final class OreVeinFeature extends Feature<NoneFeatureConfiguration> {
     private static final Map<ResourceKey<Level>, VeinContext> CONTEXTS = new ConcurrentHashMap<>();
     private static final Map<String, java.util.concurrent.atomic.LongAdder> PLACEMENT_AUDIT = new ConcurrentHashMap<>();
 
+    private static final int GROUND_ATTEMPTS = 16;
+
     private static volatile boolean auditing = false;
+
+    private static final TagKey<Block> INDICATOR_GROUND = BlockTags.create(
+            ResourceLocation.fromNamespaceAndPath(CompanionRegistries.NAMESPACE, "vein_indicator_ground"));
+    private static final TagKey<Block> INDICATOR_STONE = BlockTags.create(
+            ResourceLocation.fromNamespaceAndPath(CompanionRegistries.NAMESPACE, "vein_indicator_stone"));
 
     public static void startAudit() {
         PLACEMENT_AUDIT.clear();
@@ -87,7 +100,8 @@ public final class OreVeinFeature extends Feature<NoneFeatureConfiguration> {
         if (offset > 0) {
             center = center.offset(random.nextInt(-offset, offset + 1), 0, random.nextInt(-offset, offset + 1));
         }
-        Holder<Biome> biome = surfaceBiome(level, level.getChunkSource().getGenerator(), center);
+        ChunkGenerator generator = level.getChunkSource().getGenerator();
+        Holder<Biome> biome = surfaceBiome(level, generator, center);
         String biomeName = biome.unwrapKey().map(k -> k.location().toString()).orElse("?");
         int total = 0;
         StringBuilder eligible = new StringBuilder();
@@ -103,20 +117,95 @@ public final class OreVeinFeature extends Feature<NoneFeatureConfiguration> {
         if (total <= 0) {
             return center.getX() + "," + center.getZ() + "  " + biomeName + "  NONE_ELIGIBLE";
         }
-        int roll = random.nextInt(total);
-        String chosen = "?";
+        String chosen = choose(
+                        level,
+                        generator,
+                        candidates,
+                        random,
+                        center,
+                        biome,
+                        CompanionConfig.oreVeinEmptyWeight(dimension))
+                .map(choice -> choice.entry().getKey().location().getPath() + " y="
+                        + choice.origin().getY())
+                .orElse("NONE_FITS");
+        return center.getX() + "," + center.getZ() + "  " + biomeName + "  ground="
+                + groundHeight(level, generator, center) + "  eligible=[" + eligible + "]  chose=" + chosen;
+    }
+
+    private record Choice(Map.Entry<ResourceKey<OreVeinDefinition>, OreVeinDefinition> entry, BlockPos origin) {}
+
+    private static Optional<Choice> choose(
+            WorldGenLevel level,
+            ChunkGenerator generator,
+            List<Map.Entry<ResourceKey<OreVeinDefinition>, OreVeinDefinition>> candidates,
+            RandomSource random,
+            BlockPos center,
+            Holder<Biome> biome,
+            int emptyWeight) {
+        List<Map.Entry<ResourceKey<OreVeinDefinition>, OreVeinDefinition>> pool = new ArrayList<>();
         for (Map.Entry<ResourceKey<OreVeinDefinition>, OreVeinDefinition> entry : candidates) {
-            if (!entry.getValue().isForBiome(biome)) {
-                continue;
-            }
-            roll -= entry.getValue().weight();
-            if (roll < 0) {
-                chosen = entry.getKey().location().getPath();
-                break;
+            if (entry.getValue().isForBiome(biome)) {
+                pool.add(entry);
             }
         }
-        return center.getX() + "," + center.getZ() + "  " + biomeName + "  eligible=[" + eligible + "]  chose="
-                + chosen;
+        PlacementContext placement = new PlacementContext(level, generator, Optional.empty());
+        Integer ground = null;
+        boolean first = true;
+        while (!pool.isEmpty()) {
+            int total = 0;
+            for (Map.Entry<ResourceKey<OreVeinDefinition>, OreVeinDefinition> entry : pool) {
+                total += entry.getValue().weight();
+            }
+            if (total <= 0) {
+                return Optional.empty();
+            }
+            int roll = random.nextInt(first && emptyWeight > 0 ? total + emptyWeight : total);
+            first = false;
+            if (roll >= total) {
+                return Optional.empty();
+            }
+            int index = -1;
+            for (int i = 0; i < pool.size(); i++) {
+                roll -= pool.get(i).getValue().weight();
+                if (roll < 0) {
+                    index = i;
+                    break;
+                }
+            }
+            if (index < 0) {
+                return Optional.empty();
+            }
+            Map.Entry<ResourceKey<OreVeinDefinition>, OreVeinDefinition> chosen = pool.get(index);
+            OreVeinDefinition definition = chosen.getValue();
+            if (definition.groundCover().isEmpty()) {
+                return definition
+                        .heightRange()
+                        .getPositions(placement, random, center)
+                        .findFirst()
+                        .map(origin -> new Choice(chosen, origin));
+            }
+            if (ground == null) {
+                ground = groundHeight(level, generator, center);
+            }
+            int ceiling = ground - definition.groundCover().get();
+            for (int attempt = 0; attempt < GROUND_ATTEMPTS; attempt++) {
+                Optional<BlockPos> origin = definition
+                        .heightRange()
+                        .getPositions(placement, random, center)
+                        .findFirst();
+                if (origin.isPresent() && origin.get().getY() <= ceiling) {
+                    return Optional.of(new Choice(chosen, origin.get()));
+                }
+            }
+            pool.remove(index);
+        }
+        return Optional.empty();
+    }
+
+    private static int groundHeight(WorldGenLevel level, ChunkGenerator generator, BlockPos center) {
+        RandomState randomState = level.getLevel().getChunkSource().randomState();
+        return generator.getBaseHeight(
+                center.getX(), center.getZ(), Heightmap.Types.OCEAN_FLOOR_WG, level, randomState);
     }
 
     @Override
@@ -156,7 +245,15 @@ public final class OreVeinFeature extends Feature<NoneFeatureConfiguration> {
                 ChunkPos anchor = new ChunkPos(cx, cz);
                 OreVeinCache.CellKey key = new OreVeinCache.CellKey(dimension, cx, cz);
                 Optional<GeneratedVein> vein = cache.get(
-                        key, () -> generateCell(level, ctx.chunkGenerator(), context, candidates, anchor, offset));
+                        key,
+                        () -> generateCell(
+                                level,
+                                ctx.chunkGenerator(),
+                                context,
+                                candidates,
+                                anchor,
+                                offset,
+                                CompanionConfig.oreVeinEmptyWeight(dimension)));
                 if (vein.isPresent()) {
                     placed |= placeVein(level, chunk, vein.get());
                 }
@@ -180,54 +277,29 @@ public final class OreVeinFeature extends Feature<NoneFeatureConfiguration> {
             VeinContext context,
             List<Map.Entry<ResourceKey<OreVeinDefinition>, OreVeinDefinition>> candidates,
             ChunkPos anchor,
-            int offset) {
+            int offset,
+            int emptyWeight) {
         RandomSource random = new XoroshiroRandomSource(context.seed() ^ anchor.toLong());
         BlockPos center = anchor.getMiddleBlockPosition(64);
         if (offset > 0) {
             center = center.offset(random.nextInt(-offset, offset + 1), 0, random.nextInt(-offset, offset + 1));
         }
         Holder<Biome> biome = surfaceBiome(level, generator, center);
-        int total = 0;
-        for (Map.Entry<ResourceKey<OreVeinDefinition>, OreVeinDefinition> entry : candidates) {
-            if (entry.getValue().isForBiome(biome)) {
-                total += entry.getValue().weight();
-            }
-        }
-        if (total <= 0) {
+        Optional<Choice> choice = choose(level, generator, candidates, random, center, biome, emptyWeight);
+        if (choice.isEmpty()) {
             return Optional.empty();
         }
-        int roll = random.nextInt(total);
-        Map.Entry<ResourceKey<OreVeinDefinition>, OreVeinDefinition> chosen = null;
-        for (Map.Entry<ResourceKey<OreVeinDefinition>, OreVeinDefinition> entry : candidates) {
-            if (!entry.getValue().isForBiome(biome)) {
-                continue;
-            }
-            roll -= entry.getValue().weight();
-            if (roll < 0) {
-                chosen = entry;
-                break;
-            }
-        }
-        if (chosen == null) {
-            return Optional.empty();
-        }
-        OreVeinDefinition definition = chosen.getValue();
-        Optional<BlockPos> origin = definition
-                .heightRange()
-                .getPositions(new PlacementContext(level, generator, Optional.empty()), random, center)
-                .findFirst();
-        if (origin.isEmpty()) {
-            return Optional.empty();
-        }
-        Map<BlockPos, Block> blocks = definition.generator().generate(context, random, definition, origin.get());
+        OreVeinDefinition definition = choice.get().entry().getValue();
+        BlockPos origin = choice.get().origin();
+        Map<BlockPos, Block> blocks = definition.generator().generate(context, random, definition, origin);
         List<GeneratedVein.IndicatorPlacement> indicators = new ArrayList<>();
         for (IndicatorDefinition indicator : definition.indicators()) {
-            for (BlockPos column : indicator.columns(random, origin.get())) {
+            for (BlockPos column : indicator.columns(random, origin)) {
                 indicators.add(new GeneratedVein.IndicatorPlacement(column, indicator));
             }
         }
-        ResourceLocation id = chosen.getKey().location();
-        return Optional.of(GeneratedVein.of(id, definition, origin.get(), blocks, indicators));
+        ResourceLocation id = choice.get().entry().getKey().location();
+        return Optional.of(GeneratedVein.of(id, definition, origin, blocks, indicators));
     }
 
     private boolean placeVein(WorldGenLevel level, ChunkPos chunk, GeneratedVein vein) {
@@ -235,6 +307,7 @@ public final class OreVeinFeature extends Feature<NoneFeatureConfiguration> {
         RandomSource random = new XoroshiroRandomSource(
                 level.getSeed() ^ chunk.toLong() ^ vein.center().asLong());
         boolean placed = false;
+        Set<Long> oreColumns = new HashSet<>();
         for (GeneratedVein.OrePlacement placement : vein.blocksIn(chunk)) {
             BlockPos pos = placement.pos();
             BlockState current = level.getBlockState(pos);
@@ -247,6 +320,7 @@ public final class OreVeinFeature extends Feature<NoneFeatureConfiguration> {
             }
             BlockState result = VeinTarget.stateFor(placement.block(), current);
             level.setBlock(pos, result, 2);
+            oreColumns.add(ChunkPos.asLong(pos.getX(), pos.getZ()));
             if (auditing) {
                 PLACEMENT_AUDIT
                         .computeIfAbsent(
@@ -261,7 +335,10 @@ public final class OreVeinFeature extends Feature<NoneFeatureConfiguration> {
         }
         if (CompanionConfig.oreVeinIndicators()) {
             for (GeneratedVein.IndicatorPlacement placement : vein.indicatorsIn(chunk)) {
-                placed |= placeIndicator(level, placement);
+                BlockPos column = placement.column();
+                if (oreColumns.contains(ChunkPos.asLong(column.getX(), column.getZ()))) {
+                    placed |= placeIndicator(level, placement);
+                }
             }
         }
         return placed;
@@ -283,26 +360,47 @@ public final class OreVeinFeature extends Feature<NoneFeatureConfiguration> {
         }
         BlockState state = placement.indicator().block().defaultBlockState();
         if (!state.canSurvive(level, target)
-                && !(placement.indicator().placement() == IndicatorDefinition.Placement.SURFACE
-                        && groundSnowForIndicator(level, target, state))) {
+                && !(placement.indicator().placement() != IndicatorDefinition.Placement.BELOW
+                        && swapGroundForIndicator(level, target, state))) {
             return false;
         }
         level.setBlock(target, state, 2);
         return true;
     }
 
-    private static boolean groundSnowForIndicator(WorldGenLevel level, BlockPos target, BlockState state) {
+    private static boolean swapGroundForIndicator(WorldGenLevel level, BlockPos target, BlockState state) {
         BlockPos support = target.below();
         BlockState ground = level.getBlockState(support);
-        if (!ground.is(Blocks.SNOW_BLOCK) && !ground.is(Blocks.POWDER_SNOW)) {
+        BlockState replacement = groundReplacement(level, support, ground, state);
+        if (replacement == null) {
             return false;
         }
-        level.setBlock(support, Blocks.GRASS_BLOCK.defaultBlockState().setValue(SnowyDirtBlock.SNOWY, true), 2);
+        level.setBlock(support, replacement, 2);
         if (state.canSurvive(level, target)) {
             return true;
         }
         level.setBlock(support, ground, 2);
         return false;
+    }
+
+    private static BlockState groundReplacement(
+            WorldGenLevel level, BlockPos support, BlockState ground, BlockState state) {
+        boolean stone = ground.is(INDICATOR_STONE);
+        if (!stone && !ground.is(INDICATOR_GROUND)) {
+            return null;
+        }
+        if (!(state.getBlock() instanceof WaterlilyBlock)) {
+            return stone ? Blocks.MOSS_BLOCK.defaultBlockState() : Blocks.GRASS_BLOCK.defaultBlockState();
+        }
+        if (!stone || !level.getBlockState(support.below()).isSolid()) {
+            return null;
+        }
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            if (!level.getBlockState(support.relative(side)).isSolid()) {
+                return null;
+            }
+        }
+        return Blocks.WATER.defaultBlockState();
     }
 
     private static BlockPos findSurfaceTarget(WorldGenLevel level, BlockPos column) {

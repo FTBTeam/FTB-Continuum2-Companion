@@ -5,6 +5,7 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -31,7 +32,8 @@ public record MeteorRecipe(
         int chronons,
         int radius,
         float explosionPower,
-        List<Part> composition)
+        List<Part> composition,
+        Optional<Block> core)
         implements Recipe<RecipeInput> {
     public static final RecipeType<MeteorRecipe> TYPE = new RecipeType<>() {
         @Override
@@ -128,13 +130,19 @@ public record MeteorRecipe(
                                         Part.CODEC
                                                 .listOf()
                                                 .fieldOf("composition")
-                                                .forGetter(MeteorRecipe::composition))
+                                                .forGetter(MeteorRecipe::composition),
+                                        BuiltInRegistries.BLOCK
+                                                .byNameCodec()
+                                                .optionalFieldOf("core")
+                                                .forGetter(MeteorRecipe::core))
                                 .apply(instance, MeteorRecipe::new))
                 .validate(recipe -> recipe.eu() <= 0
                         ? DataResult.error(() -> "Meteor recipe eu must be positive")
                         : recipe.composition().isEmpty()
                                 ? DataResult.error(() -> "Meteor recipe needs at least one composition entry")
                                 : DataResult.success(recipe));
+        private static final StreamCodec<RegistryFriendlyByteBuf, Optional<Block>> CORE_STREAM_CODEC =
+                ByteBufCodecs.optional(ByteBufCodecs.registry(net.minecraft.core.registries.Registries.BLOCK));
         private static final StreamCodec<RegistryFriendlyByteBuf, MeteorRecipe> STREAM_CODEC = StreamCodec.of(
                 (buf, recipe) -> {
                     ComponentSerialization.STREAM_CODEC.encode(buf, recipe.name());
@@ -145,6 +153,7 @@ public record MeteorRecipe(
                     buf.writeVarInt(recipe.radius());
                     buf.writeFloat(recipe.explosionPower());
                     Part.STREAM_CODEC.apply(ByteBufCodecs.list()).encode(buf, recipe.composition());
+                    CORE_STREAM_CODEC.encode(buf, recipe.core());
                 },
                 buf -> new MeteorRecipe(
                         ComponentSerialization.STREAM_CODEC.decode(buf),
@@ -154,7 +163,8 @@ public record MeteorRecipe(
                         buf.readVarInt(),
                         buf.readVarInt(),
                         buf.readFloat(),
-                        Part.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(buf)));
+                        Part.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(buf),
+                        CORE_STREAM_CODEC.decode(buf)));
 
         @Override
         public MapCodec<MeteorRecipe> codec() {

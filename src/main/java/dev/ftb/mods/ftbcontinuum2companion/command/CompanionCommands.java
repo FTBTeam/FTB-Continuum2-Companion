@@ -26,9 +26,18 @@ public final class CompanionCommands {
                 .then(TimeVaultCommands.build())
                 .then(VerifierCommands.build())
                 .then(WorldgenCommands.build())
-                .then(ToriCommands.build());
+                .then(ToriCommands.build())
+                .then(dev.ftb.mods.ftbcontinuum2companion.incursion.TemporalPatrols.debugCommands())
+                .then(dev.ftb.mods.ftbcontinuum2companion.drone.DroneCommands.build())
+                .then(dev.ftb.mods.ftbcontinuum2companion.virus.MachineVirus.debugCommands());
         if (ModList.get().isLoaded("oritech")) {
             root.then(AugmentCommands.build());
+        }
+        if (ModList.get().isLoaded("lostcities")) {
+            root.then(RailCommands.build());
+        }
+        if (ModList.get().isLoaded("directorscamera")) {
+            root.then(CutsceneCommands.build());
         }
         dispatcher.register(root);
     }

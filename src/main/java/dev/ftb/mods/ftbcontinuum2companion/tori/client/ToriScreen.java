@@ -218,6 +218,9 @@ public class ToriScreen extends AbstractContainerScreen<ToriMenu> {
                             part.block().getName())
                     .withStyle(ChatFormatting.GRAY));
         }
+        recipe.core()
+                .ifPresent(core -> lines.add(Component.translatable("continuum2.tori.core", core.getName())
+                        .withStyle(ChatFormatting.GRAY)));
         return lines;
     }
 

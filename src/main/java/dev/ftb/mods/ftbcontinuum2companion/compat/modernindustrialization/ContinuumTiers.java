@@ -19,5 +19,6 @@ public final class ContinuumTiers {
 
     public static void addHatches() {
         MultiblockHatches.registerEnergyHatches(CableTier.getTier(IV));
+        FluidLinkHatches.register();
     }
 }

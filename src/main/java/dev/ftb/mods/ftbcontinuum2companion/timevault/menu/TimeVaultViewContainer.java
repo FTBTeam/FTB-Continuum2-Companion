@@ -1,5 +1,6 @@
 package dev.ftb.mods.ftbcontinuum2companion.timevault.menu;
 
+import dev.ftb.mods.ftbcontinuum2companion.timevault.TimeVaultFrequency;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.VaultRules;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.data.TimeVaultPool;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.data.TimeVaultStorage;
@@ -19,6 +20,7 @@ import net.minecraft.world.item.ItemStack;
 public class TimeVaultViewContainer implements Container {
     private final MinecraftServer server;
     private final UUID teamId;
+    private final TimeVaultFrequency frequency;
     private final int capacity;
 
     @Nullable
@@ -29,9 +31,15 @@ public class TimeVaultViewContainer implements Container {
     private final boolean[] lockedAtPull;
     private long lastPulledVersion = Long.MIN_VALUE;
 
-    public TimeVaultViewContainer(MinecraftServer server, UUID teamId, int capacity, @Nullable String vaultEraId) {
+    public TimeVaultViewContainer(
+            MinecraftServer server,
+            UUID teamId,
+            TimeVaultFrequency frequency,
+            int capacity,
+            @Nullable String vaultEraId) {
         this.server = server;
         this.teamId = teamId;
+        this.frequency = frequency;
         this.capacity = capacity;
         this.vaultEraId = vaultEraId;
         this.view = NonNullList.withSize(capacity, ItemStack.EMPTY);
@@ -42,7 +50,7 @@ public class TimeVaultViewContainer implements Container {
 
     @Nullable
     private TimeVaultPool pool() {
-        return TimeVaultStorage.get(server).pool(teamId);
+        return TimeVaultStorage.get(server).pool(teamId, frequency);
     }
 
     public void pull() {
@@ -99,6 +107,14 @@ public class TimeVaultViewContainer implements Container {
         if (stale) {
             pull();
         }
+    }
+
+    public UUID teamId() {
+        return teamId;
+    }
+
+    public TimeVaultFrequency frequency() {
+        return frequency;
     }
 
     public Optional<Era> vaultEra() {

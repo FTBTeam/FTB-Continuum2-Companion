@@ -7,7 +7,28 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "continuum2:time_vault_7"
+          "name": "continuum2:time_vault_7",
+          "functions": [
+            {
+              "function": "minecraft:copy_state",
+              "block": "continuum2:time_vault_7",
+              "properties": [
+                "frequency"
+              ],
+              "conditions": [
+                {
+                  "condition": "minecraft:inverted",
+                  "term": {
+                    "condition": "minecraft:block_state_property",
+                    "block": "continuum2:time_vault_7",
+                    "properties": {
+                      "frequency": "blue"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
         }
       ],
       "conditions": [

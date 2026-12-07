@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.IntPredicate;
 import net.minecraft.core.Holder;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -74,12 +75,20 @@ final class WorldConditions {
 
     static Set<Node> availableIn(Map<Node, Integer> orders, String era) {
         Optional<Era> target = TimeVaultEras.byId(era);
-        if (target.isEmpty() || orders.isEmpty()) {
+        if (target.isEmpty()) {
+            return Set.of();
+        }
+        int order = target.get().order();
+        return availableIn(orders, candidate -> candidate <= order);
+    }
+
+    static Set<Node> availableIn(Map<Node, Integer> orders, IntPredicate scope) {
+        if (orders.isEmpty()) {
             return Set.of();
         }
         Set<Node> out = new LinkedHashSet<>();
         for (Map.Entry<Node, Integer> entry : orders.entrySet()) {
-            if (entry.getValue() <= target.get().order()) {
+            if (scope.test(entry.getValue())) {
                 out.add(entry.getKey());
             }
         }

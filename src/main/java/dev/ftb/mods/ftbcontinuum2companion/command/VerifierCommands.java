@@ -71,6 +71,18 @@ final class VerifierCommands {
                                                         ctx.getSource(),
                                                         Node.bacteria(ResourceLocationArgument.getId(ctx, "strain")),
                                                         StringArgumentType.getString(ctx, "era"))))))
+                        .then(Commands.literal("particle")
+                                .then(Commands.argument("species", ResourceLocationArgument.id())
+                                        .then(Commands.argument("era", StringArgumentType.word())
+                                                .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
+                                                        TimeVaultEras.all().stream()
+                                                                .map(Era::id)
+                                                                .toList(),
+                                                        builder))
+                                                .executes(ctx -> whyNode(
+                                                        ctx.getSource(),
+                                                        Node.particle(ResourceLocationArgument.getId(ctx, "species")),
+                                                        StringArgumentType.getString(ctx, "era"))))))
                         .then(Commands.argument("item", ResourceLocationArgument.id())
                                 .suggests((ctx, builder) -> SharedSuggestionProvider.suggestResource(
                                         BuiltInRegistries.ITEM.keySet(), builder))
@@ -147,10 +159,18 @@ final class VerifierCommands {
 
         RecipeGraph graph = RecipeGraphCache.get(source.getServer());
         Set<Node> seeds = EraDelivery.withDeliveries(graph, seedNodes, era, peaceful);
-        RecipeTreeVerifier.Report report = RecipeTreeVerifier.run(graph, seeds, era, peaceful, missingSeedEras);
+        RecipeTreeVerifier.Report report = RecipeTreeVerifier.run(
+                graph,
+                seeds,
+                era,
+                peaceful,
+                missingSeedEras,
+                recipe -> true,
+                EraDelivery.vaultArrivals(graph, era, peaceful));
+        Set<Node> vault = report.vaulted();
 
         java.nio.file.Path file = reportPath(source, era, peaceful);
-        if (CommandIo.writeTsv(source, file, out -> write(graph, report, out)) < 0) {
+        if (CommandIo.writeTsv(source, file, out -> write(graph, report, vault, out)) < 0) {
             return 0;
         }
 
@@ -266,10 +286,12 @@ final class VerifierCommands {
                 }
 
                 Set<Node> seeds = EraDelivery.withDeliveries(graph, seedNodes, era.id(), peaceful);
-                RecipeTreeVerifier.Report report =
-                        RecipeTreeVerifier.run(graph, seeds, era.id(), peaceful, missingSeedEras);
+                Map<Node, Integer> arrivals = EraDelivery.vaultArrivals(graph, era.id(), peaceful);
+                RecipeTreeVerifier.Report report = RecipeTreeVerifier.run(
+                        graph, seeds, era.id(), peaceful, missingSeedEras, recipe -> true, arrivals);
+                Set<Node> vault = report.vaulted();
                 java.nio.file.Path file = reportPath(source, era.id(), peaceful);
-                if (CommandIo.writeTsv(source, file, out -> write(graph, report, out)) < 0) {
+                if (CommandIo.writeTsv(source, file, out -> write(graph, report, vault, out)) < 0) {
                     failed++;
                     continue;
                 }
@@ -284,6 +306,10 @@ final class VerifierCommands {
                         report.unseededCount(),
                         report.ignoredCount());
                 log.add(line);
+                if (!vault.isEmpty()) {
+                    log.add("  " + vault.size() + " item(s) reachable only through the Time Vault from "
+                            + EraDelivery.sourceEra(era.id()).orElse("?"));
+                }
                 if (!graph.strains().isEmpty()) {
                     log.add("  bacteria strains reachable " + reachableStrains(graph, report) + " of "
                             + graph.strains().size());
@@ -293,7 +319,8 @@ final class VerifierCommands {
                             era.id(),
                             peaceful,
                             new ArrayList<>(),
-                            recipe -> !NautecBacteria.isProduction(recipe.type()));
+                            recipe -> !NautecBacteria.isProduction(recipe.type()),
+                            arrivals);
                     log.addAll(bacteriaGain(report, without));
                 }
                 log.add("  wrote " + file);
@@ -374,7 +401,22 @@ final class VerifierCommands {
         }
         RecipeGraph graph = RecipeGraphCache.get(source.getServer());
         Set<Node> seeds = EraDelivery.withDeliveries(graph, seedNodes, era, false);
-        RecipeTreeVerifier.Report report = RecipeTreeVerifier.run(graph, seeds, era, false, new ArrayList<>());
+        RecipeTreeVerifier.Report report = RecipeTreeVerifier.run(
+                graph,
+                seeds,
+                era,
+                false,
+                new ArrayList<>(),
+                recipe -> true,
+                EraDelivery.vaultArrivals(graph, era, false));
+        if (report.vaulted().contains(node)) {
+            say(
+                    source,
+                    node + ": not craftable in " + era + "; made in "
+                            + EraDelivery.sourceEra(era).orElse("?") + " and returned through the Time Vault",
+                    ChatFormatting.AQUA);
+            return flushWhy(source, 0);
+        }
         Set<Node> reachable = report.reachable();
         Map<Node, Integer> firstPass = report.firstPass();
         List<GraphRecipe> producers = RecipeTreeVerifier.producersOf(graph, node);
@@ -547,7 +589,9 @@ final class VerifierCommands {
         List<String> only = new ArrayList<>();
         List<String> earlier = new ArrayList<>();
         for (Node node : with.reachable()) {
-            if (node.kind() == Node.Kind.BACTERIA || node.id().getPath().startsWith("verifier/")) {
+            if (node.kind() == Node.Kind.BACTERIA
+                    || node.kind() == Node.Kind.PARTICLE
+                    || node.id().getPath().startsWith("verifier/")) {
                 continue;
             }
             if (!without.reachable().contains(node)) {
@@ -574,7 +618,8 @@ final class VerifierCommands {
         return graph.strains().stream().filter(report.reachable()::contains).count();
     }
 
-    private static int write(RecipeGraph graph, RecipeTreeVerifier.Report report, java.io.BufferedWriter out)
+    private static int write(
+            RecipeGraph graph, RecipeTreeVerifier.Report report, Set<Node> vault, java.io.BufferedWriter out)
             throws java.io.IOException {
         out.write("# era\t" + report.era());
         out.newLine();
@@ -595,6 +640,8 @@ final class VerifierCommands {
         out.write("# unseeded\t" + report.unseededCount());
         out.newLine();
         out.write("# ignored\t" + report.ignoredCount());
+        out.newLine();
+        out.write("# vault\t" + vault.size());
         out.newLine();
         for (String era : report.missingSeedEras()) {
             out.write("# missing_seed_set\t" + era);
@@ -641,6 +688,12 @@ final class VerifierCommands {
         }
         for (Node node : report.reachable()) {
             if (node.kind() != Node.Kind.ITEM || !reported.add(node)) {
+                continue;
+            }
+            if (vault.contains(node)) {
+                out.write("VAULT\t" + node + "\t\t\tfrom "
+                        + EraDelivery.sourceEra(report.era()).orElse("?"));
+                out.newLine();
                 continue;
             }
             Integer pass = report.firstPass().get(node);

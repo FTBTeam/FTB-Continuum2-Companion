@@ -1,128 +1,9 @@
 {
-  "reason": "Every block in the pack that turns something into FE, so a machine set can say \"power\": \"fe\" and have its recipe types depend on one of these being reachable. The pack rule is that no FE exists in Prehistoric, so this list is what the verifier checks that rule against: an electric multiblock whose blocks are all reachable in Prehistoric still reads as blocked there unless a generator is too. Plain ids run on fuel anyone has (coal, wood, sunlight, lava, water); the structured entries name the other blocks or the fuel a generator cannot run without (Extreme Reactors need yellorium, the IE kinetic dynamo a windmill or watermill, the MI turbines an FE converter from MI Energy Tiers). Fission, fusion and turbine multiblocks from Mekanism and NuclearCraft are left out: nobody reaches them without FE already in hand.",
+  "reason": "Every block in the pack that turns something into FE, so a machine set can say \"power\": \"fe\" and have its recipe types depend on one of these being reachable. The pack rule is that no FE exists in Prehistoric, so this list is what the verifier checks that rule against: an electric multiblock whose blocks are all reachable in Prehistoric still reads as blocked there unless a generator is too. Power generation is Modern Industrialization's job, so most FE comes from MI steam turbines and diesel generators through an MI Energy Tiers FE converter; the structured entries name the converter those need. Fission, fusion and turbine multiblocks from Mekanism and NuclearCraft are left out: nobody reaches them without FE already in hand. The eu kind is every block that makes Modern Industrialization EU: its steam turbines and diesel generators, the large turbine, diesel, plasma and fusion multiblocks with an energy output hatch, and the MI Energy Tiers FE converters, which need FE.",
   "generators": {
     "fe": [
-      "actuallyadditions:coal_generator",
-      "actuallyadditions:oil_generator",
-      "actuallyadditions:leaf_generator",
       "actuallyadditions:bio_reactor",
-      "adv_rocketry:solar_panel",
-      {
-        "machine": "bigreactors:basic_reactorcontroller",
-        "with": [
-          "bigreactors:basic_reactorfuelrod",
-          "bigreactors:basic_reactorpowertapfe_active",
-          "bigreactors:basic_reactorcasing",
-          "bigreactors:yellorium_ingot"
-        ]
-      },
-      {
-        "machine": "bigreactors:reinforced_reactorcontroller",
-        "with": [
-          "bigreactors:reinforced_reactorfuelrod",
-          "bigreactors:reinforced_reactorpowertapfe_active",
-          "bigreactors:reinforced_reactorcasing",
-          "bigreactors:yellorium_ingot"
-        ]
-      },
-      {
-        "machine": "create_new_age:generator_coil",
-        "with": [
-          "create_new_age:magnetite_block"
-        ]
-      },
-      "createaddition:alternator",
-      "draconicevolution:generator",
-      "enderio:stirling_generator",
-      "enderio:energetic_photovoltaic_module",
-      "enderio:pulsating_photovoltaic_module",
-      "enderio:vibrant_photovoltaic_module",
-      "excessive_utilities:culinary_generator",
-      "excessive_utilities:death_generator",
-      "excessive_utilities:disenchantment_generator",
-      "excessive_utilities:ender_generator",
-      "excessive_utilities:explosive_generator",
-      "excessive_utilities:frosty_generator",
-      "excessive_utilities:furnace_generator",
-      "excessive_utilities:halitosis_generator",
-      "excessive_utilities:heated_redstone_generator",
-      "excessive_utilities:lunar_panel",
-      "excessive_utilities:magmatic_generator",
-      "excessive_utilities:nether_star_generator",
-      "excessive_utilities:overclocked_generator",
-      "excessive_utilities:pink_generator",
-      "excessive_utilities:potion_generator",
-      "excessive_utilities:rainbow_generator",
-      "excessive_utilities:slimy_generator",
-      "excessive_utilities:solar_panel",
-      "excessive_utilities:survivalist_generator",
-      {
-        "machine": "immersiveengineering:dynamo",
-        "with": [
-          "immersiveengineering:windmill"
-        ]
-      },
-      {
-        "machine": "immersiveengineering:dynamo",
-        "with": [
-          "immersiveengineering:watermill"
-        ]
-      },
-      "immersiveengineering:thermoelectric_generator",
-      {
-        "machine": "immersiveengineering:generator",
-        "with": [
-          "immersiveengineering:heavy_engineering",
-          "immersiveengineering:radiator",
-          "immersiveengineering:steel_scaffolding_standard",
-          "immersiveengineering:fluid_pipe",
-          "immersiveengineering:rs_engineering"
-        ]
-      },
-      {
-        "machine": "immersiveengineering:lightning_rod",
-        "with": [
-          "immersiveengineering:coil_hv",
-          "immersiveengineering:coil_lv",
-          "immersiveengineering:light_engineering",
-          "immersiveengineering:steel_scaffolding_standard",
-          "immersiveengineering:treated_fence",
-          "immersiveengineering:capacitor_hv"
-        ]
-      },
-      "industrialforegoing:pitiful_generator",
-      "industrialforegoing:biofuel_generator",
-      "industrialforegoing:mycelial_crimed",
-      "industrialforegoing:mycelial_culinary",
-      "industrialforegoing:mycelial_death",
-      "industrialforegoing:mycelial_disenchantment",
-      "industrialforegoing:mycelial_ender",
-      "industrialforegoing:mycelial_explosive",
-      "industrialforegoing:mycelial_frosty",
-      "industrialforegoing:mycelial_furnace",
-      "industrialforegoing:mycelial_halitosis",
-      "industrialforegoing:mycelial_magma",
-      "industrialforegoing:mycelial_meatallurgic",
-      "industrialforegoing:mycelial_netherstar",
-      "industrialforegoing:mycelial_pink",
-      "industrialforegoing:mycelial_potion",
-      "industrialforegoing:mycelial_reactor",
-      "industrialforegoing:mycelial_rocket",
-      "industrialforegoing:mycelial_slimey",
-      "integrateddynamics:coal_generator",
-      "justdirethings:generatort1",
-      "justdirethings:generatorfluidt1",
       "justdirethings:pocket_generator",
-      "mekanismgenerators:heat_generator",
-      "mekanismgenerators:solar_generator",
-      "mekanismgenerators:advanced_solar_generator",
-      "mekanismgenerators:wind_generator",
-      "mekanismgenerators:bio_generator",
-      "mekanismgenerators:gas_burning_generator",
-      "mekmm:large_heat_generator",
-      "mekmm:large_wind_generator",
-      "mekmm:large_gas_burning_generator",
-      "mekmm:solar_heat_generator",
       {
         "machine": "modern_industrialization:lv_steam_turbine",
         "with": [
@@ -138,20 +19,75 @@
       "nuclearcraft:solar_panel_basic",
       "nuclearcraft:solar_panel_advanced",
       "nuclearcraft:solar_panel_du",
-      "nuclearcraft:solar_panel_elite",
-      "oritech:basic_generator_block",
-      "oritech:bio_generator_block",
-      "oritech:fuel_generator_block",
-      "oritech:lava_generator_block",
-      "oritech:big_solar_panel_block",
-      "oritech:steam_engine_block",
+      "nuclearcraft:solar_panel_elite"
+    ],
+    "eu": [
+      "modern_industrialization:lv_steam_turbine",
+      "modern_industrialization:mv_steam_turbine",
+      "modern_industrialization:hv_steam_turbine",
+      "modern_industrialization:lv_diesel_generator",
+      "modern_industrialization:mv_diesel_generator",
+      "modern_industrialization:hv_diesel_generator",
       {
-        "machine": "pneumaticcraft:pneumatic_dynamo",
+        "machine": "modern_industrialization:large_steam_turbine",
         "with": [
-          "pneumaticcraft:air_compressor"
+          "modern_industrialization:lv_energy_output_hatch"
         ]
       },
-      "tfmg:generator"
+      {
+        "machine": "modern_industrialization:large_diesel_generator",
+        "with": [
+          "modern_industrialization:lv_energy_output_hatch"
+        ]
+      },
+      {
+        "machine": "modern_industrialization:plasma_turbine",
+        "with": [
+          "modern_industrialization:lv_energy_output_hatch"
+        ]
+      },
+      {
+        "machine": "modern_industrialization:fusion_reactor",
+        "with": [
+          "modern_industrialization:lv_energy_output_hatch"
+        ]
+      },
+      {
+        "machine": "mi_energy_tiers:lv_fe_converter",
+        "with": [
+          "continuum2:verifier/power/fe"
+        ]
+      },
+      {
+        "machine": "mi_energy_tiers:mv_fe_converter",
+        "with": [
+          "continuum2:verifier/power/fe"
+        ]
+      },
+      {
+        "machine": "mi_energy_tiers:hv_fe_converter",
+        "with": [
+          "continuum2:verifier/power/fe"
+        ]
+      },
+      {
+        "machine": "mi_energy_tiers:ev_fe_converter",
+        "with": [
+          "continuum2:verifier/power/fe"
+        ]
+      },
+      {
+        "machine": "mi_energy_tiers:iv_fe_converter",
+        "with": [
+          "continuum2:verifier/power/fe"
+        ]
+      },
+      {
+        "machine": "mi_energy_tiers:superconductor_fe_converter",
+        "with": [
+          "continuum2:verifier/power/fe"
+        ]
+      }
     ]
   }
 }

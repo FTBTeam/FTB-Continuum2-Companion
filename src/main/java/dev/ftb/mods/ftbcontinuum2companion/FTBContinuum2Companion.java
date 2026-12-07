@@ -7,18 +7,37 @@ import dev.ftb.mods.ftbcontinuum2companion.command.CompanionCommands;
 import dev.ftb.mods.ftbcontinuum2companion.compat.ChampionsSpawnFilter;
 import dev.ftb.mods.ftbcontinuum2companion.compat.GoldenChickenBreeding;
 import dev.ftb.mods.ftbcontinuum2companion.compat.ImmersiveMultiblockGate;
+import dev.ftb.mods.ftbcontinuum2companion.compat.RemovedOutputGuard;
 import dev.ftb.mods.ftbcontinuum2companion.compat.ShellAugmentRefresh;
+import dev.ftb.mods.ftbcontinuum2companion.compat.SmelteryFloorSpawns;
 import dev.ftb.mods.ftbcontinuum2companion.compat.TempadEraLock;
 import dev.ftb.mods.ftbcontinuum2companion.compat.WildHostility;
 import dev.ftb.mods.ftbcontinuum2companion.compat.ae2.AeCellItems;
+import dev.ftb.mods.ftbcontinuum2companion.compat.ae2.MeteoriteCompass;
+import dev.ftb.mods.ftbcontinuum2companion.compat.cyberspace.CyberspaceArrivalGrace;
+import dev.ftb.mods.ftbcontinuum2companion.compat.cyberspace.TeamSpaces;
+import dev.ftb.mods.ftbcontinuum2companion.compat.enderio.EnderCapacitors;
 import dev.ftb.mods.ftbcontinuum2companion.compat.ftbeconomy.ExoticMatterCurrency;
 import dev.ftb.mods.ftbcontinuum2companion.compat.ftbquests.QuestRewardEraGate;
+import dev.ftb.mods.ftbcontinuum2companion.compat.hostilenetworks.SpawnerModelImprint;
+import dev.ftb.mods.ftbcontinuum2companion.compat.hostilenetworks.TrainedModelFilter;
+import dev.ftb.mods.ftbcontinuum2companion.compat.lostcities.LostCityCurveWriter;
+import dev.ftb.mods.ftbcontinuum2companion.compat.lostcities.LostCityParkedTrains;
+import dev.ftb.mods.ftbcontinuum2companion.compat.lostcities.LostCitySeamConnections;
+import dev.ftb.mods.ftbcontinuum2companion.compat.lostcities.LostCityTrackLinker;
 import dev.ftb.mods.ftbcontinuum2companion.compat.modernindustrialization.ContinuumTierContent;
+import dev.ftb.mods.ftbcontinuum2companion.compat.modernindustrialization.FeReceiverBridge;
 import dev.ftb.mods.ftbcontinuum2companion.compat.modernindustrialization.MiWrenchTool;
 import dev.ftb.mods.ftbcontinuum2companion.compat.replication.ParadoxMatter;
 import dev.ftb.mods.ftbcontinuum2companion.dino.Dinosaurs;
+import dev.ftb.mods.ftbcontinuum2companion.drone.Drones;
 import dev.ftb.mods.ftbcontinuum2companion.efab.EfabUpgrades;
+import dev.ftb.mods.ftbcontinuum2companion.endgame.EndgameContent;
+import dev.ftb.mods.ftbcontinuum2companion.explore.ExplorerMaps;
 import dev.ftb.mods.ftbcontinuum2companion.firepit.FirepitRegistries;
+import dev.ftb.mods.ftbcontinuum2companion.fluidlink.FluidLink;
+import dev.ftb.mods.ftbcontinuum2companion.incursion.TemporalPatrols;
+import dev.ftb.mods.ftbcontinuum2companion.lore.LoreContent;
 import dev.ftb.mods.ftbcontinuum2companion.paradox.ParadoxItems;
 import dev.ftb.mods.ftbcontinuum2companion.shells.TeamShellPurge;
 import dev.ftb.mods.ftbcontinuum2companion.timevault.TimeVault;
@@ -50,6 +69,8 @@ public class FTBContinuum2Companion {
         ContinuumTierContent.init(eventBus);
         NetherOres.init(eventBus);
         MiWrenchTool.init(eventBus);
+        EnderCapacitors.init(eventBus);
+        FeReceiverBridge.init(eventBus);
         DimensionMarkers.init();
         FirepitRegistries.register(eventBus);
         XycraftBioResin.init(eventBus);
@@ -59,9 +80,17 @@ public class FTBContinuum2Companion {
         GameRuleDefaults.init();
         TimeVault.init(eventBus);
         AdminSuperCoil.init(eventBus);
+        FluidLink.init(eventBus);
         Tori.init(eventBus);
         EfabUpgrades.init(eventBus);
+        EndgameContent.init(eventBus);
+        LoreContent.init(eventBus);
+        TemporalPatrols.init();
+        dev.ftb.mods.ftbcontinuum2companion.incursion.IncursionContent.init(eventBus);
+        dev.ftb.mods.ftbcontinuum2companion.virus.MachineVirus.init(eventBus);
+        Drones.init(eventBus);
         Dinosaurs.init(eventBus);
+        ExplorerMaps.init(eventBus);
         ParadoxItems.init(eventBus);
         Variants.init(eventBus);
         CrossEraTravelGuard.init();
@@ -70,6 +99,7 @@ public class FTBContinuum2Companion {
         CompanionCommands.init();
         RecipeGraphCache.init();
         WildHostility.init();
+        SmelteryFloorSpawns.init();
 
         if (ModList.get().isLoaded("oritech")) {
             AugmentSystem.init(eventBus);
@@ -79,8 +109,21 @@ public class FTBContinuum2Companion {
             ShellAugmentRefresh.init();
         }
 
+        if (ModList.get().isLoaded("cyberspace")) {
+            CyberspaceArrivalGrace.init();
+            TeamSpaces.init();
+        }
+
         if (ModList.get().isLoaded("irregular_implements")) {
             GoldenChickenBreeding.init();
+        }
+
+        if (ModList.get().isLoaded("hostilenetworks")) {
+            SpawnerModelImprint.init();
+        }
+
+        if (ModList.get().isLoaded("hostilenetworks") && ModList.get().isLoaded("ftbfiltersystem")) {
+            TrainedModelFilter.init();
         }
 
         if (ModList.get().isLoaded("ftbquests")) {
@@ -93,6 +136,7 @@ public class FTBContinuum2Companion {
 
         if (ModList.get().isLoaded("ae2")) {
             AeCellItems.init();
+            MeteoriteCompass.init();
         }
 
         if (ModList.get().isLoaded("replication")) {
@@ -107,9 +151,21 @@ public class FTBContinuum2Companion {
             ChampionsSpawnFilter.init();
         }
 
+        if (ModList.get().isLoaded("create") && ModList.get().isLoaded("lostcities")) {
+            LostCityTrackLinker.init();
+            LostCityCurveWriter.init();
+            LostCityParkedTrains.init();
+        }
+
+        if (ModList.get().isLoaded("lostcities")) {
+            LostCitySeamConnections.init();
+        }
+
         if (ModList.get().isLoaded("immersiveengineering")) {
             ImmersiveMultiblockGate.init();
         }
+
+        RemovedOutputGuard.init();
 
         if (FMLEnvironment.dist == Dist.CLIENT) {
             CompanionClient.init(eventBus);
