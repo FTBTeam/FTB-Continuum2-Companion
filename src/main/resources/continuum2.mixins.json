@@ -65,6 +65,7 @@
     "compat.create.KineticBlockEntityCarriedStressMixin",
     "compat.create.KineticNetworkCouplerCapMixin",
     "compat.create.PackageRepackageHelperMixin",
+    "compat.create.StockKeeperRequestMenuSlotsMixin",
     "compat.create.TrackGraphAccessor",
     "compat.create.TrackGraphIntersectionScanMixin",
     "compat.create.TrackPropagatorGuardMixin",
