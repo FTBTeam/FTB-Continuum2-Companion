@@ -9,7 +9,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- NuclearCraft fission reactor heat sinks cool twice as much, passive and active alike. Linked fuel cells add heat far faster than the shipped sinks could remove it, so reactors that followed every placement rule still overheated. Tooltips, the JEI placement pages and the Reactor Designer show the doubled values
 - Changed NuclearCraft Redstone Coolant to use Modern Industrialization Molten Redstone instead of its own Fluid Type
 
 ## 1.0.1

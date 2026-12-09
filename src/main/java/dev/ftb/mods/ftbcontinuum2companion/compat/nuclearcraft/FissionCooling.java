@@ -6,8 +6,6 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 
 public final class FissionCooling {
-    public static final double MULTIPLIER = 2.0;
-
     private static final ResourceLocation MI_REDSTONE = ResourceLocation.fromNamespaceAndPath("modern_industrialization", "molten_redstone");
 
     private FissionCooling() {}
