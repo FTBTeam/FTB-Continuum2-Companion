@@ -82,7 +82,10 @@ public final class VariantShops {
         CommandSourceStack source =
                 player.createCommandSourceStack().withPermission(4).withSuppressedOutput();
         try {
-            return player.server.getCommands().getDispatcher().execute("ftbeconomy server-shop open " + shop, source)
+            return player.server
+                            .getCommands()
+                            .getDispatcher()
+                            .execute("ftbeconomyadmin server-shop open " + shop, source)
                     > 0;
         } catch (Exception e) {
             LOGGER.warn("[variants] could not open shop {} for {}: {}", shop, player.getScoreboardName(), e.toString());
