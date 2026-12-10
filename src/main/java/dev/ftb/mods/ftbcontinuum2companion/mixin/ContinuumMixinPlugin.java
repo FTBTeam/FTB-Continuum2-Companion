@@ -60,6 +60,7 @@ public final class ContinuumMixinPlugin implements IMixinConfigPlugin {
             Map.entry("rftoolsbuilder", "rftoolsbuilder"),
             Map.entry("rftoolsstorage", "rftoolsstorage"),
             Map.entry("scannable", "scannable"),
+            Map.entry("simpleweather", "simple_weather"),
             Map.entry("sophisticatedcore", "sophisticatedcore"),
             Map.entry("sophisticatedstorage", "sophisticatedstorage"),
             Map.entry("utilitarian", "utilitarian"),
