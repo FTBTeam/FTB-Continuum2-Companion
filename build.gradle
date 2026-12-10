@@ -152,7 +152,9 @@ repositories {
 		url = "https://maven.breakinblocks.com/releases"
 		content {
 			includeGroup("com.breakinblocks.nautec")
+			includeGroup("com.saymayhem.advancedrocketry")
 			includeModule("com.breakinblocks", "directorscamera")
+			includeModule("com.breakinblocks", "mi_energy_tiers")
 		}
 	}
 
@@ -193,9 +195,9 @@ dependencies {
 	compileOnly "maven.modrinth:curios:${curios_version}"
 	compileOnly "aztech:Modern-Industrialization:${mi_version}"
 	compileOnly "dev.ftb.mods:ftb-chunks-neoforge:${ftb_chunks_version}"
-	compileOnly fileTree(dir: providers.gradleProperty("pack_mods_dir").orElse(providers.environmentVariable("CONTINUUM2_PACK_MODS")).getOrElse("libs"), include: "advancedrocketry-*.jar")
-	compileOnly fileTree(dir: providers.gradleProperty("pack_mods_dir").orElse(providers.environmentVariable("CONTINUUM2_PACK_MODS")).getOrElse("libs"), include: "tesseract-api-*.jar")
-	compileOnly fileTree(dir: providers.gradleProperty("pack_mods_dir").orElse(providers.environmentVariable("CONTINUUM2_PACK_MODS")).getOrElse("libs"), include: "mi_energy_tiers-*.jar")
+	compileOnly("com.saymayhem.advancedrocketry:advancedrocketry-${minecraft_version}:${advanced_rocketry_version}") { transitive = false }
+	compileOnly("maven.modrinth:tesseract-api:${tesseract_version}") { transitive = false }
+	compileOnly("com.breakinblocks:mi_energy_tiers:${mi_energy_tiers_version}") { transitive = false }
 	compileOnly("curse.maven:via-romana-1026508:${via_romana_file}") { transitive = false }
 	compileOnly("curse.maven:doctor-who-884515:${doctor_who_file}") { transitive = false }
 	compileOnly("curse.maven:alexs-caves-1420348:${alexs_caves_file}") { transitive = false }
