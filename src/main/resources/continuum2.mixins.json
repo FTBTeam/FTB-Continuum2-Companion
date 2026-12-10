@@ -212,6 +212,7 @@
     "compat.replication.MatterTooltipExactValueMixin",
     "compat.replication.TerminalMatterTypeClickMixin",
     "compat.sophisticatedstorage.DisplayItemOffsetMixin",
+    "compat.simpleweather.SimpleWeatherRainShieldMixin",
     "compat.xaeroworldmap.MapTeleporterMixin",
     "compat.xycraft.ExtractorViewerFireMixin"
   ]
