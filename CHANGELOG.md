@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Changed NuclearCraft Redstone Coolant to use Modern Industrialization Molten Redstone instead of its own Fluid Type
+- Added Modern Industrialization Multiblock Structures support to the multiblock tool
 
 ## 1.0.1
 

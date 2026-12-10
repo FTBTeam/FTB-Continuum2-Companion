@@ -13,7 +13,11 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class FissionRedstoneCoolantMixin {
     @WrapOperation(
             method = "ensureTankValidators",
-            at = @At(value = "INVOKE", target = "Ligentuman/nc/setup/ModEntries;fluidOf(Ljava/lang/String;)Lnet/minecraft/world/level/material/Fluid;"),
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target =
+                                    "Ligentuman/nc/setup/ModEntries;fluidOf(Ljava/lang/String;)Lnet/minecraft/world/level/material/Fluid;"),
             require = 1)
     private Fluid continuum2$miRedstoneCoolant(String name, Operation<Fluid> original) {
         Fluid fluid = original.call(name);

@@ -201,6 +201,7 @@ dependencies {
 	compileOnly("curse.maven:alexs-caves-1420348:${alexs_caves_file}") { transitive = false }
 	compileOnly("com.breakinblocks:directorscamera:${directors_camera_version}") { transitive = false }
 	compileOnly "curse.maven:hostile-neural-networks-552574:${hostile_neural_networks_file}"
+	compileOnly "curse.maven:multi-builder-tool-827020:${mb_tool_file}"
 	compileOnly "curse.maven:placebo-283644:${placebo_file}"
 	compileOnly "curse.maven:hephaestus-1542467:${hephaestus_file}"
 	compileOnly "curse.maven:hephaestus-tools-1725286:${hephaestus_tools_file}"

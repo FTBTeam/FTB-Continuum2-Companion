@@ -25,6 +25,7 @@ import dev.ftb.mods.ftbcontinuum2companion.compat.lostcities.LostCityCurveWriter
 import dev.ftb.mods.ftbcontinuum2companion.compat.lostcities.LostCityParkedTrains;
 import dev.ftb.mods.ftbcontinuum2companion.compat.lostcities.LostCitySeamConnections;
 import dev.ftb.mods.ftbcontinuum2companion.compat.lostcities.LostCityTrackLinker;
+import dev.ftb.mods.ftbcontinuum2companion.compat.mbtool.MiMultiblockStructures;
 import dev.ftb.mods.ftbcontinuum2companion.compat.modernindustrialization.ContinuumTierContent;
 import dev.ftb.mods.ftbcontinuum2companion.compat.modernindustrialization.FeReceiverBridge;
 import dev.ftb.mods.ftbcontinuum2companion.compat.modernindustrialization.MiWrenchTool;
@@ -163,6 +164,10 @@ public class FTBContinuum2Companion {
 
         if (ModList.get().isLoaded("immersiveengineering")) {
             ImmersiveMultiblockGate.init();
+        }
+
+        if (ModList.get().isLoaded("mbtool") && ModList.get().isLoaded("modern_industrialization")) {
+            MiMultiblockStructures.init();
         }
 
         RemovedOutputGuard.init();
