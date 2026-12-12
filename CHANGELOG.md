@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Furnaces, blast furnaces and smokers that load in the lobby no longer tick.
 - Changing the server view distance no longer resends the lobby to players.
 - NuclearCraft anomaly checks skip chunks that are still loading.
+- Nature's Compass lists Alex's Caves biomes in the dimensions where they generate.
 
 ## 1.0.3
 
