@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Refined Storage network transmitters now respect era boundaries.
 
+### Changed
+
+- The default spawn chunk radius is now one, so the overworld landing chunk loads before the first player joins.
+
 ## 1.0.3
 
 - Made Irregular Implements rain shield work with SimpleWeathers rain

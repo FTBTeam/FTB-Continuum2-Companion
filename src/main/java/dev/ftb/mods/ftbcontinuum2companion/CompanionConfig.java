@@ -127,8 +127,8 @@ public final class CompanionConfig {
                         "Drop a block entity that throws while loading from disk instead of failing the whole chunk. Usually a leftover from a mod that was removed or changed its data format between pack versions")
                 .define("tolerate_invalid_block_entities", true);
         SPAWN_CHUNK_RADIUS = common.comment(
-                        "Value to force the spawnChunkRadius gamerule to before the level loads, applied on both a dedicated server and a single player world. The pack locks the overworld and sends players to the lobby, so overworld spawn chunks stay loaded for nothing and the first start spends time generating them. 0 skips spawn preparation entirely. Set -1 to leave the gamerule alone")
-                .defineInRange("spawn_chunk_radius", 0, -1, 32);
+                        "Value to force the spawnChunkRadius gamerule to before the level loads, applied on both a dedicated server and a single player world. New players briefly arrive at overworld spawn before entering the lobby. A radius of 1 prepares that spot at startup. 0 skips spawn preparation entirely. Set -1 to leave the gamerule alone")
+                .defineInRange("spawn_chunk_radius", 1, -1, 32);
         FIX_SPAWN_PROGRESS_LOG_SPAM = common.comment(
                         "Correct the throttle in vanilla's spawn progress logger. It advances its next-log time by a fixed 500ms per line printed instead of to 500ms from now, so after a quiet stretch it prints one line for every 500ms it fell behind, all at the same instant. Left alone this fills the log with hundreds of identical Preparing spawn area lines")
                 .define("fix_spawn_progress_log_spam", true);
@@ -635,7 +635,7 @@ public final class CompanionConfig {
     }
 
     public static int spawnChunkRadius() {
-        return COMMON_SPEC.isLoaded() ? SPAWN_CHUNK_RADIUS.get() : 0;
+        return COMMON_SPEC.isLoaded() ? SPAWN_CHUNK_RADIUS.get() : 1;
     }
 
     public static boolean fixSpawnProgressLogSpam() {
