@@ -23,24 +23,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Nature's Compass lists Alex's Caves biomes in the dimensions where they generate.
 - Dedicated servers release spark and Via Romana workers after a tick crash.
 
-## 1.0.3
+## 21.1.4
 
 - Made Irregular Implements rain shield work with SimpleWeathers rain
 
-## 1.0.2
+## 21.1.3
 
 ### Changed
 
 - Added Modern Industrialization Multiblock Structures support to the multiblock tool
 
-## 1.0.1
+## 21.1.2
 
 ### Fixed
 
 - Cheating an item in from JEI with a Create Stock Keeper open disconnected the player. Create built the stock keeper menu on the server with an extra filter slot the client did not have, so the client was sent a slot it could not find. The server now builds the same menu as the client
 - Right-clicking a Multidimensional Variant opened nothing, after the call had already taken its chronons. The shop was opened through `/ftbeconomy server-shop open`, which FTB Economy now has under `/ftbeconomyadmin`
 
-## 1.0.0
+## 21.1.1
 
 ### Added
 
