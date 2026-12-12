@@ -178,9 +178,11 @@
     "compat.rftoolsstorage.StorageControlScreenModuleMixin",
     "compat.scannable.ScannableConfigUnloadMixin",
     "compat.sophisticatedcore.ContentsPayloadSizeMixin",
+    "compat.spark.ServerSparkShutdownMixin",
     "compat.squatgrow.SquatActionMixin",
     "compat.tesseract.ModularCrafterDroneMixin",
     "compat.utilitarian.FluidHopperPullMatchMixin",
+    "compat.viaromana.ServerEventsShutdownMixin",
     "compat.viaromana.ServerTeleportHandlerMixin"
   ],
   "injectors": {

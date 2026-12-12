@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Changing the server view distance no longer resends the lobby to players.
 - NuclearCraft anomaly checks skip chunks that are still loading.
 - Nature's Compass lists Alex's Caves biomes in the dimensions where they generate.
+- Dedicated servers release spark and Via Romana workers after a tick crash.
 
 ## 1.0.3
 

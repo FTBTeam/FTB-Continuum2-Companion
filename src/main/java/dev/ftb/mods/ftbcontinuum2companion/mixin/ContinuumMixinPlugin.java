@@ -64,6 +64,7 @@ public final class ContinuumMixinPlugin implements IMixinConfigPlugin {
             Map.entry("simpleweather", "simple_weather"),
             Map.entry("sophisticatedcore", "sophisticatedcore"),
             Map.entry("sophisticatedstorage", "sophisticatedstorage"),
+            Map.entry("spark", "spark"),
             Map.entry("utilitarian", "utilitarian"),
             Map.entry("squatgrow", "squatgrow"),
             Map.entry("tesseract", "tesseract_api"),
