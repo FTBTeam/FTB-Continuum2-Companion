@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## 21.1.5
 
+### Added
+
+- Refined Storage network transmitters now respect era boundaries.
+
 ## 1.0.3
 
 - Made Irregular Implements rain shield work with SimpleWeathers rain

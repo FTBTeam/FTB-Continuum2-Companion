@@ -56,6 +56,7 @@ public final class ContinuumMixinPlugin implements IMixinConfigPlugin {
             Map.entry("oritech", "oritech"),
             Map.entry("pneumaticcraft", "pneumaticcraft"),
             Map.entry("projectvibrantjourneys", "projectvibrantjourneys"),
+            Map.entry("refinedstorage", "refinedstorage"),
             Map.entry("replication", "replication"),
             Map.entry("rftoolsbuilder", "rftoolsbuilder"),
             Map.entry("rftoolsstorage", "rftoolsstorage"),
