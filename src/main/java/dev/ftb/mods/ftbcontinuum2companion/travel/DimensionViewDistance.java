@@ -30,13 +30,13 @@ public final class DimensionViewDistance {
     public static void init() {
         NeoForge.EVENT_BUS.addListener(
                 ServerStartedEvent.class,
-                event -> apply(event.getServer(), event.getServer().getPlayerList(), true));
+                event -> apply(event.getServer(), event.getServer().getPlayerList()));
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedInEvent.class, event -> send(event.getEntity()));
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerChangedDimensionEvent.class, event -> send(event.getEntity()));
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerRespawnEvent.class, event -> send(event.getEntity()));
     }
 
-    public static void apply(MinecraftServer server, PlayerList players, boolean log) {
+    private static void apply(MinecraftServer server, PlayerList players) {
         Map<ResourceKey<Level>, Integer> overrides = overrides();
         if (overrides.isEmpty()) {
             return;
@@ -44,21 +44,17 @@ public final class DimensionViewDistance {
         for (Map.Entry<ResourceKey<Level>, Integer> entry : overrides.entrySet()) {
             ServerLevel level = server.getLevel(entry.getKey());
             if (level == null) {
-                if (log) {
-                    LOGGER.warn(
-                            "View distance set for {}, but no such dimension is loaded",
-                            entry.getKey().location());
-                }
+                LOGGER.warn(
+                        "View distance set for {}, but no such dimension is loaded",
+                        entry.getKey().location());
                 continue;
             }
             level.getChunkSource().setViewDistance(entry.getValue());
-            if (log) {
-                LOGGER.info(
-                        "View distance in {} set to {} chunks; every other dimension uses {}",
-                        entry.getKey().location(),
-                        entry.getValue(),
-                        players.getViewDistance());
-            }
+            LOGGER.info(
+                    "View distance in {} set to {} chunks; every other dimension uses {}",
+                    entry.getKey().location(),
+                    entry.getValue(),
+                    players.getViewDistance());
         }
         for (ServerPlayer player : players.getPlayers()) {
             send(player);
@@ -79,7 +75,7 @@ public final class DimensionViewDistance {
         serverPlayer.connection.send(new ClientboundSetChunkCacheRadiusPacket(distance));
     }
 
-    private static Map<ResourceKey<Level>, Integer> overrides() {
+    public static Map<ResourceKey<Level>, Integer> overrides() {
         Map<ResourceKey<Level>, Integer> out = new LinkedHashMap<>();
         for (String entry : CompanionConfig.dimensionViewDistances()) {
             int split = entry.lastIndexOf('=');
