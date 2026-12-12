@@ -22,6 +22,8 @@
     "ItemStackKeepBrokenToolMixin",
     "LayerLightSectionStorageMixin",
     "LivingEntityWallClimbMixin",
+    "LobbyFurnaceMixin",
+    "LobbyFurnaceTickerMixin",
     "LoggerChunkProgressListenerMixin",
     "LostCityLootDebugMixin",
     "LostCityPostTodoCaptureMixin",

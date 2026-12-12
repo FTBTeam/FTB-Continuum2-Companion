@@ -382,7 +382,7 @@ public final class CompanionConfig {
         server.push("view_distance");
         DIMENSION_VIEW_DISTANCES = server.comment(
                         "Per-dimension view distance in chunks, as dimension=distance. Every dimension not listed keeps the server's view-distance from server.properties",
-                        "The lobby is a void dimension around one structure, so a long view distance there costs almost nothing and lets new players see the whole build",
+                        "The lobby uses 32 chunks so arriving players can see the entire build",
                         "A player still sees no further than their own Render Distance setting. Values are clamped to the 2 to 32 range vanilla allows")
                 .defineListAllowEmpty("dimensions", List.of("ftbteambases:lobby=32"), DIMENSION_DISTANCE);
         server.pop();
