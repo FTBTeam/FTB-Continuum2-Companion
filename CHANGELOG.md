@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Animal Traps holding an animal can no longer be put in a Time Vault (FTBTeam/FTB-Modpack-Issues#14257)
 - Multiblock controllers placed by the Multibuilder Tool face their structure again on Multibuilder Tool 1.1.33
+- Create items carrying a Create Tiers tier show their tier color again on Create Tiers 0.3.1
 
 ### Changed
 

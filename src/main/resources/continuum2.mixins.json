@@ -192,6 +192,7 @@
     "client.ClientLanguageStructureNameMixin",
     "client.SoundEngineDecodeFailureMixin",
     "compat.createtiers.TieredItemColorAlphaMixin",
+    "compat.createtiers.TierUpgradeTintAlphaMixin",
     "compat.cyberspace.MatrixParticleToggleMixin",
     "compat.fossilslegacy.ArticulatedFossilSubtypeInterpreterMixin",
     "compat.guideme.ContentTooltipViewportMixin",
