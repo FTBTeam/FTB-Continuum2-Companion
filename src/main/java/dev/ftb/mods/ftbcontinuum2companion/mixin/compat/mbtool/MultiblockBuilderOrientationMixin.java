@@ -1,6 +1,7 @@
 package dev.ftb.mods.ftbcontinuum2companion.mixin.compat.mbtool;
 
 import dev.ftb.mods.ftbcontinuum2companion.compat.mbtool.MbtoolControllerOrientation;
+import igentuman.mbtool.util.BlockReplacementPreferences;
 import igentuman.mbtool.util.MultiblockBuilder;
 import igentuman.mbtool.util.MultiblockStructure;
 import net.minecraft.core.BlockPos;
@@ -24,7 +25,11 @@ public abstract class MultiblockBuilderOrientationMixin {
         }
     }
 
-    @Inject(method = "buildMultiblock", at = @At("RETURN"), require = 0)
+    @Inject(
+            method =
+                    "buildMultiblock(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;Ligentuman/mbtool/util/MultiblockStructure;Lnet/minecraft/core/BlockPos;ILigentuman/mbtool/util/BlockReplacementPreferences;)Ligentuman/mbtool/util/MultiblockBuilder$BuildResult;",
+            at = @At("RETURN"),
+            require = 0)
     private static void continuum2$orientControllers(
             Level level,
             Player player,
@@ -32,6 +37,7 @@ public abstract class MultiblockBuilderOrientationMixin {
             MultiblockStructure structure,
             BlockPos pos,
             int rotation,
+            BlockReplacementPreferences preferences,
             CallbackInfoReturnable<?> cir) {
         if (ModList.get().isLoaded("modern_industrialization")) {
             MbtoolControllerOrientation.flush(level);
