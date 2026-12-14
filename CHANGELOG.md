@@ -5,24 +5,48 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## 1.0.3
+## 21.1.6
+
+### Fixed
+
+- Javelins from Fossils and Archaeology: Legacy not retaining their item stack after being thrown
+
+## 21.1.5
+
+### Added
+
+- Refined Storage network transmitters now respect era boundaries.
+
+### Changed
+
+- The default spawn chunk radius is now one, so the overworld landing chunk loads before the first player joins.
+
+### Fixed
+
+- Furnaces, blast furnaces and smokers that load in the lobby no longer tick.
+- Changing the server view distance no longer resends the lobby to players.
+- NuclearCraft anomaly checks skip chunks that are still loading.
+- Nature's Compass lists Alex's Caves biomes in the dimensions where they generate.
+- Dedicated servers release spark and Via Romana workers after a tick crash.
+
+## 21.1.4
 
 - Made Irregular Implements rain shield work with SimpleWeathers rain
 
-## 1.0.2
+## 21.1.3
 
 ### Changed
 
 - Added Modern Industrialization Multiblock Structures support to the multiblock tool
 
-## 1.0.1
+## 21.1.2
 
 ### Fixed
 
 - Cheating an item in from JEI with a Create Stock Keeper open disconnected the player. Create built the stock keeper menu on the server with an extra filter slot the client did not have, so the client was sent a slot it could not find. The server now builds the same menu as the client
 - Right-clicking a Multidimensional Variant opened nothing, after the call had already taken its chronons. The shop was opened through `/ftbeconomy server-shop open`, which FTB Economy now has under `/ftbeconomyadmin`
 
-## 1.0.0
+## 21.1.1
 
 ### Added
 
