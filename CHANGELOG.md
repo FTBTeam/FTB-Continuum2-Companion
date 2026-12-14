@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Removed the Ender IO tank fill fix, which Ender IO 8.2.15 now makes itself
+- Removed the Create Tiers gearbox direction, shaft axis and belt shaft source fixes, which Create Tiers 0.3.1 now makes itself
 
 ## 21.1.6
 
