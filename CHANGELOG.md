@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Animal Traps holding an animal can no longer be put in a Time Vault (FTBTeam/FTB-Modpack-Issues#14257)
 - Multiblock controllers placed by the Multibuilder Tool face their structure again on Multibuilder Tool 1.1.33
 
+### Changed
+
+- Removed the Ender IO tank fill fix, which Ender IO 8.2.15 now makes itself
+
 ## 21.1.6
 
 ### Fixed

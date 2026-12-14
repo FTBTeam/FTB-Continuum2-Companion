@@ -89,7 +89,6 @@
     "compat.dwm.TardisStateManagerMixin",
     "compat.dwm.TardisSystemResearchMixin",
     "compat.dysoncubeproject.RayReceiverBlackHoleMixin",
-    "compat.enderio.InternalTankTasksFillMixin",
     "compat.enderio.LimitedItemFilterCodecMixin",
     "compat.excessiveutilities.DivisionSigilActivationMixin",
     "compat.excessiveutilities.DrumFullBucketMixin",
