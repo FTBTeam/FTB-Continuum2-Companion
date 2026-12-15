@@ -87,6 +87,7 @@
     "compat.draconicevolution.DragonHeartDropMixin",
     "compat.dwm.TardisStateManagerMixin",
     "compat.dwm.TardisSystemResearchMixin",
+    "compat.dysoncubeproject.EMRailEjectorCapacityMixin",
     "compat.dysoncubeproject.RayReceiverBlackHoleMixin",
     "compat.enderio.LimitedItemFilterCodecMixin",
     "compat.excessiveutilities.DivisionSigilActivationMixin",
