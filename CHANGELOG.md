@@ -5,6 +5,30 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 21.1.9
+
+### Fixed
+
+- Nature's Compass can now locate Alex's Caves biomes correctly.
+
+## 21.1.8
+
+### Fixed
+
+- Multiblock controllers placed by the Multibuilder Tool face their structure again on Multibuilder Tool 1.1.33
+- Create items carrying a Create Tiers tier show their tier color again on Create Tiers 0.3.1
+
+### Changed
+
+- Removed the Ender IO tank fill fix, which Ender IO 8.2.15 now makes itself
+- Removed the Create Tiers gearbox direction, shaft axis and belt shaft source fixes, which Create Tiers 0.3.1 now makes itself
+
+## 21.1.7
+
+### Fixed
+
+- Animal Traps holding an animal can no longer be put in a Time Vault (FTBTeam/FTB-Modpack-Issues#14257)
+
 ## 21.1.6
 
 ### Fixed

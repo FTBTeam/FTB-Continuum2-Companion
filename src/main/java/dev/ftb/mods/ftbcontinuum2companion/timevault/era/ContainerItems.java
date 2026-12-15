@@ -82,7 +82,7 @@ public final class ContainerItems {
     private static final ResourceLocation FLUID_EMPTY = ResourceLocation.withDefaultNamespace("empty");
 
     private static final Set<DataComponentType<?>> VANILLA_ENTITY_CARRIERS =
-            Set.of(DataComponents.ENTITY_DATA, DataComponents.CUSTOM_DATA);
+            Set.of(DataComponents.ENTITY_DATA, DataComponents.CUSTOM_DATA, DataComponents.BLOCK_ENTITY_DATA);
 
     private static final Map<Item, Boolean> TYPE_CACHE = new ConcurrentHashMap<>();
 
