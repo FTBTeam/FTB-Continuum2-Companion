@@ -412,6 +412,7 @@ public final class VerifierMachines extends SimpleJsonResourceReloadListener {
 
     @Override
     protected void apply(Map<ResourceLocation, JsonElement> files, ResourceManager manager, ProfilerFiller profiler) {
+        files = VerifierFiles.withPackFiles(DIRECTORY, files);
         Map<ResourceLocation, Set<Node>> parsed = new HashMap<>();
         Map<ResourceLocation, List<MachineSet.Option>> parsedEu = new HashMap<>();
         List<MachineSet.Band> parsedBands = new ArrayList<>();

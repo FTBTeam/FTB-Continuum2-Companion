@@ -45,6 +45,7 @@ public final class VerifierSeeds extends SimpleJsonResourceReloadListener {
 
     @Override
     protected void apply(Map<ResourceLocation, JsonElement> files, ResourceManager manager, ProfilerFiller profiler) {
+        files = VerifierFiles.withPackFiles(DIRECTORY, files);
         Map<String, SeedSet> parsed = new LinkedHashMap<>();
         files.entrySet().stream()
                 .sorted(Map.Entry.comparingByKey(Comparator.comparing(ResourceLocation::toString)))
