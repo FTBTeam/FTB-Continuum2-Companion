@@ -56,6 +56,7 @@
     "compat.alexscaves.AcWorldSeedHolderAccessor",
     "compat.alexscaves.BiomeGenerationConditionAccessor",
     "compat.alexscaves.CompassCaveDimensionsMixin",
+    "compat.alexscaves.CompassCaveLocateMixin",
     "compat.alexscaves.MultiNoiseBiomeSourceMixin",
     "compat.alexscaves.ServerLevelDimensionMixin",
     "compat.bucketlib.BucketLibEnchantmentMixin",
