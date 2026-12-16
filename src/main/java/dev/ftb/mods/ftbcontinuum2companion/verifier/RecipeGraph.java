@@ -44,6 +44,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidUtil;
 import net.neoforged.neoforge.fluids.crafting.FluidIngredient;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -821,6 +822,10 @@ public final class RecipeGraph {
         }
         if (value instanceof TagKey<?> tag) {
             Set<Node> nodes = tagNodes(tag);
+            if (nodes.isEmpty() && inputs == null && outputs != null) {
+                collectRegistryTag(tag, outputs, depth, seen);
+                return;
+            }
             if (inputs != null) {
                 inputs.add(nodes.isEmpty() ? Set.of(emptyTagNode(tag.location())) : nodes);
             } else if (outputs != null) {
@@ -956,6 +961,17 @@ public final class RecipeGraph {
                 collect(read, inputs, outputs, depth + 1, seen);
             }
         }
+    }
+
+    private static <T> void collectRegistryTag(TagKey<T> tag, Set<Node> outputs, int depth, Set<Object> seen) {
+        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        if (server == null) {
+            return;
+        }
+        server.registryAccess()
+                .registry(tag.registry())
+                .flatMap(registry -> registry.getTag(tag))
+                .ifPresent(named -> named.forEach(holder -> collect(holder.value(), null, outputs, depth + 1, seen)));
     }
 
     private static void collectFluids(

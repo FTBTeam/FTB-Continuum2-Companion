@@ -44,6 +44,7 @@ public final class VerifierIgnores extends SimpleJsonResourceReloadListener {
 
     @Override
     protected void apply(Map<ResourceLocation, JsonElement> files, ResourceManager manager, ProfilerFiller profiler) {
+        files = VerifierFiles.withPackFiles(DIRECTORY, files);
         Set<String> parsedNamespaces = new HashSet<>();
         Set<ResourceLocation> parsedItems = new HashSet<>();
         List<Pattern> parsedPatterns = new ArrayList<>();

@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 21.1.11
+
+### Fixed
+
+- Increased MKI and MKII EFAB to have 9 inputs so its 7 item input recipes are working and show in JEI correctly 
+
+## 21.1.10
+
+### Fixed
+
+- Modern Industrialization machines no longer stall after a restart on recipes using more than 2.1 billion EU, such as the Paradox Resonator
+- The EM Rail Ejector no longer uses up packages the Penrose Sphere doesn't have room for
+
 ## 21.1.9
 
 ### Fixed
