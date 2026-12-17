@@ -172,6 +172,7 @@
     "compat.refinedstorage.ConnectionSinkMixin",
     "compat.replication.DisintegratorExactMatterMixin",
     "compat.replication.DisintegratorParadoxMixin",
+    "compat.replication.MatterNetworkTankOrderMixin",
     "compat.replication.ReplicationCalculationParadoxMixin",
     "compat.replication.ReplicatorNoFailureMixin",
     "compat.rftoolsbuilder.BuilderTileEntityMixin",
