@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 21.1.12
+
+### Fixed
+
+- Replication fills tanks already holding the same matter before using empty tanks of equal priority (FTBTeam/FTB-Modpack-Issues#14286)
+- Fixed a startup crash caused by a stale Modern Industrialization mixin registration
+
 ## 21.1.11
 
 ### Fixed
