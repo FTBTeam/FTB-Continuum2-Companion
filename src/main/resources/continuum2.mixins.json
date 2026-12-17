@@ -130,7 +130,6 @@
     "compat.modernindustrialization.CrafterComponentDroneMixin",
     "compat.modernindustrialization.CrafterComponentLongEnergyMixin",
     "compat.modernindustrialization.CrafterFluidQuestMixin",
-    "compat.modernindustrialization.CrafterNbtLongMixin",
     "compat.modernindustrialization.CuttingMachineStonecuttingMixin",
     "compat.modernindustrialization.ElectricQuarryFluidHatchMixin",
     "compat.modernindustrialization.FluidItemConsumerAccessor",
