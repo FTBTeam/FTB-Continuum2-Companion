@@ -11,7 +11,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Replication fills tanks already holding the same matter before using empty tanks of equal priority (FTBTeam/FTB-Modpack-Issues#14286)
 - Fixed a startup crash caused by a stale Modern Industrialization mixin registration
-- NuclearCraft machines no longer crash the game when opening a slot in Side Configuration (FTBTeam/FTB-Modpack-Issues#14343)
 
 ## 21.1.11
 
