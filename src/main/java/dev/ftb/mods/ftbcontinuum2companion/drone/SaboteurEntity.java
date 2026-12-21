@@ -163,13 +163,16 @@ public class SaboteurEntity extends AbstractDrone {
 
     private void seek(ServerLevel server) {
         BlockEntity machine = targetPos().map(server::getBlockEntity).orElse(null);
-        if (machine == null || !DroneMachines.isMachine(machine) || !claimFree(server, machine.getBlockPos())) {
+        if (machine == null
+                || !DroneMachines.isMachine(machine)
+                || !claimFree(server, machine.getBlockPos())
+                || !mayReach(server, machine.getBlockPos())) {
             release(server);
             machine = DroneMachines.loudest(
                     server,
                     blockPosition(),
                     DroneConfig.SABOTEUR_SEARCH_RANGE.get(),
-                    be -> claimFree(server, be.getBlockPos()));
+                    be -> claimFree(server, be.getBlockPos()) && mayReach(server, be.getBlockPos()));
             if (machine == null) {
                 setDroneState(State.IDLE);
                 setTargetPos(null);
@@ -222,6 +225,10 @@ public class SaboteurEntity extends AbstractDrone {
         return c.add(dir.getStepX() * 0.8, dir.getStepY() * 0.8 - 0.2, dir.getStepZ() * 0.8);
     }
 
+    private boolean mayReach(ServerLevel server, BlockPos pos) {
+        return isHacked() || !DroneWards.protectedAt(server, pos);
+    }
+
     private boolean claimFree(ServerLevel server, BlockPos pos) {
         UUID holder = CLAIMS.get(GlobalPos.of(server.dimension(), pos));
         if (holder == null || holder.equals(getUUID())) {
@@ -249,7 +256,8 @@ public class SaboteurEntity extends AbstractDrone {
         if (machine == null
                 || !DroneMachines.isMachine(machine)
                 || face == null
-                || !server.isEmptyBlock(pos.relative(face))) {
+                || !server.isEmptyBlock(pos.relative(face))
+                || (tickCount % 20 == 0 && !mayReach(server, pos))) {
             release(server);
             setDroneState(State.SEEK);
             setTargetPos(null);

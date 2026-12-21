@@ -211,6 +211,9 @@ public abstract class AbstractDrone extends PathfinderMob implements GeoEntity {
         if (level().getDifficulty() == Difficulty.PEACEFUL) {
             return player == getLastHurtByMob();
         }
+        if (level() instanceof ServerLevel server && DroneWards.protectedAt(server, player.blockPosition())) {
+            return player == getLastHurtByMob();
+        }
         return true;
     }
 

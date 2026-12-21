@@ -9,10 +9,10 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
 import net.neoforged.neoforge.event.entity.living.MobSpawnEvent;
 
-final class SpawnWards {
+public final class SpawnWards {
     private SpawnWards() {}
 
-    static boolean warded(ServerLevel level, BlockPos pos) {
+    public static boolean warded(ServerLevel level, BlockPos pos) {
         MobSpawnEvent.SpawnPlacementCheck placement = new MobSpawnEvent.SpawnPlacementCheck(
                 EntityType.ZOMBIE, level, MobSpawnType.NATURAL, pos, level.getRandom(), true);
         NeoForge.EVENT_BUS.post(placement);

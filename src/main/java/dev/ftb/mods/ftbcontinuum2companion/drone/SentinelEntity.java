@@ -99,7 +99,9 @@ public class SentinelEntity extends AbstractDrone {
                             <= (double) DroneConfig.SENTINEL_GUARD_RADIUS.get()
                                     * DroneConfig.SENTINEL_GUARD_RADIUS.get();
         }
-        return (entity instanceof Enemy || entity instanceof Animal) && distanceToSqr(entity) <= 16.0 * 16.0;
+        return (entity instanceof Enemy || entity instanceof Animal)
+                && distanceToSqr(entity) <= 16.0 * 16.0
+                && !(level() instanceof ServerLevel server && DroneWards.protectedAt(server, entity.blockPosition()));
     }
 
     @Override
@@ -150,7 +152,7 @@ public class SentinelEntity extends AbstractDrone {
             return false;
         }
         BlockState state = server.getBlockState(pos);
-        if (!state.is(BREAKABLE) || state.hasBlockEntity() || DroneClaims.claimed(server, pos)) {
+        if (!state.is(BREAKABLE) || state.hasBlockEntity() || DroneWards.protectedAt(server, pos)) {
             return false;
         }
         int r = DroneConfig.SENTINEL_WILDERNESS_RADIUS.get();

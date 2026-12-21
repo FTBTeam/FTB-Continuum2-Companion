@@ -160,7 +160,8 @@ public class ParasiteEntity extends AbstractDrone {
                         && m.getType().is(INFECTABLE)
                         && !isPet(m)
                         && CorruptedMobs.canTurn(m)
-                        && !beingInfected(server, m));
+                        && !beingInfected(server, m)
+                        && !DroneWards.protectedAt(server, m.blockPosition()));
         Mob best = null;
         double bestDist = Double.MAX_VALUE;
         for (Mob m : mobs) {
