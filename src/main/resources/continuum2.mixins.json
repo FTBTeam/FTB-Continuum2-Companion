@@ -215,6 +215,7 @@
     "compat.neiaddon.CollapsibleSearchExpandMixin",
     "compat.neiaddon.HotkeyTipsReentryMixin",
     "compat.neiaddon.JeiIngredientsReentryMixin",
+    "compat.nuclearcraft.SideConfigNullModelMixin",
     "compat.oritech.PlayerModifierScreenMixin",
     "compat.replication.MatterTooltipAlwaysMixin",
     "compat.replication.MatterTooltipExactValueMixin",
