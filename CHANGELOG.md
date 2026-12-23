@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## 21.1.12
 
+### Added
+
+- Brushing has its own JEI category that lists what each block gives and the chance of each find
+
 ### Fixed
 
 - Replication fills tanks already holding the same matter before using empty tanks of equal priority (FTBTeam/FTB-Modpack-Issues#14286)
