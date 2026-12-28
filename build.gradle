@@ -171,6 +171,7 @@ dependencies {
 	implementation "dev.ftb.mods:ftb-teams-neoforge:${ftb_teams_version}"
 	compileOnly "dev.ftb.mods:ftb-quests-neoforge:${ftb_quests_version}"
 	compileOnly "dev.ftb.mods:ftb-team-bases:${ftb_team_bases_version}"
+	compileOnly("dev.ftb.mods:ftb-unearthed:${ftb_unearthed_version}") { transitive = false }
 	implementation "dev.architectury:architectury-neoforge:${architectury_version}"
 	implementation "curse.maven:geckolib-388172:${geckolib_file}"
 	compileOnly "maven.modrinth:tempad:${tempad_version}"
