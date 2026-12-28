@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Fixed
+
+- JustDireThings Time Crystal stage dimension lists now accept `@<era>` entries for every dimension in that era, and `#<tag>` entries for dimension type tags (FTBTeam/FTB-Modpack-Issues#14394)
+
 ## 21.1.13
 
 ### Fixed
