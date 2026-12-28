@@ -21,10 +21,7 @@ public abstract class TimeCrystalStageDimensionMixin {
             method = "canAdvanceToCustom",
             at = @At(value = "INVOKE", target = "Ljava/util/List;contains(Ljava/lang/Object;)Z"))
     private boolean continuum2$matchEraOrDimensionTypeTag(
-            List<?> dimensions,
-            Object dimension,
-            Operation<Boolean> original,
-            @Local(argsOnly = true) Level level) {
+            List<?> dimensions, Object dimension, Operation<Boolean> original, @Local(argsOnly = true) Level level) {
         if (original.call(dimensions, dimension)) {
             return true;
         }
@@ -39,9 +36,7 @@ public abstract class TimeCrystalStageDimensionMixin {
                 }
             } else if (text.startsWith("#")) {
                 ResourceLocation id = ResourceLocation.tryParse(text.substring(1));
-                if (id != null
-                        && level.dimensionTypeRegistration()
-                                .is(TagKey.create(Registries.DIMENSION_TYPE, id))) {
+                if (id != null && level.dimensionTypeRegistration().is(TagKey.create(Registries.DIMENSION_TYPE, id))) {
                     return true;
                 }
             }
